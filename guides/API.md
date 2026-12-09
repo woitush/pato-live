@@ -12,9 +12,15 @@ One process listens on `127.0.0.1:8790`. Viewers use HTTP Basic with the user na
 | GET /api/v1/stream | Viewer. Server-sent events, the same JSON as `live` every 2 s. At most 8 open streams, the ninth gets 429. |
 | GET /api/v1/events | Viewer. `page` from 0, 50 events a page, newest first. Filters `player`, `kind`, `vessel` (part of the name). Returns events, sessions, vessels, records, totals, articles. |
 | GET /api/v1/events/{id}/replay | Viewer. The readings of the stretch that ended with the event, up to 120 s. |
+| PUT /api/v1/events/{id}/photo | Owner's collector token. Recent launch, orbit or landing only. JPEG up to 300,000 bytes. Returns 204. Enabled by `PATO_PHOTO_DIR`. |
+| GET /api/v1/events/{id}/photo | Viewer. The private JPEG, or 404 if missing or evicted. |
 | POST /api/v1/events/{id}/reaction | Viewer. JSON such as `{"emoji":"👏"}` and the header `X-Pato-Intent: react`. One reaction per viewer per event. Read-only in demo mode. |
 
 Errors: 401 without valid credentials, 409 for a duplicate, an old sequence number, or a finished session, 413 over the size limit, 422 for unknown or invalid fields, 429 above five accepted readings in 2 s per token.
+
+An ingest receipt includes `photo_event_id` for newly recorded events eligible
+for a photo when capture is enabled on the server. An event in the Chronicle
+includes `has_photo` when a stored frame can be fetched.
 
 ## Telemetry sample
 

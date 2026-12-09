@@ -139,10 +139,11 @@ class Store:
         if not kind and orbit(list(buf)[-3:], self.stock):
             kind = "orbit"
         kind = kind or staging(list(buf)[-2:])
+        event_id = None
         if self.db:
             try:
                 with self.db:
-                    self.persist(player, data, ts, now, kind)
+                    event_id = self.persist(player, data, ts, now, kind)
                 self.problem = None
             except (sqlite3.Error, OSError):
                 self.fail()
@@ -150,6 +151,7 @@ class Store:
         return {
             "archived": self.db is not None,
             "interval_s": 1 if self.reserve and self.db else 5,
+            "photo_event_id": event_id if self.db else None,
         }
 
     def server_time(self, player, sid, ts, now):
@@ -237,6 +239,7 @@ class Store:
                 json.dumps(list(self.samples[player])),
             ),
         )
+        return eid
 
     def detail(self, player, d, kind):
         """Facts that only some kinds of event carry."""

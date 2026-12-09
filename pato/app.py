@@ -13,7 +13,7 @@ from typing import Literal
 from pydantic import BaseModel
 from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import HTMLResponse, JSONResponse, StreamingResponse
+from fastapi.responses import HTMLResponse, JSONResponse, Response, StreamingResponse
 from fastapi.security import HTTPBasic, HTTPBearer
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
@@ -22,6 +22,7 @@ from .contracts import Chronicle, Live, Reading, Receipt
 from .model import Sample
 from .store import Ignored, PLAYERS, Store
 from .luna import poll_fleet
+from .photos import PHOTO_BYTES, PHOTO_KINDS, Photos, clean_jpeg
 
 WEB = Path(__file__).with_name("web")
 basic = HTTPBasic(auto_error=False)
@@ -41,15 +42,17 @@ class BodyLimit:
         self.app = app
 
     async def __call__(self, scope, receive, send):
-        if scope["type"] == "http" and scope["method"] == "POST":
+        if scope["type"] == "http" and scope["method"] in ("POST", "PUT"):
+            photo = scope["method"] == "PUT" and scope["path"].startswith("/api/v1/events/") and scope["path"].endswith("/photo")
+            limit = PHOTO_BYTES if photo else 4096
             body = bytearray()
             while True:
                 message = await receive()
                 if message["type"] != "http.request":
                     return
                 chunk = message.get("body", b"")
-                if len(body) + len(chunk) > 4096:
-                    await JSONResponse({"detail": "Limit 4096 B"}, 413)(
+                if len(body) + len(chunk) > limit:
+                    await JSONResponse({"detail": f"Limit {limit} B"}, 413)(
                         scope, receive, send
                     )
                     return
@@ -79,7 +82,7 @@ def display_names(given=None):
     return result
 
 
-def make_app(*, demo_mode=False, db_path=None, secrets=None, stock=False, names=None, luna_url=None):
+def make_app(*, demo_mode=False, db_path=None, secrets=None, stock=False, names=None, luna_url=None, photo_dir=None):
     names = display_names(demo.NAMES if demo_mode else names)
     if not demo_mode:
         secrets = secrets or {
@@ -108,6 +111,8 @@ def make_app(*, demo_mode=False, db_path=None, secrets=None, stock=False, names=
                 stock=demo_mode or stock,
             )
             app.state.store = store
+            directory = photo_dir or os.getenv("PATO_PHOTO_DIR")
+            app.state.photos = Photos(directory) if directory and not demo_mode else None
             job = None
             fleet_url = "" if demo_mode else (
                 luna_url if luna_url is not None else os.getenv("PATO_LUNA_URL", "")
@@ -236,7 +241,11 @@ def make_app(*, demo_mode=False, db_path=None, secrets=None, stock=False, names=
             raise HTTPException(429)
         q.append(now)
         try:
-            return app.state.store.ingest(player, sample, now)
+            receipt = app.state.store.ingest(player, sample, now)
+            event_id = receipt["photo_event_id"]
+            if not app.state.photos or not event_id or event_id.rsplit(".", 1)[-1] not in PHOTO_KINDS:
+                receipt["photo_event_id"] = None
+            return receipt
         except Ignored as e:
             raise HTTPException(409, str(e)) from e
 
@@ -257,7 +266,43 @@ def make_app(*, demo_mode=False, db_path=None, secrets=None, stock=False, names=
         kind: Literal["", "launch", "landing", "splashdown", "orbit", "staging"] = "",
         vessel: str = Query("", max_length=120),
     ):
-        return app.state.store.history(page, player, kind, vessel)
+        history = app.state.store.history(page, player, kind, vessel)
+        if app.state.photos:
+            for event in history["events"]:
+                event["has_photo"] = app.state.photos.path(event["id"]).is_file()
+        return history
+
+    @app.put("/api/v1/events/{eid}/photo", status_code=204)
+    async def upload_photo(eid: str, request: Request, player=Depends(collector)):
+        photos = app.state.photos
+        if not photos or len(eid) > 128 or eid.rsplit(".", 1)[-1] not in PHOTO_KINDS:
+            raise HTTPException(404)
+        rows = app.state.store.select("SELECT ts FROM events WHERE id=? AND player=?", (eid, player))
+        if not rows or abs(time.time() - rows[0][0]) > 120:
+            raise HTTPException(404)
+        if request.headers.get("content-type") != "image/jpeg":
+            raise HTTPException(415)
+        if photos.path(eid).is_file():
+            return Response(status_code=204)
+        try:
+            data = await asyncio.to_thread(clean_jpeg, await request.body())
+            photos.save(eid, data)
+        except ValueError as exc:
+            raise HTTPException(422, "Invalid JPEG") from exc
+        except OSError as exc:
+            raise HTTPException(507, "Photo storage unavailable") from exc
+        return Response(status_code=204)
+
+    @app.get("/api/v1/events/{eid}/photo", dependencies=[Depends(viewer)])
+    async def event_photo(eid: str):
+        photos = app.state.photos
+        if not photos or len(eid) > 128:
+            raise HTTPException(404)
+        try:
+            data = photos.path(eid).read_bytes()
+        except OSError as exc:
+            raise HTTPException(404) from exc
+        return Response(data, media_type="image/jpeg")
 
     @app.get("/api/v1/fleet", dependencies=[Depends(viewer)])
     async def fleet():

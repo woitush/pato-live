@@ -7,6 +7,7 @@ const SVG = "http://www.w3.org/2000/svg";
 const L = {
   views: ["Widoki", "Views"],
   language: ["Język", "Language"],
+  flightPhoto: ["Kadr z gry", "In-game photo"],
   connecting: ["Łączenie…", "Connecting…"],
   demoBadge: ["DEMO · dane fikcyjne", "DEMO · fictional data"],
   privateBadge: ["Kanał prywatny", "Private channel"],
@@ -1576,6 +1577,7 @@ $("closebox").onclick = () => {
 };
 function eventCard(e) {
   known.set(e.id, e);
+  const photo = e.has_photo && !packet ? "/api/v1/events/" + encodeURIComponent(e.id) + "/photo" : null;
   return h`<article class="event ${e.player_id}${e.id === replayEvent?.id ? " playing" : ""}">
     <time class="tl-time" datetime="${e.real_timestamp || ""}"><b>${clock(e.real_timestamp)}</b><small>UTC</small></time>${node(e.type)}
     <div class="tl-card"><strong class="tl-kind">${kindName(e.type)}</strong><div class="tl-ship">${ship(e)}</div>
@@ -1589,6 +1591,7 @@ function eventCard(e) {
     ]
       .filter(Boolean)
       .join(" · ")}</span></div>
+    ${photo ? h`<a class="event-photo" href="${photo}" target="_blank" rel="noopener"><img src="${photo}" loading="lazy" decoding="async" alt="${t("flightPhoto")} · ${ship(e)}"></a>` : ""}
     <div class="tl-actions"><button type="button" class="replaybtn" data-act="replay" data-id="${e.id}" data-fk="${e.id}">${t("replay")}</button>${
       reactive()
         ? h`<span class="reactions">${EMOJI.map(

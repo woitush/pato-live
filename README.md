@@ -105,6 +105,8 @@ The answer has `"state":"online"` for that player and a `sample` whose `sequence
 
 ## More
 
+- [Optional in-game photos](ksp-photos/README.md) at confirmed launches, orbit insertions and landings.
+
 - [Project ideas](guides/IDEAS.md): a shared mission picker proposal and screenshots of the current portal.
 
 - [guides/SETUP.md](guides/SETUP.md): configuration, two computers, HTTPS, backups, troubleshooting, tests.

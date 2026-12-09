@@ -14,6 +14,7 @@ from urllib.error import HTTPError
 from urllib.parse import urlsplit
 from urllib.request import Request
 from uuid import uuid4
+from flight_photos import FlightPhotos
 
 from mod import (
     FIELDS,
@@ -26,7 +27,7 @@ from mod import (
 )
 
 
-def run(address, backend, token, stop_file, *, transport=None, report=None):
+def run(address, backend, token, stop_file, *, transport=None, report=None, ksp_folder=None):
     """Read the game and post to the server until stop_file appears.
 
     transport: an opener to reach the server with instead of the default one;
@@ -48,6 +49,12 @@ def run(address, backend, token, stop_file, *, transport=None, report=None):
     ):
         raise ValueError("Adres serwera: https://… albo http://127.0.0.1:PORT.")
     session = str(uuid4())
+    photos = None
+    if ksp_folder:
+        try:
+            photos = FlightPhotos(ksp_folder, backend, token, transport or http, stop_file)
+        except (OSError, ValueError) as error:
+            logging.warning("PATO flight photos disabled: %s", error)
     seq = failures = 0
     check_after = heavy_after = 0
     idle = False
@@ -90,6 +97,8 @@ def run(address, backend, token, stop_file, *, transport=None, report=None):
             )
             with (transport or http).open(req, timeout=3) as resp:
                 response = json.loads(resp.read(2048))
+            if photos and response.get("photo_event_id"):
+                photos.submit(response["photo_event_id"], reading)
             failures = 0
             status = "oczekiwanie na lot" if idle else "telemetria podlaczona"
             delay = 10 if idle else max(1, min(10, response.get("interval_s", 1)))
@@ -136,6 +145,7 @@ if __name__ == "__main__":
             # PATO_TOKEN lets a script start the collector without the prompt.
             os.environ.get("PATO_TOKEN") or getpass("Token collectora (ukryty): "),
             stop_file,
+            ksp_folder=cfg.get("ksp_photo_folder") or None,
         )
     except KeyboardInterrupt:
         print("Zatrzymano collector.")

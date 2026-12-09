@@ -32,6 +32,7 @@ for name in (
     "pyinstaller",
     "cffi",
     "pycparser",
+    "Pillow",
     "magic-wormhole",
     "noiseprotocol",
     "Twisted",

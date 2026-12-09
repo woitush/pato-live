@@ -119,6 +119,7 @@ class Event(Facts):
     reactions: dict[str, int]
     stage: int | None = None
     touchdown_m_s: float | None = None
+    has_photo: bool = False
 
 
 class Translation(BaseModel):
@@ -166,3 +167,4 @@ class Chronicle(BaseModel):
 class Receipt(BaseModel):
     archived: bool
     interval_s: int
+    photo_event_id: str | None = None

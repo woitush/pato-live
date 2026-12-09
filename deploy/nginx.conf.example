@@ -10,7 +10,8 @@ server {
     ssl_certificate_key TLS_PRIVATE_KEY;
     allow ALLOWED_CIDR;
     deny all;
-    client_max_body_size 4k;
+    # PATO enforces 4 KiB for JSON and 300,000 bytes for the photo endpoint.
+    client_max_body_size 300000;
     client_body_timeout 5s;
     access_log off;
     location / {

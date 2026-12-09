@@ -39,6 +39,17 @@
   --tabbar: 0px;
   font: 15px/1.45 var(--sans);
 }
+.event-photo {
+  display: block;
+  margin-block: .75rem;
+  max-width: 22rem;
+}
+.event-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+}
 :root[data-theme="retro"] {
   --bg: #0b1524;
   --bg2: #0f1c31;
