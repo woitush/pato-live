@@ -5,7 +5,7 @@ fields of the first collector. scene() is what the demo shows.
 """
 
 from datetime import datetime, timezone
-from math import sin
+from math import acos, degrees, sin
 from uuid import NAMESPACE_URL, uuid5
 from .model import Sample
 from .store import PLAYERS
@@ -234,9 +234,34 @@ def perkoz(p):
     )
 
 
+RADIUS = {"Kerbin": 600000, "Mun": 200000}
+
+
+def elements(v):
+    """Orbit elements that agree with the scene's own apoapsis, periapsis and height.
+
+    The demo flies in the equator's plane. The periapsis is placed so that the
+    vessel sits at its own longitude, so the orbit view and the surface map agree.
+    """
+    if v["situation"] in ("PRELAUNCH", "LANDED", "SPLASHED"):
+        return {}
+    radius = RADIUS[v["body"]]
+    ra, rp = radius + v["ap_m"], radius + v["pe_m"]
+    if rp <= 0 or ra < rp:
+        return {}
+    a, e = (ra + rp) / 2, (ra - rp) / (ra + rp)
+    r = min(max(radius + v["alt_m"], rp), ra)
+    nu = 0.0 if e < 1e-9 else degrees(acos(max(-1, min(1, (a * (1 - e * e) / r - 1) / e))))
+    if v.get("vspeed_m_s", 0) < 0:
+        nu = 360 - nu
+    return dict(orbit_body=v["body"], sma_m=a, ecc=e, inc_deg=0.0, lan_deg=0.0,
+                argpe_deg=(v["lon_deg"] - nu) % 360, true_anomaly_deg=nu)
+
+
 def scene(player, tick, epoch):
     values = (kaczor if player == "p1" else perkoz)(tick % LOOP)
     values["lon_deg"] = (values["lon_deg"] + 180) % 360 - 180
+    values.update(elements(values))
     return Sample(
         schema_version=1,
         session_id=uuid5(NAMESPACE_URL, f"scene/{epoch}/{player}"),

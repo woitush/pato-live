@@ -45,6 +45,16 @@ class Sample(BaseModel):
     energy_max_u: Positive | None = None
     lat_deg: float | None = Field(default=None, ge=-90, le=90)
     lon_deg: float | None = Field(default=None, ge=-180, le=180)
+    # The orbit at game_ut, for the map. Older collectors do not send it.
+    # sma_m is negative on an escape trajectory.
+    orbit_body: Label | None = None
+    sma_m: Number | None = None
+    ecc: float | None = Field(default=None, ge=0, le=1e6)
+    inc_deg: float | None = Field(default=None, ge=0, le=180)
+    lan_deg: float | None = Field(default=None, ge=-360, le=360)
+    argpe_deg: float | None = Field(default=None, ge=-360, le=360)
+    true_anomaly_deg: float | None = Field(default=None, ge=-360, le=360)
+    soi_change_s: Positive | None = None
 
     @field_validator("observed_at_utc")
     @classmethod

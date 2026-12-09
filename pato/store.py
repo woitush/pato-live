@@ -214,6 +214,8 @@ class Store:
                 "source",
             )
         }
+        # Where it happened, from the same reading: the map marks landing sites with it.
+        event.update({k: d[k] for k in ("lat_deg", "lon_deg") if d.get(k) is not None})
         event.update(
             id=eid,
             schema_version=1,

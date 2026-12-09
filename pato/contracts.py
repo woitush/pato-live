@@ -104,6 +104,8 @@ class Facts(BaseModel):
     real_timestamp: AwareDatetime
     game_ut: float | None
     alt_m: float | None
+    lat_deg: float | None = None
+    lon_deg: float | None = None
 
 
 class Event(Facts):

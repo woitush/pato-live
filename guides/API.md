@@ -13,6 +13,7 @@ One process listens on `127.0.0.1:8790`. Viewers use HTTP Basic with the user na
 | GET /api/v1/events | Viewer. `page` from 0, 50 events a page, newest first. Filters `player`, `kind`, `vessel` (part of the name). Returns events, sessions, vessels, records, totals, articles. |
 | GET /api/v1/events/{id}/replay | Viewer. The readings of the stretch that ended with the event, up to 120 s. |
 | POST /api/v1/events/{id}/reaction | Viewer. JSON such as `{"emoji":"👏"}` and the header `X-Pato-Intent: react`. One reaction per viewer per event. Read-only in demo mode. |
+| GET /api/v1/fleet | Viewer. The last Luna snapshot, read every 30 s when `PATO_LUNA_URL` is set: `status` (disabled, connecting, online, stale, offline), `observed_at`, `vessels`, `truncated`, `subspaces`. See [Luna fleet](#luna-fleet). |
 
 Errors: 401 without valid credentials, 409 for a duplicate, an old sequence number, or a finished session, 413 over the size limit, 422 for unknown or invalid fields, 429 above five accepted readings in 2 s per token.
 
@@ -34,6 +35,13 @@ Required: `schema_version: 1`, `session_id` (a UUID the collector makes at start
 | stage, throttle, mass_t | integer, 0 to 1, tonnes |
 | fuel_u, ox_u, energy_u | units of LiquidFuel, Oxidizer, ElectricCharge |
 | fuel_max_u, ox_max_u, energy_max_u | capacity of the same resource |
+| orbit_body | the body the orbit is around, as the game names it |
+| sma_m, ecc | semi-major axis in metres (negative on an escape trajectory), eccentricity |
+| inc_deg, lan_deg, argpe_deg | inclination, longitude of the ascending node, argument of periapsis, degrees |
+| true_anomaly_deg | position on the orbit at `game_ut`, degrees from periapsis |
+| soi_change_s | seconds of game time to the next change of sphere of influence; absent when none is ahead |
+
+The orbit fields come from the same request to the game as the rest of the reading. The map propagates the orbit from `game_ut` with Kepler's equation and draws the result as computed, never as observed: a burn, a manoeuvre or a change of sphere of influence makes it wrong until the next reading.
 
 ## Resources and flight phase in `live`
 
@@ -66,9 +74,13 @@ An event needs the same vessel, body and session, continuous game time, no rails
 | orbit | FLYING, SUB_ORBITAL or ESCAPING → ORBITING, two readings. At Kerbin only with `PATO_STOCK_KERBIN=1` and periapsis above 70 000 m; at any other body with periapsis above the surface. |
 | staging | In flight, the stage number went down and the mass dropped by more than 5 % between two consecutive readings. Needs `stage` and `mass_t`. Igniting the next engine without dropping anything is only a `stage` note. |
 
-An event carries its id, type, vessel, body, UTC and game time, `evidence_refs` (the three readings that prove it), and, where measured, `stage` or `touchdown_m_s`. The first event of a type gives the player the matching achievement. Each event except `staging` gets two newspaper articles built from templates; `facts` are kept apart from the `satire`. `satire` and `paragraphs` are in Polish; `en` holds the same column in English (`satire`, `paragraphs`). The field is optional, so a client that ignores it keeps working. There are no rules for crashes, docking or resource transfer.
+An event carries its id, type, vessel, body, UTC and game time, `lat_deg` and `lon_deg` from the reading that completed it (absent in events recorded before they were kept), `evidence_refs` (the three readings that prove it), and, where measured, `stage` or `touchdown_m_s`. The first event of a type gives the player the matching achievement. Each event except `staging` gets two newspaper articles built from templates; `facts` are kept apart from the `satire`. `satire` and `paragraphs` are in Polish; `en` holds the same column in English (`satire`, `paragraphs`). The field is optional, so a client that ignores it keeps working. There are no rules for crashes, docking or resource transfer.
 
 Known limitation: the chronicle does not know about reverts. After "Revert to Launch" or a quickload the same flight is flown again, so the chronicle shows a second `launch` (and a second `landing`, `orbit` and so on) for it, and a landing that was later reverted still counts for a shared mission.
+
+## Luna fleet
+
+Each vessel has `id`, `name`, `type`, `situation`, `lat`, `lon`, `alt`, `referencebody` (Luna's body index, a number) and `orbit`. `orbit` holds `sma_m`, `ecc`, `inc_deg`, `lan_deg`, `argpe_deg`, `mean_anomaly_rad` (at the epoch) and `epoch_ut` (seconds of game time), or is `null` when the server does not report them (Luna before 0.28). `subspaces` lists `id` and `time_s`, the game time of each Luna subspace as the server reports it; players in different subspaces see different moments of the same world, so the map never shows their positions as simultaneous. These fields follow Luna's source code and have not been checked against a running server yet.
 
 ## Storage
 

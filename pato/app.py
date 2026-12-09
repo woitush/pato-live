@@ -113,7 +113,7 @@ def make_app(*, demo_mode=False, db_path=None, secrets=None, stock=False, names=
                 luna_url if luna_url is not None else os.getenv("PATO_LUNA_URL", "")
             ).strip()
             app.state.fleet = dict(status="connecting" if fleet_url else "disabled",
-                                   observed_at=None, vessels=[], truncated=False)
+                                   observed_at=None, vessels=[], truncated=False, subspaces=[])
             fleet_job = asyncio.create_task(poll_fleet(fleet_url, app.state.fleet)) if fleet_url else None
             if demo_mode:
                 epoch = int(time.time()) - demo.WARMUP
