@@ -1,0 +1,103 @@
+# Komunikaty specjalne do wydań specjalnych i dodatkowe reklamy do podsumowań.
+# Wydanie specjalne dostają: pierwsza w kronice orbita ciała innego niż Kerbin,
+# pierwsze w kronice lądowanie na danym ciele i komplet w wyścigu na Mun.
+
+[[group]]
+slot = "notice"
+voice = "official"
+cats = ["orbit_first"]
+texts = [
+  { title = "Komunikat Urzędu Nadzoru Orbitalnego", text = "{inst:oversight} informuje, że orbita {body_gen} została po raz pierwszy wpisana do rejestru prowadzonego na podstawie kroniki PATO LIVE. Wnioski o kolejne wpisy przyjmuje okienko, które zostanie otwarte w terminie późniejszym." },
+  { title = "Dzień otwarty", text = "Agencja ogłasza dzień otwarty nad {body_ins}. Zwiedzanie wyłącznie z orbity, w kierunku zgodnym z mechaniką nieba. Przewodnik nie zatrzymuje się na żądanie." },
+]
+
+[[group]]
+slot = "notice"
+voice = "any"
+cats = ["orbit_first"]
+texts = [
+  { title = "Sprostowanie", text = "W dotychczasowych wydaniach orbita {body_gen} figurowała w dziale »plany«. Od dziś przenosimy ją do działu »kronika«. Dział planów przeprasza za zajmowanie miejsca." },
+]
+
+[[group]]
+slot = "notice"
+voice = "times"
+cats = ["orbit_first"]
+texts = [
+  { title = "Ogłoszenie redakcji", text = "The Kerbin Times otwiera biuro korespondenckie nad {body_ins}. Korespondent jeszcze nie dotarł, ale już ma zastrzeżenia do komunikatów agencji." },
+]
+
+[[group]]
+slot = "notice"
+voice = "official"
+cats = ["landing_first"]
+texts = [
+  { title = "Komunikat specjalny", text = "{inst:surface} potwierdza pierwszy w kronice PATO LIVE kontakt agencji z powierzchnią {body_gen}. Powierzchnia nie wniosła zastrzeżeń w ustawowym terminie." },
+  { title = "Komunikat Biura Retrospektywnego Planowania", text = "{inst:retro} informuje, że lądowanie na {body_loc} figurowało w planach agencji od zawsze. Dokumentacja potwierdzająca ten fakt zostanie sporządzona do końca tygodnia." },
+]
+
+[[group]]
+slot = "notice"
+voice = "any"
+cats = ["landing_first"]
+texts = [
+  { title = "Ogłoszenie Urzędu Nadzoru Orbitalnego", text = "Pojazdy lądujące w przyszłości na {body_loc} proszone są o zachowanie odstępu od pierwszego śladu zapisanego w kronice. Ślad został objęty ochroną konserwatorską." },
+]
+
+[[group]]
+slot = "notice"
+voice = "times"
+cats = ["landing_first"]
+texts = [
+  { title = "Dyżur redakcyjny", text = "Od dziś The Kerbin Times przyjmuje sygnały od czytelników z {body_gen}. Na razie jedyny adres w okolicy to statek „{ship}”." },
+]
+
+[[group]]
+slot = "notice"
+voice = "any"
+cats = ["orbit_first", "landing_first"]
+texts = [
+  { title = "Komunikat Minmus Petroleum", text = "{inst:fuel} gratuluje agencji nowego kierunku podróży i przypomina, że stacja paliw w okolicy {body_gen} wciąż czeka na pozwolenie na budowę." },
+]
+
+[[group]]
+slot = "notice"
+voice = "any"
+cats = ["mission_complete"]
+texts = [
+  { title = "Komunikat w sprawie wyścigu na Mun", text = "Oba stanowiska pilotażowe mają w kronice lądowanie na Munie w ramach bieżącego wyścigu. Agencja ogłasza komplet oraz zwycięstwo, którego podział ustali {inst:spread}." },
+  { title = "Komunikat Kerbin Insurance Group", text = "{inst:insurer} informuje, że wyścig na Mun nie był objęty polisą. Od dziś jest, z mocą wsteczną i ze składką płatną w przyszłości." },
+]
+
+[[group]]
+slot = "notice"
+voice = "official"
+cats = ["mission_complete"]
+texts = [
+  { title = "Uchwała zarządu", text = "Zarząd PATO postanawia uznać wyścig na Mun za wygrany przez agencję. Podium zostanie ustawione na Munie, gdy tylko ktoś zabierze je w ładowni." },
+]
+
+[[group]]
+slot = "notice"
+voice = "times"
+cats = ["mission_complete"]
+texts = [
+  { title = "Ogłoszenie drobne", text = "Zamienię dwa lądowania na Munie na jedną spójną wersję wydarzeń od agencji. Oferty prosimy kierować do redakcji." },
+]
+
+# ---------- Dodatkowe reklamy do podsumowań ----------
+
+[[group]]
+slot = "ad"
+voice = "any"
+cats = ["summary"]
+texts = [
+  { title = "Osłony termiczne »Ablator Plus«", text = "Bo powrót bywa gorący. Ablator Plus chroni pojazd przed atmosferą, a zarząd przed pytaniami o atmosferę w zespole." },
+  { title = "Ogłoszenie drobne", text = "Sprzedam kompas. Nieużywany, bo wszyscy lecieli w górę." },
+  { title = "Kursy dla rzeczników »Bez Komentarza«", text = "Naucz się odpowiadać na pytania tak, by nikt nie pamiętał pytania. Nasi absolwenci pracują w najlepszych agencjach kosmicznych, z wyjątkiem tych, które się do tego przyznają." },
+  { title = "Planetarium Kerbin", text = "Zobacz gwiazdy z bliska bez kosztownego programu kosmicznego. Niebo bez ryzyka i bez składki." },
+  { title = "Wynajem hangarów »Hangar i Syn«", text = "Hangary na godziny, dni i bardzo długie przerwy techniczne. Pierwsze zamiatanie gratis." },
+  { title = "Biuro podróży »Okrążenie«", when = ["has_orbit"], text = "Wycieczki dookoła świata bez przesiadek. Wylot i przylot w tym samym miejscu, choć terminu przylotu nie gwarantujemy." },
+  { title = "Sklep »Wszystko dla Wyrzutni«", text = "Śruby, nity, uszczelki i przewody. U nas znajdziesz każdą część, o której inżynier przysięgał, że ją zamontował." },
+  { title = "Kalendarz PATO na nowy kwartał", text = "Dwanaście zdjęć nieba, każde z dnia sukcesu. Do nabycia w Biurze Prasowym PATO, dopóki nakład nie zostanie uznany za planowany." },
+]

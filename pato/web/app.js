@@ -7,6 +7,7 @@ const SVG = "http://www.w3.org/2000/svg";
 const L = {
   views: ["Widoki", "Views"],
   language: ["Język", "Language"],
+  flightPhoto: ["Kadr z gry", "In-game photo"],
   connecting: ["Łączenie…", "Connecting…"],
   demoBadge: ["DEMO · dane fikcyjne", "DEMO · fictional data"],
   privateBadge: ["Kanał prywatny", "Private channel"],
@@ -1252,6 +1253,129 @@ function autoZoom(row) {
   const phase = phaseOf(row);
   return ["landing", "touchdown", "surface", "pad"].includes(phase) ? "surface" : "orbit";
 }
+/* ---------- the atlas map (atlas/*.js) ---------- */
+let atlas = null,
+  atlasFollowed = null;
+const ON_GROUND = new Set(["LANDED", "SPLASHED", "PRELAUNCH"]);
+const atlasReady = (() => {
+  let ok = null;
+  return () => (ok ??= !!(window.Atlas?.mount && document.createElement("canvas").getContext?.("2d")));
+})();
+// What the atlas draws, all of it already here: the live readings, the chronicle
+// and Luna's last snapshot. The atlas asks the server for nothing.
+function atlasWorld() {
+  const A = window.Atlas,
+    K = A.kepler,
+    cat = A.catalog("stock"),
+    css = getComputedStyle($("tr-plot")),
+    now = Date.now();
+  const color = (id) => {
+    const c = css.getPropertyValue("--" + id).trim();
+    return /^#[0-9a-f]{6}$/i.test(c) ? c : id === "p2" ? "#ffb020" : "#4da3ff";
+  };
+  const age = (iso) => {
+    const t2 = Date.parse(iso);
+    return Number.isFinite(t2) ? Math.max(0, (now - t2) / 1000) : NaN;
+  };
+  // An orbit only when the reading says which body it is around, and that is the vessel's body.
+  const orbitOf = (s) =>
+    ON_GROUND.has(s.situation) || (s.orbit_body && s.orbit_body !== s.body) ? null : K.fromSample(s) || K.fromApsides(s, cat.known(s.body) ? cat.get(s.body).R : NaN);
+  const players = PLAYERS.filter((id) => nowData.players[id]?.sample?.body).map((id) => {
+    const row = nowData.players[id],
+      s = row.sample,
+      phase = phaseOf(row);
+    return {
+      id,
+      color: color(id),
+      state: stateOf(row),
+      vessel: s.vessel_name,
+      body: s.body,
+      situation: s.situation,
+      onGround: ON_GROUND.has(s.situation),
+      landing: ["landing", "touchdown", "surface", "pad"].includes(phase),
+      lat: s.lat_deg,
+      lon: s.lon_deg,
+      alt: s.alt_m,
+      speed: s.orbit_speed_m_s ?? s.speed_m_s,
+      ut: s.game_ut,
+      warp: s.warp,
+      soiChange: s.soi_change_s,
+      orbit: orbitOf(s),
+    };
+  });
+  const flying = new Set(players.map((p) => p.vessel).filter(Boolean));
+  const fleet =
+    luna && ["online", "stale"].includes(luna.status)
+      ? luna.vessels
+          .map((v) => ({ v, body: cat.name(v.referencebody), situation: String(v.situation || "").toUpperCase() }))
+          .filter(({ v, body }) => body && !flying.has(v.name))
+          .map(({ v, body, situation }) => ({
+            key: "l:" + v.id,
+            name: v.name || t("vesselFallback") + " " + v.id,
+            type: window.Atlas.layerOf(v.type),
+            source: "luna",
+            body,
+            situation,
+            onGround: ON_GROUND.has(situation),
+            lat: v.lat,
+            lon: v.lon,
+            alt: v.alt,
+            orbit: ON_GROUND.has(situation) ? null : K.fromLuna(v),
+            ageS: age(luna.observed_at),
+          }))
+      : [];
+  const active = new Set(PLAYERS.map((id) => nowData.players[id].sample?.vessel_id || nowData.players[id].sample?.vessel_name));
+  const vessels = (archive?.vessels || [])
+    .filter((v) => v.body && !active.has(v.vessel_id || v.vessel_name))
+    .map((v) => ({
+      key: "v:" + v.player_id + ":" + (v.vessel_id || v.vessel_name),
+      name: v.vessel_name || v.vessel_id,
+      type: "vessel",
+      source: "pato",
+      player: v.player_id,
+      body: v.body,
+      situation: v.situation,
+      onGround: ON_GROUND.has(v.situation),
+      lat: v.lat_deg,
+      lon: v.lon_deg,
+      alt: v.alt_m,
+      orbit: orbitOf(v),
+      ageS: age(v.observed_at_utc),
+    }));
+  const places = (archive?.places || []).map((p) => ({ id: p.id, player: p.player_id, body: p.body, type: p.type, vessel: p.vessel_name, lat: p.lat_deg, lon: p.lon_deg, ageS: age(p.real_timestamp) }));
+  return {
+    lang,
+    refId: followed,
+    names: Object.fromEntries(PLAYERS.map((id) => [id, pname(id)])),
+    players,
+    fleet,
+    vessels,
+    places,
+    bodies: archive?.bodies || [],
+    subspaces: luna?.subspaces || [],
+    demo: nowData.source === "demo" || !!packet,
+  };
+}
+function drawAtlas() {
+  if (!atlas)
+    atlas = window.Atlas.mount($("tr-plot"), {
+      crumbs: $("tr-crumbs"),
+      zoom: $("tr-zoom"),
+      legend: $("tr-legend"),
+      layers: $("tr-layers"),
+      onFollow: (id) => {
+        if (!nowData?.players[id]) return;
+        followed = atlasFollowed = id;
+        chosen = true;
+        drawView();
+      },
+    });
+  // A pilot picked in the list or the broadcast: the map goes to them.
+  const pick = atlasFollowed !== null && followed !== atlasFollowed;
+  atlasFollowed = followed;
+  atlas.draw(atlasWorld());
+  if (pick) atlas.follow();
+}
 function drawTracker() {
   if (!nowData) return;
   const row = nowData.players[followed],
@@ -1284,16 +1408,20 @@ function drawTracker() {
       b = BODIES[b]?.[2];
     }
   }
-  setHTML($("tr-crumbs"), h`${chain.map((b, i) => h`${i ? " › " : ""}<span>${b}</span>`)}${mode !== "system" ? h` › <span>${t("z." + mode)}</span>` : ""}${s.vessel_name ? h` › <b>${s.vessel_name}</b>` : ""}`);
-  setHTML(
-    $("tr-zoom"),
-    h`${["system", "orbit", "surface"].map((z) => h`<button type="button" data-act="zoom" data-z="${z}" data-fk="${"z" + z}" aria-pressed="${z === mode}">${t("z." + z)}</button>`)}`,
-  );
-  fit($("tr-plot"), (W, H) => mapSVG(W, H, followed, mode, false));
-  setHTML(
-    $("tr-legend"),
-    h`${tag("live", t("tagLive"))}${tag("stale", t("tagStale"))}${mode === "orbit" && info ? tag("", t("tagTrueScale")) : ""}${mode === "orbit" && mapNotes.approx ? tag("pred", t("tagApprox")) : ""}${mode === "surface" ? tag("", t("tagGrid")) : ""}${mode === "surface" ? tag("ghost", t("tagLastSeen")) : ""}${mode === "system" ? tag("schem", t("tagSchematic")) : ""}`,
-  );
+  if (atlasReady()) drawAtlas();
+  else {
+    // The SVG map: browsers without the atlas modules or without a 2D canvas.
+    setHTML($("tr-crumbs"), h`${chain.map((b, i) => h`${i ? " › " : ""}<span>${b}</span>`)}${mode !== "system" ? h` › <span>${t("z." + mode)}</span>` : ""}${s.vessel_name ? h` › <b>${s.vessel_name}</b>` : ""}`);
+    setHTML(
+      $("tr-zoom"),
+      h`${["system", "orbit", "surface"].map((z) => h`<button type="button" data-act="zoom" data-z="${z}" data-fk="${"z" + z}" aria-pressed="${z === mode}">${t("z." + z)}</button>`)}`,
+    );
+    fit($("tr-plot"), (W, H) => mapSVG(W, H, followed, mode, false));
+    setHTML(
+      $("tr-legend"),
+      h`${tag("live", t("tagLive"))}${tag("stale", t("tagStale"))}${mode === "orbit" && info ? tag("", t("tagTrueScale")) : ""}${mode === "orbit" && mapNotes.approx ? tag("pred", t("tagApprox")) : ""}${mode === "surface" ? tag("", t("tagGrid")) : ""}${mode === "surface" ? tag("ghost", t("tagLastSeen")) : ""}${mode === "system" ? tag("schem", t("tagSchematic")) : ""}`,
+    );
+  }
   // Context
   const list = details(row, phase);
   setHTML(
@@ -1576,6 +1704,7 @@ $("closebox").onclick = () => {
 };
 function eventCard(e) {
   known.set(e.id, e);
+  const photo = e.has_photo && !packet ? "/api/v1/events/" + encodeURIComponent(e.id) + "/photo" : null;
   return h`<article class="event ${e.player_id}${e.id === replayEvent?.id ? " playing" : ""}">
     <time class="tl-time" datetime="${e.real_timestamp || ""}"><b>${clock(e.real_timestamp)}</b><small>UTC</small></time>${node(e.type)}
     <div class="tl-card"><strong class="tl-kind">${kindName(e.type)}</strong><div class="tl-ship">${ship(e)}</div>
@@ -1589,6 +1718,7 @@ function eventCard(e) {
     ]
       .filter(Boolean)
       .join(" · ")}</span></div>
+    ${photo ? h`<a class="event-photo" href="${photo}" target="_blank" rel="noopener"><img src="${photo}" loading="lazy" decoding="async" alt="${t("flightPhoto")} · ${ship(e)}"></a>` : ""}
     <div class="tl-actions"><button type="button" class="replaybtn" data-act="replay" data-id="${e.id}" data-fk="${e.id}">${t("replay")}</button>${
       reactive()
         ? h`<span class="reactions">${EMOJI.map(
@@ -1885,6 +2015,7 @@ async function loadHistory() {
 async function loadLunaFleet() {
   try {
     const snap = await get("/api/v1/fleet");
+    luna = snap;
     $("luna-fleet").hidden = snap.status === "disabled";
     put(
       $("luna-status"),

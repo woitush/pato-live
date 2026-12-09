@@ -1,0 +1,757 @@
+# Świat instytucji: spory między nimi, reklamy, porównania techniczne
+# i szczere gratulacje za prawdziwe sukcesy. Fragmenty w kategoriach
+# nadrzędnych (launch, orbit, landing, splashdown) muszą być prawdziwe dla
+# każdego zdarzenia rodziny albo zawężać się przez when/unless.
+# Instytucje mówią w czasie teraźniejszym, żeby nie zgadywać ich rodzaju.
+
+# ======================= NAGŁÓWKI: gratulacje =======================
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["launch_first"]
+angle = "congrats"
+motifs = ["congrats"]
+texts = [
+  "Nowe nazwisko przy sterach w kronice PATO LIVE. Biuro Prasowe szuka słów i, wyjątkowo, ich nie znajduje",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["launch_first"]
+angle = "congrats"
+motifs = ["congrats"]
+texts = [
+  "Debiut w kronice PATO LIVE. Odnotowujemy go z życzliwością, której nie zdążyliśmy przećwiczyć",
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["orbit_first"]
+angle = "congrats"
+motifs = ["congrats"]
+texts = [
+  "{alt_km} km nad {body_ins}. Agencja na chwilę odkłada przymiotniki",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["orbit_first"]
+angle = "congrats"
+motifs = ["congrats", "technical"]
+texts = [
+  "Prędkość pozioma: wystarczająca. Gratulacje: bez zastrzeżeń",
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["landing_first"]
+angle = "congrats"
+unless = ["hard"]
+motifs = ["congrats"]
+texts = [
+  "Statek „{ship}” na {body_loc}. Biuro Prasowe PATO mówi krótko, co samo w sobie jest wiadomością",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["landing_first"]
+angle = "congrats"
+when = ["first_agency_body"]
+motifs = ["congrats"]
+texts = [
+  "Pierwsze lądowanie na {body_loc} w kronice PATO LIVE. Redakcja wstaje z miejsc",
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["mission_complete"]
+angle = "congrats"
+motifs = ["congrats"]
+texts = [
+  "Komplet na Munie. Agencja milknie z wrażenia, choć tylko na moment",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["mission_complete"]
+angle = "congrats"
+motifs = ["congrats"]
+texts = [
+  "Oba lądowania misji w kronice. Gratulujemy obu stanowiskom, a agencji – że je obsadziła",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["landing_return"]
+angle = "congrats"
+motifs = ["congrats"]
+texts = [
+  "Wejść na orbitę umie wielu. Statek „{ship}” umie też z niej zejść",
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["splashdown_return"]
+angle = "congrats"
+motifs = ["congrats"]
+texts = [
+  "Z orbity prosto do portu. Flota PATO wita statek „{ship}” z pełnymi honorami",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["landing"]
+angle = "congrats"
+when = ["record_soft"]
+motifs = ["congrats"]
+texts = [
+  "{touchdown} m/s na {body_loc}. Rekord kroniki i ani grama ironii",
+]
+
+# ======================= NAGŁÓWKI: spory i technika =======================
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["launch"]
+angle = "feud"
+motifs = ["feud"]
+texts = [
+  "{inst:fuel} i {inst:insurer} zgodne co do startu. Co do reszty trwa wymiana pism",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["splashdown"]
+angle = "feud"
+motifs = ["feud"]
+texts = [
+  "Flota kontra departament zejść: kto przejmuje statek na linii wody?",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["orbit"]
+angle = "technical"
+motifs = ["technical"]
+texts = [
+  "Prędkość orbitalna osiągnięta. Prędkość reakcji agencji wciąż w fazie testów",
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["launch"]
+angle = "technical"
+motifs = ["technical"]
+texts = [
+  "Ciąg większy od ciężaru. Agencja potwierdza przewagę ambicji nad grawitacją",
+]
+
+# ======================= LEADY: gratulacje =======================
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["launch_first"]
+motifs = ["congrats"]
+texts = [
+  "Kronika PATO LIVE odnotowuje nowe nazwisko przy sterach: {pilot}. Rakieta opuściła wyrzutnię, a Biuro Prasowe PATO na dłuższą chwilę opuściła zwykła elokwencja. Nikt nie wiedział, co dodać, więc nie dodano nic.",
+]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["launch_first"]
+motifs = ["congrats"]
+texts = [
+  "Pierwszy start w kronice PATO LIVE na koncie pilota. Za sterami: {pilot}. Rakieta oderwała się od wyrzutni i poleciała tam, dokąd powinny lecieć rakiety, czyli w górę. Odnotowujemy to bez złośliwości, bo debiut zasługuje na czystą kartę.",
+]
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["orbit_first"]
+motifs = ["congrats"]
+texts = [
+  "Statek „{ship}” wszedł na orbitę {body_gen} na wysokości {alt_km} km. To pierwsza taka orbita w karcie lotów pilota w PATO LIVE. Za sterami: {pilot}. Przemówienie było gotowe, ale zarząd poprosił, by tym razem fakty przemówiły same.",
+]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["orbit_first"]
+motifs = ["congrats"]
+texts = [
+  "Za sterami: {pilot}. Kronika PATO LIVE zapisuje orbitę {body_gen} jako pierwszą w karcie pilota. Całe paliwo, wszystkie obliczenia i nerwy wieczoru zamieniły się w jedną liczbę: {alt_km} km. Lepszej waluty w tej branży nie ma.",
+  { text = "Mapa agencji ma od dziś jeden kolor więcej. Statek „{ship}” krąży nad {body_ins} na wysokości {alt_km} km jako pierwszy w kronice PATO LIVE. Za sterami: {pilot}. Nasz kartograf poprosił o głos i powiedział tylko: „nareszcie”.", when = ["first_agency_body", "other_body"] },
+]
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["landing_first"]
+motifs = ["congrats"]
+texts = [
+  { text = "Statek „{ship}” jest na {body_loc}. To pierwsze lądowanie tam w karcie lotów pilota w PATO LIVE. Za sterami: {pilot}. Agencja, która na każdą okazję ma gotowe trzy przymiotniki, tym razem użyła jednego: „pięknie”.", unless = ["hard"] },
+  { text = "Pierwsze lądowanie na {body_loc} w całej kronice PATO LIVE. Statek „{ship}”, za sterami: {pilot}. Na nowym ciele niebieskim agencja nie ma jeszcze biura prasowego, więc tym razem mówi samo zdarzenie.", when = ["first_agency_body"] },
+]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["landing_first"]
+motifs = ["congrats"]
+texts = [
+  "Za sterami: {pilot}. Statek „{ship}” osiadł na {body_loc}, a kronika PATO LIVE zapisuje to jako pierwsze lądowanie tam na koncie pilota. Między orbitą a gruntem leży odcinek, na którym programy kosmiczne tracą najwięcej pewności siebie. Ten statek go pokonał.",
+]
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["mission_complete"]
+motifs = ["congrats"]
+texts = [
+  "Oba stanowiska pilotażowe mają w kronice lądowanie na Munie w ramach bieżącej misji. Za sterami lądownika, który domknął misję: {pilot}. Wcześniej na Munie: {other_pilot}. Agencja ogłasza komplet i, wyjątkowo, nie dodaje nic więcej.",
+]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["mission_complete"]
+motifs = ["congrats"]
+texts = [
+  "Na Munie są już ślady obu stanowisk tej misji. Za sterami drugiego lądownika: {pilot}, a wcześniej w kronice: {other_pilot}. Wspólny cel osiągnięty co do litery. Tym razem nawet nasza redakcja nie ma kogo na niczym przyłapać.",
+]
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["landing_return"]
+unless = ["hard"]
+motifs = ["congrats"]
+texts = [
+  "Statek „{ship}” wrócił z orbity i jest na Kerbinie. Za sterami: {pilot}. {inst:descent} określa zejście jako kontrolowane i tym razem nikt w agencji nie zgłasza zdania odrębnego, nawet z obowiązku.",
+]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["landing_return"]
+motifs = ["congrats"]
+texts = [
+  "Najtrudniejsza część lotu na orbitę to ta, o której nikt nie drukuje plakatów: powrót. Statek „{ship}” wytracił prędkość orbitalną, przeszedł przez atmosferę i jest na Kerbinie. Za sterami: {pilot}. Szacunek.",
+  "Statek wrócił z orbity na Kerbin, za sterami: {pilot}. Kto próbował kiedyś zgubić prędkość orbitalną w atmosferze, wie, że to sztuka. Kto nie próbował, może zapytać agencję, która opowie o tym chętnie i z cudzym zaangażowaniem.",
+]
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["splashdown_return"]
+motifs = ["congrats"]
+texts = [
+  "Statek „{ship}” wrócił z orbity prosto do morza. Za sterami: {pilot}. {inst:marine} przyjął go z honorami, a Biuro Prasowe PATO z oklaskami zamiast komunikatu.",
+]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["splashdown_return"]
+motifs = ["congrats"]
+texts = [
+  "Z orbity do wody, bez przystanków. Statek „{ship}” wodował na Kerbinie, za sterami: {pilot}. Atmosfera odebrała mu prędkość orbitalną, hamowanie resztę, a morze przyjęło to, co zostało. Gratulujemy całemu łańcuchowi, a pilotowi najbardziej.",
+]
+
+# ======================= ROZWINIĘCIA: spory instytucji =======================
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["launch"]
+motifs = ["feud"]
+texts = [
+  "{inst:insurer} wprowadza nową klauzulę: składka rośnie z każdą toną paliwa w zbiornikach. {inst:fuel} odpowiada promocją, w której każda tona kupiona ponad normę pokrywa część składki. Agencja tankuje do pełna i jest przekonana, że na tym zarabia, choć nie potrafi wskazać, na czym.",
+  { text = "{inst:fuel} proponuje, by statki nosiły nazwy sponsorów. {inst:naming} odpowiada, że nazwa statku jest dobrem wspólnym, a nie powierzchnią reklamową. Rozmowy trwają, a na kadłubie wciąż jest wolne miejsce.", says = ["spoke:agency"] },
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["launch"]
+motifs = ["feud"]
+texts = [
+  "Z korespondencji, którą przejrzeliśmy, wynika, że {inst:naming} i {inst:oversight} od tygodni spierają się o kolejność. Komisja chce, by statek miał nazwę przed startem, urząd – by miał numer dopiero na orbicie. Dopóki spór trwa, każda rakieta na wyrzutni ma dwie tożsamości i ani jednej pieczątki.",
+  { text = "Według notatki opublikowanej przez {inst:leaks}, {inst:insurer} żąda imiennego wskazania osoby odpowiedzialnej za starty. {inst:spread} wskazuje wszystkich pracowników agencji, w porządku alfabetycznym i z zastrzeżeniem, że część winy ponosi także alfabet.", says = ["spoke:agency"] },
+]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["orbit"]
+motifs = ["feud"]
+texts = [
+  "{inst:investors} chce ująć orbitę w bilansie jako nieruchomość. {inst:oversight} przypomina, że nic, co porusza się z prędkością orbitalną, nie jest nieruchomością. Spór rozstrzygnie komisja, gdy tylko ustali, czy sama stoi w miejscu.",
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["orbit"]
+motifs = ["feud"]
+texts = [
+  "{inst:oversight} rejestruje orbitę pod numerem, a {inst:naming} żąda, by w rejestrze widniała nazwa. Kompromis wygląda tak, że statek figuruje w dwóch rejestrach, z których każdy uważa drugi za nieważny.",
+  "{inst:investors} wpisuje orbitę do raportu jako „aktywo, które co okrążenie wraca”. {inst:insurer} wpisuje ją jako „ryzyko, które co okrążenie wraca”. Księgowi obu stron spotkali się w połowie drogi i ustalili, że co do powrotów przynajmniej są zgodni.",
+]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["landing"]
+motifs = ["feud"]
+texts = [
+  "{inst:descent} i {inst:surface} dzielą odpowiedzialność za ostatni metr lotu. Departament uważa, że zejście kończy się w chwili kontaktu, Komisja – że kontakt zaczyna się tuż przed nim. Sporny odcinek trafił do {inst_gen:spread}, gdzie odpowiedzialność rozłożono tak równo, że nikt jej już nie widzi.",
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["landing"]
+motifs = ["feud"]
+texts = [
+  { text = "{inst:descent} nazywa każde zejście kontrolowanym. {inst:insurer} prosi o definicję kontroli na piśmie. Departament przysyła trzy strony, z których wynika, że kontrola polega na tym, że zejście się kończy. Ubezpieczyciel uznaje definicję za zbyt szeroką, by ją ubezpieczyć, i zbyt prawdziwą, by z nią dyskutować.", says = ["spoke:agency"] },
+]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["splashdown"]
+motifs = ["feud"]
+texts = [
+  "Zgodnie z porozumieniem {inst_gen:marine} i {inst_gen:descent} granica kompetencji przebiega po lustrze wody. Wszystko powyżej jest zejściem kontrolowanym, wszystko poniżej – sprawą morską. Statek unoszący się na powierzchni podlega obu instytucjom naraz, więc obie gratulują mu w osobnych pismach.",
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["splashdown"]
+when = ["returned"]
+motifs = ["feud"]
+texts = [
+  "{inst:marine} chce wpisać statek do rejestru jednostek pływających. {inst:oversight} sprzeciwia się, bo jeszcze niedawno ten sam obiekt figurował w ewidencji orbit. Statek pływa więc pod dwiema banderami, morską i orbitalną, a flota żąda, by ta druga wisiała niżej.",
+]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["summary"]
+motifs = ["feud"]
+texts = [
+  "{inst:fuel} i {inst:insurer} podsumowały wieczór niezależnie od siebie. Według dostawcy paliwa był to rekordowy wieczór sprzedaży, według ubezpieczyciela – rekordowy wieczór ryzyka. Agencja przyjmuje oba raporty jako zgodne potwierdzenie, że wieczór był rekordowy.",
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["summary"]
+motifs = ["feud"]
+texts = [
+  "{inst:investors} i {inst:fuel} spierają się o autorstwo wieczoru. Inwestorzy przypisują wzrost strategii, dostawca – paliwu. Bilans kroniki: {s_launch}. Naszym zdaniem obie strony mają rację w tym samym stopniu, czyli częściowo, a pilotów żadna z nich nie wymienia.",
+]
+
+# ======================= ROZWINIĘCIA: porównania techniczne =======================
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["launch"]
+motifs = ["technical"]
+texts = [
+  "Równanie Ciołkowskiego jest bezlitosne: każdy dodatkowy kilogram na szczycie rakiety kosztuje wielokrotność paliwa na dole. Dlatego inżynierowie agencji walczą o każdy gram ładunku, a Biuro Prasowe dokłada do lotu wyłącznie to, co nic nie waży: przymiotniki.",
+  "Przy starcie ciąg silników przewyższył ciężar rakiety. W języku inżynierii znaczy to, że rakieta chciała w górę bardziej, niż Kerbin chciał ją zatrzymać. Zarząd widzi w tym gotowy model zarządzania i prosi, by nie pytać o jego drugą połowę.",
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["launch"]
+motifs = ["technical"]
+texts = [
+  "Dobrze zaprojektowana rakieta w locie pozbywa się pustych stopni, żeby reszta mogła lecieć dalej. Agencja zna tę zasadę z teorii. W jej strukturze puste stopnie są dokładane, a każdy kolejny ma własnego dyrektora.",
+]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["orbit"]
+motifs = ["technical"]
+texts = [
+  "Biuro Prasowe PATO przypomina, że na orbicie przyspieszenie podnosi wysokość po przeciwnej stronie ciała niebieskiego, a hamowanie ją obniża. Właśnie dlatego agencja nigdy nie hamuje w komunikatach.",
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["orbit"]
+motifs = ["technical"]
+texts = [
+  "Orbita ma dwa punkty szczególne: najwyższy i najniższy. Agencja w swoich komunikatach zna wyłącznie ten wyższy i opisuje go za każdym razem, gdy statek przez niego przelatuje.",
+  "Każde ciało niebieskie ma swoją strefę wpływów, w której jego grawitacja ma ostatnie słowo. {inst:oversight} ma podobną, tylko znacznie mniejszą: kończy się na krawędzi okienka.",
+]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["landing"]
+motifs = ["technical"]
+texts = [
+  "Inżynierowie przypominają, że najoszczędniejsze hamowanie to takie, które zaczyna się możliwie późno i kończy dokładnie przy gruncie. Agencja stosuje tę samą metodę przy podejmowaniu decyzji i również uważa ją za oszczędną.",
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["landing"]
+motifs = ["technical"]
+texts = [
+  "Żeby wylądować, statek musi pozbyć się całej prędkości, którą agencja z takim trudem mu sprzedała. To jedyny etap lotu, w którym sukces mierzy się tym, ile się straciło. Agencja zna ten model z własnych bilansów, ale nigdy dotąd nie nazywała go sukcesem.",
+]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["splashdown"]
+motifs = ["technical"]
+texts = [
+  "Ocean Kerbina ma tę zaletę, że trudno w niego nie trafić. {inst:marine} od lat podkreśla, że to najszerszy port w układzie i jedyny, do którego nie trzeba celować.",
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["landing_return", "splashdown_return"]
+motifs = ["technical"]
+texts = [
+  "Osłona termiczna działa w ten sposób, że poświęca się warstwa po warstwie, żeby statek za nią pozostał chłodny. W agencji tę funkcję pełni {inst:spread}: przyjmuje cały żar i rozprasza go tak skutecznie, że nikt niczego nie czuje.",
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["summary"]
+motifs = ["technical"]
+texts = [
+  "Analitycy agencji porównują wieczór do manewru wspomagania grawitacyjnego: program przeleciał blisko kilku dużych ciał, za nic nie zapłacił i wyszedł z większą prędkością. Sprawdziliśmy kronikę. Prędkość wzrosła głównie w komunikatach.",
+]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["summary"]
+motifs = ["technical"]
+texts = [
+  "Analitycy przypominają, że w próżni raz nadana prędkość nie znika bez powodu. Agencja przenosi tę zasadę na cały program: rozpęd tego wieczoru zostaje zachowany do następnego, a hamowanie przewidziano wyłącznie w planach konkurencji.",
+]
+
+# ======================= ROZWINIĘCIA: gratulacje =======================
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["launch_first"]
+motifs = ["congrats"]
+texts = [
+  "{inst:naming} przyjmuje nowe nazwisko w kronice z rzadkim wzruszeniem, bo każdy debiut to dla niej obietnica nowych nazw statków. Agencja dołącza się do życzeń, a Komisja dodatkowo do apelu o oryginalność.",
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["launch_first"]
+motifs = ["congrats"]
+texts = [
+  "Start to najprostsza rzecz w astronautyce i zarazem ta, bez której nie ma żadnej innej. Rakieta opuszcza wyrzutnię, za sterami: {pilot}, a kronika zakłada nową kartę. Gratulujemy bez rezerwy. Rezerwy zostawiamy w zbiornikach, gdzie przydadzą się bardziej.",
+]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["orbit_first"]
+motifs = ["congrats"]
+texts = [
+  "{inst:investors} ma na tę okazję gotowy wykres, ale go nie pokaże. Jedyna liczba, która się dziś liczy, to {alt_km} km, a do jednej liczby wykres nie jest potrzebny. Dział uznał to za najtrudniejszą decyzję w swojej historii.",
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["orbit_first"]
+motifs = ["congrats", "technical"]
+texts = [
+  "Orbita wymaga jednej rzeczy, której nie da się zadekretować: prędkości poziomej. Biuro prasowe jej nie ogłosi, urząd jej nie zarejestruje, inwestorzy jej nie przeszacują. Statek „{ship}” musiał ją po prostu mieć. I miał.",
+]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["landing_first"]
+unless = ["hard"]
+motifs = ["congrats"]
+texts = [
+  "Biuro Prasowe PATO przygotowało na tę okazję komunikat na trzy strony. Po namyśle skróciło go do jednego zdania: statek „{ship}” jest na {body_loc}. Dyrekcja uznała, że każde kolejne zdanie by tylko przeszkadzało.",
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["landing_first"]
+motifs = ["congrats"]
+texts = [
+  "Kolegium redakcyjne głosowało dziś nad tonem tego tekstu. Wynik jednogłośny: gratulacje bez cudzysłowu. Statek „{ship}” jest na {body_loc} i nikt w redakcji nie znalazł słowa, które by to pomniejszyło. Korektor sprawdził wszystkie przymiotniki i wszystkie zostawił.",
+]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["mission_complete"]
+motifs = ["congrats"]
+texts = [
+  "Program zwykle mierzy sukcesy w slajdach. Dziś zmierzył je w kraterach: dwa stanowiska, dwa lądowania na Munie, jedna misja. {inst:press} przygotowuje oświadczenie, ale na razie stoi przy oknie i patrzy w stronę Muna.",
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["mission_complete"]
+motifs = ["congrats"]
+texts = [
+  "Wyścig na Mun skończył się tak, jak powinny kończyć się wyścigi w dobrze prowadzonych programach: obie strony na mecie. Przegranych brak, chyba że liczyć naszą redakcję, która przygotowała trzy wersje tekstu o porażce i żadna się nie przyda.",
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["landing_return", "splashdown_return"]
+motifs = ["congrats", "technical"]
+texts = [
+  "Każdy metr na sekundę, który rakieta z takim trudem zebrała przy starcie, przy powrocie trzeba oddać. Atmosfera przyjmuje tę spłatę w cieple, bez rabatów i bez rat. Statek „{ship}” spłacił wszystko i jest w domu. Rzadko piszemy o długach z taką przyjemnością.",
+]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["splashdown_return"]
+motifs = ["congrats"]
+texts = [
+  "{inst:marine} wpisuje statek „{ship}” do dziennika pokładowego jako jednostkę, która przybyła z akwenu nieobecnego na żadnej mapie morskiej: z orbity. Kapitanat ogłasza dzień otwartego pokładu, a orkiestra dęta ćwiczy hymn, którego dotąd nie miała okazji zagrać.",
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["landing"]
+when = ["record_soft"]
+motifs = ["congrats"]
+texts = [
+  "Statek „{ship}” usiadł na {body_loc} z prędkością {touchdown} m/s, a dotychczasowy rekord kroniki wynosił {record_prev} m/s. W naszym archiwum leży gotowy szablon na lądowania „stanowcze”. Na takie nie mieliśmy szablonu i ten tekst trzeba było napisać od zera.",
+]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["landing"]
+when = ["record_soft"]
+motifs = ["congrats"]
+texts = [
+  "{inst:surface} zwołuje posiedzenie, by nadać przyziemieniu kwalifikację. Posiedzenie trwa krótko: {touchdown} m/s, najłagodniej na {body_loc} w całej kronice. Protokół liczy jedno słowo, „wzorcowe”, i podpisują go wszyscy członkowie, także ci, którzy zwykle zgłaszają zdanie odrębne.",
+]
+
+# ======================= CYTATY =======================
+
+[[group]]
+slot = "quote"
+voice = "any"
+cats = ["launch"]
+motifs = ["feud"]
+texts = [
+  { inst = "insurer", text = "Każda tona paliwa, którą sprzedaje Minmus Petroleum, to tona ryzyka, którą kupujemy my. Zaproponowaliśmy wspólny cennik. Odpowiedzieli kuponem rabatowym." },
+  { inst = "fuel", text = "Kerbin Insurance Group pyta, ile paliwa jest w zbiornikach. My pytamy, czemu tak mało." },
+  { inst = "naming", text = "Minmus Petroleum proponuje nazwy w rodzaju „Bak Pełny Plus”. Wniosek odrzucamy. Nazwa statku to nie etykieta na kanistrze." },
+]
+
+[[group]]
+slot = "quote"
+voice = "any"
+cats = ["orbit"]
+motifs = ["feud"]
+texts = [
+  { inst = "oversight", text = "Komisja ds. Nazewnictwa przysyła nam nazwy, my przypisujemy numery. Nazwy się powtarzają, numery nigdy. Proszę samemu ocenić, kto tu pilnuje porządku." },
+]
+
+[[group]]
+slot = "quote"
+voice = "times"
+cats = ["orbit"]
+motifs = ["technical"]
+texts = [
+  { inst = "leaks", text = "Z wewnętrznych dokumentów wynika, że agencja liczy budżet prędkości w przymiotnikach. Przy wejściu na orbitę zużyto ich więcej niż paliwa." },
+]
+
+[[group]]
+slot = "quote"
+voice = "any"
+cats = ["splashdown"]
+motifs = ["feud"]
+texts = [
+  { inst = "marine", text = "Departament Kontrolowanej Deorbitacji uważa, że to było zejście. Z pokładu wyglądało to na zawinięcie do portu." },
+]
+
+[[group]]
+slot = "quote"
+voice = "any"
+cats = ["landing_return", "splashdown_return"]
+motifs = ["congrats"]
+texts = [
+  { inst = "descent", text = "Z orbity do powierzchni bez jednego słowa, które musielibyśmy potem łagodzić. Rzadko mamy tak mało pracy i tak wiele satysfakcji." },
+]
+
+[[group]]
+slot = "quote"
+voice = "any"
+cats = ["landing_first", "mission_complete"]
+unless = ["hard"]
+motifs = ["congrats"]
+texts = [
+  { inst = "press", text = "Mieliśmy przygotowane trzy warianty komunikatu: ostrożny, optymistyczny i triumfalny. Żaden nie był dość dokładny." },
+  { inst = "surface", text = "Szukaliśmy w słowniku określenia na to przyziemienie i znaleźliśmy same pochwały. Słownik kierujemy do korekty, bo pisano go z myślą o innych lądowaniach." },
+]
+
+[[group]]
+slot = "quote"
+voice = "any"
+cats = ["orbit_first"]
+motifs = ["congrats"]
+texts = [
+  { inst = "oversight", text = "Zwykle wydajemy zezwolenie przed orbitą albo po niej. Tym razem wydaliśmy je z przyjemnością, co w urzędzie nie ma precedensu." },
+]
+
+# ======================= PUENTY =======================
+
+[[group]]
+slot = "punch"
+voice = "official"
+cats = ["orbit_first"]
+motifs = ["congrats"]
+texts = ["Agencja dziękuje i, wyjątkowo, na tym kończy."]
+
+[[group]]
+slot = "punch"
+voice = "times"
+cats = ["landing_first"]
+motifs = ["congrats"]
+texts = ["Gratulacje. Złośliwości wracają w następnym numerze."]
+
+[[group]]
+slot = "punch"
+voice = "times"
+cats = ["mission_complete"]
+motifs = ["congrats"]
+texts = ["Misja ma komplet, redakcja ma wolny wieczór. Obie rzeczy zdarzają się rzadko."]
+
+[[group]]
+slot = "punch"
+voice = "official"
+cats = ["landing_return", "splashdown_return"]
+motifs = ["congrats"]
+texts = ["Co wyleciało, wróciło. W tej branży trudno o piękniejsze zdanie."]
+
+[[group]]
+slot = "punch"
+voice = "times"
+cats = ["landing"]
+when = ["record_soft"]
+motifs = ["congrats"]
+texts = ["Rekordy lubimy sprawdzać. Ten sprawdził się sam."]
+
+[[group]]
+slot = "punch"
+voice = "times"
+cats = ["launch"]
+motifs = ["technical"]
+texts = ["Rakieta zrzuca to, co puste, żeby lecieć wyżej. Agencja wciąż szuka odwagi, żeby spróbować tego samego."]
+
+[[group]]
+slot = "punch"
+voice = "official"
+cats = ["landing"]
+motifs = ["technical"]
+texts = ["Prędkość pionowa wróciła do zera, czyli do poziomu, który agencja uważa za stabilny."]
+
+[[group]]
+slot = "punch"
+voice = "times"
+cats = ["orbit"]
+motifs = ["technical"]
+texts = ["Na orbicie nie da się stać w miejscu. Agencji udaje się to na ziemi."]
+
+[[group]]
+slot = "punch"
+voice = "times"
+cats = ["summary"]
+motifs = ["technical"]
+texts = ["Bilans paliwa wieczoru zamknięty. Bilans słów wciąż na plusie, niestety."]
+
+[[group]]
+slot = "punch"
+voice = "times"
+cats = ["splashdown"]
+motifs = ["feud"]
+texts = ["Spór o to, czyj jest ten statek, potrwa dłużej niż jego wodowanie."]
+
+[[group]]
+slot = "punch"
+voice = "official"
+cats = ["launch"]
+motifs = ["feud"]
+texts = ["Wszyscy partnerzy podpisali się pod sukcesem. Pod rachunkiem negocjacje trwają."]
+
+[[group]]
+slot = "punch"
+voice = "official"
+cats = ["summary"]
+motifs = ["feud"]
+texts = ["Wieczór był udany dla wszystkich stron, które zdążyły to ogłosić."]
+
+# ======================= REKLAMY =======================
+
+[[group]]
+slot = "ad"
+voice = "any"
+cats = ["summary"]
+motifs = ["ads"]
+texts = [
+  { title = "Owiewki aerodynamiczne »Dyskrecja«", text = "Co pod owiewką, to pod owiewką. Gładka linia na zewnątrz, święty spokój w środku. Polecane przez działy komunikacji wszystkich agencji, które mają coś do ukrycia, czyli wszystkich." },
+  { title = "Biuro matrymonialne »Asysta Grawitacyjna«", text = "Znajdź ciało niebieskie, które popchnie cię dalej i nic nie zechce w zamian. Dyskretnie, bez zobowiązań, z gwarancją zmiany kursu." },
+  { title = "Okna »Transferowe«", text = "Otwierają się rzadko, ale za to szeroko. Montaż wyłącznie w terminach wyznaczonych przez położenie planet. Na reklamacje odpowiadamy przy następnym oknie." },
+  { title = "Rozpórki »Druga Opinia«", text = "Gdy jedna część rakiety przestaje wierzyć w drugą, wstaw rozpórkę. Łączymy to, co powinno trzymać się razem, nawet wbrew sobie." },
+  { title = "Klamry startowe »Uścisk«", text = "Trzymamy rakietę mocno do ostatniej chwili, a potem puszczamy bez sentymentów. Co dzieje się dalej, to już nie nasza sprawa." },
+  { title = "Sanatorium »Aerohamowanie«", text = "Zwolnij bez wydawania ani grama paliwa. Nasza atmosfera zrobi to za ciebie. Turnusy przy każdym przelocie, pobyt krótki, ale intensywny." },
+  { title = "Minmus Petroleum. Paliwo bez gwiazdek", text = "Nasz produkt nie ma listy wyłączeń odpowiedzialności. Ma tylko dno zbiornika. Minmus Petroleum: w odróżnieniu od niektórych, mówimy wprost, kiedy się kończymy." },
+  { title = "Kerbin Insurance Group. Polisa »Pusty Bak«", text = "Ubezpieczamy wszystko poza brakiem paliwa, bo za to odpowiada dostawca. Mamy to na piśmie, z jego podpisem i naszą pieczęcią." },
+  { title = "Agencja kreatywna »Bis i Ter«", text = "Statek nosił już tę nazwę? Dopiszemy „Bis”, „Ter” albo „Ostateczny”. Komisja ds. Nazewnictwa Statków tego nie zaakceptuje, ale w końcu się zmęczy." },
+  { title = "Żyroskopy »Stanowczość«", text = "Utrzymują kurs, nawet gdy zarząd go nie ma. Ciche, wydajne i całkowicie odporne na prezentacje strategiczne." },
+  { title = "Szkoła tańca »Rendez-vous«", text = "Dwa statki, jedna orbita, zero kontaktu fizycznego, dopóki nie zostanie zaplanowany. Kurs dla par i dla programów, które chcą kiedyś połączyć siły." },
+  { title = "Pieczątki samotuszujące »Ewidencja«", text = "Używane przez Urząd Nadzoru Orbitalnego. Odbijają się wyraźnie nawet w próżni, nawet na rzeczach, które jeszcze się nie wydarzyły." },
+]

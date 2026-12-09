@@ -1,0 +1,1478 @@
+# Rodzina lądowań: landing, landing_hard, landing_first, landing_return,
+# mission_complete. Fragmenty z cats = ["landing"] trafiają do każdej kategorii
+# rodziny, więc wszystko o prędkości ma when = hard/soft/normal/unmeasured.
+# Twarde lądowanie to wyłącznie szybkie przyziemienie według pomiaru.
+
+# ======================= NAGŁÓWKI: landing =======================
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["landing"]
+when = ["kerbin"]
+angle = "routine"
+texts = [
+  "Kerbin przyjmuje kolejny statek. Agencja dziękuje Kerbinowi",
+  "Statek „{ship}” na Kerbinie. Plan powrotu wykonany w całości",
+  "Grawitacja potwierdza dalszą współpracę z PATO",
+  "Lądowanie na Kerbinie wpisane do kroniki. Dział Jakości nie zgłasza uwag",
+  "„{ship}” na ziemi. Rutyna, której zazdroszczą inne agencje",
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["landing"]
+when = ["other_body"]
+angle = "arrival"
+texts = [
+  "PATO otwiera przedstawicielstwo na {body_loc}",
+  "Statek „{ship}” na {body_loc}. Agencja poszerza portfel nieruchomości",
+  "{body} potwierdza przyjęcie statku. Formalności w toku",
+  "Nowy adres agencji: powierzchnia {body_gen}",
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["landing"]
+when = ["soft"]
+unless = ["record_soft"]
+angle = "gentle"
+texts = [
+  "Lądowanie z prędkością {touchdown} m/s. Agencja prosi o ciszę, grunt jeszcze śpi",
+  "{touchdown} m/s. PATO przedstawia nowy standard delikatności",
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["landing"]
+when = ["record_soft"]
+angle = "gentle"
+texts = [
+  "Rekord łagodności na {body_loc}: {touchdown} m/s. Poprzedni rekord odchodzi z honorami",
+  "PATO ustanawia rekord {body_gen} w kategorii lądowań, które ledwo się wydarzyły",
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["landing"]
+when = ["unmeasured"]
+angle = "unknown"
+texts = [
+  "Lądowanie potwierdzone. Prędkość pozostaje tajemnicą handlową agencji",
+  "Statek „{ship}” na powierzchni. Szczegóły objęte klauzulą skromności",
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["landing"]
+when = ["normal"]
+angle = "routine"
+texts = [
+  "Lądowanie w normie. Agencja nie ukrywa satysfakcji, bo nie ma czego ukrywać",
+  "Statek „{ship}” wylądował dokładnie tak, jak głosi dzisiejszy komunikat",
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["landing"]
+when = ["mission_first"]
+angle = "pride"
+texts = [
+  "{pilot} prowadzi we wspólnej misji. Agencja zachowuje neutralność, z lekkim przechyłem",
+  "Połowa wspólnej misji wykonana. Druga połowa proszona o pośpiech",
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["landing"]
+angle = "routine"
+texts = [
+  "Kontakt z powierzchnią nawiązany. Relacje dwustronne układają się wzorowo",
+  "Agencja potwierdza: to, co było w powietrzu, jest na powierzchni",
+  "Kolejne lądowanie zasila długofalową strategię lądowań, ogłoszoną dziś",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["landing"]
+when = ["kerbin"]
+angle = "routine"
+texts = [
+  "Statek ląduje na Kerbinie. Agencja ogłasza to jak odkrycie lądu",
+  "„{ship}” na Kerbinie. Sprawdziliśmy: Kerbin był tam wcześniej",
+  "Lądowanie na Kerbinie. Rzecznik zapowiada konferencję, my zapowiadamy krótki tekst",
+  "Kronika: statek usiadł. Agencja: historyczny dzień. Redakcja: zwykły dzień w kalendarzu",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["landing"]
+when = ["other_body"]
+angle = "arrival"
+texts = [
+  "„{ship}” na {body_loc}. Nikt z agencji nie umie powiedzieć, po co, ale wszyscy są dumni",
+  "Ustaliliśmy, gdzie jest „{ship}”. Na {body_loc}. Agencja potwierdziła to jako ostatnia",
+  "{body} ma gościa. Gość nie przedstawił planu wyjazdu",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["landing"]
+when = ["soft"]
+unless = ["record_soft"]
+angle = "gentle"
+texts = [
+  "{touchdown} m/s. Musimy przyznać: miękko",
+  "Lądowanie tak łagodne, że szukaliśmy haczyka. Nie znaleźliśmy",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["landing"]
+when = ["record_soft"]
+angle = "gentle"
+texts = [
+  "Nowy rekord {body_gen}: {touchdown} m/s. Agencja przypisze go sobie, my przypisujemy go temu, kto siedzi za sterami",
+  "Najłagodniejsze lądowanie na {body_loc} w kronikach. Redakcja sprawdzała dwa razy",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["landing"]
+when = ["unmeasured"]
+angle = "unknown"
+texts = [
+  "Statek na powierzchni. Z jaką prędkością? Agencja milczy, zapis również",
+  "Prędkość przyziemienia nieznana. Agencja uważa, że to dobra wiadomość",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["landing"]
+when = ["normal"]
+angle = "routine"
+texts = [
+  "Lądowanie bez historii. Agencja i tak ją napisze",
+  "Zwykłe lądowanie, {touchdown} m/s. Biuro prasowe ma gotowe trzy komunikaty",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["landing"]
+when = ["mission_first"]
+angle = "pride"
+texts = [
+  "Wyścig na Mun: {pilot} na miejscu. {other_pilot} wciąż w poczekalni kroniki",
+  "Pierwsza połowa wspólnej misji na Munie. Druga połowa ma pytania",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["landing"]
+angle = "routine"
+texts = [
+  "Grunt potwierdza kontakt. Agencja potwierdza wszystko inne",
+  "Statek „{ship}” na powierzchni. Tu kończą się fakty, a zaczyna komunikat agencji",
+  "Lądowanie odnotowane. Szukamy w agencji kogoś, kto nie przypisuje sobie zasług",
+  "PATO odkrywa grunt. Ponownie",
+]
+
+# ======================= NAGŁÓWKI: landing_hard =======================
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["landing_hard"]
+angle = "norm"
+texts = [
+  "Norma prędkości lądowania zaktualizowana. Nowa wartość: {touchdown} m/s",
+  "Agencja wyznacza nowy kierunek rozwoju: prosto w dół",
+  "Dyrekcja: każde lądowanie, które się kończy, jest udane",
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["landing_hard"]
+angle = "terminology"
+texts = [
+  "{inst:surface} wprowadza kategorię „przyziemienie zdecydowane”",
+  "{touchdown} m/s. Agencja mówi o „energicznym powrocie do rzeczywistości”",
+  "Biuro Prasowe: to nie było twarde lądowanie, tylko pewne siebie",
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["landing_hard"]
+angle = "physics"
+texts = [
+  "Statek „{ship}” sprawdził grawitację {body_gen}. Działa",
+  "PATO potwierdza: powierzchnia {body_gen} jest twarda, zgodnie z przewidywaniami",
+  "Grawitacja {body_gen} współpracuje z PATO z pełnym zaangażowaniem",
+  "Prawa fizyki potwierdzone przez PATO w warunkach rzeczywistych",
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["landing_hard"]
+angle = "plan"
+texts = [
+  "Test wytrzymałościowy gruntu przeprowadzony przed terminem",
+  "Lądowanie szybsze od planu. Plan zostanie poprawiony",
+  "Szybkie przyziemienie oszczędza czas. Agencja liczy zysk w sekundach",
+  "Agencja przyspiesza program lądowań. Dosłownie",
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["landing_hard"]
+angle = "insurance"
+texts = [
+  "{inst:insurer} z uwagą śledzi postępy programu lądowań",
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["landing_hard"]
+when = ["kerbin"]
+angle = "physics"
+texts = ["Kerbin wita statek „{ship}” z otwartymi ramionami i twardym gruntem"]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["landing_hard"]
+when = ["other_body"]
+angle = "physics"
+texts = ["Przybycie agencji wyraźnie odczuwalne na {body_loc}"]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["landing_hard"]
+when = ["repeat_hard"]
+angle = "norm"
+texts = [
+  "Już {hard_n_ord_n} zdecydowane przyziemienie w tej karcie lotów. Agencja mówi o konsekwencji",
+  "Komisja otwiera osobny segregator. Na grzbiecie: {pilot}",
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["landing_hard"]
+when = ["repeat_hard"]
+angle = "insurance"
+texts = ["{inst:insurer} prosi o spotkanie. Agencja proponuje termin po kolejnym lądowaniu"]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["landing_hard"]
+angle = "norm"
+texts = [
+  "{touchdown} m/s. Agencja nazywa to lądowaniem, słownik ma inne propozycje",
+  "Dopuszczalna prędkość lądowania? Rzecznik: „ustalimy po lądowaniu”",
+  "Granica bezpieczeństwa przesunięta. W stronę gruntu",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["landing_hard"]
+angle = "investigation"
+texts = [
+  "Ujawniamy: agencja nie ma normy prędkości lądowania. Ma tylko komunikaty",
+  "Kto zatwierdził zejście z prędkością {touchdown} m/s? Dokumenty wskazują na wszystkich i nikogo",
+  "Śledztwo Kerbin Times: pomiar mówi {touchdown} m/s, komunikat mówi „sukces”",
+  "Dotarliśmy do zapisu zejścia statku „{ship}”. Ostatnia sekunda jest najciekawsza",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["landing_hard"]
+angle = "insurance"
+texts = ["Ubezpieczyciel agencji pyta o „{ship}”. Agencja pyta, kto mu dał numer"]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["landing_hard"]
+angle = "physics"
+texts = [
+  "Statek „{ship}” spotkał się z {body_ins}. Spotkanie było krótkie i rzeczowe",
+  "{touchdown} m/s w pionie. Szybciej niż winda, wolniej niż wymówki agencji",
+  "Grawitacja {body_gen} wygrywa na punkty",
+  "Kronika ma lądowanie. Grunt ma wrażenia",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["landing_hard"]
+angle = "terminology"
+texts = [
+  "Agencja: „przyziemienie zdecydowane”. Redakcja: {touchdown} m/s",
+  "Słownik agencji wzbogacony o „lądowanie dynamiczne”",
+  "Agencja przeprasza za słowo „twarde”. Słowo „lądowanie” zostaje",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["landing_hard"]
+when = ["kerbin"]
+angle = "physics"
+texts = ["Kerbin przyjął statek. Bez znieczulenia"]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["landing_hard"]
+when = ["other_body"]
+angle = "physics"
+texts = ["Agencja zaznacza obecność na {body_loc}. Z naciskiem"]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["landing_hard"]
+when = ["repeat_hard"]
+angle = "investigation"
+texts = [
+  "To już {hard_n_ord_n} takie przyziemienie w tej karcie lotów. Agencja: „przypadek”",
+  "Seria trwa: {hard_n_ord_n} twarde lądowanie w zapisie. Agencja widzi trend wzrostowy",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["landing_hard"]
+when = ["repeat_hard"]
+angle = "insurance"
+texts = ["{inst:insurer} podnosi składkę. Agencja podnosi oczekiwania wobec gruntu"]
+
+# ======================= NAGŁÓWKI: landing_first =======================
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["landing_first"]
+angle = "achievement"
+texts = [
+  "{pilot} na {body_loc}. Pierwsze takie lądowanie w karcie lotów",
+  "Statek „{ship}” na {body_loc}. Agencja od zawsze wiedziała",
+  "Agencja melduje sukces na {body_loc}. Tym razem bez przesady",
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["landing_first"]
+angle = "property"
+texts = [
+  "PATO powiększa majątek o powierzchnię {body_gen}",
+  "Pierwszy oddział PATO na {body_loc} wpisany do ewidencji",
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["landing_first"]
+angle = "bureaucracy"
+texts = [
+  "{inst:oversight} przyjmuje wniosek o wpis {body_gen} do rejestru odwiedzonych miejsc",
+  "{inst:oversight} wydaje zaświadczenie o obecności na {body_loc}",
+  "Biuro Retrospektywnego Planowania: lądowanie na {body_loc} było w planie od dzisiaj",
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["landing_first"]
+angle = "history"
+texts = [
+  "Nowy rozdział w kronikach agencji: {body}",
+  "Mapa agencji powiększona o obszar {body_gen}",
+  "Nowe ciało niebieskie w karcie lotów: {pilot} na {body_loc}",
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["landing_first"]
+when = ["first_agency_body"]
+angle = "history"
+texts = [
+  "Wydanie specjalne: PATO po raz pierwszy w zapisach ląduje na {body_loc}",
+  "Pierwsze odnotowane lądowanie na {body_loc}. Agencja przyjmuje gratulacje, również od siebie",
+  "{body} oficjalnie w zasięgu PATO. Archiwum agencji potwierdza premierę",
+  "Historyczny dzień w ewidencji agencji: nikt wcześniej nie wylądował na {body_loc}",
+  "Statek „{ship}” zakłada przyczółek agencji na {body_loc}",
+  "Agencja ląduje tam, gdzie jeszcze nie lądowała. Teraz już lądowała",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["landing_first"]
+angle = "achievement"
+texts = [
+  "Tym razem bez cudzysłowu: lądowanie na {body_loc}, pierwsze w karcie lotów",
+  "Sprawdziliśmy kronikę: {pilot} naprawdę jest na {body_loc}",
+  "Pierwsze w zapisach lądowanie na {body_loc} w tej karcie lotów. Gratulujemy bez ironii",
+  "Agencja przypisuje sobie lądowanie na {body_loc}. Dane wskazują na kogoś o pseudonimie {pilot}",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["landing_first"]
+angle = "property"
+texts = [
+  "Kto jest właścicielem {body_gen}? Agencja już szuka notariusza",
+  "{body} ma nowego mieszkańca. Statek „{ship}” nie płaci czynszu",
+  "Agencja ogłasza „ekspansję”. Na razie ekspansja ma rozmiar jednego statku",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["landing_first"]
+angle = "bureaucracy"
+texts = [
+  "Agencja ląduje na {body_loc}, urzędy lądują na agencji",
+  "Statek „{ship}” na {body_loc}. Mapa agencji wymaga dodruku",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["landing_first"]
+angle = "history"
+texts = ["Nowe ciało niebieskie w kronikach PATO. Redakcja przyznaje: zasłużenie"]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["landing_first"]
+when = ["first_agency_body"]
+angle = "history"
+texts = [
+  "Pierwsze lądowanie na {body_loc} w kronikach PATO. I nie, nie szukamy haczyka",
+  "Żaden statek agencji nie lądował wcześniej na {body_loc}. Zapis to potwierdza",
+  "Wydanie specjalne: {body} w archiwum agencji. Komunikat prasowy, niestety, też",
+  "Redakcja zawiesza śledztwo na jeden dzień: lądowanie na {body_loc} jest prawdziwe",
+  "Nowe terytorium, stary problem: agencja chce mieć na {body_loc} biuro prasowe",
+]
+
+# ======================= NAGŁÓWKI: landing_return =======================
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["landing_return"]
+angle = "homecoming"
+texts = [
+  "Statek „{ship}” wraca z orbity. Agencja odzyskuje statek i dobry humor",
+  "Powrót do domu. Agencja rozważa wprowadzenie go jako stałej procedury",
+  "Witamy w domu. Agencja zachowała miejsce parkingowe",
+  "Kerbin potwierdza odbiór przesyłki „{ship}”",
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["landing_return"]
+angle = "roundtrip"
+texts = [
+  "Bilet w obie strony zrealizowany. Biuro podróży PATO dziękuje",
+  "Kerbin – orbita – Kerbin. Trasa obsłużona zgodnie z rozkładem",
+  "Orbita zaliczona, Kerbin odzyskany. Program działa w obie strony",
+  "Pętla zamknięta: statek „{ship}” na Kerbinie po orbitalnym rejsie",
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["landing_return"]
+angle = "logistics"
+texts = [
+  "{inst:descent} melduje: wszystko, co poszło w górę, wróciło pod kontrolą",
+  "Udany powrót z orbity dowodzi, że orbita ma wyjście",
+  "PATO opanowało sztukę powrotu. Wyjazdy opanowało już wcześniej",
+  "Odcinek powrotny wykonany, zgodnie z obietnicą złożoną po fakcie",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["landing_return"]
+angle = "homecoming"
+texts = [
+  "Statek „{ship}” wrócił z orbity. Agencja nadal nie wróciła z obłoków",
+  "Powrót z orbity zamiast komunikatu o powrocie z orbity. Miła odmiana",
+  "Powrót, którego nie trzeba tłumaczyć. Agencja i tak spróbuje",
+  "„{ship}” znów na Kerbinie. Czy ktoś w agencji wątpił? Wszyscy",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["landing_return"]
+angle = "roundtrip"
+texts = [
+  "Orbita i powrót w jednej sesji. Musimy to napisać: działa",
+  "Wylot i przylot w jednym dzienniku. Kerbin Times potwierdza oba",
+  "Orbita? Była. Powrót? Jest. Komunikat? W drodze",
+  "Od orbity do gruntu: trasa, którą agencja znała dotąd z prezentacji",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["landing_return"]
+angle = "logistics"
+texts = [
+  "Ustaliliśmy, skąd wraca „{ship}”. Z orbity. Agencja potwierdza po fakcie",
+  "Statek wraca na Kerbin. Rzecznik obiecuje, że następnym razem też",
+  "Ktoś wreszcie przeczytał drugą połowę instrukcji lotu",
+  "Kerbin odzyskuje statek, agencja wiarygodność. Na razie na miejscu jest tylko statek",
+]
+
+# ======================= NAGŁÓWKI: mission_complete =======================
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["mission_complete"]
+angle = "unity"
+texts = [
+  "Wspólna misja na Munie: komplet. {other_pilot} i {pilot} na miejscu",
+  "Dwa statki, jeden Mun, jedna agencja. Cel wspólnej misji osiągnięty",
+  "{pilot} dołącza na Munie. {other_pilot} już czeka",
+  "Program wspólnych misji: skuteczność potwierdzona na powierzchni Muna",
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["mission_complete"]
+angle = "race"
+texts = [
+  "Wyścig na Mun rozstrzygnięty. Wygrała agencja",
+  "Drugie miejsce też jest na Munie. Agencja gratuluje obu zwycięzcom",
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["mission_complete"]
+angle = "celebration"
+texts = [
+  "Wydanie specjalne: PATO ma na Munie pełny skład",
+  "Mun przyjął oba statki wspólnej misji. Agencja przyjmuje gratulacje",
+  "Cel osiągnięty w stu procentach. Procenty policzyło {inst:investors}",
+  "{inst:retro}: dokładnie tak to rozpisaliśmy",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["mission_complete"]
+angle = "race"
+texts = [
+  "Wyścig na Mun rozstrzygnięty. Kolejność: {other_pilot}, {pilot}, komunikat agencji",
+  "Kto naprawdę wygrał wyścig na Mun? Dokumenty wskazują na dział marketingu agencji",
+  "{pilot} domyka wspólną misję na Munie",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["mission_complete"]
+angle = "unity"
+texts = [
+  "Dwa statki agencji na Munie. Tym razem bez przypisów",
+  "Wspólna misja: oba statki na Munie, agencja wciąż ustala kolejność nazwisk w komunikacie",
+  "Druga połowa wspólnej misji na Munie. Sprawdziliśmy: obie połowy się zgadzają",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["mission_complete"]
+angle = "celebration"
+texts = [
+  "Komplet na Munie. Redakcja z bólem przyznaje: wspólna misja się udała",
+  "Agencja świętuje komplet na Munie. My też, ale ciszej",
+  "Mun ma dwóch gości z PATO. Gospodarz milczy, agencja nie",
+  "Udało się. Piszemy to raz i nie będziemy powtarzać",
+]
+
+# ======================= LEADY =======================
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["landing"]
+texts = [
+  "Biuro Prasowe PATO z satysfakcją informuje, że statek „{ship}” zakończył lot na powierzchni {body_gen}. Kronika odnotowała przejście w stan lądowania, a agencja przejście w stan zadowolenia.",
+  "Agencja potwierdza lądowanie statku „{ship}” na {body_loc}. Za sterami: {pilot}. Wszystkie cele lotu zostały osiągnięte, w tym cel najważniejszy, czyli zakończenie lotu.",
+  "Statek „{ship}” nawiązał trwały kontakt z powierzchnią {body_gen}. {inst:press} podkreśla, że kontakt ma charakter partnerski, choć powierzchnia wykonuje w nim większość pracy.",
+  "Lot statku „{ship}” zakończył się lądowaniem, co agencja uznaje za najlepsze możliwe zakończenie lotu. Kronika nie zgłasza zastrzeżeń, a Dział Jakości nie zdążył.",
+  "Kronika PATO LIVE odnotowała kolejne lądowanie. Za sterami: {pilot}. Agencja traktuje je jako potwierdzenie strategii, którą ogłosi w najbliższym czasie.",
+  "Na {body_loc} wylądował statek agencji. {inst:retro} informuje, że lądowanie przebiegło zgodnie z planem przyjętym tuż po lądowaniu.",
+]
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["landing"]
+when = ["kerbin"]
+texts = ["Statek „{ship}” wylądował na Kerbinie, czyli tam, gdzie agencja ma siedzibę, hangary i najlepszą znajomość terenu. Dyrekcja dziękuje za wybór lokalnego dostawcy powierzchni."]
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["landing"]
+when = ["other_body"]
+texts = ["Statek „{ship}” wylądował na {body_loc}. Agencja przypomina, że każdy statek na obcej powierzchni jest jednocześnie placówką dyplomatyczną, salonem wystawowym i powodem do dumy, w tej kolejności."]
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["landing"]
+when = ["soft"]
+unless = ["record_soft"]
+texts = ["Według pomiaru prędkość przyziemienia wyniosła {touchdown} m/s. Agencja ocenia lądowanie jako wzorcowe i prosi wszystkie przyszłe lądowania o zapoznanie się z nim."]
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["landing"]
+when = ["normal"]
+texts = ["Prędkość przyziemienia wyniosła według pomiaru {touchdown} m/s, czyli dokładnie tyle, ile agencja zamierza od dziś nazywać normą."]
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["landing"]
+when = ["unmeasured"]
+texts = ["Prędkości przyziemienia nie zmierzono. Agencja przyjmuje, że była optymalna, i nie widzi powodu, by ktokolwiek przyjmował inaczej."]
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["landing"]
+when = ["record_soft"]
+texts = ["Statek „{ship}” wylądował na {body_loc} z prędkością {touchdown} m/s według pomiaru. To najłagodniejsze przyziemienie na tym ciele w zapisach agencji. Poprzedni najlepszy wynik, {record_prev} m/s, pełni od dziś funkcję miłego wspomnienia."]
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["landing"]
+when = ["mission_first"]
+texts = [
+  "Statek „{ship}” wylądował na Munie jako pierwszy w ramach wspólnej misji agencji. Za sterami: {pilot}. Na drugie lądowanie agencja czeka z otwartym komunikatem, a w roli oczekującego występuje {other_pilot}.",
+  "Wspólna misja na Munie jest w połowie. Jedną połowę dostarczył statek „{ship}”, za sterami: {pilot}. Druga połowa należy do: {other_pilot}.",
+]
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["landing_hard"]
+texts = [
+  "Statek „{ship}” zakończył zejście na {body_loc} z prędkością {touchdown} m/s, według pomiaru z odczytu tuż przed kontaktem. {inst:surface} zakwalifikowała przyziemienie jako „zdecydowane” i pogratulowała gruntowi opanowania.",
+  "Według pomiaru lądowanie na {body_loc} odbyło się z prędkością {touchdown} m/s. Agencja podkreśla, że to wynik ponadnormatywny, a normy zostaną dostosowane do wyników w trybie pilnym.",
+  "Za sterami: {pilot}. Prędkość przyziemienia według pomiaru: {touchdown} m/s. Dyrekcja widzi w tym dowód zdecydowania i rozważa nagrodę dla gruntu za szybkość reakcji.",
+]
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["landing_first"]
+texts = [
+  "Statek „{ship}” wylądował na {body_loc}. To pierwsze lądowanie na tym ciele niebieskim w karcie lotów, za sterami: {pilot}. Agencja od początku nie miała wątpliwości, a zwłaszcza od początku tego komunikatu.",
+  "Kronika PATO LIVE odnotowała pierwsze w tej karcie lotów lądowanie na {body_loc}. {inst:oversight} wszczyna procedurę wpisu {body_gen} do rejestru odwiedzonych miejsc.",
+]
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["landing_first"]
+when = ["first_agency_body"]
+texts = ["Po raz pierwszy w zapisach agencji statek PATO stoi na {body_loc}. Dyrekcja ogłosiła dzień otwartych drzwi, choć na razie otwarte są wyłącznie drzwi statku „{ship}”."]
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["landing_return"]
+texts = [
+  "Statek „{ship}” wrócił z orbity i wylądował na Kerbinie. {inst:descent} określa operację jako modelowy przykład kontrolowanej deorbitacji, w której kontrola polegała głównie na zaufaniu.",
+  "Po orbitalnym rejsie statek „{ship}” znów stoi na Kerbinie. Agencja z dumą potwierdza, że drogę w górę i drogę w dół pokonał statek pod tą samą nazwą, co nie zawsze jest oczywiste.",
+]
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["mission_complete"]
+texts = [
+  "Statek „{ship}” wylądował na Munie i dopełnił wspólną misję agencji. W kronice misji widnieją teraz dwa nazwiska: {other_pilot} i {pilot}. Agencja ogłasza pełny sukces i rozważa zakup drugiej tablicy pamiątkowej.",
+  "Wspólna misja na Munie ma komplet. Kolejność lądowań odnotowała kronika: najpierw {other_pilot}, teraz {pilot}. {inst:press} podkreśla, że w PATO nie ma drugich miejsc, są tylko kolejne pierwsze.",
+]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["landing"]
+texts = [
+  "Kronika lotów potwierdza: statek „{ship}” wylądował na {body_loc}. Za sterami: {pilot}. Agencja zdążyła już nazwać to sukcesem, choć z tego, co wiemy, jest to po prostu lądowanie.",
+  "Statek „{ship}” jest na powierzchni {body_gen}. Tyle wiemy z zapisu lotu. Wszystko, co powie rzecznik, należy czytać jako komentarz, a nie jako źródło.",
+  "Na {body_loc} wylądował statek agencji, za sterami: {pilot}. Zapytaliśmy PATO o szczegóły. Odpowiedziano nam, że szczegóły są „w pełni zgodne z ogólnym obrazem”.",
+  "Zapis lotu kończy się wpisem o lądowaniu statku „{ship}”. Biuro prasowe agencji zaczyna się w tym samym miejscu, tylko pisze dłużej.",
+  "Kronika odnotowała lądowanie, za sterami: {pilot}. Po każdym takim wpisie zadajemy to samo pytanie: co agencja ogłosi tym razem? Odpowiedź zwykle przychodzi szybciej niż statek.",
+]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["landing"]
+when = ["kerbin"]
+texts = ["Statek „{ship}” wylądował na Kerbinie. Agencja przedstawia to jako wydarzenie, my jako fakt: statek jest tam, gdzie agencja ma najwięcej doświadczenia, czyli w domu."]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["landing"]
+when = ["other_body"]
+texts = ["Statek „{ship}” wylądował na {body_loc}, daleko od biura prasowego agencji. Być może dlatego tym razem wszystko, co wiemy, pochodzi z danych."]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["landing"]
+when = ["soft"]
+unless = ["record_soft"]
+texts = ["Według pomiaru statek dotknął powierzchni z prędkością {touchdown} m/s. Redakcja przejrzała zapis dwa razy w poszukiwaniu problemu i nie znalazła żadnego. Odnotowujemy to z zawodowym niepokojem."]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["landing"]
+when = ["normal"]
+texts = ["Pomiar przyziemienia: {touchdown} m/s. Ani rekord, ani skandal. Zwykłe lądowanie, które agencja zdąży jeszcze przerobić na jedno albo drugie."]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["landing"]
+when = ["unmeasured"]
+texts = ["Prędkości przyziemienia nie zmierzono. Nie podajemy jej więc. Agencja też nie, choć z innych powodów."]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["landing"]
+when = ["record_soft"]
+texts = ["Według pomiaru statek „{ship}” usiadł na {body_loc} z prędkością {touchdown} m/s. Poprzedni najłagodniejszy wynik na tym ciele w kronice wynosił {record_prev} m/s. Rekord jest prawdziwy, czego nie piszemy często."]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["landing"]
+when = ["mission_first"]
+texts = [
+  "Statek „{ship}” wylądował na Munie jako pierwszy w ramach wspólnej misji. Za sterami: {pilot}. Druga połowa misji należy do: {other_pilot}. Agencja ogłosiła już sukces całości, my poczekamy na całość.",
+  "Wspólna misja na Munie: jedno lądowanie w kronice, jedno w zapowiedziach. To zapisane ma na koncie {pilot}. Zapowiadane wciąż czeka na: {other_pilot}.",
+]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["landing_hard"]
+texts = [
+  "Z zapisu lotu statku „{ship}” wynika, że przyziemienie na {body_loc} odbyło się z prędkością {touchdown} m/s, według pomiaru z odczytu tuż przed kontaktem. Agencja odmówiła podania dopuszczalnej prędkości lądowania. Jak wyjaśnił rzecznik, norma „jest w trakcie dostosowywania do wyników”.",
+  "{touchdown} m/s w pionie, według pomiaru. Tak wygląda w danych zejście statku „{ship}” na {body_loc}. W komunikacie agencji ta sama chwila nazywa się „dynamicznym zakończeniem fazy lotu”.",
+  "Za sterami: {pilot}. Pomiar przyziemienia: {touchdown} m/s. Zapytaliśmy agencję, ile powinno być. Agencja zapytała nas, ile chcielibyśmy, żeby było.",
+]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["landing_first"]
+texts = [
+  "Kronika lotów nie pozostawia wątpliwości: statek „{ship}” wylądował na {body_loc}, a w tej karcie lotów to pierwsze takie lądowanie. Za sterami: {pilot}. Nikt tego nie odbierze, choć agencja już próbuje to sobie przypisać.",
+  "Pierwsze w zapisach lądowanie na {body_loc} w tej karcie lotów. Sprawdziliśmy dane próbka po próbce, bo tak robimy z każdą dobrą wiadomością od agencji. Wszystko się zgadza.",
+]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["landing_first"]
+when = ["first_agency_body"]
+texts = ["Tego w archiwum PATO jeszcze nie było: statek agencji na {body_loc}. Za sterami: {pilot}. Redakcja, wbrew zwyczajowi, nie ma w tej sprawie pytań. Ma tylko gratulacje."]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["landing_return"]
+texts = [
+  "Statek „{ship}” był na orbicie i wrócił na Kerbin w tej samej sesji, co potwierdzają wpisy w kronice pod tą samą nazwą. Agencja mówi o „pełnym cyklu operacyjnym”. My mówimy prościej: poleciał, wrócił i to jest dobra wiadomość.",
+  "Najpierw orbita, potem lądowanie na Kerbinie, oba wpisy pod nazwą „{ship}”. Rzecznik agencji zapytany, czy powrót był planowany, odpowiedział, że plan powrotu „jest dokumentem żywym”.",
+]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["mission_complete"]
+texts = [
+  "Statek „{ship}” wylądował na Munie i domknął wspólną misję. Kronika podaje kolejność: najpierw {other_pilot}, teraz {pilot}. Agencja zapowiada, że zasługi podzieli sprawiedliwie, czyli głównie sobie.",
+  "Wspólna misja na Munie: dwa lądowania, dwa wpisy w kronice, dwa pseudonimy: {other_pilot} i {pilot}. Redakcja przejrzała oba zapisy i musi przyznać, że to się naprawdę wydarzyło.",
+]
+
+# ======================= ROZWINIĘCIA =======================
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["landing"]
+texts = [
+  "Dyrekcja podkreśla, że lądowanie jest najbardziej przewidywalną częścią każdego lotu: prędzej czy później następuje. Kluczem do sukcesu było więc nieprzeszkadzanie mu.",
+  "{inst:investors} wskazuje, że każde lądowanie poprawia wskaźnik lotów zakończonych na powierzchni. Wskaźnik ten wprowadzono dziś, aby było co poprawiać.",
+  "{inst:retro} przedstawia harmonogram operacji. Lądowanie figuruje w nim jako ostatni punkt, zaraz po punkcie „lot” i tuż przed punktem „komunikat”.",
+  "Agencja przypomina, że lądowanie wymaga współpracy wielu stron: statku, grawitacji i gruntu. Wszystkie trzy wywiązały się ze swoich zobowiązań, za co PATO składa podziękowania, w kolejności alfabetycznej.",
+  "Biuro Prasowe przygotowało na tę okazję komunikat w trzech wersjach: na wypadek lądowania, bardzo udanego lądowania i lądowania historycznego. Wydano wszystkie trzy.",
+  "{inst:descent} przypomina, że w PATO nie istnieje coś takiego jak niekontrolowane zejście. Istnieją wyłącznie zejścia kontrolowane oraz zejścia kontrolowane z opóźnioną dokumentacją.",
+  "Na konferencji prasowej rzeczniczka odpowiadała na pytania o lądowanie wyczerpująco, czyli do wyczerpania pytań. Ostatnie z nich, o prędkość, przekazano do działu, który zajmuje się pytaniami przekazanymi.",
+]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["landing"]
+when = ["other_body"]
+texts = ["Statek na {body_loc} otwiera przed agencją nowe możliwości: badawcze, wizerunkowe i, jak zaznacza {inst:fuel}, sprzedażowe. Rozmowy o stacji paliw na {body_loc} trwają, choć na razie wyłącznie po jednej stronie."]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["landing"]
+when = ["kerbin"]
+texts = ["Lądowanie na Kerbinie ma dla agencji szczególną wartość: pozwala oszczędzić na kosztach przesyłki. Statek dostarczył się sam, pod adres, który agencja zna najlepiej."]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["landing"]
+when = ["soft"]
+texts = ["Dział Jakości przyznaje lądowaniu ocenę celującą i prosi, aby od dziś wszystkie przyziemienia odbywały się w ten sposób. Prośba zostanie przekazana także grawitacji."]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["landing"]
+when = ["unmeasured"]
+texts = ["Brak pomiaru prędkości agencja traktuje jako wyraz zaufania do załogi. {inst:surface} zapowiada, że w tej sytuacji zakwalifikuje lądowanie na podstawie przeczucia."]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["landing_hard"]
+angles = ["terminology", "norm"]
+texts = ["{inst:surface} przypomina, że słowo „twarde” nie występuje w oficjalnej klasyfikacji przyziemień agencji. Występują w niej: „łagodne”, „pewne”, „zdecydowane” oraz „bardzo zdecydowane”. Trwają prace nad piątą kategorią."]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["landing_hard"]
+angles = ["norm", "plan"]
+texts = ["Dopuszczalna prędkość lądowania w PATO wynosiła do dziś nieco mniej. Od dziś wynosi {touchdown} m/s plus margines na kolejne lądowanie."]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["landing_hard"]
+angles = ["insurance"]
+texts = ["{inst:insurer} przyjmuje informację o lądowaniu do wiadomości. Agencja odczytuje to jako pełne poparcie i nie zamierza dopytywać, do jakiej dokładnie wiadomości."]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["landing_hard"]
+angles = ["physics"]
+texts = ["Lądowanie dostarczyło cennych danych o twardości powierzchni {body_gen}. Agencja opublikuje wyniki, gdy tylko ktoś zgłosi się na ochotnika, żeby je opisać."]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["landing_hard"]
+texts = ["Dyrekcja podkreśla, że szybkie przyziemienie skraca najmniej przyjemną część lotu, czyli oczekiwanie na przyziemienie. Według pomiaru oczekiwanie skrócono do minimum przy {touchdown} m/s."]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["landing_hard"]
+when = ["repeat_hard"]
+texts = ["W tej karcie lotów to już {hard_n_ord_n} przyziemienie powyżej progu. {inst:spread} wyjaśnia, że odpowiedzialność za serię ponoszą wspólnie: statek, grawitacja, grunt i samo pojęcie progu."]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["landing"]
+texts = [
+  "Agencja nie odpowiedziała na pytanie, czy lądowanie było planowane. Zamiast tego przesłała nam plan, datowany na kilka minut po lądowaniu. Dokument ma dwie strony, z czego druga zawiera wyłącznie słowo „sukces”.",
+  "Zwróciliśmy się do {inst_gen:press} z prośbą o komentarz. Otrzymaliśmy trzy komunikaty, z których żaden nie dotyczył lądowania, a wszystkie zawierały słowo „przełomowy”.",
+  "Nasze źródła w hangarze opisują atmosferę w agencji jako „uroczystą, ale czujną”. Uroczystą, bo statek jest na powierzchni. Czujną, bo dział prasowy już szuka sposobu, żeby zabrzmiało to bardziej bohatersko.",
+  "{inst:leaks} publikuje notatkę, w której dyrekcja agencji prosi wszystkie działy o „spontaniczną radość” po każdym lądowaniu. Agencja nie potwierdza autentyczności notatki, ale nie zaprzecza też radości.",
+  "Analiza zapisu pokazuje wszystko, co jest w depeszy obok, i nic ponad to. Dlatego w tym tekście nie znajdą Państwo spekulacji. Znajdą je Państwo w komunikacie agencji.",
+  "Przy okazji lądowania wróciło pytanie, kto w agencji decyduje o tym, co jest sukcesem. Według naszych ustaleń decyduje komunikat, który pisze się, zanim ktokolwiek ustali, kto decyduje.",
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["landing"]
+when = ["other_body"]
+texts = ["Na {body_loc} nie ma biura prasowego agencji. Wszystko, co wiemy o tym lądowaniu, pochodzi więc z zapisu lotu, czyli z jedynego źródła, które jeszcze nas nie zawiodło."]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["landing"]
+when = ["kerbin"]
+texts = ["Kerbin to miejsce, które agencja zna najlepiej, co nie przeszkodziło jej ogłosić tego lądowania „ważnym etapem programu”. Zapytaliśmy, którym. Rzecznik odpowiedział, że tym."]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["landing"]
+when = ["soft"]
+texts = ["Musimy uczciwie odnotować: pomiar przyziemienia nie daje nam żadnego pretekstu. Redakcja przenosi więc swoje wątpliwości na komunikat agencji, w którym lądowanie nazwano „mistrzowskim”, choć mistrzostw nikt nie ogłaszał."]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["landing"]
+when = ["unmeasured"]
+texts = ["Brak pomiaru to dla agencji dobra wiadomość. Komunikat mówi o „lądowaniu w pełni udanym”. Zapytaliśmy, skąd ta pewność. Usłyszeliśmy: „z braku dowodów przeciwnych”."]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["landing_hard"]
+angles = ["norm", "investigation"]
+texts = ["Poprosiliśmy agencję o dokument określający dopuszczalną prędkość przyziemienia. Otrzymaliśmy pustą tabelę z nagłówkiem „do uzupełnienia po locie”. Teraz w tabeli figuruje {touchdown} m/s, z dopiskiem „w normie”."]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["landing_hard"]
+angles = ["insurance", "investigation"]
+texts = ["{inst:insurer} potwierdza, że ma na biurku zgłoszenie dotyczące statku „{ship}”. Ubezpieczyciel nie chce mówić o kwotach. Chętnie rozmawia za to o wyłączeniach odpowiedzialności, które, jak słyszymy, obejmują już „grawitację w nadmiarze”."]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["landing_hard"]
+angles = ["terminology", "norm"]
+texts = ["Agencja konsekwentnie unika słowa „twarde”. W ciągu godziny od przyziemienia w jej komunikatach pojawiły się określenia „zdecydowane”, „energiczne”, „asertywne” i „bezpośrednie”. Pomiar zna tylko jedno: {touchdown} m/s."]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["landing_hard"]
+texts = [
+  "Pomiar pochodzi z odczytu tuż przed kontaktem z gruntem, więc prawdziwa prędkość mogła być nieco inna. Agencja zrobiła z tego zastrzeżenia całą linię obrony. My zrobiliśmy z niego przypis.",
+  "Dotarliśmy do wewnętrznej instrukcji agencji na wypadek szybkiego lądowania. Punkt pierwszy: nie używać słowa „szybkie”. Punkt drugi: patrz punkt pierwszy.",
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["landing_hard"]
+when = ["repeat_hard"]
+texts = ["To {hard_n_ord_n} takie przyziemienie w tej karcie lotów. Agencja nazywa to „przypadkiem”, ubezpieczyciel „trendem”, a nasi czytelnicy, jak wynika z listów do redakcji, „tradycją”."]
+
+# ======================= CYTATY =======================
+
+[[group]]
+slot = "quote"
+voice = "official"
+cats = ["landing"]
+texts = [
+  { text = "Grawitacja jest naszym najstarszym i najbardziej lojalnym partnerem. Jeszcze nigdy nie odmówiła współpracy przy lądowaniu.", inst = "descent" },
+  { text = "Ten scenariusz rozważaliśmy od samego początku. Początek ustaliliśmy dziś rano.", inst = "retro" },
+  { text = "Agencja jest zadowolona z przebiegu lotu jako całości, a z jego zakończenia w szczególności.", inst = "press" },
+  { text = "Lądowanie to nasz najskuteczniejszy wskaźnik. Żaden lot, który wylądował, nie przestał być udany.", inst = "investors" },
+  { text = "Za każdym lądowaniem stoi praca wielu osób. Za każdym pytaniem o prędkość stoi jeszcze więcej osób, ale żadna z nich nie jest właściwa.", inst = "spread" },
+]
+
+[[group]]
+slot = "quote"
+voice = "official"
+cats = ["landing"]
+when = ["hard"]
+texts = [
+  { text = "Nie mówimy o twardym lądowaniu. Mówimy o lądowaniu, które nie pozostawiło wątpliwości, że nastąpiło.", inst = "surface" },
+  { text = "Polisa agencji obejmuje lądowania. Pracujemy obecnie nad definicją lądowania.", inst = "insurer" },
+]
+
+[[group]]
+slot = "quote"
+voice = "official"
+cats = ["landing"]
+when = ["soft"]
+texts = [{ text = "To przyziemienie wzorcowe. Powiesimy jego zapis w sali konferencyjnej, obok pustej ramki na następne.", inst = "surface" }]
+
+[[group]]
+slot = "quote"
+voice = "official"
+cats = ["landing"]
+when = ["other_body"]
+texts = [{ text = "Każdy statek na {body_loc} musi zostać zgłoszony w urzędzie. Pracujemy nad tym, gdzie stanie urząd.", inst = "oversight" }]
+
+[[group]]
+slot = "quote"
+voice = "official"
+cats = ["landing_return"]
+texts = [{ text = "Deorbitacja przebiegła w pełni pod kontrolą. Kontrolowaliśmy ją od początku do końca, głównie wzrokiem.", inst = "descent" }]
+
+[[group]]
+slot = "quote"
+voice = "official"
+cats = ["landing_first"]
+texts = [
+  { text = "Przyjęliśmy wniosek o wpis tego miejsca do rejestru. Złożyliśmy go sami, więc rozpatrzymy go przychylnie.", inst = "oversight" },
+  { text = "Lądowanie na {body_loc} było naszym celem strategicznym od chwili, gdy okazało się, że się udało.", inst = "retro" },
+]
+
+[[group]]
+slot = "quote"
+voice = "official"
+cats = ["mission_complete"]
+texts = [{ text = "Wspólna misja pokazała, że w PATO każdy może być pierwszy. Niektórzy po prostu są pierwsi trochę później.", inst = "press" }]
+
+[[group]]
+slot = "quote"
+voice = "times"
+cats = ["landing"]
+texts = [
+  { text = "Nie komentujemy prędkości. Komentujemy sukcesy.", inst = "press" },
+  { text = "Odpowiedzialność rozkłada się równomiernie na wszystkie działy, dlatego w żadnym jej nie widać.", inst = "spread" },
+  { text = "Plan istniał. Nie możemy go pokazać, bo jeszcze go piszemy.", inst = "retro" },
+  { text = "Dzisiejsza notatka dyrekcji zaczyna się od słów: „Proszę o entuzjazm”. Podpisały ją trzy osoby, które wcześniej entuzjazmu nie wykazywały.", inst = "leaks" },
+  { text = "Każde zejście, po którym statek stoi na powierzchni, nazywamy kontrolowanym. Jeśli zna pan lepszą definicję, chętnie posłucham.", inst = "descent" },
+]
+
+[[group]]
+slot = "quote"
+voice = "times"
+cats = ["landing"]
+when = ["hard"]
+texts = [
+  { text = "W wewnętrznej korespondencji agencji słowo „twarde” zastąpiono słowem „wyraziste”. Mamy kopie obu wersji.", inst = "leaks" },
+  { text = "Komisja zakwalifikuje to przyziemienie, gdy tylko ustali, do czego je zakwalifikować.", inst = "surface" },
+]
+
+[[group]]
+slot = "quote"
+voice = "times"
+cats = ["landing"]
+when = ["repeat_hard"]
+texts = [{ text = "Pamiętamy poprzednie zgłoszenie. Pamiętamy też, że obiecano nam, że będzie ostatnie.", inst = "insurer" }]
+
+[[group]]
+slot = "quote"
+voice = "times"
+cats = ["landing"]
+when = ["soft"]
+texts = [{ text = "Z naszych informacji wynika, że agencja miała gotowy komunikat na wypadek twardego lądowania. Teraz szuka komunikatu na wypadek miękkiego.", inst = "leaks" }]
+
+[[group]]
+slot = "quote"
+voice = "times"
+cats = ["landing"]
+when = ["other_body"]
+texts = [{ text = "Widzimy na {body_loc} ogromny potencjał. Na razie widzimy go tylko my, ale to się zmieni.", inst = "fuel" }]
+
+[[group]]
+slot = "quote"
+voice = "times"
+cats = ["landing_first"]
+texts = [{ text = "Nikt nie złożył wniosku o zgodę na lądowanie w tym miejscu. Z drugiej strony nikt nie złożył też wniosku o zakaz.", inst = "oversight" }]
+
+[[group]]
+slot = "quote"
+voice = "times"
+cats = ["landing_return"]
+texts = [{ text = "Statek wrócił z orbity dokładnie tak, jak zakładaliśmy, choć nie zdążyliśmy tego założyć na piśmie.", inst = "press" }]
+
+[[group]]
+slot = "quote"
+voice = "times"
+cats = ["mission_complete"]
+texts = [{ text = "Wspólna misja ma skuteczność stuprocentową. Proszę nie pytać, ile misji liczymy.", inst = "investors" }]
+
+# ======================= PAMIĘĆ REDAKCYJNA =======================
+
+[[group]]
+slot = "memory"
+voice = "official"
+cats = ["landing"]
+when = ["callback"]
+texts = [
+  "Statek „{ship}” gościł już na naszych łamach (nr {prev_issue}). Agencja z przyjemnością odnotowuje, że wraca na nie z kolejnym sukcesem.",
+  "Czytelnicy pamiętają statek „{ship}” z wydania nr {prev_issue}. Agencja również, co potwierdza w każdym kolejnym komunikacie.",
+  "To kolejny rozdział historii statku „{ship}”, którą agencja opisuje od wydania nr {prev_issue}. Rozdział jest, jak wszystkie poprzednie, najlepszy.",
+]
+
+[[group]]
+slot = "memory"
+voice = "official"
+cats = ["landing"]
+when = ["repeat_hard"]
+texts = [
+  "W tej karcie lotów to już {hard_n_ord_n} przyziemienie powyżej progu. Agencja odczytuje to jako dowód konsekwencji i rozważa nagrodę za stałość.",
+  "Poprzednie zdecydowane lądowanie z tej karty lotów agencja opisywała w wydaniu nr {hard_issue}. Od tamtej pory klasyfikacja zdążyła się dwukrotnie poprawić.",
+  "{inst:insurer} wraca w tej sprawie po raz kolejny. Agencja wita ubezpieczyciela jak starego przyjaciela, który za każdym razem przynosi nowy formularz.",
+]
+
+[[group]]
+slot = "memory"
+voice = "official"
+cats = ["landing"]
+when = ["record_soft"]
+texts = [
+  "Nowy wynik zastępuje dotychczasowy rekord łagodności na {body_loc}, który wynosił {record_prev} m/s. Dział Jakości poprosił o oprawienie obu liczb w ramki, nowej w większą.",
+  "{inst:investors} odnotowuje poprawę wskaźnika łagodności lądowań na {body_loc}: z {record_prev} do {touchdown} m/s. Prezentacja dla inwestorów jest już w druku.",
+]
+
+[[group]]
+slot = "memory"
+voice = "official"
+cats = ["landing"]
+when = ["mission_first"]
+texts = [
+  "Wspólna misja na Munie trwa. Druga połowa należy do: {other_pilot}. Agencja zachowuje pełną neutralność i zapowiada równie entuzjastyczny komunikat, cokolwiek się wydarzy.",
+  "Na drugie lądowanie wspólnej misji agencja ma już gotowy komunikat. Brakuje w nim tylko lądowania.",
+]
+
+[[group]]
+slot = "memory"
+voice = "times"
+cats = ["landing"]
+when = ["callback"]
+texts = [
+  "O statku „{ship}” pisaliśmy już w wydaniu nr {prev_issue}. Agencja obiecywała wtedy dużo. Dziś przynajmniej dane mają coś do pokazania.",
+  "Stali czytelnicy znają „{ship}” z wydania nr {prev_issue}. Zachęcamy do porównania tamtego komunikatu agencji z dzisiejszym. Różnią się głównie datą.",
+  "Z archiwum Kerbin Times: „{ship}”, wydanie nr {prev_issue}. Teczka pozostaje otwarta.",
+]
+
+[[group]]
+slot = "memory"
+voice = "times"
+cats = ["landing"]
+when = ["repeat_hard"]
+texts = [
+  "To {hard_n_ord_n} takie lądowanie w tej karcie lotów, poprzednie opisywaliśmy w wydaniu nr {hard_issue}. Agencja nie widzi w tym wzoru. My widzimy dwa punkty, a przez dwa punkty zawsze da się poprowadzić prostą.",
+  "Teczka z twardymi lądowaniami tej karty lotów robi się gruba: to już {hard_n_ord_m} wpis. Przy następnym dostanie własną rubrykę.",
+  "{inst:insurer} potwierdza, że zna tę kartę lotów z wcześniejszych zgłoszeń, w tym z wydania nr {hard_issue}. Uprzejmie, ale z rosnącym naciskiem.",
+]
+
+[[group]]
+slot = "memory"
+voice = "times"
+cats = ["landing"]
+when = ["record_soft"]
+texts = [
+  "Dotychczasowy najłagodniejszy wynik na {body_loc} w kronice: {record_prev} m/s. Dzisiejszy: {touchdown} m/s. Rekord jest prawdziwy i należy do osoby za sterami, nie do komunikatu.",
+  "Sprawdziliśmy rekord w archiwum: wcześniej {record_prev} m/s, teraz {touchdown} m/s. Agencja już ogłosiła, że to efekt jej strategii łagodności, ogłoszonej po fakcie.",
+]
+
+[[group]]
+slot = "memory"
+voice = "times"
+cats = ["landing"]
+when = ["mission_first"]
+texts = [
+  "Wyścig na Mun ma lidera, ale nie ma mety. Ta pojawi się, gdy w kronice zobaczymy lądowanie z pseudonimem: {other_pilot}.",
+  "Agencja ogłosiła już sukces całej wspólnej misji. Według kroniki to sukces w połowie.",
+]
+
+# ======================= PUENTY =======================
+
+[[group]]
+slot = "punch"
+voice = "official"
+cats = ["landing"]
+texts = [
+  "Agencja dziękuje powierzchni za współpracę.",
+  "Kolejne lądowanie agencja zapowie, gdy tylko nastąpi.",
+  "Plan następnego lotu zostanie opublikowany po jego zakończeniu.",
+  "Komunikat zatwierdzono jednogłośnie, w składzie jednoosobowym.",
+  "Biuro Prasowe przypomina: każde lądowanie, po którym można napisać komunikat, jest udane.",
+  "Sukces zostanie oficjalnie potwierdzony w najbliższym raporcie kwartalnym, niezależnie od kwartału.",
+  "{inst:insurer} przesyła wyrazy uznania i nową tabelę składek.",
+  "{inst:surface} zapowiada przegląd klasyfikacji. Po następnym lądowaniu.",
+]
+
+[[group]]
+slot = "punch"
+voice = "official"
+cats = ["landing"]
+when = ["soft"]
+texts = ["Grunt nie zgłosił zastrzeżeń. Agencja także."]
+
+[[group]]
+slot = "punch"
+voice = "official"
+cats = ["landing"]
+when = ["hard"]
+texts = ["Grunt nie zgłosił zastrzeżeń na piśmie."]
+
+[[group]]
+slot = "punch"
+voice = "official"
+cats = ["landing"]
+when = ["unmeasured"]
+texts = ["Prędkość przyziemienia agencja zachowuje dla siebie, jak każdy dobry sekret."]
+
+[[group]]
+slot = "punch"
+voice = "official"
+cats = ["landing"]
+when = ["other_body"]
+texts = ["Agencja rozważa nadanie temu miejscu nazwy. Najlepiej takiej, która dobrze wygląda w komunikacie."]
+
+[[group]]
+slot = "punch"
+voice = "official"
+cats = ["landing"]
+when = ["kerbin"]
+texts = ["Statek jest w domu. Agencja również, przynajmniej duchem."]
+
+[[group]]
+slot = "punch"
+voice = "official"
+cats = ["landing_return"]
+texts = ["Bilet powrotny agencja uznaje za wykorzystany w całości."]
+
+[[group]]
+slot = "punch"
+voice = "official"
+cats = ["mission_complete"]
+texts = ["Wspólne zdjęcie pamiątkowe zostanie wykonane, gdy agencja ustali, kto stoi po lewej."]
+
+[[group]]
+slot = "punch"
+voice = "official"
+cats = ["landing_first"]
+texts = ["Agencja zastrzega sobie nazwę tego miejsca, zanim wymyśli ją ktoś inny."]
+
+[[group]]
+slot = "punch"
+voice = "times"
+cats = ["landing"]
+texts = [
+  "Do zamknięcia wydania agencja nie odpowiedziała na nasze pytania. Odpowiedziała na inne, których nie zadaliśmy.",
+  "Wracamy do sprawy przy następnym lądowaniu. Agencja wraca do niej przy następnym komunikacie.",
+  "Rzecznik obiecał oświadczenie. Oświadczył, że obiecał.",
+  "Gratulacje dla osoby za sterami. Agencji gratulujemy, że ją ma.",
+  "{inst:leaks} zapowiada kolejne dokumenty. Agencja zapowiada, że ich nie przeczyta.",
+  "{inst:surface} obiecuje nową klasyfikację. Słownik już się boi.",
+]
+
+[[group]]
+slot = "punch"
+voice = "times"
+cats = ["landing"]
+when = ["hard"]
+texts = [
+  "Zapytaliśmy, kiedy norma zostanie ustalona. Po następnym lądowaniu.",
+  "{inst:insurer} nie komentuje. Na razie tylko liczy.",
+]
+
+[[group]]
+slot = "punch"
+voice = "times"
+cats = ["landing"]
+when = ["soft"]
+texts = ["Wracamy do sprawy przy lądowaniu, przy którym będzie o czym pisać."]
+
+[[group]]
+slot = "punch"
+voice = "times"
+cats = ["landing"]
+when = ["unmeasured"]
+texts = ["Prędkości nie znamy. W odróżnieniu od agencji nie udajemy, że ją znamy."]
+
+[[group]]
+slot = "punch"
+voice = "times"
+cats = ["landing"]
+when = ["other_body"]
+texts = ["Na {body_loc} wciąż nie ma biura prasowego agencji. Niech tak zostanie."]
+
+[[group]]
+slot = "punch"
+voice = "times"
+cats = ["landing"]
+when = ["kerbin"]
+texts = ["Statek jest na Kerbinie. Wiarygodność agencji wciąż w drodze."]
+
+[[group]]
+slot = "punch"
+voice = "times"
+cats = ["mission_complete"]
+texts = ["Agencja zapowiada kolejną wspólną misję. Najpierw musi ustalić, kto napisze o niej komunikat."]
+
+[[group]]
+slot = "punch"
+voice = "times"
+cats = ["landing_first"]
+texts = ["Nie dopisujemy żadnego „ale”. Sprawdzaliśmy, nie ma gdzie."]
+
+[[group]]
+slot = "punch"
+voice = "times"
+cats = ["landing_return"]
+texts = ["Następny przystanek: komunikat agencji, że tak było od początku."]
+
+# ======================= KOMUNIKATY SPECJALNE =======================
+
+[[group]]
+slot = "notice"
+voice = "official"
+cats = ["landing_first"]
+when = ["first_agency_body"]
+texts = [{ title = "Komunikat specjalny {inst_gen:oversight}", text = "W związku z pierwszym odnotowanym lądowaniem statku agencji na {body_loc} Urząd przypomina, że wnioski o lądowanie na {body_loc} należy składać przed lądowaniem. Wnioski złożone po lądowaniu rozpatrywane są szybciej." }]
+
+[[group]]
+slot = "notice"
+voice = "official"
+cats = ["mission_complete"]
+texts = [{ title = "Ogłoszenie {inst_gen:press}", text = "Z okazji kompletu na Munie agencja ogłasza dzień wolny od komunikatów. Dzień zostanie ogłoszony komunikatem." }]
+
+[[group]]
+slot = "notice"
+voice = "times"
+cats = ["mission_complete"]
+texts = [{ title = "Sprostowanie", text = "Redakcja przyjmuje do wiadomości, że wspólna misja na Munie się udała. Sprostowania do wszystkich naszych przyszłych wątpliwości będziemy publikować w miarę potrzeb." }]
+
+[[group]]
+slot = "notice"
+voice = "times"
+cats = ["landing_first"]
+when = ["first_agency_body"]
+texts = [{ title = "Od redakcji", text = "Dziś bez śledztwa. Lądowanie na {body_loc} jest pierwsze w zapisach agencji i należy mu się pierwsza strona. Śledztwo wraca jutro." }]
+
+# Leads that need no vessel name, so a nameless vessel still gets a column.
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["landing"]
+texts = ["Kronika zapisała lądowanie na {body_loc}. Za sterami: {pilot}. Biuro Prasowe PATO potwierdza, że powierzchnia znajdowała się tam, gdzie się jej spodziewano, i przypisuje to planowaniu."]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["landing"]
+texts = ["Lądowanie na {body_loc} potwierdzone w telemetrii. Za sterami: {pilot}. Agencja opowiada o tym locie chętniej niż kronika, ale kronika robi to dokładniej."]
+
+# ---------- Leady, transza 3 ----------
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["landing_first"]
+texts = [
+  "Kronika PATO LIVE zapisuje pierwsze w tej karcie lotów lądowanie na {body_loc}: statek „{ship}”, za sterami: {pilot}. {inst:oversight} zakłada teczkę dla {body_gen}, a Dział Nieruchomości pyta, czy działka ma dostęp do drogi.",
+  "Pierwsze lądowanie na {body_loc} w karcie lotów stało się faktem. Agencja ogłasza, że jej zasięg powiększył się o jedno ciało niebieskie oraz o statek „{ship}”, który na nim stoi.",
+  "Na {body_loc} stoi statek „{ship}”. W zapisach tej karty lotów to pierwsze takie lądowanie, za sterami: {pilot}. Minmus Petroleum pyta już, czy na miejscu zmieści się stacja.",
+]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["landing_first"]
+texts = [
+  "W zapisach tej karty lotów to pierwsze lądowanie na {body_loc}: statek „{ship}”, za sterami: {pilot}. Szukaliśmy w danych drugiego dna. Znaleźliśmy tylko grunt pod podporami.",
+  "Statek „{ship}” stoi na {body_loc}, a kronika PATO LIVE zapisuje to jako pierwsze takie lądowanie w tej karcie lotów. Agencja zamawia tablicę pamiątkową. My zamawiamy kawę i sprawdzamy wszystko jeszcze raz.",
+  "Pierwsze w karcie lotów lądowanie na {body_loc}: statek „{ship}”, za sterami: {pilot}. Urząd Nadzoru Orbitalnego zapowiada kontrolę dokumentów. Na {body_loc} nie ma jeszcze ani jednego dokumentu, więc kontrola zapowiada się krótko.",
+]
+
+# ---------- Leady, transza 3: powroty i twarde lądowania ----------
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["landing_return"]
+texts = [
+  "Statek „{ship}” zakończył rejs orbitalny na Kerbinie. Za sterami: {pilot}. Dział Logistyki odnotowuje zwrot sprzętu do magazynu macierzystego: bez listu przewozowego, ale w terminie.",
+  "Kronika zapisała pod nazwą „{ship}” orbitę, a teraz lądowanie na Kerbinie. Agencja nazywa to lotem w obie strony i przypomina, że bilety w jedną stronę są w programie PATO wyłącznie dla paliwa.",
+  "Statek „{ship}” wrócił z orbity na Kerbin. Kerbin Insurance Group zamyka polisę orbitalną i z widoczną ulgą odkłada teczkę na półkę z napisem „wróciło”.",
+  "Za sterami: {pilot}. Statek „{ship}” zszedł z orbity i stoi na Kerbinie. {inst:oversight} wykreśla obiekt z rejestru orbitalnego i prosi o zwrot plakietki „w ruchu”.",
+  "Orbita, zejście, lądowanie na Kerbinie: statek „{ship}” zaliczył cały program w jednej sesji. Dyrekcja proponuje, by od dziś tak samo prowadzić zebrania: krótko, w górę i z powrotem.",
+  "Statek „{ship}” jest z powrotem na Kerbinie. Dział Kadr wita go jak pracownika wracającego z delegacji i przypomina o rozliczeniu kosztów podróży w ciągu czternastu dni.",
+]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["landing_return"]
+texts = [
+  "Statek „{ship}” był na orbicie i wrócił na Kerbin, oba wpisy pod tą samą nazwą w jednej sesji. Za sterami: {pilot}. To najmniej widowiskowa i najtrudniejsza część lotów kosmicznych: powrót do domu.",
+  "Pod nazwą „{ship}” kronika ma dziś orbitę i lądowanie na Kerbinie. Agencja ma do tego opowieść na dwadzieścia stron. Kronice wystarczyły dwie linijki.",
+  "Z orbity na Kerbin: statek „{ship}”, za sterami: {pilot}. Atmosfera odebrała mu prędkość orbitalną i nie wystawiła za to faktury, co w otoczeniu agencji jest rzadkością.",
+  "Statek „{ship}” wrócił do domu. KerbalLeaks publikuje notatkę, w której ktoś z agencji pyta, „czy powrót był przewidziany”. Odpowiedź pod spodem: „teraz już był”.",
+  "Statek „{ship}” zszedł z orbity i stoi na Kerbinie. Sprawdziliśmy, czy nazwa i sesja się zgadzają. Zgadzają się. Więcej o kadłubie kronika nie wie, więc i my nie.",
+  "Za sterami: {pilot}. Orbita i powrót na Kerbin w jeden wieczór. Biuro Retrospektywnego Planowania już datuje plan powrotu na wczoraj. My datujemy powrót na dziś, bo tak mówi kronika.",
+]
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["landing_hard"]
+texts = [
+  "Pomiar przyziemienia na {body_loc}: {touchdown} m/s. {inst:surface} przyjmuje wynik do wiadomości i otwiera w tezaurusie nowy rozdział pod hasłem „przyziemienie przekonujące”.",
+  "Statek „{ship}” dotarł do powierzchni {body_gen} z prędkością {touchdown} m/s według pomiaru. Agencja podkreśla, że zejście było wyjątkowo krótkie, co Dział Efektywności zalicza do sukcesów.",
+  "Za sterami: {pilot}. Według odczytu tuż przed kontaktem: {touchdown} m/s. Kerbin Insurance Group poprosiła o kopię odczytu, a agencja o dyskrecję. Ubezpieczyciel dostał kopię.",
+  "Lądowanie na {body_loc}, według pomiaru {touchdown} m/s. Dyrekcja zapewnia, że energiczne lądowania są wpisane w strategię agencji, od dziś wydrukowaną pogrubioną czcionką.",
+  "Statek „{ship}” przyziemił na {body_loc} z prędkością {touchdown} m/s według pomiaru. {inst:descent} nazywa zejście kontrolowanym, choć przyznaje, że w ostatnich metrach kontrola miała charakter skrócony.",
+  "Według pomiaru: {touchdown} m/s. Minmus Petroleum zauważa, że przy takim tempie zejścia statek zaoszczędził paliwo na hamowaniu, i proponuje agencji nowy program: „Ląduj szybciej, płać mniej”.",
+]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["landing_hard"]
+texts = [
+  "Pomiar: {touchdown} m/s przy przyziemieniu statku „{ship}” na {body_loc}. Agencja mówi o „lądowaniu dynamicznym”. Słownik mówi o szybkim. Kronika podaje tylko liczbę.",
+  "Za sterami: {pilot}. Odczyt tuż przed kontaktem z {body_ins}: {touchdown} m/s. Pomiar ma swoje ograniczenia. Agencja ma ich więcej.",
+  "Statek „{ship}” zszedł na {body_loc} szybciej, niż zaleca rozsądek: {touchdown} m/s według pomiaru. KerbalLeaks publikuje notatkę, w której ktoś z dyrekcji proponuje przemianować prędkość na „entuzjazm pionowy”.",
+  "{touchdown} m/s: tyle według pomiaru wyniosła prędkość przyziemienia na {body_loc}. Zadzwoniliśmy do Kerbin Insurance Group. Aktuariusz długo milczał, a potem poprosił o powtórzenie liczby.",
+  "Lądowanie statku „{ship}” na {body_loc}: {touchdown} m/s według pomiaru. Komisja ds. Kontaktów z Powierzchnią ma na to słowo w tezaurusie. My mamy krótsze, ale drukujemy tylko liczbę.",
+  "Za sterami: {pilot}. Statek „{ship}” dotknął powierzchni {body_gen} z prędkością {touchdown} m/s według pomiaru. Co z tego wynikło dla statku, kronika nie zapisuje. Agencja wie, że wynikł z tego sukces.",
+]

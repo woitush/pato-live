@@ -1,0 +1,633 @@
+# Launches: any launch, a pilot's first launch on record, another launch under
+# the same name in one session, and the agency's launch jubilees.
+# Fragments in the "launch" category reach every launch, so they must hold for
+# a plane taking off and for a lift-off from the Mun. No "launch pad".
+
+# ---------- headlines: PATO Official ----------
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["launch"]
+unless = ["jubilee"]
+angle = "logistics"
+texts = [
+  "PATO Successfully Reduces Number of Vessels on the Ground by One",
+  "{ship} Departs {body} Ahead of Schedule, Schedule Confirms",
+  "Agency Expands Into Vertical Market",
+  "Ground Operations Report Record Levels of Ground Being Left",
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["launch"]
+unless = ["jubilee"]
+angle = "kpi"
+texts = [
+  "Altitude Up Sharply as {ship} Leaves {body}",
+  "Launch Figures Remain Strong, Agency Says, Citing Launch",
+  "PATO Hits Every Target It Set After Lift-Off",
+  "Upward Trend Continues, Literally",
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["launch"]
+unless = ["jubilee"]
+angle = "planning"
+texts = [
+  "Launch Proceeds Exactly as Planned, Plan to Follow",
+  "{ship} Airborne in Line With Strategy Drafted During Ascent",
+  "Office of Retrospective Planning Takes Credit, Backdates Credit",
+  "Everything Going to Plan, Says Agency Still Writing It",
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["launch"]
+unless = ["jubilee"]
+angle = "brand"
+texts = [
+  "{ship}: Redefining What It Means Not to Be on the Ground",
+  "PATO Unveils Bold New Direction: Up",
+  "A New Chapter of Excellence Begins, Roughly Overhead",
+  "Where Others See Sky, PATO Sees a Growth Opportunity",
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["launch"]
+unless = ["jubilee"]
+angle = "calm"
+texts = [
+  "Another Routine Triumph for PATO",
+  "{pilot} Takes {ship} Aloft in Display of Agency Values",
+  "Gravity Overcome Within Approved Budget",
+  "Calm, Confident, Airborne: {ship} Is on Its Way",
+  "PATO Notes Departure From Surface With Measured Delight",
+  "{ship} Under Way. Destination to Be Announced on Arrival",
+]
+
+# ---------- headlines: The Kerbin Times ----------
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["launch"]
+unless = ["jubilee"]
+angle = "doubt"
+texts = [
+  "{ship} Is Up. Nobody Will Say Where It Is Going",
+  "Where Is {ship} Headed? PATO Says 'Up' and Hangs Up",
+  "Flight Plan Missing, Vessel Present",
+  "We Asked for the Flight Plan. We Were Sent a Brochure",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["launch"]
+unless = ["jubilee"]
+angle = "money"
+texts = [
+  "Who Is Paying for This Launch? We Followed the Fuel",
+  "Minmus Petroleum Shares Lift Off Alongside {ship}",
+  "Another Launch, Another Invoice Nobody Will Show Us",
+  "Fuel Burned, Questions Unanswered",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["launch"]
+unless = ["jubilee"]
+angle = "sources"
+texts = [
+  "Insiders: Launch Decision Took Less Time Than This Headline",
+  "KerbalLeaks Memo Suggests Pre-Flight Checklist Was 'Mostly Vibes'",
+  "Hangar Sources Describe Launch Briefing as 'Brief'",
+  "We Obtained the Launch Paperwork. It Is One Page, Mostly Logo",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["launch"]
+unless = ["jubilee"]
+angle = "watch"
+texts = [
+  "{ship} Launches Before Regulator Finishes Reading the Form",
+  "Orbital Oversight Authority Learns of Launch From This Newspaper",
+  "Was This Launch Approved? Depends Whom You Ask, and When",
+  "Inspectors Promise Review of Launch; Launch Declines to Wait",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["launch"]
+unless = ["jubilee"]
+angle = "fact"
+texts = [
+  "{ship} Did Leave {body}. We Checked",
+  "The Chronicle Confirms a Launch. The Press Release Confirms Everything Else",
+  "Credit Where Due: {ship} Is Airborne",
+  "{pilot} Flies, PATO Spins",
+  "Launch Confirmed. Our Scepticism Remains Fully Fuelled",
+  "Agency Calls Launch 'Historic'. It Calls Everything That",
+]
+
+# ---------- headlines: another launch under the same name ----------
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["launch_repeat"]
+unless = ["jubilee"]
+angle = "iteration"
+texts = [
+  "{ship} Launches Again, Reaffirming Commitment to {ship}",
+  "Iteration Is Our Middle Name, Says Agency of {ship}",
+  "{ship} Programme Enters Exciting Repeat Phase",
+  "Practice Makes Launches, Agency Says",
+  "Lessons Learned Applied Immediately to Same Name",
+  "Repeatability Is the Hallmark of Science, Notes Agency Repeating Itself",
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["launch_repeat"]
+unless = ["jubilee"]
+angle = "reuse"
+texts = [
+  "PATO Champions Sustainable Naming as {ship} Returns to Flight",
+  "Name Reuse Delivers Major Savings in Paint",
+  "Vessel Naming Board Hails Efficiency of One Name for Everything",
+  "{ship}: Proven Name, Fresh Altitude",
+  "Not a Repeat, a Franchise: {ship} Flies Again",
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["launch_repeat"]
+unless = ["jubilee"]
+angle = "persistence"
+texts = [
+  "Consistency Celebrated as {ship} Flies Under Same Name Again",
+  "{ship} Returns, Because Great Brands Do",
+  "PATO Proud to Announce Further Launch of {ship}",
+  "Persistence Pays, Agency Insists, Pending Invoice",
+  "Press Office Clarifies: This Is a Continuation, Not a Do-Over",
+  "Same Name, Same Smile, New Launch",
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["launch_repeat"]
+unless = ["jubilee"]
+angle = "kpi"
+texts = [
+  "Launch Number {name_n} for {ship} Today Shows Maturing Process",
+  "Agency Reports {name_n_ord} Launch Under {ship} Name Today, Calls It Momentum",
+  "{ship} Sequel Outperforms Original in Freshness",
+  "Brand Loyalty Reaches New Heights With Another {ship} Launch",
+  "Agency Doubles Down on {ship}, Possibly More Than Doubles",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["launch_repeat"]
+unless = ["jubilee"]
+angle = "count"
+texts = [
+  "{ship} Again. The Chronicle Counts {name_n} Launches Under That Name Tonight",
+  "One Vessel or Several? PATO Prefers Not to Count",
+  "Launch {name_n} of {ship} Tonight: Our Investigation Continues",
+  "The {ship} Files, Part {name_n}",
+  "Chronicle Logs Another {ship} Launch; Press Office Logs Off",
+  "We Are Running Out of Ways to Say '{ship} Launched Again'",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["launch_repeat"]
+unless = ["jubilee"]
+angle = "before"
+texts = [
+  "What Happened to the Last {ship}? Agency Changes Subject",
+  "{ship} Returns to the Sky Before We Finished Writing About It",
+  "Previous {ship} Launch Still Unexplained as New One Begins",
+  "Repeat Launch Raises Repeat Questions",
+  "{ship} Again, and Still No Comment",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["launch_repeat"]
+unless = ["jubilee"]
+angle = "insurer"
+texts = [
+  "Insurers Quietly Add {ship} to Watch List",
+  "Kerbin Insurance Group 'Monitoring the {ship} Situation'",
+  "Actuaries Count {ship} Launches Faster Than PATO Does",
+  "Same Name, Rising Premium?",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["launch_repeat"]
+unless = ["jubilee"]
+angle = "naming"
+texts = [
+  "Naming Board Asked to Explain Why It Has Nothing to Do",
+  "Agency Runs Short of Names, Not of Launches",
+  "{pilot} Keeps Going. So Does Our Story",
+  "Groundhog Launch: {ship} Is Back",
+  "Persistence or Pattern? {ship} Flies Again",
+  "Déjà Vu at PATO as {ship} Launches Once More",
+  "The Name Stays. The Explanations Leave",
+]
+
+# ---------- headlines: a pilot's first launch on record ----------
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["launch_first"]
+unless = ["jubilee"]
+angle = "welcome"
+texts = [
+  "{pilot} Joins the PATO Record With a First Launch",
+  "New Name in the Chronicle, New Heights for PATO",
+  "PATO Welcomes {pilot} to Flight Operations, Takes Credit",
+  "First Launch on Record for {pilot}. Agency Always Knew",
+  "PATO Hails New Era, Notes It Began Moments Ago",
+  "A Star Is Logged: {pilot} Opens Flight Record",
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["launch_first"]
+unless = ["jubilee"]
+angle = "talent"
+texts = [
+  "Talent Pipeline Delivers: {pilot} Airborne",
+  "Debut Flight on Record Confirms PATO Recruitment Strategy",
+  "{ship} Opens {pilot}'s Chronicle in Style",
+  "First Entry in the Flight Record, and It Goes Up",
+  "Fresh Talent, Proven Direction: Upward",
+  "Recruitment Success Confirmed by Altitude",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["launch_first"]
+unless = ["jubilee"]
+angle = "welcome"
+texts = [
+  "First Launch on Record for {pilot}. We Have Questions About Training",
+  "New Face in the Chronicle. Does PATO Know?",
+  "{pilot} Debuts in the PATO Record. Grudging Congratulations",
+  "Rare Agreement Between Facts and Press Release: A Debut Happened",
+  "Welcome to the Record, {pilot}. Sorry About the Agency",
+  "The Chronicle Opens a New File. So Do We",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["launch_first"]
+unless = ["jubilee"]
+angle = "credit"
+texts = [
+  "PATO Already Claiming Credit for {pilot}'s Debut",
+  "First Launch on File, First Questions Filed",
+  "Who Trained {pilot}? Agency Prefers 'Natural Talent'",
+  "Debut Flight Logged. Flight Plan Not Logged",
+  "{ship} Starts a Career. We Start a Folder",
+  "New Pilot, Old Spin",
+]
+
+# ---------- headlines: agency jubilee ----------
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["launch", "launch_first", "launch_repeat"]
+when = ["jubilee"]
+angle = "jubilee"
+texts = [
+  "PATO Celebrates Launch Number {total} With a Chart",
+  "{total} Launches on Record: Agency Declares Milestone, Then Another",
+  "Launch {total} Marks Proud Moment for Investor Relations",
+  "The {total_ord} Launch: PATO Unveils Commemorative Graph",
+  "Round Number Achieved. Agency Thanks Arithmetic",
+  "PATO Passes {total} Launches, Plans Gala, Lists Itself as Guest of Honour",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["launch", "launch_first", "launch_repeat"]
+when = ["jubilee"]
+angle = "jubilee"
+texts = [
+  "{total} Launches on Record. We Asked How Many Had a Plan",
+  "PATO Marks Launch {total}; We Mark Its Unanswered Emails",
+  "Launch Number {total}: The Number Is Real, the Cake Is Not",
+  "Milestone Reached: {total} Launches and Still No Published Flight Plan",
+  "Happy {total_ord} Launch, PATO. Now About Those Questions",
+  "Credit Where Due: {total} Launches Is a Lot of Launches",
+]
+
+# ---------- leads ----------
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["launch"]
+texts = [
+  "{ship} has lifted off from {the_body}, with {pilot} at the controls. The PATO Press Office describes the launch as fully in line with expectations, which were set immediately afterwards.",
+  "The flight chronicle has recorded the launch of {ship}. PATO is pleased to confirm that the vessel is travelling in the correct direction, namely away from the ground.",
+  "PATO is delighted to announce that {ship} is airborne. Every element of the programme is exactly where it should be: most of it on the ground, one vessel considerably less so.",
+  "{ship} launched on schedule. The schedule has been updated to reflect this.",
+  "There is one fewer vessel on the surface of {the_body} and one more above it. The agency's accountants call this a healthy rebalancing.",
+  "The launch of {ship} followed procedure to the letter. The procedure was written by the same people, shortly before the letter.",
+  "{pilot} has taken {ship} aloft, and the agency has taken the opportunity to issue a statement. Both are said to be going extremely well.",
+  "Another PATO vessel has left the ground. Management attributes the result to a long-term strategy adopted during the ascent.",
+  "The PATO LIVE chronicle confirms that {ship} is in the air. The agency confirms everything else, including several things nobody asked about.",
+  "Altitude is up for {ship}, and so, the agency says, is confidence. The Press Office asks that questions about the final altitude be held until there is a good answer.",
+  "A launch has taken place cleanly, with dignity and away from the ground. {pilot} is flying the vessel; PATO is flying the narrative.",
+  "{ship} has begun its flight. Its destination will be announced well before anyone needs to know it, which is to say on arrival.",
+]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["launch"]
+texts = [
+  "The chronicle confirms that {ship} has left {the_body}, with {pilot} at the controls. PATO has produced no flight plan, no destination and no budget. It has produced a press release in which the word 'success' outnumbers the word 'vessel' comfortably.",
+  "{ship} is airborne. We know this from the chronicle, not the Press Office, which, asked where the vessel was going, replied: 'Up.'",
+  "A launch has occurred. It is the only point on which this newspaper and PATO currently agree, and we are looking into that too.",
+  "{ship} left the surface of {the_body} at roughly the moment PATO's spokesperson left the briefing room. The spokesperson was quicker, clearing the door before the first question.",
+  "The flight chronicle has logged the launch of {ship}. What it has not logged is a single person willing to put their name to it.",
+  "{pilot} is taking {ship} up, PATO is taking credit and we are taking notes. First question: why does the success statement appear to have been drafted before lift-off?",
+  "PATO calls the launch of {ship} 'a milestone', without saying how many milestones came before it or where they lead.",
+  "There is a launch, there is altitude and there is an entry in the chronicle. There is no answer to the question 'why'. PATO had not responded by the time we went to print.",
+  "Our reporter covered the launch of {ship} from the chronicle, having been refused entry to the press conference. The chronicle proved the more talkative of the two.",
+  "The chronicle has a new launch: {ship}. PATO insists everything is going to plan. We asked to see the plan. We were sent the insistence.",
+  "{ship} has left the ground. PATO's statement has left the building, the facts and, in one paragraph, the language.",
+  "The launch of {ship} is confirmed, and the chronicle lists {pilot} at the controls. The names of those who approved it, PATO says, are an internal matter.",
+]
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["launch_repeat"]
+texts = [
+  "The chronicle has recorded another launch under the name {ship}, the {name_n_ord} today, with {pilot} at the controls. The agency notes that loyalty to a single name is the bedrock of every great brand.",
+  "A vessel named {ship} has once again left {the_body}. The Press Office assures us each attempt is better than the last, without specifying at what.",
+  "The {ship} programme continues its intensive launch phase, now at its {name_n_ord} launch under this name this session, which PATO describes as process maturity.",
+  "Same name, same enthusiasm, new chronicle entry: {pilot} has launched {ship} once more, and PATO is once more delighted.",
+]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["launch_repeat"]
+texts = [
+  "The chronicle has logged the {name_n_ord} launch under the name {ship} tonight. How many vessels and how many attempts that represents, PATO will not say. We would like to know, but nobody will show us the hangar.",
+  "{ship}, again. Another launch under the same name reached the chronicle before we had finished writing about the previous one.",
+  "{pilot} is at the controls again, and the chronicle has another launch under the name {ship}. PATO is silent about what happened in between. So is the chronicle, which does not see everything.",
+  "A vessel called {ship} is airborne once more. The Vessel Naming Board has received no new application, and no explanation.",
+]
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["launch_first"]
+texts = [
+  "The PATO LIVE chronicle opens a new flight record: its first launch on record for {pilot}, flying {ship}. The agency welcomes its newest flyer and has already taken credit for the recruitment.",
+  "{pilot}'s first launch is on record. The Press Office insists PATO always knew this day would come, and has a document, dated today, to prove it.",
+  "A new name has appeared in the agency's flight register: {pilot}. The chronicle confirms the launch, the board confirms its pride, and personnel confirm that nobody remembers the interview.",
+]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["launch_first"]
+texts = [
+  "{pilot} has a first launch in the PATO LIVE record, and we offer sincere congratulations. To PATO, already announcing 'a new chapter', we offer slightly less sincere ones.",
+  "A debut in the chronicle: the first launch on record, {pilot} at the controls of {ship}. We asked PATO about the training programme. PATO asked whether one was strictly necessary.",
+  "A new name in the flight record, and already in the air. We note the fact with respect. We note PATO's statement, which calls the debut 'the fruit of years of workforce policy', with disbelief.",
+]
+
+# ---------- bodies ----------
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["launch"]
+texts = [
+  "The Office of Retrospective Planning is already preparing documents showing that the launch was always part of the plan. They will be backdated under the backdating procedure, itself backdated last year.",
+  "The Department of Analytics reminds readers that every launch increases the number of launches, a metric the agency has never once allowed to fall.",
+  "Minmus Petroleum, the agency's official fuel partner, congratulates everyone on a successful burn and reminds customers that loyalty points are awarded per tonne of propellant converted into progress.",
+  "The Department of Distributed Accountability confirmed that the whole agency is responsible for the launch, so nobody need be responsible for it personally. This is expected to speed things up considerably.",
+  "The board passed a resolution expressing satisfaction. Three drafts had been prepared in advance; the most satisfied one was adopted.",
+  "The agency reminds the public that launching is the hardest part of spaceflight, apart from all the other parts. Today it is choosing to focus on this one.",
+  "Further statements will be issued as altitude is gained. Statements about altitude being lost are considered unnecessary at this stage.",
+  "Kerbin Insurance Group has confirmed that the policy covers the launch. Cover for later stages is the subject of ongoing and extremely polite correspondence.",
+  "The Orbital Oversight Authority has acknowledged receipt of the launch notification. Where the vessel is received next falls outside its remit.",
+  "On behalf of the board, we thank everyone who made this success possible, especially gravity, which behaved professionally at the critical moment and stepped aside.",
+  "PATO stresses that {ship} launched precisely when it launched. The board regards this alignment of event and timetable as exemplary.",
+  { text = "Brand Strategy is preparing a campaign under the working title 'Higher With PATO'. It tested well with a focus group that happened to be looking up.", angles = ["brand"] },
+  { text = "Investor Relations will publish a chart of today's launch. Early drafts show one line, one direction and the word 'momentum' in a very large font.", angles = ["kpi"] },
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["launch"]
+texts = [
+  "According to our sources, the decision to launch was taken in what PATO calls 'operational mode' and every other organisation calls 'without a meeting'. The spokesperson declined to comment, citing the schedule.",
+  "KerbalLeaks has published a memo in which someone at the agency asks whether anything ought to be calculated before launch. Underneath is the reply: 'after'. PATO does not confirm the document, though the punctuation is unmistakably its own.",
+  "Minmus Petroleum declined to say how much fuel it has sold the agency this week. Its representative's smile, however, was wide enough to stand in for a spreadsheet.",
+  "We asked the Orbital Oversight Authority whether the launch had been notified. The notification, we were told, is 'in the process of arriving'. The vessel arrived in the sky rather faster.",
+  "PATO is celebrating, yet it has never published its criteria for success. We reviewed its past statements: the criteria were always set after the event, and were always met.",
+  "Staff in the hangar asked not to be named. At PATO, they explain, names are only released alongside successes, and nobody has yet defined one.",
+  "The Press Office issued its launch statement within seconds. Our questions from last week remain in its inbox, which tells you a great deal about priorities, if not the ones we asked about.",
+  "In the chronicle a launch looks modest: a change of state, a rise in altitude. In PATO's statement it is 'a breakthrough'. Between the two descriptions sits an entire communications department.",
+  "The Department of Distributed Accountability confirmed that responsibility for the launch rests with 'everyone'. Everyone did not return our call.",
+  "Kerbin Insurance Group would not comment on the launch, but its representative did ask us for the chronicle reference. Just in case.",
+  "In fairness, the vessel did go up, which is more than half of PATO's statements this quarter managed. The other half are still in draft.",
+  { text = "Where is {ship} going? PATO says the destination is 'strategic'. Strategic, we have established, is the agency's word for 'not yet decided'.", angles = ["doubt"] },
+]
+
+# ---------- quotes from fictional institutions ----------
+
+[[group]]
+slot = "quote"
+voice = "official"
+cats = ["launch"]
+texts = [
+  { inst = "press", text = "The launch went exactly as it will be described in the report." },
+  { inst = "retro", text = "The plan has always included this launch, from the very moment it happened." },
+  { inst = "fuel", text = "Every launch proves that fuel is the finest investment in altitude. Loyalty points are credited automatically." },
+  { inst = "investors", text = "Launches are up and we are up with them. The trend is unambiguously vertical." },
+  { inst = "naming", text = "A good name is short, memorable and fits in the box on the form. That is all we ask of a space programme." },
+  { inst = "spread", text = "A decision to launch was taken. By whom is secondary to the fact that it was taken well." },
+  { inst = "insurer", text = "The launch falls within the policy. Later phases are being assessed with cautious optimism and a cautious calculator." },
+  { inst = "press", text = "There are no questions we cannot answer. There are only questions we have not yet asked ourselves." },
+  { inst = "retro", text = "We have a plan for every scenario. We write them in the order the scenarios occur." },
+  { inst = "investors", text = "The market reacted very positively to the launch. The market, in this instance, was the board, but the reaction was sincere." },
+]
+
+[[group]]
+slot = "quote"
+voice = "times"
+cats = ["launch"]
+texts = [
+  { inst = "leaks", text = "There was one question at the briefing: who goes next. Nobody asked where." },
+  { inst = "press", text = "We will not comment on the destination, because we do not wish to limit it." },
+  { inst = "spread", text = "Responsibility for the launch is shared equally among everyone who was in the building at the time, and the building." },
+  { inst = "fuel", text = "We do not discuss volumes. We discuss relationships. Our relationship with PATO is extremely fuel-intensive." },
+  { inst = "insurer", text = "We never comment on individual launches. We comment on them collectively, once a quarter, in the form of a premium." },
+  { inst = "leaks", text = "Section one of the agency rulebook reads: fly first. Section two is being drafted." },
+  { inst = "oversight", text = "We have not received notification of the launch. We have, however, received the launch." },
+  { inst = "naming", text = "The name was registered on time. On launch time, admittedly, but on time." },
+  { inst = "retro", text = "The plan exists. We will share it as soon as it matches what happened." },
+  { inst = "investors", text = "We do not talk about costs. We talk about investing in altitude. Altitude does not send invoices." },
+]
+
+# ---------- editorial memory ----------
+
+[[group]]
+slot = "memory"
+voice = "official"
+cats = ["launch"]
+when = ["callback"]
+texts = [
+  "Readers will remember {ship} from issue {prev_issue}. The agency is pleased to recall its successes there and equally pleased to skip the rest.",
+  "We last covered {ship} in issue {prev_issue}. Its profile has gained considerable altitude since.",
+  "{ship} last appeared in these pages in issue {prev_issue}, and brand recognition is building nicely.",
+  "Press Office archives confirm that {ship} was featured in issue {prev_issue}. The agency stands by every word, having edited them only once.",
+  "{ship} returns to these pages after issue {prev_issue}. PATO values a recurring cast.",
+  "Loyal readers will recall {ship} from issue {prev_issue}. The agency recalls it even better, having approved the headline.",
+]
+
+[[group]]
+slot = "memory"
+voice = "times"
+cats = ["launch"]
+when = ["callback"]
+texts = [
+  "Our archivist knows {ship} well: it last appeared in issue {prev_issue}. The questions we asked then still stand.",
+  "This is not our first story about {ship} (see issue {prev_issue}). PATO has still not replied to the last one.",
+  "Our archive lists {ship} in issue {prev_issue}. PATO's archive lists nothing of note.",
+  "Readers may wish to revisit issue {prev_issue}, where {ship} also made the paper. We leave the conclusions to them.",
+  "In issue {prev_issue} we promised to keep an eye on {ship}. We keep our promises. PATO keeps its press releases.",
+  "The {ship} file grows. Previous entry: issue {prev_issue}.",
+]
+
+[[group]]
+slot = "memory"
+voice = "official"
+cats = ["launch"]
+when = ["jubilee"]
+texts = [
+  "This is the agency's {total_ord} launch on record. Investor Relations is preparing a commemorative chart with a single line, pointing up.",
+  "The chronicle now counts {total} PATO launches. The board is considering a commemorative medal with a chart on one side and a larger chart on the other.",
+  "To mark launch number {total}, the agency declares a jubilee week, to run until the next jubilee.",
+  "The PATO LIVE chronicle stands at {total} launches. Each, according to the agency, was the most important in its history. This one is the most important of all.",
+]
+
+[[group]]
+slot = "memory"
+voice = "times"
+cats = ["launch"]
+when = ["jubilee"]
+texts = [
+  "The chronicle counts {total} PATO launches. It is a true number, which in that building deserves a plaque of its own.",
+  "Launch {total}. PATO celebrates the numerator; we are still looking for the denominator.",
+  "To mark launch {total}, we asked PATO for a list of what each previous launch was for. A jubilee, we were told, is no time for accounting.",
+  "In fairness, {total} launches on record is an achievement. PATO says so more often than we do, but on this occasion it is right.",
+]
+
+[[group]]
+slot = "memory"
+voice = "official"
+cats = ["launch"]
+when = ["repeat_session"]
+texts = [
+  "This is the {name_n_ord} launch under the name {ship} this session. The agency calls it consistency; the Office of Retrospective Planning calls it a campaign.",
+  "The chronicle records the {name_n_ord} launch under this name today, each one, according to the agency, more mature than the last.",
+  "Today's count of {ship} launches has reached the {name_n_ord}. PATO thanks the name for its loyalty.",
+  "PATO stresses that a {name_n_ord} launch under the same name is not a repeat but a series. Series test better.",
+]
+
+[[group]]
+slot = "memory"
+voice = "times"
+cats = ["launch"]
+when = ["repeat_session"]
+texts = [
+  "By the chronicle's count, this is the {name_n_ord} launch under the name {ship} this session. The chronicle does not say how many vessels share that name. Neither does PATO.",
+  "We are counting along with the chronicle: launch number {name_n} under this name today. The chronicle counts launches, not vessels, unlike PATO, which counts neither.",
+  "The chronicle has logged the {name_n_ord} launch today of a vessel called {ship}. We asked what became of the earlier attempts. That, said the spokesperson, is a question about the past, and PATO looks up.",
+  "Another {ship} in the chronicle, the {name_n_ord} today. We asked for an explanation. PATO asked for patience.",
+]
+
+# ---------- punchlines ----------
+
+[[group]]
+slot = "punch"
+voice = "official"
+cats = ["launch"]
+texts = [
+  "The agency thanks you for your attention and asks that it be maintained at altitude.",
+  "Further updates will be issued when they are good.",
+  "Any resemblance to improvisation is purely coincidental.",
+  "A plan for the rest of the flight will be published once the flight is over.",
+  "Up remains a core strategic direction.",
+  "The board congratulates itself and, while it is at it, whoever was at the controls.",
+  "Course changes will be communicated as vision updates.",
+  "Questions about landing should be addressed to the future.",
+  "Success has been confirmed internally, which is to say finally.",
+  "PATO does not comment on speculation, especially when it is accurate.",
+  "The sky remains open for business.",
+  "Any questions may be directed to the previous sentence.",
+  { text = "The Office of Retrospective Planning has already signed off, as of yesterday.", angles = ["planning"] },
+]
+
+[[group]]
+slot = "punch"
+voice = "times"
+cats = ["launch"]
+texts = [
+  "PATO had not responded by the time we went to print. We have time. So, apparently, does the vessel.",
+  "The investigation continues. So does the flight.",
+  "We will return to this story at landing, should there be one.",
+  "The spokesperson promised to call back once the vessel stops climbing. We are by the phone.",
+  "We do not rule out that this was a good launch. We do not rule anything out.",
+  "PATO's comment will appear here when it exists. Our estimate: shortly after the fact.",
+  "The chronicle remembers. So do we.",
+  "Our questions stay in the notebook, the notebook stays in the newsroom, and the newsroom stays sceptical.",
+  "Congratulations to whoever was at the controls. To the agency, congratulations on its typing speed.",
+  "Who signed off on this launch? We are still looking.",
+  "Everything we know is in the dispatch. Everything PATO would rather we did not know is in the next issue.",
+  "The receipt for the fuel has still not reached this newsroom.",
+  { text = "Our hangar sources asked for discretion. We are providing it, unlike PATO, which provides only reassurance.", angles = ["sources"] },
+]

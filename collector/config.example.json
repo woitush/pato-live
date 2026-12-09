@@ -1,4 +1,5 @@
 {
   "mod": "http://127.0.0.1:8085",
-  "backend": "http://127.0.0.1:8790"
+  "backend": "http://127.0.0.1:8790",
+  "ksp_photo_folder": ""
 }

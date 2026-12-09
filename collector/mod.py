@@ -37,6 +37,15 @@ FIELDS = {
     "stage": "v.currentStage",
     "throttle": "f.throttle",
     "mass_t": "v.mass",
+    # The orbit, read in the same request: the map draws it, nothing else polls for it.
+    "orbit_body": "o.referenceBody",
+    "sma_m": "o.sma",
+    "ecc": "o.eccentricity",
+    "inc_deg": "o.inclination",
+    "lan_deg": "o.lan",
+    "argpe_deg": "o.argumentOfPeriapsis",
+    "true_anomaly_deg": "o.trueAnomaly",
+    "soi_change_s": "o.timeToTransition1",
 }
 RESOURCES = {
     "fuel_u": "r.resource[LiquidFuel]",
@@ -47,10 +56,12 @@ RESOURCES = {
     "energy_max_u": "r.resourceMax[ElectricCharge]",
 }
 PROBE = {"version": "a.version", **FIELDS, **RESOURCES, "target_name": "tar.name"}
-TEXT = ("vessel_name", "body", "situation", "vessel_type")
+TEXT = ("vessel_name", "body", "situation", "vessel_type", "orbit_body")
 # Read from the game, but sent only as the height above ground worked out below.
 LOCAL = ("antenna", "height_m", "terrain_m")
-NEVER_NEGATIVE = ("game_ut", "warp", "met_s", "speed_m_s", "orbit_speed_m_s", "mass_t")
+NEVER_NEGATIVE = ("game_ut", "warp", "met_s", "speed_m_s", "orbit_speed_m_s", "mass_t", "ecc", "soi_change_s")
+# Angles the server accepts; a reading outside is dropped, not clamped.
+ANGLES = {"inc_deg": (0, 180), "lan_deg": (-360, 360), "argpe_deg": (-360, 360), "true_anomaly_deg": (-360, 360)}
 
 
 def mod_address(address):
@@ -136,6 +147,13 @@ def sample_fields(raw):
         if key == "throttle" and not 0 <= value <= 1:
             continue
         if key == "lat_deg" and not -90 <= value <= 90:
+            continue
+        if key in ANGLES and not ANGLES[key][0] <= value <= ANGLES[key][1]:
+            continue
+        if key == "ecc" and value > 1e6:
+            continue
+        # No transition ahead reads as zero: there is no SOI change to announce.
+        if key == "soi_change_s" and value == 0:
             continue
         out[key] = value
     if "lon_deg" in out:

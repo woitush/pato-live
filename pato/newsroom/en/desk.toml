@@ -1,0 +1,805 @@
+# The investigations desk and the briefing room. Cross-family fragments:
+# investigative reporting (freedom of information requests, reconstructed
+# timelines, cross-checked sources), scandals that grow out of the record
+# (repeat hard landings, returns to earlier issues), press conferences written
+# as prose (a question from the floor, the podium's answer, the room's
+# reaction) and corrections.
+#
+# name_callback memories: the paper has written about this NAME before, but
+# nothing proves it is the same vessel (the collector sends no hull number).
+# No text here claims it is the same vessel.
+
+# ---------- headlines: The Kerbin Times ----------
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["landing_hard"]
+when = ["repeat_hard"]
+angle = "scandal"
+motifs = ["scandal"]
+texts = [
+  "Hard Landing Number {hard_n} on This Flight Record. The File Needs a Bigger Box",
+  "Back to Issue {hard_issue}: The Touchdown Affair Deepens at {touchdown} m/s",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["launch", "orbit", "landing", "splashdown"]
+when = ["name_callback"]
+unless = ["jubilee"]
+angle = "registry"
+motifs = ["investigation"]
+texts = [
+  "{ship} Is Back in the Paper. Whether It Is the Same {ship}, Nobody Can Say",
+  "Same Name as Issue {name_issue}. Same Vessel? Ask Again When Hulls Get Numbers",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["orbit"]
+angle = "inquiry"
+motifs = ["investigation"]
+texts = ["Orbit Paperwork Obtained Under Freedom of Information. It Is Suspiciously Complete"]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["landing"]
+angle = "inquiry"
+motifs = ["investigation"]
+texts = ["Who Chose the Landing Site? We Followed the Chain of Command Round in a Circle"]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["launch"]
+unless = ["jubilee"]
+angle = "inquiry"
+motifs = ["investigation"]
+texts = ["Freedom of Information Request: Who Approved {ship}? Answer Redacted, Page Numbers Intact"]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["launch", "orbit", "landing", "splashdown"]
+when = ["callback"]
+unless = ["jubilee"]
+angle = "scandal"
+motifs = ["scandal"]
+texts = ["{ship} Returns to Our Archive, Which Was Expecting It. See Issue {prev_issue}"]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["splashdown"]
+when = ["kerbin"]
+angle = "presser"
+motifs = ["presser"]
+texts = ["Quayside Briefing: We Asked About the Splashdown and Were Told About the Navy"]
+
+# ---------- headlines: PATO Official ----------
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["landing_hard"]
+when = ["repeat_hard"]
+angle = "presser"
+motifs = ["presser"]
+texts = ["Repeat Touchdown? PATO Briefing Prefers the Term 'Returning Customer'"]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["launch", "orbit", "landing", "splashdown"]
+when = ["name_callback"]
+unless = ["jubilee"]
+angle = "registry"
+texts = ["{ship} Name Back in Service. Naming Board Reminds Public It Registers Names, Not Hulls"]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["orbit"]
+angle = "correction"
+motifs = ["correction"]
+texts = ["Correction: Orbit at {alt_km} km Is 'Routine', and PATO Takes That as a Compliment"]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["landing_return", "splashdown_return"]
+when = ["first_return"]
+angle = "presser"
+motifs = ["presser"]
+texts = ["First Return From Orbit on This Flight Record. PATO Lets the Chronicle Do the Talking"]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["launch"]
+unless = ["jubilee"]
+angle = "presser"
+motifs = ["presser"]
+texts = ["Post-Launch Briefing Answers Every Question, in Alphabetical Order of Answer"]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["splashdown"]
+angle = "correction"
+motifs = ["correction"]
+texts = ["PATO Clarifies: {ship} Arrived at Sea Exactly Where the Sea Was"]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["landing"]
+angle = "presser"
+motifs = ["presser"]
+texts = ["Spokesperson Hails 'Close Partnership With the Ground'"]
+
+# ---------- bodies: The Kerbin Times, investigations ----------
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["launch"]
+motifs = ["investigation"]
+texts = [
+  "This newspaper filed a freedom of information request asking who signed off the launch of {ship}. PATO's response ran to several pages, every line blacked out except the page numbers, which we are told are accurate.",
+  "We have pieced together the hours before the launch from hangar logs, radio transcripts and one very honest whiteboard. The whiteboard is the only document in the building that uses the word 'probably'.",
+  "Our sources disagree on almost everything about the launch of {ship}, except one point: nobody remembers being asked. Another source, approached for balance, asked to be asked later.",
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["orbit"]
+motifs = ["investigation"]
+texts = [
+  "We checked the orbit at {alt_km} km against the chronicle, against PATO's own materials and against a ruler. All three agree, which our investigations editor describes as deeply suspicious and probably true.",
+  "Under freedom of information rules we asked {inst:oversight} for the orbit's registration file. It arrived promptly and in full, which our lawyers regard as the most alarming development of the evening.",
+  "A memo leaked to KerbalLeaks shows staff were asked to call the orbit at {alt_km} km 'a platform for growth'. A handwritten note in the margin asks: 'growth of what?'. Nobody has answered the margin.",
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["landing"]
+motifs = ["investigation"]
+texts = [
+  "We traced the choice of landing site for {ship} up the chain of command. The chain, it turns out, is a loop, and we have now been round it twice.",
+  "The chronicle gives the touchdown as {touchdown} m/s, measured. An internal PATO summary we have obtained gives it as 'on brand'. We are seeking a second opinion from someone with a speedometer.",
+  "We requested the landing report for {ship}. What came back, in answer to a request for a report, was a report on our request, concluding that it had been 'very thorough'.",
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["splashdown"]
+motifs = ["investigation"]
+texts = [
+  "We asked for the recovery log of {ship}. It records the weather, the swell and the colour of the recovery crew's hats. It does not record who chose where the vessel came down, which our source calls 'the one line they always leave dry'.",
+  "Two witnesses on the shore and the chronicle all place {ship} in the water. On how it got there, the witnesses tell different stories, and the chronicle, as ever, tells only the one that happened.",
+]
+
+# ---------- bodies: The Kerbin Times, scandals from the record ----------
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["landing_hard"]
+when = ["repeat_hard"]
+motifs = ["scandal"]
+texts = [
+  "Readers of issue {hard_issue} will remember the promised 'lessons learned' document. We have now obtained it. It contains a single lesson, underlined twice: 'see above'.",
+  "This is hard landing number {hard_n} on this flight record, and the affair now has its own filing cabinet in our newsroom. PATO, by contrast, files each touchdown separately, so that none of them ever has company.",
+  "In issue {hard_issue} the agency promised a full inquiry. Tonight's measured reading is {touchdown} m/s. The inquiry, our sources say, is now in its 'reflective phase', which at PATO involves a great deal of reflecting and no inquiring.",
+  "Our timeline since issue {hard_issue}: a review announced, a review postponed, a review renamed 'a conversation', and tonight's {touchdown} m/s. The conversation has not yet been scheduled.",
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["launch", "orbit", "landing", "splashdown"]
+when = ["callback"]
+motifs = ["scandal"]
+texts = [
+  "{ship} has had a file on our desk since issue {prev_issue}. Tonight the file acquired a second volume, and PATO acquired a fresh set of our questions, stapled to the old ones so they would not get lonely.",
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["landing_return", "splashdown_return"]
+when = ["first_return"]
+motifs = ["investigation"]
+texts = [
+  "We are obliged to report that we found nothing. Launch, orbit and return of {ship} line up in the PATO LIVE chronicle, the first return from orbit on this flight record, and every document we requested matched it. Our investigations desk has been given the evening off.",
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["launch"]
+when = ["repeat_session"]
+motifs = ["investigation"]
+texts = [
+  "Our request for a list of every vessel launched as {ship} tonight produced a list with one entry, the name, and a count from the chronicle: launch number {name_n} under it this session. How many hulls that is, the list does not say. Hulls, the covering letter explains, are 'outside scope'.",
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["launch", "orbit", "landing", "splashdown"]
+when = ["name_callback"]
+motifs = ["investigation"]
+texts = [
+  "{inst:naming} confirms that {ship} is a registered name and that registration lasts for ever. Asked whether the same was true of the vessels carrying it, the Board said that was a question for engineering, and engineering said it was a question for the Board.",
+]
+
+# ---------- bodies: The Kerbin Times, press conferences ----------
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["launch"]
+motifs = ["presser"]
+says = ["spoke:agency"]
+texts = [
+  "At the press conference a reporter asked what {ship} was for. The spokesperson replied that it was 'for the future', and took the next question, which was also about what it was for. The future did not attend.",
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["orbit"]
+motifs = ["presser"]
+says = ["spoke:agency"]
+texts = [
+  "A question from the floor: will the orbit at {alt_km} km be raised? The spokesperson replied that PATO prefers to raise standards. The floor asked whether standards had a periapsis. The briefing ended shortly afterwards.",
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["landing"]
+motifs = ["presser"]
+says = ["spoke:agency"]
+texts = [
+  "At the briefing, a reporter asked whether the touchdown of {ship} had gone to plan. The spokesperson replied that the plan had gone to the touchdown, a sentence several people wrote down before anyone understood it.",
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["landing_hard"]
+motifs = ["presser"]
+says = ["spoke:agency"]
+texts = [
+  "Asked from the floor whether a measured {touchdown} m/s was acceptable, the spokesperson said acceptability was 'a journey, not a number'. A reporter pointed out that it was, in fact, a number. The microphone was moved to the other side of the room.",
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["splashdown"]
+when = ["kerbin"]
+motifs = ["presser"]
+says = ["spoke:agency"]
+texts = [
+  "The briefing was held at the water's edge. Asked why {ship} had come down at sea, the spokesperson replied that PATO had 'always seen itself as a maritime power at heart'. The navy, present in full uniform, looked moved.",
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["launch", "orbit", "landing", "splashdown"]
+when = ["callback"]
+motifs = ["presser"]
+says = ["spoke:agency"]
+texts = [
+  "We brought issue {prev_issue} to the press conference and asked the spokesperson to point out anything in it about {ship} that was wrong. The spokesperson replied that it was not wrong, merely 'early', and took no further questions about the past.",
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["landing_hard"]
+when = ["repeat_hard"]
+motifs = ["presser"]
+says = ["spoke:agency"]
+texts = [
+  "Issue {hard_issue} came up at the briefing. A spokesperson for {inst:spread} called earlier touchdowns 'a shared heritage' and said responsibility for tonight's would be shared on the same terms. Asked who was sharing it, the spokesperson gestured at the room.",
+]
+
+# ---------- bodies: PATO Official, press conferences ----------
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["launch"]
+motifs = ["presser"]
+says = ["spoke:agency"]
+texts = [
+  "At the press conference after lift-off, {inst:press} answered every question in an order of its own choosing. The order was alphabetical by answer, and was praised by the board for its clarity.",
+]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["launch"]
+when = ["repeat_session"]
+motifs = ["presser"]
+says = ["spoke:agency"]
+texts = [
+  "Asked why launch number {name_n} under the name {ship} was happening on the same evening as the others, the spokesperson explained that PATO believes in getting to know a name properly before moving on.",
+]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["orbit"]
+motifs = ["presser"]
+says = ["spoke:agency"]
+texts = [
+  "This evening's briefing opened with the orbit at {alt_km} km and closed with a standing ovation for it. In between, the spokesperson took questions, every one of which was found on inspection to be a compliment in disguise.",
+]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["landing"]
+motifs = ["presser"]
+says = ["spoke:agency"]
+texts = [
+  "At the post-landing conference, the spokesperson explained that the descent of {ship} had been carried out 'in close partnership with the ground'. Journalists were invited to inspect the partnership in person, at their own expense.",
+]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["landing_hard"]
+when = ["repeat_hard"]
+motifs = ["presser"]
+says = ["spoke:agency"]
+texts = [
+  "Asked at the briefing whether tonight's touchdown and the one in issue {hard_issue} formed a pattern, the spokesperson replied that PATO prefers the word 'tradition', which plays better with families.",
+]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["splashdown"]
+when = ["kerbin"]
+motifs = ["presser"]
+says = ["spoke:agency"]
+texts = [
+  "The briefing took place aboard the recovery launch. {inst:marine} explained that questions would be piped aboard according to naval custom, and that any question arriving without a boat would be treated as adrift.",
+]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["landing_return", "splashdown_return"]
+when = ["first_return"]
+motifs = ["presser"]
+says = ["spoke:agency"]
+texts = [
+  "The spokesperson opened tonight's briefing by reading out the chronicle: launch, orbit, return. It is the first return from orbit on this flight record in the PATO LIVE chronicle, and for once the agency let the facts finish the sentence.",
+]
+
+# ---------- bodies: PATO Official, corrections ----------
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["launch"]
+motifs = ["correction"]
+texts = [
+  "Correction. An earlier announcement said {ship} had 'left the ground'. PATO wishes to make clear that the ground was left on excellent terms and remains available for future visits.",
+]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["orbit"]
+motifs = ["correction"]
+texts = [
+  "A correction from {inst:press}: the orbit at {alt_km} km was described in some reports as 'routine'. PATO points out that routine is precisely what it has spent years working towards, and thanks the reporters for the compliment.",
+]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["landing"]
+when = ["soft"]
+motifs = ["correction"]
+texts = [
+  "Correction: the touchdown measured at {touchdown} m/s was reported elsewhere as 'gentle'. {inst:surface} reminds the press that it does not award adjectives without a hearing, and has scheduled one.",
+]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["landing_hard"]
+motifs = ["correction"]
+texts = [
+  "A correction from {inst:surface}: tonight's touchdown was not 'hard'. A measured {touchdown} m/s falls within the band now known as 'decisive', which the Board created this evening for the purpose.",
+]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["splashdown"]
+motifs = ["correction"]
+texts = [
+  "Correction: reports that {ship} 'ended up in the water' are misleading. {inst:marine} confirms the vessel arrived at sea exactly where the sea was, as charted.",
+]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["launch", "orbit", "landing", "splashdown"]
+when = ["name_callback"]
+texts = [
+  "{inst:naming} notes that {ship} is a name with a history in these pages. Whether it is also a vessel with a history, the Board cannot say, as vessels are not required to bring their papers.",
+]
+
+# ---------- bodies: The Kerbin Times, corrections ----------
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["launch", "orbit", "landing", "splashdown"]
+motifs = ["correction"]
+texts = [
+  "Correction. In a previous edition we stated that PATO 'never answers questions'. The Press Office has asked us to point out that it answers questions constantly, and that the questions it answers are its own.",
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["landing"]
+motifs = ["correction"]
+texts = [
+  "Correction. We once described one of PATO's landings as 'textbook'. We have since read the textbook, and withdraw the comparison in fairness to the textbook.",
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["orbit"]
+motifs = ["correction"]
+texts = [
+  "Correction. We have previously written that PATO had 'no idea' where its vessels were going. The chronicle shows it had every idea; it was only vague about the altitude, which tonight is {alt_km} km.",
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["splashdown"]
+motifs = ["correction"]
+texts = [
+  "Correction. We have called PATO Maritime Recovery 'a navy without a war'. The service has written to remind us of its long-running conflict with dry land, and asks that this be placed on record.",
+]
+
+# ---------- quotes ----------
+
+[[group]]
+slot = "quote"
+voice = "official"
+cats = ["launch", "orbit", "landing", "splashdown"]
+motifs = ["presser"]
+texts = [
+  { inst = "press", text = "A press conference is where the facts and the agency meet on neutral ground. We provide the ground, the chairs and the conclusions." },
+]
+
+[[group]]
+slot = "quote"
+voice = "official"
+cats = ["launch", "orbit", "landing", "splashdown"]
+when = ["name_callback"]
+texts = [
+  { inst = "naming", text = "A strong name will outlive any single vessel. Whether it has already done so is not our department." },
+]
+
+[[group]]
+slot = "quote"
+voice = "times"
+cats = ["launch", "orbit", "landing", "splashdown"]
+when = ["name_callback"]
+texts = [
+  { inst = "naming", text = "We register names, not intentions. What gets painted on a hull afterwards is between the painter and the hull." },
+]
+
+[[group]]
+slot = "quote"
+voice = "times"
+cats = ["launch", "orbit", "landing", "splashdown"]
+motifs = ["investigation"]
+texts = [
+  { inst = "leaks", text = "We do not publish everything we receive. We publish everything the agency stamps 'not for publication', which saves a great deal of sorting." },
+]
+
+[[group]]
+slot = "quote"
+voice = "official"
+cats = ["landing_hard"]
+when = ["repeat_hard"]
+motifs = ["scandal"]
+texts = [
+  { inst = "surface", text = "Each touchdown is assessed on its own merits. We simply notice that the merits keep arriving at a similar speed." },
+  { inst = "spread", text = "No single person was responsible for the touchdown. Several were responsible for the briefing, and they have been thanked." },
+]
+
+[[group]]
+slot = "quote"
+voice = "times"
+cats = ["landing_hard"]
+when = ["repeat_hard"]
+motifs = ["scandal"]
+texts = [
+  { inst = "insurer", text = "We do not see a pattern. We see a profile, and profiles are priced." },
+]
+
+[[group]]
+slot = "quote"
+voice = "times"
+cats = ["orbit"]
+motifs = ["investigation"]
+texts = [
+  { inst = "oversight", text = "Requests for information about this orbit are processed in orbital order. Some of them go a very long way round." },
+]
+
+[[group]]
+slot = "quote"
+voice = "official"
+cats = ["splashdown"]
+when = ["kerbin"]
+motifs = ["presser"]
+texts = [
+  { inst = "marine", text = "Every briefing at sea ends with a toast to the vessel. The questions stay in harbour, where they are safe." },
+]
+
+# ---------- editorial memory: the same name, not necessarily the same vessel ----------
+
+[[group]]
+slot = "memory"
+voice = "official"
+cats = ["launch", "orbit", "landing", "splashdown"]
+when = ["name_callback"]
+texts = [
+  "The name {ship} last graced these pages in issue {name_issue}. Whether the same vessel stands behind it tonight, PATO will not speculate: a name, like a reputation, belongs to whoever carries it well.",
+  "{inst:naming} welcomes the name {ship} back to these pages after issue {name_issue}. Its register records names, not hulls, so the Board is delighted either way.",
+  "Press Office archives list issue {name_issue} as the last appearance of the name {ship}. The archive tracks names; which vessel wore this one, it leaves to the chronicle, which has not been told either.",
+  "{ship} is back in these pages, by name at least, after issue {name_issue}. Marketing has declared the name a heritage brand, a status that does not depend on any particular vessel.",
+]
+
+[[group]]
+slot = "memory"
+voice = "official"
+cats = ["launch"]
+when = ["name_callback"]
+texts = [
+  "The name {ship} appeared in issue {name_issue}. Whether tonight's launch involves that vessel or a namesake, the agency regards as a matter of interior decoration.",
+  "Issue {name_issue} carried the name {ship}. It may be the same vessel; it may be its namesake. PATO is equally proud of both possibilities and has a press release ready for each.",
+]
+
+[[group]]
+slot = "memory"
+voice = "official"
+cats = ["orbit"]
+when = ["name_callback"]
+texts = [
+  "Issue {name_issue} introduced readers to the name {ship}. Tonight that name is in orbit; which hull it is painted on, PATO leaves to future historians and current painters.",
+]
+
+[[group]]
+slot = "memory"
+voice = "official"
+cats = ["landing"]
+when = ["name_callback"]
+texts = [
+  "Readers may recall the name {ship} from issue {name_issue}. PATO is pleased to see the name reach the surface, and regards the question of which vessel carried it as a private matter between the vessel and its paint.",
+  "We wrote about the name {ship} in issue {name_issue}. {inst:surface} does not carry its verdicts over from one bearer of a name to the next, so tonight's touchdown begins with a clean sheet.",
+]
+
+[[group]]
+slot = "memory"
+voice = "official"
+cats = ["splashdown"]
+when = ["name_callback"]
+texts = [
+  "The name {ship} featured in issue {name_issue}. {inst:marine} points out that navies have reused good names for centuries, and considers the question 'which one?' faintly impolite.",
+]
+
+[[group]]
+slot = "memory"
+voice = "times"
+cats = ["launch", "orbit", "landing", "splashdown"]
+when = ["name_callback"]
+motifs = ["investigation"]
+texts = [
+  "The name {ship} last made this paper in issue {name_issue}. Is it the same vessel? The collector sends no hull number, and PATO sends no help.",
+  "We asked {inst:naming} whether tonight's {ship} is the one from issue {name_issue}. The Board said it would need the vessel to appear in person with two forms of identification. Vessels, it conceded, rarely carry either.",
+  "Our archivist has pulled issue {name_issue}, where the name {ship} also appears. She has filed tonight's story next to it with a note reading 'related?', which is exactly as far as the evidence goes.",
+  "The chronicle receives no serial numbers, so we stick to what it does receive: the name {ship}, last seen here in issue {name_issue}. Beyond that, the name is keeping its own counsel.",
+]
+
+[[group]]
+slot = "memory"
+voice = "times"
+cats = ["launch"]
+when = ["name_callback"]
+motifs = ["investigation"]
+texts = [
+  "Issue {name_issue} carried a vessel called {ship}. Tonight a vessel called {ship} is launching. Same one? The hangar is not saying and the paintwork is not telling.",
+  "We wrote about the name {ship} in issue {name_issue}. Since the chronicle cannot tell one {ship} from another, neither can we, and we decline to pretend otherwise, which already puts us ahead of the press release.",
+]
+
+[[group]]
+slot = "memory"
+voice = "times"
+cats = ["orbit"]
+when = ["name_callback"]
+motifs = ["investigation"]
+texts = [
+  "The name {ship} appeared in issue {name_issue}; tonight it is circling {the_body}. Whether there is the same hull under the lettering, we cannot say, and nor, when pressed, could anyone in the hangar.",
+]
+
+[[group]]
+slot = "memory"
+voice = "times"
+cats = ["landing"]
+when = ["name_callback"]
+motifs = ["investigation"]
+texts = [
+  "The name {ship} has a file here dating from issue {name_issue}. Whether this is the same vessel, the record cannot tell us, so for now the file belongs to the name and to anyone who wears it.",
+  "We know the name {ship} from issue {name_issue}. If tonight's vessel is a different one, consider this our warm regards to a namesake; if it is the same, consider it a reminder that we keep files.",
+]
+
+[[group]]
+slot = "memory"
+voice = "times"
+cats = ["splashdown"]
+when = ["name_callback"]
+motifs = ["investigation"]
+texts = [
+  "The name {ship} was afloat in these pages in issue {name_issue}. Whether the same vessel is afloat tonight, nobody will confirm. The recovery crew say they fish out names, not serial numbers.",
+]
+
+# ---------- punchlines ----------
+
+[[group]]
+slot = "punch"
+voice = "times"
+cats = ["launch", "orbit", "landing", "splashdown"]
+motifs = ["investigation"]
+texts = [
+  "Our request remains open. So does the file, and so, for now, does our mind.",
+  "Sources confirm, PATO denies, the chronicle keeps counting.",
+  "We will publish the agency's answer in full, however short, and we have reserved a very small space.",
+]
+
+[[group]]
+slot = "punch"
+voice = "times"
+cats = ["launch", "orbit", "landing", "splashdown"]
+motifs = ["scandal"]
+texts = [
+  "The timeline is pinned to the newsroom wall. We have left room on the right.",
+  "The inquiry is ongoing, which is more than can be said for the review.",
+]
+
+[[group]]
+slot = "punch"
+voice = "times"
+cats = ["launch", "orbit", "landing", "splashdown"]
+motifs = ["presser"]
+texts = ["The briefing ended before the questions did."]
+
+[[group]]
+slot = "punch"
+voice = "times"
+cats = ["launch", "orbit", "landing", "splashdown"]
+motifs = ["correction"]
+texts = ["A correction will follow if anyone can find anything to correct. We have left a space."]
+
+[[group]]
+slot = "punch"
+voice = "times"
+cats = ["launch", "orbit", "landing", "splashdown"]
+when = ["name_callback"]
+texts = ["If it is the same vessel, we apologise for doubting it. If not, we apologise to the name."]
+
+[[group]]
+slot = "punch"
+voice = "official"
+cats = ["launch", "orbit", "landing", "splashdown"]
+motifs = ["presser"]
+texts = [
+  "Questions not asked at the briefing are deemed resolved in the agency's favour.",
+  "The briefing closed to a round of applause, which has been entered in the minutes as a review.",
+  "Journalists who did not get a question in will be given priority at the next triumph, subject to triumph.",
+  "The spokesperson remains available for questions, by appointment, once the answers have been agreed.",
+]
+
+[[group]]
+slot = "punch"
+voice = "official"
+cats = ["launch", "orbit", "landing", "splashdown"]
+motifs = ["correction"]
+texts = [
+  "PATO's corrections are issued faster than the errors they correct, as a courtesy.",
+  "Any errors in this report will be corrected in the next one, where they will be listed as achievements.",
+  "PATO welcomes scrutiny, in moderation and preferably from a distance.",
+]
+
+# ---------- notices for special editions ----------
+
+[[group]]
+slot = "notice"
+voice = "official"
+cats = ["orbit_first"]
+motifs = ["presser"]
+texts = [
+  { title = "Media Accreditation", text = "Journalists wishing to cover the orbit of {the_body}, the first in the PATO LIVE chronicle, may apply to {inst:press} for accreditation. Seats will be allocated according to the warmth of previous coverage." },
+]
+
+[[group]]
+slot = "notice"
+voice = "times"
+cats = ["orbit_first"]
+texts = [
+  { title = "Correction", text = "We previously described PATO's ambitions around {the_body} as 'theoretical'. With the first orbit of {the_body} now in the PATO LIVE chronicle, we withdraw the word and file it for later use.", motifs = ["correction"] },
+  { title = "Freedom of Information Notice", text = "The Kerbin Times has requested every document relating to the orbit of {the_body}, the first on PATO LIVE's record. We expect a reply at roughly the same time as somebody lands there.", motifs = ["investigation"] },
+]
+
+[[group]]
+slot = "notice"
+voice = "official"
+cats = ["landing_first"]
+motifs = ["presser"]
+texts = [
+  { title = "Press Conference Notice", text = "{inst:press} will hold a briefing on the first landing on {the_body} in the PATO LIVE chronicle as soon as a suitable room can be found on {the_body}. Survey work has begun." },
+]
+
+[[group]]
+slot = "notice"
+voice = "times"
+cats = ["landing_first"]
+motifs = ["correction"]
+texts = [
+  { title = "Correction", text = "An earlier edition of this paper predicted that no PATO vessel would touch {the_body} this decade. The chronicle now records the first landing there. We apologise, and have reassigned the columnist to the weather." },
+]
+
+[[group]]
+slot = "notice"
+voice = "any"
+cats = ["landing_first"]
+texts = [
+  { title = "Notice From the Surface Contact Review Board", text = "{inst:surface} confirms that {the_body} has been added to its schedule of approved surfaces, following the first touchdown there on PATO LIVE's record. The Board's thesaurus has been expanded by several new words for dust." },
+]
+
+[[group]]
+slot = "notice"
+voice = "official"
+cats = ["mission_complete"]
+motifs = ["presser"]
+texts = [
+  { title = "Joint Press Conference", text = "Both seats in the Mun race now have a landing on record. PATO will hold a joint press conference at which both achievements will be described in identical words, to avoid any suggestion of a winner other than the agency." },
+]
+
+[[group]]
+slot = "notice"
+voice = "times"
+cats = ["mission_complete"]
+motifs = ["investigation"]
+texts = [
+  { title = "From the Investigations Desk", text = "We have closed our file on the Mun race. Both sides got there, the chronicle confirms it, and our search for a scandal turned up two landings and a great deal of agency bunting." },
+]

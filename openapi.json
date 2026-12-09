@@ -194,6 +194,152 @@
         }
       }
     },
+    "/api/v1/events/{eid}/photo": {
+      "put": {
+        "summary": "Upload Photo",
+        "operationId": "upload_photo_api_v1_events__eid__photo_put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "eid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Eid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "summary": "Event Photo",
+        "operationId": "event_photo_api_v1_events__eid__photo_get",
+        "security": [
+          {
+            "HTTPBasic": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "eid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Eid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/press/summaries": {
+      "get": {
+        "summary": "Summaries",
+        "description": "Evening summaries, newest first, older than edition number before.",
+        "operationId": "summaries_api_v1_press_summaries_get",
+        "security": [
+          {
+            "HTTPBasic": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "before",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Before"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 50,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Article"
+                  },
+                  "title": "Response 200 Summaries Api V1 Press Summaries Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/fleet": {
       "get": {
         "summary": "Fleet",
@@ -404,7 +550,14 @@
       "Article": {
         "properties": {
           "event_id": {
-            "type": "string",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Event Id"
           },
           "editorial_voice": {
@@ -416,7 +569,15 @@
             "title": "Editorial Voice"
           },
           "facts": {
-            "$ref": "#/components/schemas/Facts"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Facts"
+              },
+              {
+                "$ref": "#/components/schemas/SummaryFacts"
+              }
+            ],
+            "title": "Facts"
           },
           "satire": {
             "type": "string",
@@ -429,6 +590,22 @@
             "type": "array",
             "title": "Paragraphs"
           },
+          "blocks": {
+            "items": {
+              "$ref": "#/components/schemas/Block"
+            },
+            "type": "array",
+            "title": "Blocks",
+            "default": []
+          },
+          "extras": {
+            "items": {
+              "$ref": "#/components/schemas/Extra"
+            },
+            "type": "array",
+            "title": "Extras",
+            "default": []
+          },
           "en": {
             "anyOf": [
               {
@@ -439,9 +616,83 @@
               }
             ]
           },
+          "issue": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Issue"
+          },
+          "tier": {
+            "type": "string",
+            "enum": [
+              "brief",
+              "news",
+              "feature",
+              "special",
+              "summary"
+            ],
+            "title": "Tier",
+            "default": "news"
+          },
+          "category": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category"
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "article",
+              "breaking",
+              "investigation",
+              "press_conference",
+              "report",
+              "notice",
+              "ad",
+              "interview",
+              "flashback",
+              "agency_review"
+            ],
+            "title": "Format",
+            "default": "article"
+          },
+          "refs": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Refs",
+            "default": []
+          },
+          "library": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Library"
+          },
           "status": {
             "type": "string",
-            "const": "template",
+            "enum": [
+              "generated",
+              "fallback",
+              "legacy"
+            ],
             "title": "Status"
           }
         },
@@ -454,7 +705,101 @@
           "paragraphs",
           "status"
         ],
-        "title": "Article"
+        "title": "Article",
+        "description": "One paper's column, written once when its event was recorded.\n\nsatire and paragraphs are Polish, en is English. Both languages state the\nsame facts but tell different jokes. Old editions keep the text they were\nprinted with, whatever the library says today."
+      },
+      "Block": {
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "lead",
+              "body",
+              "quote",
+              "memory",
+              "punch"
+            ],
+            "title": "Role"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "speaker": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Speaker"
+          }
+        },
+        "type": "object",
+        "required": [
+          "role",
+          "text"
+        ],
+        "title": "Block",
+        "description": "One paragraph of a column, with its part in the story. The same text as\nthe paragraph at the same place. A quote is always a fictional speaker."
+      },
+      "BodyCount": {
+        "properties": {
+          "body": {
+            "type": "string",
+            "title": "Body"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "launch",
+              "landing",
+              "splashdown",
+              "orbit",
+              "staging"
+            ],
+            "title": "Kind"
+          },
+          "n": {
+            "type": "integer",
+            "title": "N"
+          },
+          "first_ts": {
+            "type": "number",
+            "title": "First Ts"
+          },
+          "first_player": {
+            "type": "string",
+            "enum": [
+              "p1",
+              "p2"
+            ],
+            "title": "First Player"
+          },
+          "first_vessel": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Vessel"
+          }
+        },
+        "type": "object",
+        "required": [
+          "body",
+          "kind",
+          "n",
+          "first_ts",
+          "first_player",
+          "first_vessel"
+        ],
+        "title": "BodyCount"
       },
       "Chronicle": {
         "properties": {
@@ -493,12 +838,36 @@
             "type": "array",
             "title": "Totals"
           },
+          "bodies": {
+            "items": {
+              "$ref": "#/components/schemas/BodyCount"
+            },
+            "type": "array",
+            "title": "Bodies",
+            "default": []
+          },
+          "places": {
+            "items": {
+              "$ref": "#/components/schemas/Place"
+            },
+            "type": "array",
+            "title": "Places",
+            "default": []
+          },
           "articles": {
             "items": {
               "$ref": "#/components/schemas/Article"
             },
             "type": "array",
             "title": "Articles"
+          },
+          "summaries": {
+            "items": {
+              "$ref": "#/components/schemas/Article"
+            },
+            "type": "array",
+            "title": "Summaries",
+            "default": []
           }
         },
         "type": "object",
@@ -620,6 +989,28 @@
             ],
             "title": "Alt M"
           },
+          "lat_deg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lat Deg"
+          },
+          "lon_deg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lon Deg"
+          },
           "session_id": {
             "type": "string",
             "title": "Session Id"
@@ -697,6 +1088,11 @@
               }
             ],
             "title": "Touchdown M S"
+          },
+          "has_photo": {
+            "type": "boolean",
+            "title": "Has Photo",
+            "default": false
           }
         },
         "type": "object",
@@ -721,6 +1117,34 @@
           "reactions"
         ],
         "title": "Event"
+      },
+      "Extra": {
+        "properties": {
+          "format": {
+            "type": "string",
+            "enum": [
+              "notice",
+              "ad"
+            ],
+            "title": "Format"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          }
+        },
+        "type": "object",
+        "required": [
+          "format",
+          "title",
+          "text"
+        ],
+        "title": "Extra",
+        "description": "A notice or an advertisement printed with the column. Fiction, plain text."
       },
       "Facts": {
         "properties": {
@@ -795,6 +1219,28 @@
               }
             ],
             "title": "Alt M"
+          },
+          "lat_deg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lat Deg"
+          },
+          "lon_deg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lon Deg"
           }
         },
         "type": "object",
@@ -1012,6 +1458,77 @@
           "observed_at_utc"
         ],
         "title": "Note"
+      },
+      "Place": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "player_id": {
+            "type": "string",
+            "enum": [
+              "p1",
+              "p2"
+            ],
+            "title": "Player Id"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "landing",
+              "splashdown"
+            ],
+            "title": "Type"
+          },
+          "body": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Body"
+          },
+          "vessel_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vessel Name"
+          },
+          "real_timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Real Timestamp"
+          },
+          "lat_deg": {
+            "type": "number",
+            "title": "Lat Deg"
+          },
+          "lon_deg": {
+            "type": "number",
+            "title": "Lon Deg"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "player_id",
+          "type",
+          "body",
+          "vessel_name",
+          "real_timestamp",
+          "lat_deg",
+          "lon_deg"
+        ],
+        "title": "Place"
       },
       "Reaction": {
         "properties": {
@@ -1440,6 +1957,110 @@
             ],
             "title": "Lon Deg"
           },
+          "orbit_body": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Orbit Body"
+          },
+          "sma_m": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1000000000000000.0,
+                "minimum": -1000000000000000.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sma M"
+          },
+          "ecc": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ecc"
+          },
+          "inc_deg": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 180.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Inc Deg"
+          },
+          "lan_deg": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 360.0,
+                "minimum": -360.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lan Deg"
+          },
+          "argpe_deg": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 360.0,
+                "minimum": -360.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Argpe Deg"
+          },
+          "true_anomaly_deg": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 360.0,
+                "minimum": -360.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "True Anomaly Deg"
+          },
+          "soi_change_s": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1000000000000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Soi Change S"
+          },
           "player_id": {
             "type": "string",
             "enum": [
@@ -1485,6 +2106,17 @@
           "interval_s": {
             "type": "integer",
             "title": "Interval S"
+          },
+          "photo_event_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Photo Event Id"
           }
         },
         "type": "object",
@@ -2030,6 +2662,110 @@
               }
             ],
             "title": "Lon Deg"
+          },
+          "orbit_body": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Orbit Body"
+          },
+          "sma_m": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1000000000000000.0,
+                "minimum": -1000000000000000.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sma M"
+          },
+          "ecc": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ecc"
+          },
+          "inc_deg": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 180.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Inc Deg"
+          },
+          "lan_deg": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 360.0,
+                "minimum": -360.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lan Deg"
+          },
+          "argpe_deg": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 360.0,
+                "minimum": -360.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Argpe Deg"
+          },
+          "true_anomaly_deg": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 360.0,
+                "minimum": -360.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "True Anomaly Deg"
+          },
+          "soi_change_s": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1000000000000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Soi Change S"
           }
         },
         "additionalProperties": false,
@@ -2176,6 +2912,52 @@
         ],
         "title": "Status"
       },
+      "SummaryFacts": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "type": {
+            "type": "string",
+            "const": "summary",
+            "title": "Type"
+          },
+          "start": {
+            "type": "number",
+            "title": "Start"
+          },
+          "end": {
+            "type": "number",
+            "title": "End"
+          },
+          "counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Counts"
+          },
+          "players": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Players"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "start",
+          "end",
+          "counts",
+          "players"
+        ],
+        "title": "SummaryFacts",
+        "description": "What an evening summary covers: real times and counts from the chronicle."
+      },
       "Touchdown": {
         "properties": {
           "kind": {
@@ -2315,6 +3097,22 @@
             },
             "type": "array",
             "title": "Paragraphs"
+          },
+          "blocks": {
+            "items": {
+              "$ref": "#/components/schemas/Block"
+            },
+            "type": "array",
+            "title": "Blocks",
+            "default": []
+          },
+          "extras": {
+            "items": {
+              "$ref": "#/components/schemas/Extra"
+            },
+            "type": "array",
+            "title": "Extras",
+            "default": []
           }
         },
         "type": "object",

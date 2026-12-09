@@ -1,263 +1,1039 @@
-"""Paired satirical columns. The factual dispatch stays separate in the reader."""
+"""Procedural satirical press of PATO LIVE.
 
+Two newsrooms write about each confirmed chronicle event: PATO Official, the
+agency's own voice, and The Kerbin Times, which does not believe a word of it.
+Texts are put together from fragments kept in pato/newsroom (guides/PRESS.md
+explains how to write them). Facts come only from the chronicle. The
+institutions and their spokespeople are fiction, and no quote is ever put in a
+player's mouth.
+
+An edition is written once, right after its event is recorded, and stored. A
+new library never changes what the paper has already printed. A failure here
+never costs an event: the chronicle commits first, and an event without an
+edition is written later.
+"""
+
+from collections import Counter, defaultdict
 from hashlib import blake2b
+import json
+import logging
+from pathlib import Path
+import random
+import re
+import tomllib
 
-
-# Each entry is one edition: two editors writing about the same event.
-EDITIONS = {
-    "launch": (
-        (
-            (
-                "Wyrzutnia do ponownego użytku. Miejsce już wolne",
-                "Z przyjemnością ogłaszamy zwolnienie najlepiej skomunikowanej działki na kosmodromie. Jeszcze przed chwilą stał na niej {ship}. Teraz, kronika zarejestrowała przejście pojazdu w lot. Fotograf agencji najchętniej pokazałby pusty beton. Wreszcie cały sukces mieści się w kadrze.",
-                "W rubryce „co zabrać w następną podróż” redakcja proponuje zapasowy ołówek. Przy pierwszym odliczaniu każdy ma swój. Przy drugim wszystkie są już w kieszeni człowieka, który wyszedł przed hangar zobaczyć start.",
-            ),
-            (
-                "Najlepszy widok miał gość, który wyszedł po kawę",
-                "W naszej redakcji obowiązuje prosty sposób przewidywania startów. Trzeba usiąść przy biurku, patrzeć na wyrzutnię przez godzinę, po czym na minutę odwrócić się do czajnika. W tym krótkim oknie {ship} z całą pewnością prezentowałby się najpiękniej.",
-                "Na szczęście wysokościomierz nie pije kawy. Zostawił w czarnej skrzynce moment, w którym pojazd zaczął nabierać wysokości. Czytelnikom polecamy przesunąć zapis do samego początku. To jedyna powtórka w naszej ramówce, podczas której można spokojnie nastawić wodę.",
-            ),
-        ),
-        (
-            (
-                "Kosmodrom skrócił kolejkę o jeden statek",
-                "Start to piękna chwila także dla tych, którzy zostają na dole. Przez krótką chwilę z okien administracji widać całe niebo, a na tablicy odlotów można wreszcie przesunąć jeden magnes. Tym razem nosiłby napis „{ship}”. Prosimy go zachować. Magnesy, w odróżnieniu od rakiet, zamawiamy tylko raz na kwartał.",
-                "Do pamiątkowego albumu wkładamy odczyt przejścia w lot. Ma jedną wielką zaletę nad grupową fotografią pracowników. Nikt nie musi wracać z parkingu, bo akurat zamknął oczy.",
-            ),
-            (
-                "Na dole został najtańszy element rakiety. Cień",
-                "Dla widza pod ogrodzeniem start zaczyna się wtedy, kiedy trzeba zadrzeć głowę. Dla kroniki chwilę tę wyznaczyły zmiana fazy i wzrost wysokości. Oba sposoby sprawdzają się znakomicie, choć tylko pierwszy kończy się czasem wizytą u masażysty.",
-                "Śledziliśmy wpis o statku „{ship}” z wygodnego fotela. W następnym numerze rozważymy dodatek dla publiczności terenowej: rozkładaną podpórkę pod brodę. Dział prenumeraty wolałby pocztówkę. Podpórka nie mieści mu się w kopercie.",
-            ),
-        ),
-    ),
-    "orbit": (
-        (
-            (
-                "Na rozkładzie jazdy wystarczy jeden przystanek",
-                "Biuro połączeń orbitalnych przedstawia najoszczędniejszą tablicę w historii agencji. W rubrykach „skąd” i „dokąd” można umieścić tę samą planetę. Statek „{ship}” ma już w kronice potwierdzone wejście na orbitę. Pozostaje ustalić, z której strony powiesić rozkład, żeby dało się go przeczytać z góry.",
-                "Na pamiątkowej pocztówce proponujemy zostawić miejsce na dwa podpisy. Jeden dla osoby, która wypatrzy statek. Drugi dla tej samej osoby, kiedy zacznie opowiadać, że widziała go już wcześniej.",
-            ),
-            (
-                "Kerbin ma obwodnicę. Gdzie jest zjazd?",
-                "Na redakcyjnej mapie próbowaliśmy zaznaczyć trasę statku „{ship}”. Ołówek wrócił do punktu wyjścia, więc praktykant zaczął ścierać rysunek. Musieliśmy mu wyjaśnić, że akurat w dziale kosmicznym kółko bywa kompletną ilustracją artykułu.",
-                "W zapisie lotu są dwie kolejne próbki z fazą orbitalną i peryapsydą ponad przyjętym progiem. To wystarcza do kroniki. Na pytanie czytelnika o najbliższą stację benzynową odpowiemy, kiedy dział kartografii odzyska gumkę.",
-            ),
-        ),
-        (
-            (
-                "Biuro podróży poleca pokój z ruchomym widokiem",
-                "Zwykły hotel wystawia rachunek za widok na jedną stronę świata. Przy orbicie ten sam iluminator ma znacznie większe możliwości. Dlatego w naszym folderze reklamowym statek „{ship}” dostałby rozkładówkę, a na niej jedno małe okno i bardzo długą listę potencjalnych widoków.",
-                "Odbiór orbity poświadczyła telemetria. Odbiór folderu przez drukarnię jest sprawą trudniejszą. Redakcja wciąż próbuje złożyć do koperty zdjęcie, które grafik przez pomyłkę zaprojektował w skali planety.",
-            ),
-            (
-                "Poczta orbitalna szuka listonosza z dobrym wyczuciem chwili",
-                "Adres na kopercie wydaje się prosty: „{ship}”, nad Kerbinem. Kłopot zaczyna się przy pytaniu, gdzie dokładnie ma stanąć doręczyciel. Gdyby zaufał papierowej mapie, mógłby bardzo długo czekać z awizem w miejscu, które statek właśnie minął.",
-                "Kronika poradziła sobie lepiej od poczty. Przy zapisie wejścia na orbitę zostawiła czas gry. Dzięki temu nawet po sesji da się odnaleźć właściwy moment. Kopertę zostawiamy w redakcji. Znaczek był ładny.",
-            ),
-        ),
-    ),
-    "landing": (
-        (
-            (
-                "Dział kartografii może już postawić kropkę",
-                "Linia lotu ma tę wadę, że ciągle trzeba ją przedłużać. Dzisiaj kartograf dostał wreszcie chwilę wytchnienia. Dla statku „{ship}” kronika zapisała przejście z lotu do stanu lądowania. Na naszej papierowej mapie można w tym miejscu postawić kropkę i zamknąć kałamarz.",
-                "Na uroczystą pieczątkę zamówilibyśmy napis „na miejscu”. Jest krótki, mieści się nawet na małej pocztówce i nie wymaga od rzecznika odpowiedzi na pytanie, kiedy planowany jest powrót.",
-            ),
-            (
-                "Grunt przyjął statek. Recenzji na razie nie wystawił",
-                "Kiedy samolot ląduje, ktoś w ostatnim rzędzie zwykle zaczyna klaskać. W przypadku statku „{ship}” redakcja poprzestaje na dwóch kolejnych odczytach potwierdzających kontakt z powierzchnią. Telemetria ma tę przewagę nad oklaskami, że da się ją przewinąć.",
-                "Jedną rubrykę zostawiamy pustą. Z samej zmiany fazy nie da się ocenić miękkości przyziemienia. Moglibyśmy zapytać grunt o wrażenia, ale nasz dział wywiadów ma już jedną skałę na linii od zeszłego czwartku.",
-            ),
-        ),
-        (
-            (
-                "Punkt obsługi naziemnej zyskał klienta",
-                "W orbitalnym oddziale agencji nawet podanie formularza przez okienko wymagałoby obliczeń. Po lądowaniu statku „{ship}” sprawa robi się prostsza. W kronice widnieje już stan na powierzchni. Nasz rysownik natychmiast dorysował obok okienko z numerkami.",
-                "Pytany, kto obsłuży pierwszy numerek, wskazał na pusty stołek. To najbardziej realistyczny szczegół tej ilustracji. W każdym znanym agencji urzędzie ktoś właśnie wyszedł po nowy bloczek.",
-            ),
-            (
-                "Po locie znów można zgubić klucze pod pojazdem",
-                "Są drobne przyjemności, które wracają dopiero na powierzchni. Można narysować obrys podpory w pyle albo przez pół dnia szukać nakrętki w jej cieniu. Statek „{ship}” pojawił się w kronice jako wylądowany, więc dział ogłoszeń już zaciera ręce.",
-                "Na razie wydrukujemy jedynie potwierdzenie fazy. Ogłoszenia o zgubionych nakrętkach chętnie przyjmiemy do następnego numeru, o ile ktoś rzeczywiście taką zgubi i będzie gotów bardzo dokładnie opisać odcień szarości.",
-            ),
-        ),
-    ),
-    "splashdown": (
-        (
-            (
-                "Program kosmiczny dostał własną linię brzegową",
-                "W katalogu agencji przy statku „{ship}” można dziś narysować małą falę. Po fazie lotu pojawiły się kolejne odczyty wodowania. Redakcja oficjalna proponuje uczcić ten moment morskim wydaniem biuletynu, najlepiej wydrukowanym na czymś, co po zamoczeniu zachowuje przynajmniej tytuł.",
-                "Przy projekcie okładki pojawił się już pierwszy spór kompetencyjny. Dział kosmiczny chce umieścić na górze gwiazdy, a morski chce u dołu rybę. Grafik proponuje kaczkę. Potrafi pogodzić wodę z lotem i wyjątkowo dobrze wygląda w naszym herbie.",
-            ),
-            (
-                "Ręcznik awansował do działu wyposażenia kosmicznego",
-                "Dotychczas miejsce poświęcone wyposażeniu ratunkowemu zajmowały w naszej gazecie efektowne rysunki spadochronów. Po wpisie o wodowaniu statku „{ship}” ilustrator przyniósł rysunek ręcznika. Jest w kratę, zajmuje pół kolumny i jako jedyny przedmiot w numerze ma metkę z instrukcją prania.",
-                "Odnotowujemy wodę i koniec fazy lotu. Odbiór pojazdu to osobna historia, do której potrzebowalibyśmy osobnego potwierdzenia. Na potrzeby redakcyjne wystarczy nam na razie uratowanie rysunku. Ktoś postawił na nim mokry kubek.",
-            ),
-        ),
-        (
-            (
-                "Flota ma dziś wydanie kąpielowe",
-                "W biurze prasowym trwałby właśnie casting na odpowiednią pocztówkę. Statek „{ship}” ma w dzienniku potwierdzone wodowanie, więc zimowy widok hangaru odpada. Faworytem redakcji jest niewielka kaczka na dużej wodzie, z niebem dostatecznie obszernym, żeby było wiadomo, skąd wróciła.",
-                "Na odwrocie pocztówki wydrukowalibyśmy czas gry. Po latach pozwoli otworzyć właściwą stronę kroniki. Inne pamiątki mają zwyczaj zdradzać znacznie mniej, zwłaszcza te z napisem „pozdrowienia znad wody”.",
-            ),
-            (
-                "Dział portowy przejmuje rubrykę lotniczą",
-                "Redaktor lotniczy zostawił na biurku notatkę o statku „{ship}” i poszedł po kolejny arkusz papieru. Gdyby wrócił do naszej komiksowej redakcji, przy jego biurku siedziałby już człowiek w kapitańskiej czapce. Tak szybko w gazecie zmienia się specjalizacja po wodowaniu.",
-                "W kronice granica przebiega bardzo konkretnie. Najpierw jest lot, potem dwa zgodne odczyty stanu na wodzie. Między nimi mieści się cały spór o to, kto dostanie podpis pod artykułem. Postanowiliśmy dać czapkę kaczce.",
-            ),
-        ),
-    ),
+log = logging.getLogger("pato.press")
+ROOT = Path(__file__).with_name("newsroom")
+LANGS = ("pl", "en")
+VOICES = {"official": "PATO Official", "times": "The Kerbin Times"}
+PRINTED = ("launch", "orbit", "landing", "splashdown")
+# Incidents the paper will cover once the collector detects them reliably.
+# Their texts are in the library, but no edition is written about them unless
+# a Press is built with experimental=True, which only tests and the simulator do.
+EXPERIMENTAL = ("crash", "deorbit", "docking", "fuel_out", "rescue")
+# Each category falls back on its parent's fragments.
+PARENT = {
+    "launch": "launch",
+    "launch_first": "launch",
+    "launch_repeat": "launch",
+    "orbit": "orbit",
+    "orbit_first": "orbit",
+    "landing": "landing",
+    "landing_first": "landing",
+    "landing_hard": "landing",
+    "landing_return": "landing",
+    "mission_complete": "landing",
+    "splashdown": "splashdown",
+    "splashdown_return": "splashdown",
+    "summary": "summary",
+    "fallback": "fallback",
+    **{k: k for k in EXPERIMENTAL},
 }
-
-# The same editions in English, entry for entry, so a reader can switch language.
-EDITIONS_EN = {
-    "launch": (
-        (
-            (
-                "Launch pad ready for reuse. Plot now vacant",
-                "We are pleased to announce that the best-connected plot on the spaceport is free again. A moment ago {ship} stood on it. Now the chronicle has recorded the vessel's switch into flight. The agency photographer would happily show the empty concrete. At last the whole success fits in one frame.",
-                "For the column “what to pack for your next trip”, the editors recommend a spare pencil. At the first countdown everyone has one. By the second, all of them are in the pocket of the person who stepped outside the hangar to watch the launch.",
-            ),
-            (
-                "Best view went to the guy who popped out for coffee",
-                "Our newsroom uses a simple method for predicting launches. You sit at your desk, stare at the pad for an hour, then turn to the kettle for one minute. In that brief window {ship} would certainly have looked its finest.",
-                "Fortunately the altimeter does not drink coffee. It left in the black box the moment the vessel began to climb. Readers are advised to drag the recording back to the very start. It is the only replay in our schedule during which you can safely put the kettle on.",
-            ),
-        ),
-        (
-            (
-                "Spaceport shortens its queue by one vessel",
-                "A launch is a fine moment for those who stay on the ground, too. For a short while the office windows show the whole sky, and one magnet can finally be moved on the departures board. This one would read “{ship}”. Please keep it. Magnets, unlike rockets, are ordered only once a quarter.",
-                "For the commemorative album we are filing the record of the switch into flight. It has one great advantage over the staff group photo. Nobody has to walk back from the car park because they happened to blink.",
-            ),
-            (
-                "Cheapest part of the rocket stayed behind. The shadow",
-                "For a spectator by the fence, a launch begins when you have to tilt your head back. For the chronicle the moment was marked by a change of phase and a rise in altitude. Both methods work splendidly, though only the first sometimes ends with a visit to a masseur.",
-                "We followed the entry for “{ship}” from a comfortable armchair. In the next issue we will consider a supplement for the field audience: a folding chin rest. The subscriptions desk would prefer a postcard. The chin rest does not fit in their envelopes.",
-            ),
-        ),
-    ),
-    "orbit": (
-        (
-            (
-                "One stop is enough on this timetable",
-                "The orbital connections office presents the most economical timetable in agency history. The “from” and “to” columns can hold the same planet. The vessel “{ship}” already has a confirmed orbit insertion in the chronicle. It remains to decide which side to hang the timetable on, so it can be read from above.",
-                "On the souvenir postcard we suggest leaving room for two signatures. One for the person who spots the vessel. The other for the same person, once they start telling everyone they saw it earlier.",
-            ),
-            (
-                "Kerbin gets a ring road. Where is the exit?",
-                "We tried to mark the route of “{ship}” on the newsroom map. The pencil came back to where it started, so the intern began to rub the drawing out. We had to explain that in the space section a circle is sometimes the complete illustration of a story.",
-                "The flight log holds two consecutive samples in the orbital phase with the periapsis above the agreed threshold. That is enough for the chronicle. A reader's question about the nearest petrol station will be answered once cartography gets its eraser back.",
-            ),
-        ),
-        (
-            (
-                "Travel agency recommends a room with a moving view",
-                "An ordinary hotel charges for a view of one side of the world. In orbit the same porthole can do far more. So in our brochure “{ship}” would get a two-page spread, with one small window on it and a very long list of possible views.",
-                "Telemetry signed off the orbit. Getting the brochure past the printer is harder. The editors are still trying to fold into an envelope a photo that the designer accidentally laid out at planetary scale.",
-            ),
-            (
-                "Orbital post seeks postman with a good sense of timing",
-                "The address on the envelope looks simple: “{ship}”, above Kerbin. The trouble starts with where exactly the postman should stand. Trusting a paper map, he could wait a very long time with the delivery slip at a spot the vessel has just passed.",
-                "The chronicle did better than the post. It kept the game time of the orbit insertion, so even after the session the right moment can be found. We are keeping the envelope at the newsroom. The stamp was nice.",
-            ),
-        ),
-    ),
-    "landing": (
-        (
-            (
-                "Cartography may finally put down a full stop",
-                "A flight line has the drawback of always needing to be extended. Today the cartographer finally got a breather. For “{ship}” the chronicle recorded the switch from flight to landed. On our paper map we can put a dot right here and close the inkwell.",
-                "For the ceremonial stamp we would order the words “on site”. It is short, fits even on a small postcard and spares the spokesperson the question of when the return is planned.",
-            ),
-            (
-                "Ground accepts vessel. No review posted yet",
-                "When a plane lands, someone in the last row usually starts clapping. For “{ship}” the editors settle for two consecutive readings confirming surface contact. Telemetry has one edge over applause: you can rewind it.",
-                "We are leaving one column blank. A phase change alone cannot tell how soft the touchdown was. We could ask the ground for its impressions, but our interviews desk has had a rock on hold since last Thursday.",
-            ),
-        ),
-        (
-            (
-                "Ground service counter gains a customer",
-                "At the agency's orbital branch even passing a form through the window would take calculations. After “{ship}” landed, things are simpler. The chronicle already shows it on the surface. Our cartoonist immediately drew a ticket window next to it.",
-                "Asked who would serve the first ticket, he pointed at an empty stool. It is the most realistic detail of the drawing. In every office the agency knows, someone has just gone out for a new pad of tickets.",
-            ),
-            (
-                "After the flight you can lose your keys under the vessel again",
-                "Some small pleasures return only on the surface. You can trace a landing leg in the dust, or spend half a day looking for a nut in its shadow. “{ship}” has appeared in the chronicle as landed, so the classifieds desk is rubbing its hands.",
-                "For now we will print only the confirmation of the phase. Lost-nut notices are welcome for the next issue, provided someone actually loses one and is ready to describe its exact shade of grey.",
-            ),
-        ),
-    ),
-    "splashdown": (
-        (
-            (
-                "Space programme gets a coastline of its own",
-                "In the agency catalogue a small wave can be drawn next to “{ship}” today. After the flight phase came further splashdown readings. The official desk proposes marking the moment with a maritime edition of the bulletin, ideally printed on something that keeps at least its title when wet.",
-                "The cover design has already caused the first turf war. The space desk wants stars at the top, the maritime desk wants a fish at the bottom. The designer suggests a duck. It reconciles water with flight and looks exceptionally good on our crest.",
-            ),
-            (
-                "Towel promoted to space equipment department",
-                "Until now our rescue equipment pages were filled with dramatic parachute drawings. After the splashdown entry for “{ship}”, the illustrator brought in a drawing of a towel. It is checked, takes half a column and is the only item in the issue with a washing label.",
-                "We record the water and the end of the flight phase. Recovering the vessel is another story and would need its own confirmation. For editorial purposes it is enough to have rescued the drawing. Someone put a wet mug on it.",
-            ),
-        ),
-        (
-            (
-                "The fleet has its bathing edition today",
-                "The press office would be casting for the right postcard right now. “{ship}” has a confirmed splashdown in the log, so the winter view of the hangar is out. The editors' favourite is a small duck on a big sea, with a sky wide enough to show where it came back from.",
-                "On the back of the postcard we would print the game time. Years later it will open the right page of the chronicle. Other souvenirs tend to reveal much less, especially the ones that say “greetings from the seaside”.",
-            ),
-            (
-                "Harbour desk takes over the aviation column",
-                "The aviation editor left a note about “{ship}” on the desk and went for another sheet of paper. Had he come back to our comic-strip newsroom, a man in a captain's cap would already be sitting at his desk. That is how fast a specialism changes after a splashdown.",
-                "In the chronicle the line is very precise. First comes flight, then two matching readings of being in the water. Between them lies the whole dispute over who gets the byline. We decided to give the cap to the duck.",
-            ),
-        ),
-    ),
+# What the context may say about an event. Fragments select on these.
+TAGS = frozenset(
+    """kerbin other_body first_pilot new_name repeat_session jubilee
+    first_pilot_body first_agency_body hard soft normal unmeasured record_soft
+    repeat_hard returned first_return mission_first mission_complete callback
+    name_callback first_pilot_splash solo duo tie no_landing has_orbit has_landing
+    busy quiet has_feature has_digest""".split()
+)
+SLOTS = ("headline", "lead", "body", "quote", "memory", "punch", "notice", "ad")
+LAYOUT = {
+    "brief": ("headline", "lead"),
+    "news": ("headline", "lead", "body", "memory", "punch"),
+    "feature": ("headline", "lead", "body", "quote", "memory", "punch"),
+    "special": ("headline", "lead", "body", "quote", "memory", "punch", "notice"),
+    "summary": ("headline", "lead", "body", "quote", "memory", "punch", "ad"),
 }
+TIERS = ("folded", "brief", "news", "feature", "special")
+# Editorial policy. Every event scores its news value; the score gives the
+# room it gets. Routine operations fold into the evening's summary.
+TIER_AT = (("special", 85), ("feature", 55), ("news", 30), ("brief", 15))
+HOUR = 3600
+NEWS_PER_HOUR = 2  # news and briefs together, both players
+BRIEF_GAP_S = 1800  # at most one brief per half hour
+SAME_STORY_S = 1800  # the same pilot and category again: one step down
+# Touchdown speed is the vertical speed of the reading before contact, up to a
+# few seconds old at one reading a second. Only clear cases get a verdict.
+HARD_M_S, SOFT_M_S = 8.0, 2.0
+FRESH = 20  # editions a big story's own lead must have rested
+JUBILEE = {10, 25, 50, 75, 100, 150, 200, 250, 300, 400, 500, 750, 1000}
+REPEAT_NEWS = {3, 5, 10, 15, 20, 30, 50}
+QUIET_S = 600  # both collectors silent this long: the evening is over
+WINDOW_S = 12 * 3600  # a summary never reaches further back than this
+MIN_SUMMARY = 3  # events an evening needs before it gets a summary
+TOKEN = re.compile(r"\{(\w+)(?::(\w+))?\}")
+NUMBERS = ("name_n", "hard_n", "total", "issue", "prev_issue", "hard_issue", "name_issue")
+PHRASES = (
+    ("s_launch", "launch"),
+    ("s_orbit", "orbit"),
+    ("s_landing", "landing"),
+    ("s_splash", "splashdown"),
+    ("lead_n", "launch"),
+    ("s_minutes", "minute"),
+)
+FACT_KEYS = (
+    "id", "type", "player_id", "vessel_name", "body", "real_timestamp", "game_ut", "alt_m",
+)
+OPPOSITE = {"silent": "spoke", "spoke": "silent", "shown": "hidden", "hidden": "shown"}
+MOTIF_WINDOW = 6  # editions whose motifs a new column avoids
+QUOTE = {"pl": ("„", "”", " – "), "en": ("“", "”", " — ")}
+INNER = {"pl": str.maketrans("„”", "»«"), "en": str.maketrans("“”", "‘’")}
+# Facts from the record that a column states once: a second paragraph
+# repeating "the 25th hard landing" reads like a glitch, not a running joke.
+STORY = {"hard_n", "hard_issue", "prev_issue", "name_n", "total", "record_prev", "name_issue"}
 
 
-def articles(event):
-    facts = {
-        key: event.get(key)
-        for key in (
-            "id",
-            "type",
-            "player_id",
-            "vessel_name",
-            "body",
-            "real_timestamp",
-            "game_ut",
-            "alt_m",
+class Fragment:
+    def __init__(self, lang, source, spec):
+        self.lang, self.source = lang, source
+        self.text = " ".join(str(spec["text"]).split())
+        self.title = " ".join(spec["title"].split()) if spec.get("title") else None
+        self.slot = spec.get("slot")
+        self.voice = spec.get("voice", "any")
+        self.cats = tuple(spec.get("cats", ()))
+        self.angle = spec.get("angle")
+        self.angles = tuple(spec.get("angles", ()))
+        self.when = frozenset(spec.get("when", ()))
+        self.unless = frozenset(spec.get("unless", ()))
+        self.motifs = frozenset(spec.get("motifs", ()))
+        self.declared = spec.get("says")
+        self.says = frozenset()
+        self.inst = spec.get("inst")
+        self.tokens = [m.groups() for m in TOKEN.finditer(self.text + " " + (self.title or ""))]
+        self.needs = {name for name, arg in self.tokens if not arg}
+        self.story = {re.sub(r"_ord(_[mfn])?$", "", n) for n in self.needs} & STORY
+        self.refers = {arg for name, arg in self.tokens if arg}
+        self.id = lang + "." + blake2b(self.text.encode(), digest_size=5).hexdigest()
+
+
+class Library:
+    """Every fragment of both languages, plus the shared lexicon."""
+
+    def __init__(self, root=ROOT):
+        self.root = Path(root)
+        lexicon = (self.root / "lexicon.toml").read_bytes()
+        self.lexicon = tomllib.loads(lexicon.decode("utf-8"))
+        self.institutions = {i["id"]: i for i in self.lexicon["institution"]}
+        digest = blake2b(lexicon, digest_size=6)
+        self.fragments = []
+        for lang in LANGS:
+            for path in sorted((self.root / lang).glob("*.toml")):
+                raw = path.read_bytes()
+                digest.update(path.name.encode() + raw)
+                for group in tomllib.loads(raw.decode("utf-8")).get("group", []):
+                    for item in group.get("texts", ()):
+                        spec = {k: v for k, v in group.items() if k != "texts"}
+                        spec.update(item if isinstance(item, dict) else {"text": item})
+                        self.fragments.append(Fragment(lang, f"{lang}/{path.name}", spec))
+        self.version = digest.hexdigest()
+        self.by_slot = defaultdict(list)
+        self.agency = set(self.lexicon.get("agency", {}).get("units", ()))
+        for f in self.fragments:
+            self.read(f)
+            self.by_slot[f.lang, f.slot].append(f)
+
+    def read(self, f):
+        """States and motifs a fragment carries, from its words."""
+        lex, lang = self.lexicon, f.lang
+        text = (f.text + " " + (f.title or "")).lower()
+        f.motifs = f.motifs | {
+            m for m, rx in lex.get("motifs", {}).get(lang, {}).items() if re.search(rx, text)
+        }
+        if f.declared is not None:
+            f.says = frozenset(f.declared)
+            return
+        says = {
+            st for st, rx in lex.get("states", {}).get(lang, {}).items()
+            if re.search(rx, text) and not (f.slot == "quote" and st.startswith("silent:"))
+        }
+        named = f.refers | ({f.inst} if f.inst else set()) | {
+            i for i, inst in self.institutions.items() if inst[lang]["name"].lower() in text
+        }
+        if f.slot == "quote" and f.inst:
+            says.add("spoke:" + ("agency" if f.inst in self.agency else f.inst))
+        silence = lex.get("states", {}).get("silence", {}).get(lang)
+        if silence and f.slot != "quote" and re.search(silence, text):
+            # A quote that refuses to comment is still the speaker speaking.
+            says |= {"silent:" + ("agency" if i in self.agency else i) for i in named}
+        f.says = frozenset(says)
+
+
+def clash(says, said):
+    """Whether a paragraph contradicts what the column has already said."""
+    for state in says:
+        kind, _, who = state.partition(":")
+        if kind in OPPOSITE and f"{OPPOSITE[kind]}:{who}" in said:
+            return True
+    return False
+
+
+def plural(n, forms, lang):
+    if lang == "en":
+        return forms[0] if n == 1 else forms[1]
+    if n == 1:
+        return forms[0]
+    if n % 10 in (2, 3, 4) and n % 100 not in (12, 13, 14):
+        return forms[1]
+    return forms[2]
+
+
+def number(x, lang, digits=1):
+    text = f"{x:.{digits}f}"
+    return text.replace(".", ",") if lang == "pl" else text
+
+
+class Press:
+    def __init__(self, names, library=None, experimental=False):
+        self.names = names
+        self.lib = library or Library()
+        self.failed = set()
+        self.kinds = PRINTED + (EXPERIMENTAL if experimental else ())
+        # Events before this moment all have editions (or failed, and wait for
+        # a restart). The first pass after a start looks at the whole chronicle.
+        self.since = None
+
+    # ---------- what the chronicle says ----------
+
+    def prior(self, db, ts, player=None, sid=None, exists=False, **fields):
+        """Events recorded before ts that match: how many, or whether any.
+
+        The conditions use the expressions of the events_kind indexes
+        (migration 004), so the cost follows the matching events, not the
+        whole chronicle; `exists` stops at the first one.
+        """
+        sql, args = [], []
+        if "type" in fields:
+            sql.append("json_extract(data,'$.type')=?")
+            args.append(fields.pop("type"))
+        sql.append("ts < ?")
+        args.append(ts)
+        if player:
+            sql.append("player=?")
+            args.append(player)
+        if sid:
+            sql.append("sid=?")
+            args.append(sid)
+        for key, value in fields.items():
+            sql.append(f"json_extract(data,'$.{key}')=?")
+            args.append(value)
+        where = " AND ".join(sql)
+        # Within one session the session index is the short way; the planner
+        # would otherwise walk every launch of the name in the whole history.
+        table = "events INDEXED BY event_session" if sid else "events"
+        if exists:
+            return db.execute(f"SELECT EXISTS(SELECT 1 FROM {table} WHERE {where})", args).fetchone()[0]
+        return db.execute(f"SELECT count(*) FROM {table} WHERE {where}", args).fetchone()[0]
+
+    def same_vessel(self, db, ts, p, e):
+        """SQL that picks earlier events of this very vessel, or None.
+
+        With a vessel id that is the id. Without one, a name alone proves
+        nothing across flights: the same vessel is the same name in the same
+        session since its latest launch from Kerbin. Before such a launch is
+        on record, the chronicle cannot tell, and the paper does not guess.
+        """
+        vid, name = e.get("vessel_id"), e.get("vessel_name")
+        if vid:
+            return "{t}player=? AND json_extract({t}data,'$.vessel_id')=?", [p, vid]
+        if not name or not e.get("session_id"):
+            return None
+        start = db.execute(
+            """SELECT max(ts) FROM events WHERE player=? AND sid=? AND ts<=?
+            AND json_extract(data,'$.type')='launch' AND json_extract(data,'$.body')='Kerbin'
+            AND json_extract(data,'$.vessel_name')=?""",
+            (p, e["session_id"], ts, name),
+        ).fetchone()[0]
+        if start is None:
+            return None
+        return (
+            "{t}player=? AND {t}sid=? AND {t}ts>=? AND json_extract({t}data,'$.vessel_name')=?",
+            [p, e["session_id"], start, name],
         )
-    }
-    variants = EDITIONS.get(event["type"])
-    if not variants:
-        # A stage separation is a chronicle entry. Neither paper prints an edition.
-        return []
-    digest = blake2b(event["id"].encode(), digest_size=2).digest()
-    pick = int.from_bytes(digest, "big") % len(variants)
-    edition, english = variants[pick], EDITIONS_EN[event["type"]][pick]
-    name = event.get("vessel_name")
-    ship = name or "pojazd z dziennika lotów"
-    ship_en = name or "a vessel from the flight log"
-    return [
-        dict(
-            event_id=event["id"],
-            editorial_voice=voice,
-            facts=facts,
-            satire=headline,
-            paragraphs=[p.format(ship=ship) for p in (lead, body)],
-            en=dict(
-                satire=other[0],
-                paragraphs=[p.format(ship=ship_en) for p in other[1:]],
+
+    def launches(self, db, ts):
+        """The agency's launches before ts: carried on from the last launch's
+        edition, so the count does not grow more expensive with the archive."""
+        row = db.execute(
+            """SELECT json_extract(d.data,'$.context.facts.total'), d.ts FROM editions d
+            WHERE d.category IN ('launch','launch_first','launch_repeat') AND d.ts<?
+            ORDER BY d.ts DESC LIMIT 1""",
+            (ts,),
+        ).fetchone()
+        if row and row[0] is not None:
+            later = db.execute(
+                """SELECT count(*) FROM events WHERE json_extract(data,'$.type')='launch'
+                AND ts>? AND ts<?""",
+                (row[1], ts),
+            ).fetchone()[0]
+            return row[0] + later
+        return self.prior(db, ts, type="launch")
+
+    def vessel_prior(self, db, ts, vessel, **fields):
+        """Whether this vessel has an earlier event that matches."""
+        if not vessel:
+            return 0
+        sql, args = [vessel[0].format(t=""), "ts < ?"], [*vessel[1], ts]
+        for key, value in fields.items():
+            sql.append(f"json_extract(data,'$.{key}')=?")
+            args.append(value)
+        return db.execute("SELECT EXISTS(SELECT 1 FROM events WHERE " + " AND ".join(sql) + ")", args).fetchone()[0]
+
+    def context(self, db, e, ts):
+        """Facts and tags of one event, read from the chronicle up to its moment."""
+        kind, p, name, body = e["type"], e["player_id"], e.get("vessel_name"), e.get("body")
+        other = "p2" if p == "p1" else "p1"
+        facts = dict(
+            type=kind, pilot=self.names.get(p), other_pilot=self.names.get(other),
+            ship=name, body=body,
+        )
+        tags = set()
+        if body:
+            tags.add("kerbin" if body == "Kerbin" else "other_body")
+        vessel = self.same_vessel(db, ts, p, e)
+        if vessel:
+            row = db.execute(
+                "SELECT d.issue FROM editions d JOIN events ev ON ev.id=d.key WHERE "
+                + vessel[0].format(t="ev.")
+                + " AND ev.ts<? AND d.tier!='folded' ORDER BY d.issue DESC LIMIT 1",
+                [*vessel[1], ts],
+            ).fetchone()
+            if row:
+                facts["prev_issue"] = row[0]
+                tags.add("callback")
+        if name and "callback" not in tags:
+            # The same name earlier, but nothing says it is the same vessel.
+            row = db.execute(
+                """SELECT issue FROM editions WHERE player=? AND ship=? AND ts<?
+                AND tier NOT IN ('folded','summary') ORDER BY ts DESC LIMIT 1""",
+                (p, name, ts),
+            ).fetchone()
+            if row:
+                facts["name_issue"] = row[0]
+                tags.add("name_callback")
+        if kind == "launch":
+            facts["total"] = self.launches(db, ts) + 1
+            if facts["total"] in JUBILEE:
+                tags.add("jubilee")
+            if not self.prior(db, ts, p, exists=True, type="launch"):
+                tags.add("first_pilot")
+            if name:
+                if not self.prior(db, ts, p, exists=True, type="launch", vessel_name=name):
+                    tags.add("new_name")
+                facts["name_n"] = self.prior(db, ts, p, e["session_id"], type="launch", vessel_name=name) + 1
+                if facts["name_n"] > 1:
+                    tags.add("repeat_session")
+        if kind == "orbit" and body:
+            facts["alt_m"] = e.get("alt_m")
+            if not self.prior(db, ts, p, exists=True, type="orbit", body=body):
+                tags.add("first_pilot_body")
+            if not self.prior(db, ts, exists=True, type="orbit", body=body):
+                tags.add("first_agency_body")
+            if self.vessel_prior(db, ts, vessel, type="orbit", body=body):
+                # The way back passes the same orbit again: it only counts.
+                tags.add("repeat_session")
+        if kind in ("landing", "splashdown"):
+            speed = e.get("touchdown_m_s")
+            facts["touchdown"] = speed
+            if speed is None:
+                tags.add("unmeasured")
+            else:
+                tags.add("hard" if speed >= HARD_M_S else "soft" if speed <= SOFT_M_S else "normal")
+            if body == "Kerbin" and self.vessel_prior(db, ts, vessel, type="orbit"):
+                tags.add("returned")
+                if not db.execute(
+                    """SELECT 1 FROM editions WHERE player=? AND ts<?
+                    AND category IN ('landing_return','splashdown_return') LIMIT 1""",
+                    (p, ts),
+                ).fetchone():
+                    tags.add("first_return")
+        if kind == "splashdown" and not self.prior(db, ts, p, exists=True, type="splashdown"):
+            tags.add("first_pilot_splash")
+        if kind == "landing" and body:
+            if body != "Kerbin" and not self.prior(db, ts, p, exists=True, type="landing", body=body):
+                tags.add("first_pilot_body")
+                if not self.prior(db, ts, exists=True, type="landing", body=body):
+                    tags.add("first_agency_body")
+            hard = """SELECT e.id, d.issue FROM events e INDEXED BY events_hard LEFT JOIN editions d ON d.key=e.id
+                WHERE json_extract(e.data,'$.type')='landing' AND e.player=? AND e.ts<?
+                AND json_extract(e.data,'$.touchdown_m_s')>=? ORDER BY e.ts DESC"""
+            before = db.execute(hard, (p, ts, HARD_M_S)).fetchall()
+            if "hard" in tags:
+                facts["hard_n"] = len(before) + 1
+                if before:
+                    tags.add("repeat_hard")
+                    if before[0][1]:
+                        facts["hard_issue"] = before[0][1]
+            if speed is not None:
+                # Softest landing on this body so far, read in index order:
+                # the cost does not grow with the number of landings.
+                where = """json_extract(data,'$.type')='landing' AND json_extract(data,'$.body')=?
+                    AND json_extract(data,'$.touchdown_m_s') IS NOT NULL AND ts<?"""
+                low = db.execute(
+                    f"""SELECT json_extract(data,'$.touchdown_m_s') FROM events INDEXED BY events_touchdown WHERE {where}
+                    ORDER BY json_extract(data,'$.touchdown_m_s') LIMIT 1""",
+                    (body, ts),
+                ).fetchone()
+                n = db.execute(
+                    f"SELECT count(*) FROM (SELECT 1 FROM events INDEXED BY events_touchdown WHERE {where} LIMIT 2)",
+                    (body, ts),
+                ).fetchone()[0]
+                best = (low[0] if low else None, n)
+                if best[1] >= 2 and speed < best[0] and "soft" in tags:
+                    tags.add("record_soft")
+                    facts["record_prev"] = best[0]
+            mission = db.execute(
+                "SELECT started FROM missions WHERE started<=? ORDER BY id DESC LIMIT 1", (ts,)
+            ).fetchone()
+            if mission and body == "Mun":
+                since = "AND ts>=" + repr(float(mission[0]))
+                mine = db.execute(
+                    f"""SELECT EXISTS(SELECT 1 FROM events WHERE json_extract(data,'$.type')='landing'
+                    AND player=? AND ts<? {since} AND json_extract(data,'$.body')='Mun')""",
+                    (p, ts),
+                ).fetchone()[0]
+                theirs = db.execute(
+                    f"""SELECT EXISTS(SELECT 1 FROM events WHERE json_extract(data,'$.type')='landing'
+                    AND player=? AND ts<? {since} AND json_extract(data,'$.body')='Mun')""",
+                    (other, ts),
+                ).fetchone()[0]
+                if not mine:
+                    tags.add("mission_complete" if theirs else "mission_first")
+        category, score = self.classify(kind, tags, facts)
+        tier = self.policy(db, ts, p, category, score)
+        if tier in ("brief", "news") and random.Random(e["id"]).random() < 0.5:
+            # A callback in every column stops being one. Big stories keep it.
+            tags -= {"callback", "name_callback"}
+        return dict(facts=facts, tags=tags, category=category, tier=tier, score=score)
+
+    @staticmethod
+    def policy(db, ts, player, category, score):
+        """How much room the paper gives a story, given what it printed lately.
+
+        Big stories always run. News and briefs share a small hourly budget,
+        the same pilot's same kind of story steps down when it comes again,
+        and whatever is left folds into the evening's summary.
+        """
+        tier = next((t for t, at in TIER_AT if score >= at), "folded")
+        if tier not in ("news", "brief"):
+            return tier
+        again = db.execute(
+            """SELECT 1 FROM editions WHERE player=? AND category=? AND ts>?
+            AND tier NOT IN ('folded','summary') LIMIT 1""",
+            (player, category, ts - SAME_STORY_S),
+        ).fetchone()
+        if again:
+            tier = "brief" if tier == "news" else "folded"
+        lately = db.execute(
+            "SELECT count(*), max(CASE WHEN tier='brief' THEN ts END) FROM editions "
+            "WHERE ts>? AND tier IN ('news','brief')",
+            (ts - HOUR,),
+        ).fetchone()
+        if lately[0] >= NEWS_PER_HOUR:
+            return "folded"
+        if tier == "brief" and lately[1] is not None and lately[1] > ts - BRIEF_GAP_S:
+            return "folded"
+        return tier
+
+    @staticmethod
+    def classify(kind, tags, facts):
+        """Category of an event and its news value, 0 to 100.
+
+        Firsts on record, shared successes and records lead; confirmed
+        incidents and returns follow; routine traffic scores low and folds.
+        """
+        if kind in EXPERIMENTAL:
+            return kind, 80
+        if kind == "launch":
+            if "first_pilot" in tags:
+                return "launch_first", 70
+            if "jubilee" in tags:
+                return ("launch_repeat" if "repeat_session" in tags else "launch"), 60
+            if "repeat_session" in tags:
+                n = facts.get("name_n", 0)
+                return "launch_repeat", 35 if n in REPEAT_NEWS and n >= 5 else 25 if n in REPEAT_NEWS else 15 if n == 2 else 0
+            return "launch", 20 if "new_name" in tags else 8
+        if kind == "orbit":
+            if "first_pilot_body" in tags:
+                special = "first_agency_body" in tags and "other_body" in tags
+                return "orbit_first", 90 if special else 65
+            if "repeat_session" in tags:
+                return "orbit", 0
+            return "orbit", 30 if "other_body" in tags else 5
+        if kind == "splashdown":
+            if "returned" in tags:
+                return "splashdown_return", 60 if "first_return" in tags else 35
+            return "splashdown", 30 if "first_pilot_splash" in tags else 16
+        if "mission_complete" in tags:
+            return "mission_complete", 95
+        if "first_pilot_body" in tags:
+            return "landing_first", 90 if "first_agency_body" in tags else 70
+        if "mission_first" in tags:
+            return ("landing_hard" if "hard" in tags else "landing"), 60
+        if "returned" in tags:
+            return "landing_return", 60 if "first_return" in tags else 35
+        if "hard" in tags:
+            return "landing_hard", 45 if facts.get("hard_n") in REPEAT_NEWS else 40
+        if "record_soft" in tags:
+            return "landing", 45
+        return "landing", 12 if "kerbin" in tags else 30
+
+    def summary_context(self, db, start, end):
+        rows = db.execute(
+            """SELECT player, json_extract(data,'$.type') FROM events
+            WHERE ts>? AND ts<=? AND json_extract(data,'$.type')!='staging'""",
+            (start, end),
+        ).fetchall()
+        counts = {k: sum(1 for _, t in rows if t == k) for k in PRINTED}
+        per = {p: sum(1 for q, _ in rows if q == p) for p in self.names}
+        launches = {p: sum(1 for q, t in rows if q == p and t == "launch") for p in self.names}
+        first = db.execute(
+            "SELECT min(first) FROM sessions WHERE last>? AND first<=?", (start, end)
+        ).fetchone()[0]
+        facts = dict(
+            type="summary",
+            s_launch=counts["launch"],
+            s_orbit=counts["orbit"],
+            s_landing=counts["landing"],
+            s_splash=counts["splashdown"],
+            s_minutes=max(1, round((end - max(first or end, start)) / 60)) if first else None,
+            players=[self.names[p] for p in self.names if per[p]],
+        )
+        duo = sum(1 for n in per.values() if n) == 2
+        tags = {"duo" if duo else "solo"}
+        top = sorted(launches.items(), key=lambda kv: -kv[1])
+        if duo and len(top) > 1 and top[1][1] and top[0][1] == top[1][1]:
+            # A tie needs a launch on both sides: nought all is no contest.
+            tags.add("tie")
+        elif top and top[0][1] and (len(top) < 2 or top[0][1] > top[1][1]):
+            facts["lead_pilot"] = self.names[top[0][0]]
+            facts["lead_n"] = top[0][1]
+        if counts["launch"] and not (counts["landing"] or counts["splashdown"]):
+            tags.add("no_landing")
+        if counts["orbit"]:
+            tags.add("has_orbit")
+        if counts["landing"] or counts["splashdown"]:
+            tags.add("has_landing")
+        tags.add("busy" if len(rows) >= 10 else "quiet" if len(rows) <= 4 else "normal")
+        tags.discard("normal")
+        best = db.execute(
+            """SELECT issue FROM editions WHERE ts>? AND ts<=? AND tier IN ('feature','special')
+            AND category!='summary' ORDER BY score DESC, issue LIMIT 1""",
+            (start, end),
+        ).fetchone()
+        if best:
+            # The evening's best story is the one with the highest news value.
+            tags.add("has_feature")
+            facts["prev_issue"] = best[0]
+        folded = Counter(
+            PARENT.get(c, c)
+            for (c,) in db.execute(
+                "SELECT category FROM editions WHERE ts>? AND ts<=? AND tier='folded'", (start, end)
+            )
+        )
+        digest = {k: folded[k] for k in PRINTED if folded[k]}
+        if digest:
+            tags.add("has_digest")
+            facts["digest"] = digest
+        return dict(
+            facts=facts, tags=tags, category="summary", tier="summary", score=0,
+            total=len(rows), counts=counts, digest=digest,
+        )
+
+    def digest(self, lang, counts):
+        """The evening's routine in one factual line: telemetry, not satire."""
+        nouns = self.lib.lexicon["nouns"][lang]
+        parts = [f"{n} {plural(n, nouns[k], lang)}" for k, n in counts.items()]
+        if lang == "pl":
+            text = "Bez osobnego wydania zostały w kronice: " + ", ".join(parts) + "."
+            return dict(format="notice", title="Z kroniki wieczoru", text=text)
+        text = "Logged in the chronicle without an edition of their own: " + ", ".join(parts) + "."
+        return dict(format="notice", title="Also in the Chronicle", text=text)
+
+    # ---------- words ----------
+
+    def values(self, lang, facts):
+        """Everything a fragment may print, already in the paper's language."""
+        lex, v = self.lib.lexicon, {}
+        for key in ("ship", "pilot", "other_pilot", "lead_pilot", "body"):
+            if facts.get(key):
+                v[key] = facts[key]
+        body = facts.get("body")
+        if body and lang == "en":
+            v["the_body"] = lex["bodies"]["en"].get(body, body)
+        if body and lang == "pl":
+            forms = lex["bodies"]["pl"].get(body)
+            if forms:
+                v["body_gen"], v["body_loc"], v["body_ins"] = forms[1:4]
+            else:
+                v["body_gen"] = f"ciała niebieskiego {body}"
+                v["body_loc"] = f"ciele niebieskim {body}"
+                v["body_ins"] = f"ciałem niebieskim {body}"
+        if facts.get("touchdown") is not None:
+            v["touchdown"] = number(facts["touchdown"], lang)
+        if facts.get("record_prev") is not None:
+            v["record_prev"] = number(facts["record_prev"], lang)
+        if facts.get("alt_m") is not None:
+            v["alt_km"] = number(facts["alt_m"] / 1000, lang, 0)
+        ordinals = lex["ordinals"][lang]
+        for key in NUMBERS:
+            n = facts.get(key)
+            if n is None:
+                continue
+            v[key] = str(n)
+            if lang == "pl":
+                for g in ("m", "f", "n"):
+                    v[f"{key}_ord_{g}"] = ordinals[g][n - 1] if n <= len(ordinals[g]) else f"{n}."
+            else:
+                suffix = "th" if 10 <= n % 100 <= 20 else {1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th")
+                v[f"{key}_ord"] = ordinals["words"][n - 1] if n <= len(ordinals["words"]) else f"{n}{suffix}"
+        nouns = lex["nouns"][lang]
+        for key, noun in PHRASES:
+            n = facts.get(key)
+            if n is not None:
+                v[key] = f"{n} {plural(n, nouns[noun], lang)}"
+        return v
+
+    def render(self, text, v, lang):
+        def put(m):
+            name, arg = m.groups()
+            if arg:
+                inst = self.lib.institutions[arg][lang]
+                return inst["gen"] if name == "inst_gen" else inst["name"]
+            return v[name]
+
+        text = TOKEN.sub(put, text)
+        if lang == "en":
+            # "the Mun" opens a sentence with a capital letter.
+            text = re.sub(r"(^|[.!?]\s)the ", lambda m: m.group(1) + "The ", text)
+        return text
+
+    # ---------- choosing fragments ----------
+
+    def pick(self, lang, voice, slot, cat, tags, v, angle, mentioned, used, motifs, seed,
+             spent=frozenset(), strict=False, issue=0, said=frozenset(), column=frozenset()):
+        def fits(f, c):
+            return (
+                c in f.cats
+                and not f.story & spent
+                and not clash(f.says, said)
+                # Praise without a word about the speed never meets a hard landing.
+                and not ("congrats" in f.motifs and "hard" in tags and "hard" not in f.when)
+                and f.voice in (voice, "any")
+                and f.when <= tags
+                and not f.unless & tags
+                and all(v.get(n) is not None for n in f.needs)
+                and (not f.angles or angle in f.angles)
+                and (slot != "punch" or f.refers <= mentioned)
+            )
+
+        frags = self.lib.by_slot[lang, slot]
+        pool = [f for f in frags if fits(f, cat)]
+        parent = PARENT.get(cat, cat)
+        if slot == "headline":
+            pool = pool or [f for f in frags if fits(f, parent)]
+        elif strict and pool and min(used.get(f.id, (-1, 0))[0] for f in pool) < issue - FRESH:
+            # The lead of a big story opens with the story itself, while the
+            # category still has a lead that was not printed lately.
+            pass
+        elif parent != cat:
+            pool += [f for f in frags if fits(f, parent) and f not in pool]
+        if not pool:
+            return None
+        # Freshness first: only the half of the pool that waited longest. Then
+        # no motif of the last few editions, if any is left. Then chance among
+        # the oldest third, so there is no fixed rotation either.
+        pool.sort(key=lambda f: used.get(f.id, (-1, 0)))
+        pool = pool[: max(1, (len(pool) + 1) // 2)]
+        # Then the motifs: none twice in a column, and the least printed lately.
+        def load(f):
+            return 100 * len(f.motifs & column) + sum(motifs.get(m, 0) for m in f.motifs)
+
+        least = min(load(f) for f in pool)
+        pool = [f for f in pool if load(f) == least]
+        rng = random.Random(f"{seed}/{lang}/{voice}/{slot}")
+        return rng.choice(pool[: max(1, (len(pool) + 1) // 3)])
+
+    def write(self, lang, voice, ctx, layout, used, motifs, seed):
+        v = self.values(lang, ctx["facts"])
+        cat, tags = ctx["category"], ctx["tags"]
+        picked, mentioned, angle, fallback, spent = {}, set(), None, False, set()
+        said, column = set(), set()
+        strict = ctx["tier"] in ("feature", "special")
+        for slot in layout:
+            f = self.pick(
+                lang, voice, slot, cat, tags, v, angle, mentioned, used, motifs, seed,
+                spent, strict and slot == "lead", ctx["facts"]["issue"], said, column,
+            )
+            if f is None and slot in ("headline", "lead"):
+                fallback = True
+                f = self.pick(
+                    lang, voice, slot, "fallback", tags, v, None, set(), used, {}, seed,
+                    said=said,
+                )
+            if f is None:
+                continue
+            if slot == "headline":
+                angle = f.angle
+            mentioned |= f.refers | ({f.inst} if f.inst else set())
+            if slot != "headline":
+                spent |= f.story
+            said |= f.says
+            column |= f.motifs
+            picked[slot] = f
+        open_, close, dash = QUOTE[lang]
+        blocks, extras, refs = [], [], set()
+        for slot, f in picked.items():
+            text = self.render(f.text, v, lang)
+            for key in ("prev_issue", "hard_issue", "name_issue"):
+                if key in f.needs:
+                    refs.add(ctx["facts"][key])
+            if slot in ("notice", "ad"):
+                extras.append(dict(format=slot, title=self.render(f.title or "", v, lang), text=text))
+            elif slot == "quote":
+                text = text.translate(INNER[lang])
+                speaker = self.lib.institutions[f.inst][lang]["speaker"]
+                blocks.append(dict(role="quote", text=f"{open_}{text}{close}{dash}{speaker}", speaker=speaker))
+            elif slot != "headline":
+                blocks.append(dict(role=slot, text=text))
+        headline = picked.get("headline")
+        return dict(
+            satire=self.render(headline.text, v, lang) if headline else "",
+            paragraphs=[b["text"] for b in blocks],
+            blocks=blocks,
+            extras=extras,
+            used=[f.id for f in picked.values()],
+            picks={slot: f.id for slot, f in picked.items()},
+            motifs=sorted(set().union(*(f.motifs for f in picked.values()))),
+            refs=refs,
+            fallback=fallback,
+        )
+
+    # ---------- editions ----------
+
+    def recent(self, db):
+        used = {r[0]: (r[1], r[2]) for r in db.execute("SELECT frag,last,uses FROM press_usage")}
+        motifs = {lang: Counter() for lang in LANGS}
+        for (data,) in db.execute(
+            "SELECT data FROM editions WHERE tier!='folded' ORDER BY issue DESC LIMIT ?",
+            (MOTIF_WINDOW,),
+        ):
+            for lang, names in json.loads(data).get("motifs", {}).items():
+                motifs.setdefault(lang, Counter()).update(names)
+        return used, motifs
+
+    def brief_voice(self, db):
+        row = db.execute(
+            "SELECT data FROM editions WHERE tier='brief' ORDER BY issue DESC LIMIT 1"
+        ).fetchone()
+        last = json.loads(row[0])["articles"][0]["editorial_voice"] if row else VOICES["times"]
+        return "official" if last == VOICES["times"] else "times"
+
+    def compose(self, db, key, ctx, facts, event_id, player, ship, ts):
+        """Write one edition and store it. Returns its number."""
+        issue = (db.execute("SELECT max(issue) FROM editions").fetchone()[0] or 0) + 1
+        ctx["facts"]["issue"] = issue
+        tier = ctx["tier"]
+        data = dict(
+            context=dict(
+                category=ctx["category"], tags=sorted(ctx["tags"]), facts=ctx["facts"],
+                score=ctx.get("score", 0),
             ),
-            status="template",
+            articles=[],
+            picks={},
         )
-        for voice, (headline, lead, body), other in zip(
-            ("PATO Official", "The Kerbin Times"), edition, english
+        if tier != "folded":
+            used, motifs = self.recent(db)
+            voices = (self.brief_voice(db),) if tier == "brief" else tuple(VOICES)
+            layout = LAYOUT["summary" if ctx["category"] == "summary" else tier]
+            all_used, all_motifs = [], {lang: [] for lang in LANGS}
+            for voice in voices:
+                text = {}
+                for lang in LANGS:
+                    text[lang] = self.write(lang, voice, ctx, layout, used, motifs.get(lang, Counter()), key)
+                    if ctx.get("digest") and voice == "times":
+                        text[lang]["extras"].insert(0, self.digest(lang, ctx["digest"]))
+                    all_used += text[lang]["used"]
+                    all_motifs[lang] += text[lang]["motifs"]
+                    for frag in text[lang]["used"]:
+                        used[frag] = (issue, used.get(frag, (0, 0))[1] + 1)
+                pl, en = text["pl"], text["en"]
+                data["picks"][voice] = {lang: text[lang]["picks"] for lang in LANGS}
+                if len(pl["blocks"]) != len(en["blocks"]):
+                    # Both languages print the same structure: trim the longer one.
+                    n = min(len(pl["blocks"]), len(en["blocks"]))
+                    for t in (pl, en):
+                        t["blocks"] = t["blocks"][:n]
+                        t["paragraphs"] = t["paragraphs"][:n]
+                if not pl["paragraphs"] or not en["paragraphs"]:
+                    raise RuntimeError(f"Empty column for {key}")
+                refs = sorted(pl["refs"] | en["refs"])
+                data["articles"].append(
+                    dict(
+                        event_id=event_id,
+                        editorial_voice=VOICES[voice],
+                        facts=facts,
+                        satire=pl["satire"],
+                        paragraphs=pl["paragraphs"],
+                        blocks=pl["blocks"],
+                        extras=pl["extras"],
+                        en=dict(
+                            satire=en["satire"], paragraphs=en["paragraphs"],
+                            blocks=en["blocks"], extras=en["extras"],
+                        ),
+                        issue=issue,
+                        tier=tier,
+                        category=ctx["category"],
+                        format="article",
+                        refs=refs,
+                        library=self.lib.version,
+                        status="fallback" if pl["fallback"] or en["fallback"] else "generated",
+                    )
+                )
+            data["used"] = all_used
+            data["motifs"] = {lang: sorted(m) for lang, m in all_motifs.items()}
+            for frag in set(all_used):
+                db.execute(
+                    """INSERT INTO press_usage VALUES(?,?,1) ON CONFLICT(frag)
+                    DO UPDATE SET last=excluded.last, uses=uses+1""",
+                    (frag, issue),
+                )
+        db.execute(
+            "INSERT INTO editions VALUES(?,?,?,?,?,?,?,?,?,?,?)",
+            (issue, key, event_id, player, ship, ts, tier, ctx["category"], self.lib.version,
+             json.dumps(data), ctx.get("score", 0)),
         )
-    ]
+        return issue
+
+    def pending(self, db, limit=50):
+        """Write the editions of recorded events that have none yet, oldest first."""
+        kinds = ",".join(f"'{k}'" for k in self.kinds)
+        since = -1.0 if self.since is None else self.since - HOUR
+        rows = db.execute(
+            f"""SELECT e.id, e.ts, e.data FROM events e LEFT JOIN editions d ON d.key=e.id
+            WHERE e.ts>? AND d.key IS NULL AND json_extract(e.data,'$.type') IN ({kinds})
+            ORDER BY e.ts, e.id LIMIT ?""",
+            (since, limit),
+        ).fetchall()
+        if len(rows) < limit:
+            # Everything older is written; an hour of slack covers late clocks.
+            last = db.execute("SELECT max(ts) FROM events").fetchone()[0]
+            self.since = last if last is not None else self.since
+        done = 0
+        for eid, ts, raw in rows:
+            if eid in self.failed:
+                continue
+            e = json.loads(raw)
+            try:
+                with db:
+                    ctx = self.context(db, e, ts)
+                    facts = {k: e.get(k) for k in FACT_KEYS}
+                    self.compose(db, eid, ctx, facts, eid, e["player_id"], e.get("vessel_name"), ts)
+                done += 1
+            except Exception:
+                # The event stays in the chronicle. Its edition is tried again
+                # after the next start of the server.
+                log.exception("No edition for %s", eid)
+                self.failed.add(eid)
+        return done
+
+    def legacy(self, db):
+        """Editions for events recorded before the paper kept an archive.
+
+        They get the columns they were always shown with, picked the same way
+        as before, so an upgrade does not rewrite old news.
+        """
+        old = json.loads((self.lib.root / "legacy.json").read_text("utf-8"))
+        rows = db.execute(
+            """SELECT e.id, e.ts, e.data FROM events e LEFT JOIN editions d ON d.key=e.id
+            WHERE d.key IS NULL ORDER BY e.ts, e.id"""
+        ).fetchall()
+        for eid, ts, raw in rows:
+            e = json.loads(raw)
+            variants = old["pl"].get(e["type"])
+            if not variants:
+                continue
+            pick = int.from_bytes(blake2b(eid.encode(), digest_size=2).digest(), "big") % len(variants)
+            name = e.get("vessel_name")
+            issue = (db.execute("SELECT max(issue) FROM editions").fetchone()[0] or 0) + 1
+            articles = []
+            for voice, pl, en in zip(VOICES.values(), variants[pick], old["en"][e["type"]][pick]):
+                columns = {}
+                for lang, text, ship in (
+                    ("pl", pl, name or "pojazd z dziennika lotów"),
+                    ("en", en, name or "a vessel from the flight log"),
+                ):
+                    paragraphs = [p.format(ship=ship) for p in text[1:]]
+                    columns[lang] = dict(
+                        satire=text[0],
+                        paragraphs=paragraphs,
+                        blocks=[dict(role=r, text=p) for r, p in zip(("lead", "body"), paragraphs)],
+                        extras=[],
+                    )
+                articles.append(
+                    dict(
+                        event_id=eid, editorial_voice=voice,
+                        facts={k: e.get(k) for k in FACT_KEYS},
+                        **columns["pl"], en=columns["en"],
+                        issue=issue, tier="news", category=e["type"], format="article",
+                        refs=[], library="legacy", status="legacy",
+                    )
+                )
+            db.execute(
+                "INSERT INTO editions VALUES(?,?,?,?,?,?,?,?,?,?,?)",
+                (issue, eid, eid, e["player_id"], name, ts, "news", e["type"], "legacy",
+                 json.dumps(dict(context={}, articles=articles)), 0),
+            )
+
+    def summary(self, db, now):
+        """Sum up the evening once both collectors have gone quiet."""
+        last = db.execute("SELECT max(last) FROM sessions").fetchone()[0]
+        if last is None or now - last < QUIET_S:
+            return None
+        prev = db.execute(
+            "SELECT max(ts) FROM editions WHERE category='summary'"
+        ).fetchone()[0]
+        start = max(prev or 0, last - WINDOW_S)
+        if prev is not None and prev >= last:
+            return None
+        ctx = self.summary_context(db, start, last)
+        if ctx["total"] < MIN_SUMMARY:
+            return None
+        key = f"summary:{last:.0f}"
+        facts = dict(
+            id=key, type="summary", start=start, end=last, counts=ctx["counts"],
+            players=ctx["facts"]["players"],
+        )
+        with db:
+            return self.compose(db, key, ctx, facts, None, None, None, last)
+
+
+def check(lib):
+    """Problems in a library: anything that could print a wrong or broken text."""
+    problems = []
+    known = {
+        "ship", "pilot", "other_pilot", "lead_pilot", "body", "body_gen", "body_loc",
+        "body_ins", "touchdown", "record_prev", "alt_km", "the_body",
+    } | {k for k, _ in PHRASES}
+    for key in NUMBERS:
+        known |= {key, key + "_ord", key + "_ord_m", key + "_ord_f", key + "_ord_n"}
+    forbidden = lib.lexicon["forbidden"]
+    seen = {}
+    for f in lib.fragments:
+        where = f"{f.source}: {f.text[:60]}"
+        if f.slot not in SLOTS:
+            problems.append(f"{where}: unknown slot {f.slot}")
+        if f.voice not in ("any", *VOICES):
+            problems.append(f"{where}: unknown voice {f.voice}")
+        if not f.cats or any(c not in PARENT for c in f.cats):
+            problems.append(f"{where}: unknown category {f.cats}")
+        if (f.when | f.unless) - TAGS:
+            problems.append(f"{where}: unknown tag {sorted((f.when | f.unless) - TAGS)}")
+        for name, arg in f.tokens:
+            if arg and (name not in ("inst", "inst_gen") or arg not in lib.institutions):
+                problems.append(f"{where}: unknown institution {{{name}:{arg}}}")
+            if not arg and name not in known:
+                problems.append(f"{where}: unknown placeholder {{{name}}}")
+            polish = name in ("body_gen", "body_loc", "body_ins") or name.endswith(("_ord_m", "_ord_f", "_ord_n"))
+            english = name.endswith("_ord") or name == "the_body"
+            if (f.lang == "en" and polish) or (f.lang == "pl" and english):
+                problems.append(f"{where}: {{{name}}} belongs to the other language")
+        bare = TOKEN.sub("", f.text + " " + (f.title or ""))
+        if re.search(r"\d", bare):
+            problems.append(f"{where}: digits outside placeholders")
+        if "{" in bare or "}" in bare:
+            problems.append(f"{where}: broken placeholder")
+        if f.lang == "pl" and '"' in bare:
+            problems.append(f"{where}: straight quotes in Polish")
+        if f.slot == "quote":
+            if f.inst not in lib.institutions:
+                problems.append(f"{where}: quote without a known institution")
+            if f.needs & {"pilot", "other_pilot", "lead_pilot"}:
+                problems.append(f"{where}: a quote must not speak about or for a player")
+        if f.slot in ("notice", "ad") and not f.title:
+            problems.append(f"{where}: {f.slot} without a title")
+        low = bare.lower()
+        for word in forbidden[f.lang] if not set(f.cats) <= set(EXPERIMENTAL) else ():
+            if word in low:
+                problems.append(f"{where}: says '{word}', which no event confirms")
+        firsts = any(c.endswith("_first") for c in f.cats) or any(t.startswith("first_") for t in f.when)
+        if firsts and re.search(lib.lexicon["first_words"][f.lang], low) and not re.search(
+            lib.lexicon["record_words"][f.lang], low
+        ):
+            problems.append(f"{where}: a 'first' must say it is the first on PATO LIVE's record")
+        for state in f.says:
+            kind, _, who = state.partition(":")
+            if kind not in OPPOSITE or not who:
+                problems.append(f"{where}: unknown state {state}")
+        if clash(f.says, f.says):
+            problems.append(f"{where}: says one thing and its opposite")
+        if (f.lang, f.slot, f.text) in seen:
+            problems.append(f"{where}: duplicate of {seen[f.lang, f.slot, f.text]}")
+        seen[f.lang, f.slot, f.text] = f.source
+    # Every family must be able to write about a vessel without a name.
+    plain = {"pilot", "other_pilot", "issue", "body", "body_gen", "body_loc", "body_ins", "the_body"}
+    for lang in LANGS:
+        for family in PRINTED:
+            for voice in VOICES:
+                for slot in ("headline", "lead"):
+                    n = sum(
+                        1
+                        for f in lib.by_slot[lang, slot]
+                        if any(PARENT.get(c) == family for c in f.cats)
+                        and f.voice in (voice, "any") and not f.when and f.needs <= plain
+                    )
+                    if n < 4:
+                        problems.append(f"{lang}/{family}/{voice}: only {n} {slot}s without a vessel name")
+    for lang in LANGS:
+        for voice in VOICES:
+            for slot in ("headline", "lead"):
+                if not any(
+                    "fallback" in f.cats and not f.needs and f.voice in (voice, "any")
+                    for f in lib.by_slot[lang, slot]
+                ):
+                    problems.append(f"{lang}/{voice}: no fallback {slot} without placeholders")
+    return problems
+
+
+def stats(lib):
+    """Fragments per language, category, voice and slot."""
+    out = defaultdict(int)
+    for f in lib.fragments:
+        for c in f.cats:
+            out[f.lang, c, f.voice, f.slot] += 1
+    return dict(out)
+
+
+if __name__ == "__main__":
+    import sys
+
+    sys.stdout.reconfigure(encoding="utf-8")
+    library = Library()
+    found = check(library)
+    print("\n".join(found) or "Library OK")
+    if "--stats" in sys.argv:
+        table = stats(library)
+        for key in sorted(table):
+            print(*key, table[key], sep="\t")
+    print(len(library.fragments), "fragments, version", library.version)
+    sys.exit(1 if found else 0)

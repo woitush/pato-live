@@ -1,0 +1,420 @@
+# Podsumowanie wieczoru. Dostępne fakty: {s_launch}, {s_orbit}, {s_landing},
+# {s_splash} (gotowe frazy z liczbą), {s_minutes}, {lead_pilot}, {lead_n},
+# {prev_issue}. Gracze z imienia tylko przez {lead_pilot}.
+# Liczby stoją w mianowniku: po dwukropku albo w wyliczeniu, nigdy jako
+# podmiot czasownika w czasie przeszłym.
+
+# ---------- PATO Official ----------
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["summary"]
+texts = [
+  "Sesja zamknięta zgodnie z harmonogramem, który przyjęto po jej zakończeniu",
+  "Wieczór rekordowej aktywności w kategorii aktywności",
+  "Agencja domyka wieczór z dodatnim bilansem startów",
+  "{s_launch}. Inwestorzy proszeni o zachowanie spokoju i wiary",
+  "PATO Investor Relations: wieczór przekroczył oczekiwania, które obniżono w porę",
+  "Kolejny wieczór, kolejny dowód skuteczności strategii wieczornej",
+  "Wszystko, co wzniesiono, zostało należycie zaraportowane",
+  "Sesja zakończona. Wskaźniki zielone, w tym te, które dopiero zdefiniujemy",
+  "Biuro Prasowe ogłasza zamknięcie sesji i otwarcie kolejnego kwartału zachwytu",
+  "Podsumowanie wieczoru: program kosmiczny wciąż w kosmosie, przynajmniej częściowo",
+  "Sesja przeszła do historii. Historia przyjęła ją bez zastrzeżeń",
+  "Wyniki wieczoru rekordowe w każdym ujęciu, które wybraliśmy",
+  { text = "Raport z sesji: dynamika startów utrzymana, dynamika lądowań w fazie koncepcyjnej", when = ["no_landing"] },
+  { text = "Orbita w bilansie. Zarząd rozważa dopisanie jej do logo", when = ["has_orbit"] },
+  { text = "Agencja podsumowuje wieczór: mniej słów, więcej startów", when = ["busy"] },
+  { text = "Wieczór kameralny, ale strategiczny", when = ["quiet"] },
+  { text = "Oba stanowiska pilotażowe w komplecie. Wyniki również w komplecie", when = ["duo"] },
+  { text = "Jeden kokpit, pełna mobilizacja agencji", when = ["solo"] },
+  { text = "Remis w liczbie startów potwierdza zdrową konkurencję wewnętrzną", when = ["tie"] },
+  { text = "{lead_pilot} liderem wieczoru. Agencja przyznaje wyróżnienie bez kategorii" },
+  { text = "Powroty na powierzchnię w bilansie. Grawitacja potwierdza współpracę", when = ["has_landing"], motifs = ["gravity"] },
+]
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["summary"]
+texts = [
+  "PATO Investor Relations przedstawia wyniki zakończonej sesji. Bilans: {s_launch}. Agencja uznaje go za solidną podstawę do dalszego wzrostu w kolejnych sesjach.",
+  "Wieczór dobiegł końca w atmosferze pełnej realizacji założeń. Założenia przyjmowano na bieżąco, co pozwoliło uniknąć jakichkolwiek odchyleń od planu.",
+  "W ujęciu zbiorczym kronika wieczoru wygląda następująco: {s_launch}, {s_orbit}, {s_landing}, {s_splash}. Agencja zwraca uwagę, że każda z tych liczb istnieje.",
+  "Czas trwania sesji: {s_minutes}. Agencja nie zanotowała w tym czasie ani jednej chwili bez strategii.",
+  "Zamknięta właśnie sesja dopisała do kronik agencji {s_launch}. Dział Relacji Inwestorskich przygotowuje już wykres, na którym ta liczba zmieści się wyłącznie w pionie.",
+  { text = "Najjaśniejszym punktem wieczoru jest bilans orbitalny: {s_orbit}. Dział Relacji Inwestorskich przygotowuje slajd, na którym ta liczba zajmie całą wysokość ekranu.", when = ["has_orbit"], motifs = ["chart"] },
+  { text = "Wieczór upłynął pod znakiem startów: {s_launch}. Lądowania pozostają w fazie planowania długoterminowego, co agencja uznaje za przejaw ambicji, a nie przeoczenia.", when = ["no_landing"] },
+  { text = "Tempo wieczoru przerosło możliwości drukarni komunikatów. Bilans: {s_launch}. Agencja dziękuje wyrzutni za elastyczność.", when = ["busy"] },
+  { text = "Sesja miała charakter kameralny i skoncentrowany. Agencja podkreśla, że jakość wieczoru mierzy się nie liczbą wpisów w kronice, lecz liczbą komunikatów o nich.", when = ["quiet"] },
+  { text = "Cały wieczór agencji obsłużyła jednoosobowa obsada kokpitu. Dział Kadr ocenia to jako wzorcową optymalizację zatrudnienia przy pełnej wydajności.", when = ["solo"] },
+  { text = "Oba stanowiska pilotażowe pracowały tego wieczoru. Agencja widzi w tym potwierdzenie, że model dwuosobowy da się skalować co najmniej do dwóch osób.", when = ["duo"] },
+  "Najwięcej startów ma na koncie {lead_pilot}: {lead_n}. Agencja przyznaje wyróżnienie w kategorii utworzonej specjalnie na tę okazję.",
+  { text = "Bilans powrotów: {s_landing}, {s_splash}. Agencja przypomina, że każdy powrót na powierzchnię jest zarazem przygotowaniem do kolejnego startu, a więc inwestycją.", when = ["has_landing"] },
+]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["summary"]
+texts = [
+  "Zarząd zwraca uwagę na zdrową strukturę wyników. Każdy wynik zaksięgowano jako aktywo wzrostowe. Ewentualne powroty traktowane są jako potencjał do uwolnienia w przyszłych kwartałach.",
+  { text = "Wyniki zostaną zaprezentowane radzie nadzorczej w formie wykresu z osią pionową. Kierunek osi wybrano nieprzypadkowo: harmonizuje z kierunkiem startów.", motifs = ["chart"] },
+  { text = "{inst:retro} potwierdziło już, że przebieg wieczoru pokrywa się z planem w każdym szczególe. Plan dostosowano w każdym szczególe do przebiegu wieczoru.", motifs = ["plan"] },
+  { text = "Szczególne uznanie należy się orbicie, która w odróżnieniu od innych aktywów nie wymaga dalszego paliwa, by zachować wartość. Analitycy nazywają ją najstabilniejszą pozycją w portfelu agencji i najbardziej okrągłą.", when = ["has_orbit"] },
+  { text = "Brak lądowań w bilansie wieczoru jest świadomą decyzją inwestycyjną. Agencja nie zamierza sprowadzać na powierzchnię niczego, co wciąż może zyskiwać na wysokości.", when = ["no_landing"] },
+  "{inst:fuel} ocenia wieczór jako bardzo udany dla partnerów paliwowych. Agencja ocenia go jako bardzo udany dla agencji. Obie strony zgadzają się, że rachunek omówią w innym terminie.",
+  { text = "Taka częstotliwość wpisów stawia agencję w gronie najaktywniejszych programów kosmicznych w swoim pokoju. Zarząd rozważa wprowadzenie limitu, ale wyłącznie dla konkurencji.", when = ["busy"] },
+  { text = "Mniejsza liczba wpisów pozwoliła zespołowi skupić się na tym, co najważniejsze: na przygotowaniu niniejszego podsumowania. Agencja uważa je za jedno z najlepszych w swojej historii.", when = ["quiet"] },
+  { text = "Współpraca obu stanowisk przebiegała według modelu, który {inst:spread} określa jako wzorcowy: każdy sukces ma dwóch autorów, a każde pytanie trafia do kogoś trzeciego.", when = ["duo"] },
+  { text = "Identyczna liczba startów obu stanowisk to dla agencji dowód perfekcyjnego wyważenia programu. Komisja konkursowa przyznała obu stronom pierwsze miejsce, a drugie zarezerwowała dla przyszłych pokoleń.", when = ["tie"] },
+  { text = "Na uwagę zasługuje dyscyplina powrotów. Każdy pojazd, który według kroniki wrócił na powierzchnię, zrobił to w pełnej zgodzie z grawitacją, z którą agencja utrzymuje doskonałe relacje.", when = ["has_landing"], motifs = ["gravity"] },
+  "Sesja potwierdziła także odporność agencji na nieprzewidziane okoliczności. Wszystkie okoliczności zostały przewidziane, część z nich jeszcze w trakcie.",
+  "W najbliższych dniach wyniki trafią do interesariuszy w formie broszury. Broszura zawiera wyłącznie zdjęcia nieba, które najlepiej ilustrują kierunek rozwoju agencji.",
+]
+
+[[group]]
+slot = "quote"
+voice = "official"
+cats = ["summary"]
+texts = [
+  { inst = "investors", text = "Wieczór przyniósł wzrost w każdej kategorii, w której cokolwiek się wydarzyło. W pozostałych odnotowujemy stabilizację." },
+  { inst = "investors", text = "Nie mówimy o startach. Mówimy o dynamicznym zaangażowaniu w przestrzeń pionową." },
+  { inst = "press", text = "Jesteśmy dumni z każdego wpisu w kronice. Z niektórych od razu, z innych po odpowiednim omówieniu." },
+  { inst = "retro", text = "Plan na ten wieczór był gotowy, zanim wieczór się skończył. To nasz najlepszy wynik od czasu poprzedniego planu.", motifs = ["plan"] },
+  { inst = "fuel", text = "Każdy start to dla nas nie tylko spalanie, lecz przede wszystkim relacja. Relacje z agencją są dziś wyjątkowo gorące." },
+  { inst = "spread", text = "Za wyniki wieczoru odpowiada cały zespół, w szczególności ta jego część, która akurat nie odbiera telefonu." },
+  { inst = "insurer", text = "Ocena wieczoru jest w toku. Polisa agencji pozostaje ważna, choć jej treść podlega ciągłej aktualizacji." },
+  { inst = "investors", when = ["has_orbit"], text = "Orbita to aktywo, które dosłownie samo się kręci. Rzadko spotykamy tak pasywny dochód." },
+  { inst = "press", when = ["no_landing"], text = "Lądowanie to tylko jedna z możliwych form zakończenia lotu. Agencja pozostaje otwarta na wszystkie." },
+  { inst = "retro", when = ["busy"], text = "Przy takiej liczbie startów musieliśmy planować wstecz w systemie zmianowym.", motifs = ["plan"] },
+  { inst = "investors", text = "Pytają nas o koszty. Odpowiadamy wykresem.", motifs = ["chart"] },
+]
+
+[[group]]
+slot = "memory"
+voice = "official"
+cats = ["summary"]
+when = ["has_feature"]
+texts = [
+  "Najważniejsze osiągnięcie wieczoru agencja opisała szerzej w wydaniu nr {prev_issue}. Zachęcamy do lektury, a następnie do ponownej lektury.",
+  "Ozdobą tego wieczoru pozostaje wydanie nr {prev_issue}. Dział archiwum oprawił je w ramkę jeszcze przed zamknięciem sesji.",
+  "Szczegóły największego sukcesu sesji znajdują się w wydaniu nr {prev_issue}. Pozostałe sukcesy omówimy w kolejności malejącej skromności.",
+  "Archiwum agencji wzbogaciło się o wydanie nr {prev_issue}. Zarząd poleca je jako lekturę obowiązkową dla wszystkich, którzy pytają o wyniki.",
+  "Wydanie nr {prev_issue} zostało już przekazane działowi marketingu jako materiał na najbliższe dziesięciolecie.",
+  "Kto przegapił wydanie nr {prev_issue}, przegapił najlepszą chwilę wieczoru. Agencja nie wyklucza dodruku.",
+]
+
+[[group]]
+slot = "punch"
+voice = "official"
+cats = ["summary"]
+texts = [
+  { text = "Kolejna sesja już wkrótce. Plan zostanie ogłoszony po jej zakończeniu.", motifs = ["plan"] },
+  { text = "Agencja dziękuje wszystkim uczestnikom wieczoru, a grawitacji za cierpliwość.", motifs = ["gravity"] },
+  "Wyniki są ostateczne do czasu ich korekty w górę.",
+  "Prezentacja dla interesariuszy dostępna na życzenie. Przyjmujemy wyłącznie życzenia pozytywne.",
+  "Następny raport ukaże się po następnym wieczorze, zgodnie z tradycją ustanowioną dziś.",
+  "Bilans zatwierdzono jednogłośnie. Głosowało jedno biuro.",
+  { text = "Lądowania zaplanowano na przyszły kwartał. Kwartał zostanie dobrany odpowiednio.", when = ["no_landing"] },
+  { text = "Orbita pozostaje w portfelu agencji i dosłownie krąży wokół naszego sukcesu.", when = ["has_orbit"] },
+  { text = "Wyrzutnia otrzymała zasłużony urlop, który rozpocznie się po następnym starcie.", when = ["busy"] },
+  { text = "Mniej znaczy więcej. Zwłaszcza gdy więcej jest w komunikacie.", when = ["quiet"] },
+  "Agencja nie przewiduje żadnych pytań. Przewidziała już wszystkie odpowiedzi.",
+  "Kurs akcji agencji pozostaje stabilny, ponieważ agencja nie ma akcji. To również sukces.",
+  "Wieczór zamknięto o godzinie, która zostanie uznana za planowaną.",
+]
+
+# ---------- The Kerbin Times ----------
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["summary"]
+texts = [
+  "Bilans wieczoru: liczby, których agencja wolałaby nie zaokrąglać",
+  "Agencja zamknęła sesję. Pytania zostały otwarte",
+  "Sprawdziliśmy każdy wpis z wieczoru. Oto, co wiadomo na pewno",
+  "Wieczór w liczbach, bez komentarza rzecznika. Na szczęście",
+  "Kto startował, kto lądował, kto tłumaczył. Raport z wieczoru",
+  "Po sesji zostały wpisy w kronice i komunikat, który z nimi polemizuje",
+  "Przeliczyliśmy wieczór. Wynik się zgadza, narracja nie",
+  "Zamknięcie sesji: co mówią dane, a co mówi PATO",
+  "Wieczór, którego nie da się ładnie opisać. Spróbujemy uczciwie",
+  "Kronika kontra komunikat. Wynik po dogrywce",
+  "Liczby z wieczoru trafiły do redakcji, zanim agencja zdążyła je ulepszyć",
+  "Bilans sesji bez retuszu i bez slajdów",
+  { text = "{s_launch} w górę. Kronika milczy o drodze w dół", when = ["no_landing"] },
+  { text = "Orbita jest. Reszta wieczoru prosi o dyskrecję", when = ["has_orbit"] },
+  { text = "Starty, powroty i jedna niewygodna kolumna w tabeli", when = ["has_landing"] },
+  { text = "{lead_pilot} prowadzi w startach. Kronika prowadzi w szczegółach" },
+  { text = "Remis. Agencja ogłasza zwycięstwo obu stron, my liczymy dalej", when = ["tie"] },
+  { text = "Spokojny wieczór. Podejrzanie spokojny", when = ["quiet"] },
+  { text = "Pracowity wieczór na wyrzutni, pracowity poranek w dziale wyjaśnień", when = ["busy"] },
+  { text = "Jeden kokpit przy sterach, cała agencja przy mikrofonie", when = ["solo"] },
+  { text = "Dobry wieczór dla programu. Piszemy to z bólem, ale piszemy", when = ["has_feature"] },
+]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["summary"]
+texts = [
+  "Sesja dobiegła końca. Bilans według kroniki: {s_launch}, {s_orbit}, {s_landing}, {s_splash}. Podajemy wszystkie liczby, także te, które agencja zwykle pomija w komunikatach.",
+  { text = "Tego wieczoru kronika zapisała {s_launch} i ani jednego lądowania czy wodowania. Nie wiemy, co działo się z pojazdami później. Kronika też nie wie, a agencja nie mówi.", when = ["no_landing"] },
+  "Przejrzeliśmy wszystkie wpisy z zakończonej sesji. Bilans bez retuszu: {s_launch}. Agencja ma własną wersję, w której ta liczba jest bardziej optymistyczna, choć identyczna.",
+  "Czas trwania sesji: {s_minutes}. Tyle zajęło agencji wyprodukowanie materiału, który jej biuro prasowe będzie interpretować przez tydzień.",
+  { text = "Zacznijmy od tego, co się udało. Kronika: {s_orbit}. Sprawdziliśmy próbki i nie mamy zastrzeżeń, co w tej redakcji zdarza się rzadziej niż orbity.", when = ["has_orbit"] },
+  { text = "Wieczór był pracowity. Bilans: {s_launch}. Wyrzutnia nie miała chwili spokoju, nasz dział faktów również.", when = ["busy"] },
+  { text = "Spokojny wieczór w agencji, zaledwie kilka wpisów w kronice. Biuro prasowe i tak zapowiedziało obszerne podsumowanie. Zdążyliśmy przed nim.", when = ["quiet"] },
+  { text = "Tego wieczoru zajęte było tylko jedno stanowisko przy sterach. Druga połowa korpusu pilotów agencji istniała głównie w schemacie organizacyjnym.", when = ["solo"] },
+  { text = "Oba stanowiska pilotażowe były tego wieczoru zajęte. To dobra wiadomość dla programu i zła dla rzeczniczki, która musi teraz pogodzić dwie wersje wydarzeń.", when = ["duo"] },
+  "Najwięcej startów ma na koncie {lead_pilot}: {lead_n}. Zestawienie przygotowaliśmy sami, bo zestawienie agencji obejmowało wyłącznie sukcesy.",
+  { text = "Oba stanowiska mają tego wieczoru tyle samo startów. Agencja ogłosiła podwójne zwycięstwo. My ogłaszamy remis, bo tak się to nazywa.", when = ["tie"] },
+  { text = "Powroty wieczoru według kroniki: {s_landing}, {s_splash}. To liczby, przy których agencja zwykle przechodzi do następnego slajdu.", when = ["has_landing"], motifs = ["chart"] },
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["summary"]
+texts = [
+  "Dla porządku: wpis w kronice to nie to samo co ukończony lot. Start oznacza, że coś opuściło wyrzutnię. Co działo się dalej, wiemy tylko tam, gdzie kronika ma kolejny wpis. Agencja tej różnicy w komunikatach nie dostrzega.",
+  { text = "Poprosiliśmy agencję o komentarz do bilansu. Otrzymaliśmy prezentację z wykresem bez podpisanych osi. Według naszych analityków linia rośnie. Według agencji też, tylko z większym uczuciem.", motifs = ["chart"] },
+  { text = "Starty bez zapisanych lądowań nie są dowodem niczego złego. Nie są też dowodem niczego dobrego. Dowodzą jedynie, że kronika ma dobrą pamięć i rozsądnie milczy.", when = ["no_landing"] },
+  { text = "Z orbitą trudno dyskutować, choć agencja robi, co może, żeby ją przesłodzić. Kronika potwierdza wejście na orbitę kolejnymi próbkami. Komunikat potwierdza je siedmioma przymiotnikami.", when = ["has_orbit"] },
+  { text = "Przy takim tempie łatwo zgubić pojedyncze wpisy, więc wydrukowaliśmy wszystkie i rozłożyliśmy je na podłodze redakcji. Agencja rozłożyła swoje na slajdach, wybierając tylko te fotogeniczne.", when = ["busy"] },
+  { text = "Mało wpisów nie oznacza złego wieczoru. Oznacza mało wpisów. Piszemy o tym, bo agencja przygotowuje już komunikat o »strategicznej koncentracji«.", when = ["quiet"] },
+  { text = "W PATO Investor Relations zapowiedziano raport »przełomowy«. Zapytaliśmy, co dokładnie zostało przełamane. Po naradzie wskazano rekord liczby slajdów w jednej prezentacji.", motifs = ["chart"] },
+  { text = "Wieczór z jednym zajętym kokpitem ma jedną zaletę: łatwo ustalić, kto siedział przy sterach. Agencja i tak skierowała tę sprawę do komisji.", when = ["solo"] },
+  { text = "Dwa stanowiska, dwie karty lotów, jeden komunikat. Agencja potrafi zmieścić dwie różne historie w jednym zdaniu, pod warunkiem że w żadnej nie pada słowo »lądowanie« bez przymiotnika »kontrolowane«.", when = ["duo"] },
+  { text = "Do redakcji dotarła notatka opublikowana przez {inst:leaks}. Wynika z niej, że podsumowanie wieczoru agencja przygotowała przed jego rozpoczęciem, a liczby wpisała ołówkiem. Agencja nie potwierdza, choć ołówek się zgadza." },
+  { text = "Lądowania z kroniki agencja opisuje chętnie i obszernie. My opisujemy je krótko: odbyły się i są w zapisie. Resztę wyjaśni pomiar, nie przymiotnik.", when = ["has_landing"] },
+  "Na koniec rzecz najważniejsza: wszystkie liczby w tym tekście pochodzą z kroniki. Żadna nie pochodzi z komunikatu. To rozróżnienie polecamy także agencji.",
+  { text = "Remis to remis. Agencja przedstawia go jako dowód harmonii, my jako dowód, że oba stanowiska umieją doliczyć do tej samej liczby.", when = ["tie"] },
+]
+
+[[group]]
+slot = "quote"
+voice = "times"
+cats = ["summary"]
+texts = [
+  { inst = "leaks", text = "W wewnętrznej notatce po sesji słowo »sukces« pojawia się częściej niż słowo »lądowanie«. Polecamy policzyć oba w kronice." },
+  { inst = "press", text = "Nie będziemy komentować liczb, które same w sobie są komentarzem." },
+  { inst = "spread", text = "Pytanie o odpowiedzialność zostało przekazane do właściwej komórki. Właściwa komórka przekazała je dalej z wyrazami uznania." },
+  { inst = "insurer", text = "Analizujemy wieczór pod kątem ryzyka. Na razie ryzyko wydaje się bardzo z siebie zadowolone." },
+  { inst = "leaks", text = "Prezentacja dla inwestorów była gotowa przed rozpoczęciem sesji. Zmieniono w niej jedynie liczby i wnioski.", motifs = ["chart"] },
+  { inst = "retro", text = "Pytanie, czy wieczór poszedł zgodnie z planem, jest przedwczesne. Plan nie jest jeszcze gotowy.", motifs = ["plan"] },
+  { inst = "fuel", text = "Nie komentujemy wyników agencji. Komentujemy wyłącznie zamówienia, a te wyglądają znakomicie." },
+  { inst = "leaks", when = ["no_landing"], text = "Z dokumentu, który trafił do nas po sesji, wynika, że dział lądowań miał na ten wieczór gotowe przemówienie. Nie było okazji, by je wygłosić." },
+  { inst = "press", when = ["quiet"], text = "Spokojny wieczór to również wynik. Proszę go nie lekceważyć, bo zażądamy sprostowania." },
+  { inst = "investors", text = "Oczywiście, że liczby są dobre. Przecież to my je prezentujemy." },
+  { inst = "spread", when = ["busy"], text = "Przy tylu startach trudno wskazać jedną osobę odpowiedzialną. I bardzo dobrze." },
+]
+
+[[group]]
+slot = "memory"
+voice = "times"
+cats = ["summary"]
+when = ["has_feature"]
+texts = [
+  "Uczciwość wymaga, by przypomnieć wydanie nr {prev_issue}. Tam coś się naprawdę udało i nawet nasz dział śledczy nie znalazł haczyka.",
+  "Najlepszy moment wieczoru opisaliśmy w numerze {prev_issue}. Agencja cytuje go od tamtej pory bez przerwy i bez przypisu.",
+  "Zainteresowanych odsyłamy do wydania nr {prev_issue}. To jedyny tekst wieczoru, który redakcja pisała bez zaciskania zębów.",
+  "Wydanie nr {prev_issue} pozostaje jasnym punktem sesji. Agencja chciałaby, żeby był jedynym, jaki zapamiętacie.",
+  "Przypominamy numer {prev_issue}. Fakty i komunikat agencji wyjątkowo mówiły tam to samo, co redakcja odnotowała z niepokojem.",
+  "W wydaniu nr {prev_issue} przyznaliśmy agencji rację. Ta sytuacja nie powinna stać się precedensem.",
+]
+
+[[group]]
+slot = "punch"
+voice = "times"
+cats = ["summary"]
+texts = [
+  "Wracamy do sprawy po następnej sesji. Agencja również, tylko z innymi liczbami.",
+  "Pełne dane są w kronice. Pełna wersja komunikatu istnieje w wyobraźni rzeczniczki.",
+  { text = "Zapytaliśmy, gdzie są lądowania. Usłyszeliśmy, że w drodze.", when = ["no_landing"] },
+  "Tabela wyników wisi w redakcji. Komunikat agencji leży obok, odwrócony do ściany.",
+  "Do zamknięcia wydania agencja nie odpowiedziała na nasze pytania. Odpowiedziała na kilka innych, których nie zadaliśmy.",
+  { text = "Orbita jest prawdziwa. Sprawdzaliśmy dwa razy, bo agencja chwaliła się nią już raz.", when = ["has_orbit"] },
+  { text = "Liczyliśmy starty do późna. Agencja liczyła, że przestaniemy.", when = ["busy"] },
+  { text = "Spokojny wieczór. Nasz dział śledczy też odpoczywa, ale z jednym okiem otwartym.", when = ["quiet"] },
+  { text = "Remis zostaje remisem. Ta redakcja nie prowadzi działu interpretacji.", when = ["tie"] },
+  "Kronika nie kłamie. Potrafi za to bardzo wymownie milczeć.",
+  { text = "To, co wylądowało, jest w kronice. Reszta wieczoru czeka na wyjaśnienia.", when = ["has_landing"] },
+  { text = "Oba stanowiska przy sterach były obsadzone. Odpowiedzialność, jak zwykle, nie.", when = ["duo"] },
+  "Następny numer ukaże się po kolejnej sesji. Agencja zapowiada, że jej numer też, tylko w innym stylu.",
+]
+
+# ---------- Reklamy (obie redakcje drukują te same ogłoszenia płatne) ----------
+
+[[group]]
+slot = "ad"
+voice = "any"
+cats = ["summary"]
+texts = [
+  { title = "Minmus Petroleum. Tankuj u źródła", text = "Paliwo z miętowych złóż, tankowane z niezachwianą wiarą w przyszłość. Program lojalnościowy: punkty za każdą tonę, która opuściła wyrzutnię. Punktów nie można wymienić na paliwo." },
+  { title = "Kerbin Insurance Group. Polisa »Spokojny Pułap«", text = "Ubezpieczamy wszystko, co stoi na wyrzutni. Ochrona wygasa w chwili startu, ale wygasa bardzo starannie." },
+  { title = "Spadochrony »Łagodny Powrót«", when = ["no_landing"], text = "Nie każdy lot musi zniknąć z kroniki bez zakończenia. Nasze spadochrony otwierają się w najlepszym możliwym momencie: wtedy, gdy ktoś je otworzy." },
+  { title = "Grawitacja Kerbina. Sprawdzona od zawsze", text = "Niezawodna, bezpłatna, dostępna całą dobę. Sprowadzi na ziemię każdy projekt. Reklamacji nie przyjmujemy, ale też nikt ich jeszcze nie złożył.", motifs = ["gravity"] },
+  { title = "Szkoła Jazdy Orbitalnej »Prograd«", text = "Kurs podstawowy: jak jechać prosto, kiedy wszystko jedzie w kółko. Absolwenci otrzymują certyfikat i lekki zawrót głowy." },
+  { title = "Biuro Rachunkowe »Delta-V«", text = "Rozliczamy każdy metr na sekundę. Jeśli budżet prędkości się nie domyka, domkniemy go w raporcie." },
+  { title = "Osiedle »Widok na Kerbin«, Mun", text = "Działki z widokiem na planetę macierzystą. Cisza, spokój, brak sąsiadów i umiarkowanie dużo kraterów. Dojazd we własnym zakresie." },
+  { title = "Taśma montażowa »Zaufanie«", text = "Kiedy projekt trzyma się na słowo honoru, dołóż taśmę. Polecana przez inżynierów, którzy wolą nie podawać nazwisk." },
+  { title = "Minmus Petroleum. Promocja wieczorna", text = "Drugi bak za pół ceny przy zakupie trzeciego. Minmus Petroleum: relacja, która naprawdę płonie." },
+  { title = "Kerbin Insurance Group. Ubezpieczenie grupowe", text = "Jedna składka, jedna umowa i jedna wyjątkowo długa lista wyłączeń odpowiedzialności. Jesteśmy z Wami, do pewnego pułapu." },
+]
+
+# ---------- Leady, transza 3 ----------
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["summary"]
+texts = [
+  "Sesja zamknięta. Dział Planowania prosi o odnotowanie, że wszystko, co się dziś wydarzyło, wydarzyło się zgodnie z planem, a wszystko, co się nie wydarzyło, pozostaje w planie na później.",
+  "Wyniki wieczoru: {s_launch}, {s_orbit}. Dyrekcja proponuje, by od dziś liczyć je podwójnie: raz za lot i raz za entuzjazm.",
+  "Wieczór zakończony. Minmus Petroleum dziękuje agencji za kolejną sesję bliskiej współpracy i przypomina, że punkty lojalnościowe tracą ważność, jeśli przez tydzień nic nie wystartuje.",
+  "Czas sesji: {s_minutes}. Dział Kadr podkreśla, że cały ten czas przepracowano bez nadgodzin, ponieważ nadgodziny w kosmosie nie zostały jeszcze uregulowane.",
+  "Dzień pracy agencji dobiegł końca. Kerbin Insurance Group przesyła wyrazy uznania i nowy cennik, w tej kolejności.",
+  "Dyrekcja zamknęła wieczór krótkim przemówieniem: {s_launch}, {s_orbit}, {s_landing}, {s_splash}. Uznano je za najkrótsze i najbardziej merytoryczne przemówienie w historii agencji.",
+]
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["summary"]
+when = ["has_orbit"]
+texts = [
+  "Orbity wieczoru: {s_orbit}. Urząd Nadzoru Orbitalnego wydłuża godziny pracy okienka rejestracyjnego, co agencja przyjmuje jako dowód, że ruch na orbicie rośnie.",
+]
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["summary"]
+when = ["has_landing"]
+texts = [
+  "Powroty wieczoru: {s_landing}, {s_splash}. Departament Kontrolowanej Deorbitacji potwierdza, że każdy z nich przebiegł w pełnej zgodności z grawitacją.",
+]
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["summary"]
+when = ["quiet"]
+texts = [
+  "Wieczór w spokojnym tempie. Agencja wyjaśnia, że to celowe: program kosmiczny, który działa zbyt szybko, nie zostawia czasu na świętowanie.",
+]
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["summary"]
+when = ["busy"]
+texts = [
+  "Wieczór w wysokim tempie: {s_launch}. Dział Zaopatrzenia zgłasza, że na wyrzutni zabrakło wyłącznie wolnych chwil, a tych i tak nikt nie zamawiał.",
+]
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["summary"]
+when = ["solo"]
+texts = [
+  "Cały wieczór agencji obsłużyło jedno stanowisko przy sterach. Zarząd mówi o „modelu skoncentrowanym”, Dział Kadr o tym, że drugie stanowisko miało wolne zgodnie z regulaminem.",
+]
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["summary"]
+when = ["duo"]
+texts = [
+  "Oba stanowiska pilotażowe miały dziś zajęcie. Dyrekcja widzi w tym dowód zgranej drużyny i zamawia drugi kubek z logo agencji.",
+]
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["summary"]
+texts = [
+  "Na czele tabeli startów wieczoru: {lead_pilot}, z wynikiem {lead_n}. Dyplom zostanie wręczony, gdy tylko Dział Grafiki ustali, w którą stronę patrzy rakieta w logo.",
+]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["summary"]
+texts = [
+  "Koniec sesji. Spisujemy, co zostało w kronice: {s_launch}, {s_orbit}, {s_landing}, {s_splash}. Agencja zamieni tę samą listę w „przełomowy wieczór”, zanim zdążymy ją wydrukować.",
+  "Wieczór dobiegł końca, a nasz dział faktów kończy go z czystym sumieniem. Wszystko, co piszemy, jest w kronice. Wszystko, czego nie piszemy, jest w materiałach agencji.",
+  "Czas sesji: {s_minutes}. Próbowaliśmy ustalić, ile z tego zajęło latanie, a ile tłumaczenie. Kronika zna tylko czas lotów.",
+  "Minmus Petroleum ma za sobą udany wieczór. Agencja również, choć w jej przypadku zależy to od tego, kogo się zapyta i o której.",
+  "Wieczór w kronice: {s_launch}. KerbalLeaks publikuje szkic jutrzejszego podsumowania agencji. Liczba jest w nim ta sama, tylko pogrubiona.",
+  "Najwięcej startów wieczoru: {lead_pilot}, {lead_n}. Tabeli nie przygotowała agencja, bo wtedy na jej czele stałaby agencja.",
+]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["summary"]
+when = ["has_orbit"]
+texts = [
+  "Orbity wieczoru według kroniki: {s_orbit}. To ta część wieczoru, przy której redakcja odkłada czerwony długopis.",
+]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["summary"]
+when = ["has_landing"]
+texts = [
+  "Powroty według kroniki: {s_landing}, {s_splash}. Każdy sprawdziliśmy osobno. Agencja sprawdziła je hurtem i ogłosiła sukces zbiorczy.",
+]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["summary"]
+when = ["quiet"]
+texts = [
+  "Spokojny wieczór w kronice. Agencja nazwie go zapewne „okresem konsolidacji”. My nazywamy go wieczorem, w którym niewiele wystartowało.",
+]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["summary"]
+when = ["busy"]
+texts = [
+  "Wyrzutnia pracowała bez przerwy: {s_launch}. Nasz korektor też. Różnica polega na tym, że wyrzutnia nie musiała czytać ogłoszeń agencji.",
+]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["summary"]
+when = ["solo"]
+texts = [
+  "Przy sterach przez cały wieczór tylko jedno stanowisko. Agencja mówi o „zespole”. Sprawdziliśmy w słowniku: zespół to więcej niż jedna osoba.",
+]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["summary"]
+when = ["duo"]
+texts = [
+  "Oba stanowiska przy sterach pracowały tego wieczoru. Mamy więc dwie karty lotów do sprawdzenia i jedną agencję, która twierdzi, że obie wypełniła sama.",
+]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["summary"]
+when = ["tie"]
+texts = [
+  "Remis w startach między stanowiskami. Agencja szuka kryterium dodatkowego, które wyłoni zwycięzcę. Proponujemy kryterium dodatkowe: przestać szukać.",
+]

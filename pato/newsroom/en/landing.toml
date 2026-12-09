@@ -1,0 +1,1475 @@
+# The landing family: landing, landing_hard, landing_first, landing_return,
+# mission_complete. Fragments with cats = ["landing"] can appear in every
+# category of the family, so anything about speed carries when = hard, soft,
+# normal or unmeasured. A hard landing is only a fast touchdown by measurement.
+# Institution names start with "the" in English: never open a sentence with one.
+
+# ======================= HEADLINES: landing =======================
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["landing"]
+when = ["kerbin"]
+angle = "routine"
+texts = [
+  "PATO Lands on Kerbin, Confirms Home Advantage",
+  "{ship} Touches Down on Kerbin in Textbook Display of Being on Kerbin",
+  "Gravity Renews Its Partnership With PATO",
+  "Kerbin Landing Entered in Chronicle; Quality Control Has No Notes",
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["landing"]
+when = ["other_body"]
+angle = "arrival"
+texts = [
+  "PATO Opens Branch Office on {the_body}",
+  "{ship} Arrives on {the_body}; Agency Calls Surface 'Strategically Located'",
+  "{body} Confirms Receipt of One Vessel",
+  "Agency Footprint Expands to {the_body}, Footprint Exactly One Vessel Wide",
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["landing"]
+when = ["soft"]
+unless = ["record_soft"]
+angle = "gentle"
+texts = [
+  "{touchdown} m/s: PATO Sets New Standard in Not Disturbing the Ground",
+  "Touchdown So Gentle the Surface Asked for a Receipt",
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["landing"]
+when = ["record_soft"]
+angle = "gentle"
+texts = [
+  "New {body} Record: {touchdown} m/s. Previous Record Retires With Full Honours",
+  "Softest Landing on {the_body} on Record, PATO Says, Modestly and Repeatedly",
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["landing"]
+when = ["unmeasured"]
+angle = "unknown"
+texts = [
+  "Landing Confirmed; Speed Classified as Commercially Sensitive",
+  "{ship} on the Surface. Further Details Withheld Out of Humility",
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["landing"]
+when = ["normal"]
+angle = "routine"
+texts = [
+  "Landing Within Expectations, Expectations Revised to Match",
+  "{ship} Lands Precisely as Described in Today's Press Release",
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["landing"]
+when = ["mission_first"]
+angle = "pride"
+texts = [
+  "{pilot} Takes the Lead in Joint Mun Mission; Agency Neutral, Leaning Slightly",
+  "Half of Joint Mun Mission Delivered Ahead of the Other Half",
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["landing"]
+angle = "routine"
+texts = [
+  "Surface Contact Established. Bilateral Relations Described as Excellent",
+  "Everything That Was in the Air Is Now on the Ground, PATO Confirms",
+  "Another Landing Joins PATO's Long-Term Landing Strategy, Launched Today",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["landing"]
+when = ["kerbin"]
+angle = "routine"
+texts = [
+  "PATO Lands on Kerbin, Announces It Like the Discovery of a Continent",
+  "{ship} Reaches Kerbin. We Checked: Kerbin Was There First",
+  "Vessel Lands on Kerbin; Press Office Schedules Briefing, We Schedule Four Paragraphs",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["landing"]
+when = ["other_body"]
+angle = "arrival"
+texts = [
+  "{ship} Lands on {the_body}. Nobody at PATO Can Say Why, Everyone Is Proud",
+  "{body} Has a Visitor. The Visitor Has No Published Exit Plan",
+  "We Located {ship}. It Is on {the_body}. PATO Confirmed This Last",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["landing"]
+when = ["soft"]
+unless = ["record_soft"]
+angle = "gentle"
+texts = [
+  "{touchdown} m/s. We Have to Admit It: Gentle",
+  "A Landing So Soft We Went Looking for the Catch. There Was None",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["landing"]
+when = ["record_soft"]
+angle = "gentle"
+texts = [
+  "New {body} Record: {touchdown} m/s. The Agency Will Claim It; the Pilot Earned It",
+  "Softest {body} Touchdown on Record. We Checked Twice",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["landing"]
+when = ["unmeasured"]
+angle = "unknown"
+texts = [
+  "Vessel on the Surface. At What Speed? PATO Isn't Saying, Nor Is the Log",
+  "Touchdown Speed Unknown. PATO Calls This Good News",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["landing"]
+when = ["normal"]
+angle = "routine"
+texts = [
+  "Unremarkable Landing at {touchdown} m/s; PATO Remarks Anyway",
+  "An Ordinary Landing. The Press Office Has Three Releases Ready",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["landing"]
+when = ["mission_first"]
+angle = "pride"
+texts = [
+  "Joint Mun Mission: {pilot} Is There. {other_pilot} Is Still in the Waiting Room",
+  "Half a Joint Mission Lands on the Mun. The Other Half Has Questions",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["landing"]
+angle = "routine"
+texts = [
+  "Ground Confirms Contact. PATO Confirms Everything Else",
+  "{ship} on the Surface. That Is Where the Facts End and the Press Release Begins",
+  "Landing Logged. We Are Looking for Anyone at PATO Not Taking Credit",
+  "PATO Discovers the Ground, Again",
+]
+
+# ======================= HEADLINES: landing_hard =======================
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["landing_hard"]
+angle = "norm"
+texts = [
+  "Landing Speed Guideline Updated. New Value: {touchdown} m/s",
+  "Agency Charts Bold New Direction: Straight Down",
+  "Any Landing That Ends Is a Good Landing, Directorate Reminds Staff",
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["landing_hard"]
+angle = "terminology"
+texts = [
+  "New 'Assertive Touchdown' Category Introduced by {inst:surface}",
+  "{touchdown} m/s Described as 'An Energetic Return to Reality'",
+  "Press Office: It Wasn't a Hard Landing, It Was a Confident One",
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["landing_hard"]
+angle = "physics"
+texts = [
+  "{ship} Tests Gravity on {the_body}. Gravity Works",
+  "PATO Confirms {body} Is Solid, as Predicted",
+  "Gravity on {the_body} Cooperating With PATO 'With Total Commitment'",
+  "Laws of Physics Verified by PATO Under Real Conditions",
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["landing_hard"]
+angle = "plan"
+texts = [
+  "Ground Strength Test Completed Ahead of Schedule",
+  "Landing Faster Than Planned; Plan to Be Corrected",
+  "Rapid Touchdown Saves Valuable Seconds, Says PATO",
+  "PATO Accelerates Landing Programme. Literally",
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["landing_hard"]
+angle = "insurance"
+texts = ["{inst:insurer} 'Following the Landing Programme With Great Interest'"]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["landing_hard"]
+when = ["kerbin"]
+angle = "physics"
+texts = ["Kerbin Welcomes {ship} With Open Arms and Firm Ground"]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["landing_hard"]
+when = ["other_body"]
+angle = "physics"
+texts = ["Agency Presence on {the_body} Now Firmly Established. Very Firmly"]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["landing_hard"]
+when = ["repeat_hard"]
+angle = "norm"
+texts = [
+  "Assertive Touchdown Number {hard_n} on One Flight Record; PATO Praises Consistency",
+  "Review Board Opens Dedicated Binder. Spine Reads: {pilot}",
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["landing_hard"]
+when = ["repeat_hard"]
+angle = "insurance"
+texts = ["{inst:insurer} Requests a Meeting; PATO Offers a Date After the Next Landing"]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["landing_hard"]
+angle = "norm"
+texts = [
+  "{touchdown} m/s. PATO Calls It a Landing; the Dictionary Has Other Suggestions",
+  "Maximum Landing Speed? 'We'll Set It After the Landing,' Says Spokesperson",
+  "PATO 'Lands' on {the_body}. We Checked the Number",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["landing_hard"]
+angle = "investigation"
+texts = [
+  "Revealed: PATO Has No Landing Speed Limit, Only Press Releases",
+  "Who Signed Off on a {touchdown} m/s Descent? Documents Point to Everyone and No One",
+  "Times Investigation: The Sensor Says {touchdown} m/s, the Press Release Says 'Success'",
+  "We Obtained the Descent Record of {ship}. The Last Second Is the Interesting One",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["landing_hard"]
+angle = "insurance"
+texts = ["Insurer Asks About {ship}; PATO Asks Who Gave It the Number"]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["landing_hard"]
+angle = "physics"
+texts = [
+  "{ship} Meets {body}. Meeting Described as Brief and Frank",
+  "{touchdown} m/s Vertically: Faster Than a Lift, Slower Than PATO's Excuses",
+  "Gravity on {the_body} Wins on Points",
+  "The Log Has a Landing. The Ground Has Opinions",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["landing_hard"]
+angle = "terminology"
+texts = [
+  "PATO: 'Assertive Touchdown'. The Data: {touchdown} m/s",
+  "Agency Lexicon Expands to Include 'Dynamic Landing'",
+  "PATO Apologises for the Word 'Hard'. The Word 'Landing' Stays",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["landing_hard"]
+when = ["kerbin"]
+angle = "physics"
+texts = ["Kerbin Takes Delivery of {ship}. No Cushioning Included"]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["landing_hard"]
+when = ["other_body"]
+angle = "physics"
+texts = ["PATO Makes Its Presence Felt on {the_body}. Emphatically"]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["landing_hard"]
+when = ["repeat_hard"]
+angle = "investigation"
+texts = [
+  "Hard Landing Number {hard_n} on One Flight Record. PATO: 'An Isolated Incident'",
+  "The Streak Continues: Hard Landing No. {hard_n} on File. PATO Sees an Upward Trend",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["landing_hard"]
+when = ["repeat_hard"]
+angle = "insurance"
+texts = ["{inst:insurer} Raises the Premium; PATO Raises Its Expectations of the Ground"]
+
+# ======================= HEADLINES: landing_first =======================
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["landing_first"]
+angle = "achievement"
+texts = [
+  "{pilot} on {the_body}: First Landing There on Their Flight Record",
+  "{ship} Lands on {the_body}. Agency Says It Always Knew",
+  "Agency Reports Success on {the_body}. For Once, Without Exaggeration",
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["landing_first"]
+angle = "property"
+texts = [
+  "PATO Expands Property Portfolio to Include {body}",
+  "First PATO Branch on {the_body} Entered in the Register",
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["landing_first"]
+angle = "bureaucracy"
+texts = [
+  "Application to Register {body} Lodged With {inst:oversight}",
+  "Certificate of Presence on {the_body} Issued by {inst:oversight}",
+  "Landing on {the_body} Was Always in the Plan, Says Plan Written Today",
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["landing_first"]
+angle = "history"
+texts = [
+  "New Chapter in PATO's Chronicle: {body}",
+  "Agency Map Enlarged to Fit {body}",
+  "New Celestial Body on the Record: {pilot} Lands on {the_body}",
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["landing_first"]
+when = ["first_agency_body"]
+angle = "history"
+texts = [
+  "Special Edition: First PATO Landing on {the_body} in the Agency's Records",
+  "First Recorded Landing on {the_body}. Agency Accepts Congratulations, Including Its Own",
+  "{body} Officially Within PATO's Reach. Archive Confirms the Premiere",
+  "A Historic Day for the Register: No Agency Vessel Had Landed on {the_body} Before",
+  "{ship} Establishes PATO Beachhead on {the_body}",
+  "PATO Lands Where It Had Never Landed. Now It Has",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["landing_first"]
+angle = "achievement"
+texts = [
+  "No Quotation Marks This Time: A Real Landing on {the_body}, First on This Flight Record",
+  "We Checked the Chronicle. {pilot} Really Is on {the_body}",
+  "First Recorded Landing on {the_body} for This Pilot. Congratulations, No Irony",
+  "PATO Takes Credit for {the_body} Landing. Data Points to Someone Called {pilot}",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["landing_first"]
+angle = "property"
+texts = [
+  "Who Owns {body}? PATO Is Already Looking for a Notary",
+  "{body} Gets a New Resident. {ship} Pays No Rent",
+  "PATO Announces 'Expansion'. So Far the Expansion Is One Vessel in Size",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["landing_first"]
+angle = "bureaucracy"
+texts = [
+  "PATO Lands on {the_body}; Paperwork Lands on PATO",
+  "{ship} Lands on {the_body}. Agency Map Needs a Reprint",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["landing_first"]
+angle = "history"
+texts = ["New Body in PATO's Records. We Concede: Deserved"]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["landing_first"]
+when = ["first_agency_body"]
+angle = "history"
+texts = [
+  "First Landing on {the_body} in PATO's Records. And No, We're Not Looking for the Catch",
+  "History on File: No Agency Vessel Had Landed on {the_body} Before. The Log Agrees",
+  "Special Edition: {body} Enters PATO's Archive. So, Sadly, Does a Press Release",
+  "We Suspend Our Investigation for One Day: The {body} Landing Is Real",
+  "New Territory, Old Problem: PATO Wants a Press Office on {the_body}",
+]
+
+# ======================= HEADLINES: landing_return =======================
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["landing_return"]
+angle = "homecoming"
+texts = [
+  "{ship} Back From Orbit. Agency Recovers Vessel and Composure",
+  "Coming Home Adopted as Standard Procedure",
+  "Welcome Home. Agency Kept the Parking Space",
+  "Kerbin Signs for Delivery of {ship}",
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["landing_return"]
+angle = "roundtrip"
+texts = [
+  "Return Ticket Redeemed in Full, PATO Travel Desk Confirms",
+  "Kerbin to Orbit to Kerbin: Route Operated to Timetable",
+  "Orbit Achieved, Kerbin Retrieved. Programme Works in Both Directions",
+  "Loop Closed: {ship} Back on Kerbin After Orbital Excursion",
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["landing_return"]
+angle = "logistics"
+texts = [
+  "Everything That Went Up Has Come Down Under Control, Reports {inst:descent}",
+  "Successful Return Proves Orbit Has an Exit",
+  "PATO Masters the Art of Coming Back. Leaving Was Mastered Earlier",
+  "Return Leg Completed as Promised in Hindsight",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["landing_return"]
+angle = "homecoming"
+texts = [
+  "{ship} Comes Back From Orbit. PATO Has Yet to Come Back Down to Earth",
+  "A Return From Orbit Instead of a Press Release About One. Refreshing",
+  "A Homecoming That Needs No Spin. PATO Will Try Anyway",
+  "{ship} Back on Kerbin. Did Anyone at PATO Doubt It? Everyone",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["landing_return"]
+angle = "roundtrip"
+texts = [
+  "Orbit and Return in One Session. We Have to Write It: It Works",
+  "Departure and Arrival in One Log. The Times Confirms Both",
+  "Orbit? Done. Return? Done. Press Release? Inbound",
+  "From Orbit to Ground: A Route PATO Previously Knew From Slides",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["landing_return"]
+angle = "logistics"
+texts = [
+  "We Traced Where {ship} Came Back From. Orbit. PATO Confirms After the Fact",
+  "Vessel Back on Kerbin; Spokesperson Promises It Will Happen Next Time Too",
+  "Someone Finally Read the Second Half of the Flight Manual",
+  "Kerbin Gets Its Vessel Back. PATO's Credibility Is Still in Transit",
+]
+
+# ======================= HEADLINES: mission_complete =======================
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["mission_complete"]
+angle = "unity"
+texts = [
+  "Joint Mun Mission: Full House. {other_pilot} and {pilot} Both on Site",
+  "Two Vessels, One Mun, One Agency. Joint Objective Met",
+  "{pilot} Joins {other_pilot} on the Mun",
+  "Joint Missions Programme Proves Effective on the Surface of the Mun",
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["mission_complete"]
+angle = "race"
+texts = [
+  "Race to the Mun Decided. The Agency Won",
+  "Second Place Also on the Mun. Agency Congratulates Both Winners",
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["mission_complete"]
+angle = "celebration"
+texts = [
+  "Special Edition: PATO Fields a Full Team on the Mun",
+  "The Mun Hosts Both Vessels of the Joint Mission; PATO Hosts the Celebrations",
+  "Objective Met at One Hundred Per Cent, Says {inst:investors}",
+  "'Exactly How We Drew It Up,' Says {inst:retro}",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["mission_complete"]
+angle = "race"
+texts = [
+  "Mun Race Settled. Finishing Order: {other_pilot}, {pilot}, PATO Press Release",
+  "Who Really Won the Mun Race? Documents Point to PATO's Marketing Department",
+  "{pilot} Closes Out the Joint Mun Mission",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["mission_complete"]
+angle = "unity"
+texts = [
+  "Two Agency Vessels on the Mun. No Footnotes This Time",
+  "Both Vessels Down; Press Release Still Arguing Over the Order of Names",
+  "Second Half of the Joint Mission Lands. We Checked: Both Halves Add Up",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["mission_complete"]
+angle = "celebration"
+texts = [
+  "Full House on the Mun. We Concede, Through Gritted Teeth, That the Joint Mission Worked",
+  "PATO Celebrates Full House on the Mun. So Do We, Quietly",
+  "The Mun Has Two Guests From PATO. The Host Is Silent; PATO Is Not",
+  "It Worked. We Will Say It Once and Not Again",
+]
+
+# ======================= LEADS =======================
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["landing"]
+texts = [
+  "The PATO Press Office is pleased to announce that {ship} has concluded its flight on the surface of {the_body}. The chronicle has recorded the vessel's transition to landed status, and the agency its transition to satisfied status.",
+  "PATO confirms the landing of {ship} on {the_body}, with {pilot} at the controls. All flight objectives were met, including the most important one: the flight is over.",
+  "{ship} has entered into a lasting relationship with the surface of {the_body}. The press office stresses that it is a partnership of equals, though the surface is doing most of the holding.",
+  "The flight of {ship} has ended in a landing, which the agency regards as the best possible ending for a flight. The chronicle raised no objections, and quality control did not have time to.",
+  "The PATO LIVE chronicle has recorded another landing, with {pilot} at the controls. The agency regards it as confirmation of a strategy it will announce shortly.",
+  "An agency vessel has landed on {the_body}. According to {inst:retro}, the landing went according to a plan adopted immediately afterwards.",
+]
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["landing"]
+when = ["kerbin"]
+texts = ["{ship} has landed on Kerbin, where the agency keeps its headquarters, its hangars and its best knowledge of the terrain. The Directorate thanks the vessel for choosing a local supplier of ground."]
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["landing"]
+when = ["other_body"]
+texts = ["{ship} has landed on {the_body}. The agency reminds the public that every vessel on a foreign surface is at once an embassy, a showroom and a source of pride, in that order."]
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["landing"]
+when = ["soft"]
+unless = ["record_soft"]
+texts = ["Touchdown speed was measured at {touchdown} m/s. The agency rates the landing as exemplary and has asked all future landings to familiarise themselves with it."]
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["landing"]
+when = ["normal"]
+texts = ["Touchdown speed was measured at {touchdown} m/s, which is precisely the figure the agency intends to call normal from now on."]
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["landing"]
+when = ["unmeasured"]
+texts = ["Touchdown speed was not measured. The agency assumes it was optimal, and sees no reason for anyone to assume otherwise."]
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["landing"]
+when = ["record_soft"]
+texts = ["{ship} landed on {the_body} at a measured {touchdown} m/s, the gentlest touchdown on that body in the agency's records. The previous best, {record_prev} m/s, will henceforth serve as a fond memory."]
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["landing"]
+when = ["mission_first"]
+texts = [
+  "{ship} is the first vessel of the agency's joint mission to land on the Mun, with {pilot} at the controls. The agency awaits the second landing with a press release already open; {other_pilot} is on the clock.",
+  "The joint Mun mission is half done. The first half was delivered by {ship}, with {pilot} at the controls. The second half belongs to {other_pilot}.",
+]
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["landing_hard"]
+texts = [
+  "{ship} completed its descent to {the_body} at {touchdown} m/s, measured from the last reading before contact. The touchdown has been classified as 'assertive' by {inst:surface}, which also commended the ground for its composure.",
+  "The landing on {the_body} took place, by measurement, at {touchdown} m/s. The agency stresses that this exceeds the guideline, and that the guideline will be brought into line with the result as a matter of urgency.",
+  "With {pilot} at the controls, touchdown speed was measured at {touchdown} m/s. The Directorate sees this as proof of decisiveness and is considering an award for the ground's speed of response.",
+]
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["landing_first"]
+texts = [
+  "{ship} has landed on {the_body}, the first landing on that body in this flight record, with {pilot} at the controls. The agency never had any doubts, especially since the start of this press release.",
+  "The PATO LIVE chronicle has recorded this pilot's first landing on {the_body}. Proceedings to enter {the_body} in the register of visited places have been opened by {inst:oversight}.",
+]
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["landing_first"]
+when = ["first_agency_body"]
+texts = ["For the first time in the agency's records, a PATO vessel stands on {the_body}. The Directorate has declared an open day, although for now the only door open is the hatch of {ship}."]
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["landing_return"]
+texts = [
+  "{ship} has come back from orbit and landed on Kerbin. The operation is described by {inst:descent} as a model of controlled descent, in which the control consisted mainly of trust.",
+  "After its orbital voyage, {ship} once again stands on Kerbin. The agency proudly confirms that the way up and the way down were both covered by a vessel of the same name, which is not always a given.",
+]
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["mission_complete"]
+texts = [
+  "{ship} has landed on the Mun, rounding off the agency's joint mission. The mission record now carries two names: {other_pilot} and {pilot}. PATO declares total success and is considering a second commemorative plaque.",
+  "The joint Mun mission has a full house. The chronicle records the order of arrival: {other_pilot} first, now {pilot}. The press office stresses that at PATO there are no second places, only subsequent first places.",
+]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["landing"]
+texts = [
+  "The flight log confirms it: {ship} has landed on {the_body}, with {pilot} at the controls. PATO has already called this a success, though as far as we can tell it is simply a landing.",
+  "{ship} is on the surface of {the_body}. That much is in the flight record. Anything the spokesperson adds should be read as commentary, not as a source.",
+  "An agency vessel has landed on {the_body}, with {pilot} at the controls. We asked PATO for details and were told the details were 'fully consistent with the overall picture'.",
+  "The flight record ends with an entry for the landing of {ship}. PATO's press office begins in the same place, only at greater length.",
+  "The chronicle has logged a landing, with {pilot} at the controls. After every such entry we ask what PATO will announce this time. The answer usually arrives faster than the vessel did.",
+]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["landing"]
+when = ["kerbin"]
+texts = ["{ship} has landed on Kerbin. PATO presents this as an event; we present it as a fact. The vessel is where the agency has the most experience: at home."]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["landing"]
+when = ["other_body"]
+texts = ["{ship} has landed on {the_body}, a long way from PATO's press office. Perhaps that is why, this time, everything we know comes from the data."]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["landing"]
+when = ["soft"]
+unless = ["record_soft"]
+texts = ["The vessel touched down at a measured {touchdown} m/s. This newspaper went through the record twice looking for a problem and found none. We note this with professional unease."]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["landing"]
+when = ["normal"]
+texts = ["Touchdown measured at {touchdown} m/s. Neither a record nor a scandal: an ordinary landing that the agency still has time to turn into one or the other."]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["landing"]
+when = ["unmeasured"]
+texts = ["Touchdown speed was not measured, so we are not printing one. Neither is PATO, though for different reasons."]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["landing"]
+when = ["record_soft"]
+texts = ["{ship} settled on {the_body} at a measured {touchdown} m/s. The previous gentlest touchdown on that body in the chronicle was {record_prev} m/s. The record is genuine, which is not a sentence we write often."]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["landing"]
+when = ["mission_first"]
+texts = [
+  "{ship} is the first vessel of the joint mission to land on the Mun, with {pilot} at the controls. The second half belongs to {other_pilot}. PATO has already announced the success of the whole; we will wait for the whole.",
+  "The joint Mun mission so far: one landing in the chronicle, one in the press release. The real one belongs to {pilot}. The announced one is still {other_pilot}'s to deliver.",
+]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["landing_hard"]
+texts = [
+  "The flight record of {ship} shows contact with {the_body} at {touchdown} m/s, measured from the reading just before touchdown. The agency declined to state its maximum landing speed. A spokesperson explained that the limit 'is reviewed after each landing, in light of that landing'.",
+  "{touchdown} m/s vertically, by measurement. That is how the descent of {ship} to {the_body} looks in the data. In PATO's statement, the same moment is called 'a dynamic conclusion of the flight phase'.",
+  "With {pilot} at the controls, touchdown was measured at {touchdown} m/s. We asked the agency what it should have been. The agency asked us what we would like it to have been.",
+]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["landing_first"]
+texts = [
+  "The flight record leaves no doubt: {ship} has landed on {the_body}, the first such landing on this pilot's record, with {pilot} at the controls. Nobody can take that away, though the agency is already trying to take the credit.",
+  "This pilot's first recorded landing on {the_body}. We went through the data sample by sample, as we do with all good news from PATO. It all checks out.",
+]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["landing_first"]
+when = ["first_agency_body"]
+texts = ["PATO's archive has never seen this before: an agency vessel on {the_body}, with {pilot} at the controls. Contrary to custom, this newspaper has no questions. Only congratulations."]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["landing_return"]
+texts = [
+  "{ship} reached orbit and came back to Kerbin in the same session, as the chronicle entries under that name show. PATO speaks of 'a full operational cycle'. We would put it more simply: it went up, it came back, and that is good news.",
+  "First an orbit, then a landing on Kerbin, both entries under the name {ship}. Asked whether the return had been planned, a spokesperson said the return plan was 'a living document'.",
+]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["mission_complete"]
+texts = [
+  "{ship} has landed on the Mun and closed out the joint mission. The chronicle gives the order: {other_pilot} first, now {pilot}. The agency promises to share the credit fairly, which is to say mostly with itself.",
+  "The joint Mun mission: two landings, two entries in the chronicle, two names, {other_pilot} and {pilot}. We went through both records and must concede it really happened.",
+]
+
+# ======================= BODY =======================
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["landing"]
+texts = [
+  "The Directorate stresses that the landing is the most predictable part of any flight: sooner or later it happens. The key to success was therefore not getting in its way.",
+  "According to {inst:investors}, every landing improves the agency's flights-ending-on-a-surface ratio. The ratio was introduced today so that there would be something to improve.",
+  "The operation's schedule has been released by {inst:retro}. The landing appears as the final item, immediately after 'flight' and immediately before 'press release'.",
+  "The agency notes that a landing requires cooperation between several parties: the vessel, gravity and the ground. All three met their obligations, and PATO thanks them in alphabetical order.",
+  "For the occasion, the press office prepared statements in three versions: for a landing, for a very successful landing and for a historic landing. All three were issued.",
+  "According to {inst:descent}, there is no such thing at PATO as an uncontrolled descent. There are only controlled descents, and controlled descents with delayed paperwork.",
+  "At the press conference, the spokesperson answered questions about the landing exhaustively, meaning until the questions were exhausted. The last one, about speed, was referred to the department that handles referred questions.",
+]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["landing"]
+when = ["other_body"]
+texts = ["A vessel on {the_body} opens new horizons for the agency: scientific, reputational and, as {inst:fuel} points out, retail. Talks on a filling station on {the_body} are under way, so far on one side only."]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["landing"]
+when = ["kerbin"]
+texts = ["A landing on Kerbin has special value for the agency: it saves on shipping. The vessel delivered itself to the one address PATO knows best."]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["landing"]
+when = ["soft"]
+texts = ["Quality control has awarded the landing top marks and asked that all touchdowns be carried out this way from now on. The request will also be forwarded to gravity."]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["landing"]
+when = ["unmeasured"]
+texts = ["PATO treats the missing speed reading as an expression of trust in the crew. In these circumstances, says {inst:surface}, it will classify the landing on instinct."]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["landing_hard"]
+angles = ["terminology", "norm"]
+texts = ["The word 'hard', a spokesperson for {inst:surface} reminds us, does not appear in the agency's official touchdown classification. The categories are 'gentle', 'confident', 'assertive' and 'very assertive'. Work on a fifth category is under way."]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["landing_hard"]
+angles = ["norm", "plan"]
+texts = ["Until today, the maximum landing speed at PATO was a little lower. From today it is {touchdown} m/s, plus a margin for the next landing."]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["landing_hard"]
+angles = ["insurance"]
+texts = ["{inst:insurer} has acknowledged receipt of the landing report. PATO takes this as full endorsement and does not intend to ask what exactly was acknowledged."]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["landing_hard"]
+angles = ["physics"]
+texts = ["The landing has provided valuable data on the hardness of the surface of {the_body}. The agency will publish the findings as soon as someone volunteers to describe them."]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["landing_hard"]
+texts = ["The Directorate stresses that a quick touchdown shortens the least pleasant part of any flight: waiting for touchdown. By measurement, the wait was cut to a minimum at {touchdown} m/s."]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["landing_hard"]
+when = ["repeat_hard"]
+texts = ["This is assertive touchdown number {hard_n} on this flight record. According to {inst:spread}, responsibility for the series is shared equally by the vessel, gravity, the ground and the very concept of a limit."]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["landing"]
+texts = [
+  "PATO did not say whether the landing was planned. Instead it sent us the plan, dated a few minutes after the landing. The document runs to two pages, the second of which contains only the word 'success'.",
+  "We asked {inst:press} for comment. We received three statements, none of which concerned the landing, all of which contained the word 'groundbreaking'.",
+  "Our sources in the hangar describe the mood at the agency as 'festive but alert'. Festive because the vessel is down. Alert because the press office is already looking for a way to make it sound more heroic.",
+  "A memo published by {inst:leaks} shows the Directorate asking all departments for 'spontaneous joy' after each landing. PATO will not confirm the memo is genuine, but has not denied the joy.",
+  "The flight record shows everything in the dispatch alongside and nothing more. So you will find no speculation in this article. You will find it in PATO's press release.",
+  "The landing revived an old question: who at PATO decides what counts as a success? Our reporting suggests it is decided by the press release, which is written before anyone decides who decides.",
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["landing"]
+when = ["other_body"]
+texts = ["There is no PATO press office on {the_body}. Everything we know about this landing therefore comes from the flight record, the only source that has not yet let us down."]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["landing"]
+when = ["kerbin"]
+texts = ["Kerbin is the place the agency knows best, which did not stop it from calling this landing 'a milestone of the programme'. We asked which milestone. The spokesperson said: this one."]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["landing"]
+when = ["soft"]
+texts = ["In fairness: the touchdown reading gives us no pretext whatsoever. We are therefore redirecting our doubts to PATO's statement, which calls the landing 'masterly', although no championship was ever announced."]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["landing"]
+when = ["unmeasured"]
+texts = ["No measurement is good news for PATO. Its statement speaks of 'a fully successful landing'. We asked where the certainty came from. 'From the absence of evidence to the contrary,' came the reply."]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["landing_hard"]
+angles = ["norm", "investigation"]
+texts = ["We asked PATO for the document setting out its maximum touchdown speed. We received an empty table headed 'to be completed after flight'. The table now reads {touchdown} m/s, annotated 'within limits'."]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["landing_hard"]
+angles = ["insurance", "investigation"]
+texts = ["{inst:insurer} confirms it has a claim concerning {ship} on its desk. The insurer would not discuss sums. It was keen to discuss exclusions, which we understand now cover 'excess gravity'."]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["landing_hard"]
+angles = ["terminology", "norm"]
+texts = ["PATO studiously avoids the word 'hard'. Within an hour of touchdown its statements had used 'decisive', 'energetic', 'assertive' and 'direct'. The sensor has just one word for it: {touchdown} m/s."]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["landing_hard"]
+texts = [
+  "The reading comes from the last sample before contact, so the true speed may have been somewhat different. PATO has turned that caveat into an entire line of defence. We have turned it into a footnote.",
+  "We have obtained PATO's internal guidance for fast landings. Point one: do not use the word 'fast'. Point two: see point one.",
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["landing_hard"]
+when = ["repeat_hard"]
+texts = ["Hard landing number {hard_n} on this flight record. The agency calls it 'an isolated incident', its insurer calls it 'a trend', and our readers, judging by the letters page, call it 'a tradition'."]
+
+# ======================= QUOTES =======================
+
+[[group]]
+slot = "quote"
+voice = "official"
+cats = ["landing"]
+texts = [
+  { text = "Gravity is our oldest and most loyal partner. It has never once declined to help with a landing.", inst = "descent" },
+  { text = "We considered this scenario from the very beginning. We set the beginning this morning.", inst = "retro" },
+  { text = "The agency is pleased with the flight as a whole, and with its conclusion in particular.", inst = "press" },
+  { text = "Landing is our best-performing indicator. No flight that has landed has ever stopped being a success.", inst = "investors" },
+  { text = "Every landing is the work of many people. Every question about speed is the responsibility of even more people, none of them the right one.", inst = "spread" },
+]
+
+[[group]]
+slot = "quote"
+voice = "official"
+cats = ["landing"]
+when = ["hard"]
+texts = [
+  { text = "We do not speak of a hard landing. We speak of a landing that left no doubt it had taken place.", inst = "surface" },
+  { text = "The agency's policy covers landings. We are currently working on a definition of landing.", inst = "insurer" },
+]
+
+[[group]]
+slot = "quote"
+voice = "official"
+cats = ["landing"]
+when = ["soft"]
+texts = [{ text = "An exemplary touchdown. We intend to frame the record in the conference room, next to an empty frame for the next one.", inst = "surface" }]
+
+[[group]]
+slot = "quote"
+voice = "official"
+cats = ["landing"]
+when = ["other_body"]
+texts = [{ text = "Every vessel on {the_body} must be registered with the Authority. We are now working out where the Authority will stand.", inst = "oversight" }]
+
+[[group]]
+slot = "quote"
+voice = "official"
+cats = ["landing_return"]
+texts = [{ text = "The descent was entirely under control. We controlled it from beginning to end, mostly by watching.", inst = "descent" }]
+
+[[group]]
+slot = "quote"
+voice = "official"
+cats = ["landing_first"]
+texts = [
+  { text = "We have accepted the application to enter this site in the register. We submitted it ourselves, so we expect a favourable outcome.", inst = "oversight" },
+  { text = "Landing on {the_body} has been our strategic objective ever since it turned out we had done it.", inst = "retro" },
+]
+
+[[group]]
+slot = "quote"
+voice = "official"
+cats = ["mission_complete"]
+texts = [{ text = "The joint mission shows that at PATO anyone can come first. Some people simply come first a little later.", inst = "press" }]
+
+[[group]]
+slot = "quote"
+voice = "times"
+cats = ["landing"]
+texts = [
+  { text = "We don't comment on speeds. We comment on successes.", inst = "press" },
+  { text = "Responsibility is distributed evenly across all departments, which is why you can't see it in any of them.", inst = "spread" },
+  { text = "There was a plan. We can't show it to you because we're still writing it.", inst = "retro" },
+  { text = "Today's memo from the Directorate opens with the words 'Enthusiasm, please'. It is signed by three people who had previously shown none.", inst = "leaks" },
+  { text = "We call any descent that ends with the vessel on the surface a controlled one. If you have a better definition, I'd like to hear it.", inst = "descent" },
+]
+
+[[group]]
+slot = "quote"
+voice = "times"
+cats = ["landing"]
+when = ["hard"]
+texts = [
+  { text = "In PATO's internal correspondence, the word 'hard' has been replaced with 'expressive'. We have copies of both versions.", inst = "leaks" },
+  { text = "The Board will classify this touchdown as soon as it decides what to classify it as.", inst = "surface" },
+]
+
+[[group]]
+slot = "quote"
+voice = "times"
+cats = ["landing"]
+when = ["repeat_hard"]
+texts = [{ text = "We remember the previous claim. We also remember being told it would be the last.", inst = "insurer" }]
+
+[[group]]
+slot = "quote"
+voice = "times"
+cats = ["landing"]
+when = ["soft"]
+texts = [{ text = "Our understanding is that PATO had a statement ready for a hard landing. It is now looking for one for a soft one.", inst = "leaks" }]
+
+[[group]]
+slot = "quote"
+voice = "times"
+cats = ["landing"]
+when = ["other_body"]
+texts = [{ text = "We see enormous potential on {the_body}. Only we can see it for now, but that will change.", inst = "fuel" }]
+
+[[group]]
+slot = "quote"
+voice = "times"
+cats = ["landing_first"]
+texts = [{ text = "Nobody applied for permission to land there. On the other hand, nobody applied to forbid it.", inst = "oversight" }]
+
+[[group]]
+slot = "quote"
+voice = "times"
+cats = ["landing_return"]
+texts = [{ text = "The vessel came back from orbit exactly as we intended, although we hadn't got round to intending it in writing.", inst = "press" }]
+
+[[group]]
+slot = "quote"
+voice = "times"
+cats = ["mission_complete"]
+texts = [{ text = "The joint mission has a one hundred per cent success rate. Please don't ask how many missions we're counting.", inst = "investors" }]
+
+# ======================= MEMORY =======================
+
+[[group]]
+slot = "memory"
+voice = "official"
+cats = ["landing"]
+when = ["callback"]
+texts = [
+  "{ship} has appeared in these pages before (No. {prev_issue}). The agency is delighted to report that it returns with another success.",
+  "Readers will remember {ship} from issue No. {prev_issue}. So does the agency, as each subsequent statement confirms.",
+  "This is the latest chapter in the story of {ship}, which PATO has been telling since issue No. {prev_issue}. Like every chapter before it, it is the best one yet.",
+]
+
+[[group]]
+slot = "memory"
+voice = "official"
+cats = ["landing"]
+when = ["repeat_hard"]
+texts = [
+  "This flight record now holds assertive touchdown number {hard_n}. PATO reads this as proof of consistency and is considering a long-service award.",
+  "The previous assertive landing on this record was covered in issue No. {hard_issue}. Since then, the classification has improved twice.",
+  "{inst:insurer} is back in touch on this matter. PATO welcomes the insurer like an old friend who always brings a new form.",
+]
+
+[[group]]
+slot = "memory"
+voice = "official"
+cats = ["landing"]
+when = ["record_soft"]
+texts = [
+  "The new figure replaces the previous gentleness record on {the_body}, which stood at {record_prev} m/s. Quality control has asked for both numbers to be framed, the new one larger.",
+  "Touchdown gentleness on {the_body} has improved from {record_prev} to {touchdown} m/s, notes {inst:investors}. The investor deck is already at the printer.",
+]
+
+[[group]]
+slot = "memory"
+voice = "official"
+cats = ["landing"]
+when = ["mission_first"]
+texts = [
+  "The joint Mun mission continues. The second half belongs to {other_pilot}. The agency remains strictly neutral and promises an equally enthusiastic statement whatever happens.",
+  "PATO has already drafted its statement for the second landing of the joint mission. All it needs now is the landing.",
+]
+
+[[group]]
+slot = "memory"
+voice = "times"
+cats = ["landing"]
+when = ["callback"]
+texts = [
+  "We wrote about {ship} in issue No. {prev_issue}. PATO promised a great deal back then. Today, at least, the data has something to show for it.",
+  "Regular readers know {ship} from issue No. {prev_issue}. Compare that day's PATO statement with today's. Mostly, the date has changed.",
+  "From the Times archive: {ship}, issue No. {prev_issue}. The file stays open.",
+]
+
+[[group]]
+slot = "memory"
+voice = "times"
+cats = ["landing"]
+when = ["repeat_hard"]
+texts = [
+  "Hard landing number {hard_n} on this flight record; the previous one was in issue No. {hard_issue}. PATO sees no pattern. We see two points, and two points always make a line.",
+  "The file on this record's hard landings is getting thick: entry number {hard_n}. One more and it gets its own column.",
+  "{inst:insurer} confirms it knows this flight record from previous claims, including the one in issue No. {hard_issue}. Politely, but with increasing emphasis.",
+]
+
+[[group]]
+slot = "memory"
+voice = "times"
+cats = ["landing"]
+when = ["record_soft"]
+texts = [
+  "The previous gentlest touchdown on {the_body} in the chronicle: {record_prev} m/s. Today's: {touchdown} m/s. The record is real, and it belongs to whoever was at the controls, not to the press release.",
+  "We checked the archive: previously {record_prev} m/s, now {touchdown} m/s. PATO has already announced this as the fruit of its gentleness strategy, announced after the fact.",
+]
+
+[[group]]
+slot = "memory"
+voice = "times"
+cats = ["landing"]
+when = ["mission_first"]
+texts = [
+  "The Mun race has a leader but no finish line. That arrives when the chronicle shows a landing under the name {other_pilot}.",
+  "PATO has already announced the success of the whole joint mission. According to the chronicle, it is half a success.",
+]
+
+# ======================= PUNCHLINES =======================
+
+[[group]]
+slot = "punch"
+voice = "official"
+cats = ["landing"]
+texts = [
+  "The agency thanks the surface for its cooperation.",
+  "The next landing will be announced as soon as it happens.",
+  "The plan for the next flight will be published on its completion.",
+  "The statement was approved unanimously by a committee of one.",
+  "The press office reminds readers that any landing followed by a press release is a successful landing.",
+  "Success will be formally confirmed in the next quarterly report, whichever quarter that is.",
+  "{inst:insurer} sends its compliments and a revised premium schedule.",
+  "A classification review has been promised by {inst:surface}, for after the next landing.",
+]
+
+[[group]]
+slot = "punch"
+voice = "official"
+cats = ["landing"]
+when = ["soft"]
+texts = ["The ground has raised no objections. Nor has the agency."]
+
+[[group]]
+slot = "punch"
+voice = "official"
+cats = ["landing"]
+when = ["hard"]
+texts = ["The ground has raised no objections in writing."]
+
+[[group]]
+slot = "punch"
+voice = "official"
+cats = ["landing"]
+when = ["unmeasured"]
+texts = ["The touchdown speed remains a closely guarded secret, like all the best ones."]
+
+[[group]]
+slot = "punch"
+voice = "official"
+cats = ["landing"]
+when = ["other_body"]
+texts = ["The agency is considering naming the spot. Preferably something that looks good in a press release."]
+
+[[group]]
+slot = "punch"
+voice = "official"
+cats = ["landing"]
+when = ["kerbin"]
+texts = ["The vessel is home. So, in spirit, is the agency."]
+
+[[group]]
+slot = "punch"
+voice = "official"
+cats = ["landing_return"]
+texts = ["PATO considers the return ticket fully used."]
+
+[[group]]
+slot = "punch"
+voice = "official"
+cats = ["mission_complete"]
+texts = ["A commemorative group photograph will be taken once the agency agrees who stands on the left."]
+
+[[group]]
+slot = "punch"
+voice = "official"
+cats = ["landing_first"]
+texts = ["The agency has reserved the name of this place before anyone else thinks of one."]
+
+[[group]]
+slot = "punch"
+voice = "times"
+cats = ["landing"]
+texts = [
+  "PATO had not answered our questions by the time we went to print. It answered several others we did not ask.",
+  "We will return to this story at the next landing. PATO will return to it at the next press release.",
+  "The spokesperson promised a statement. The statement was that a statement had been promised.",
+  "Congratulations to whoever was at the controls. And to PATO, for having them.",
+  "More documents are promised by {inst:leaks}. PATO promises not to read them.",
+  "The Review Board promises a new classification. The dictionary is bracing itself.",
+]
+
+[[group]]
+slot = "punch"
+voice = "times"
+cats = ["landing"]
+when = ["hard"]
+texts = [
+  "We asked when the limit would be set. After the next landing.",
+  "{inst:insurer} declined to comment. It is, however, counting.",
+]
+
+[[group]]
+slot = "punch"
+voice = "times"
+cats = ["landing"]
+when = ["soft"]
+texts = ["We will revisit the matter at a landing that gives us something to write about."]
+
+[[group]]
+slot = "punch"
+voice = "times"
+cats = ["landing"]
+when = ["unmeasured"]
+texts = ["We do not know the speed. Unlike PATO, we are not pretending to."]
+
+[[group]]
+slot = "punch"
+voice = "times"
+cats = ["landing"]
+when = ["other_body"]
+texts = ["There is still no PATO press office on {the_body}. Long may it stay that way."]
+
+[[group]]
+slot = "punch"
+voice = "times"
+cats = ["landing"]
+when = ["kerbin"]
+texts = ["The vessel is on Kerbin. PATO's credibility is still in transit."]
+
+[[group]]
+slot = "punch"
+voice = "times"
+cats = ["mission_complete"]
+texts = ["PATO promises another joint mission. First it must agree who writes the press release."]
+
+[[group]]
+slot = "punch"
+voice = "times"
+cats = ["landing_first"]
+texts = ["We are not adding a 'but'. We looked. There is nowhere to put one."]
+
+[[group]]
+slot = "punch"
+voice = "times"
+cats = ["landing_return"]
+texts = ["Next stop: a PATO statement saying it was the plan all along."]
+
+# ======================= NOTICES =======================
+
+[[group]]
+slot = "notice"
+voice = "official"
+cats = ["landing_first"]
+when = ["first_agency_body"]
+texts = [{ title = "Special Notice From {inst:oversight}", text = "Following the first recorded landing of an agency vessel on {the_body}, the Authority reminds pilots that applications to land on {the_body} must be submitted before landing. Applications submitted after landing are processed faster." }]
+
+[[group]]
+slot = "notice"
+voice = "official"
+cats = ["mission_complete"]
+texts = [{ title = "Notice From {inst:press}", text = "To mark the full house on the Mun, PATO declares a day without press releases. The day will be announced by press release." }]
+
+[[group]]
+slot = "notice"
+voice = "times"
+cats = ["mission_complete"]
+texts = [{ title = "Correction", text = "The Times accepts that the joint Mun mission worked. Corrections to all our future doubts will be published as required." }]
+
+[[group]]
+slot = "notice"
+voice = "times"
+cats = ["landing_first"]
+when = ["first_agency_body"]
+texts = [{ title = "From the Editors", text = "No investigation today. The landing on {the_body} is the first in PATO's records and deserves the front page. The investigation resumes tomorrow." }]
+
+# Leads that need no vessel name, so a nameless vessel still gets a column.
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["landing"]
+texts = ["The chronicle records a landing on {the_body}, with {pilot} at the controls. The PATO Press Office confirms that the surface was where it was expected to be, and credits planning."]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["landing"]
+texts = ["A landing on {the_body} is confirmed by telemetry, with {pilot} flying. The agency talks about the flight more readily than the chronicle does. The chronicle is more accurate."]
+
+# ---------- Leads, tranche 3 ----------
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["landing_first"]
+texts = [
+  "The PATO LIVE chronicle logs the first landing on {the_body} on this flight record: {ship}, {pilot} at the controls. A file on {the_body} has been opened by {inst:oversight}, and Property is asking whether the plot has road access.",
+  "The first landing on {the_body} on this flight record is a fact. PATO announces that its reach has grown by one celestial body, and by the vessel now standing on it, {ship}.",
+  "{ship} is standing on {the_body}, the first such landing on this flight record, with {pilot} at the controls. Minmus Petroleum is already asking whether there is room for a filling station.",
+]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["landing_first"]
+texts = [
+  "The first landing on {the_body} on this flight record: {ship}, {pilot} at the controls. We searched the data for a hidden angle and found only ground under the landing legs.",
+  "{ship} is standing on {the_body}, and the PATO LIVE chronicle logs it as the first such landing on this flight record. The agency is ordering a commemorative plaque. We are ordering coffee and checking everything again.",
+  "This flight record's first landing on {the_body}: {ship}, {pilot} at the controls. The Orbital Oversight Authority has announced a document inspection. There are no documents on {the_body} yet, so it should be brief.",
+]
+
+# ---------- Leads, tranche 3: returns and hard landings ----------
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["landing_return"]
+texts = [
+  "{ship} has finished its orbital voyage on Kerbin, {pilot} at the controls. Logistics records the equipment as returned to its home depot: no delivery note, but on time.",
+  "The chronicle shows an orbit under the name {ship}, and now a landing on Kerbin. PATO calls it a return flight, and reminds everyone that one-way tickets in its programme are for fuel only.",
+  "{ship} is back on Kerbin from orbit. Kerbin Insurance Group has closed the orbital policy and filed it, with visible relief, under 'came back'.",
+  "With {pilot} at the controls, {ship} has come down from orbit and stands on Kerbin. The orbital register has been updated by {inst:oversight}, which would like its 'in motion' badge back.",
+  "Orbit, descent, landing on Kerbin: {ship} has done the whole programme in one session. Management proposes running meetings the same way from now on: short, up and back down.",
+  "{ship} is home on Kerbin. HR welcomes it back like a colleague from a business trip and reminds it to submit travel expenses within fourteen days.",
+]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["landing_return"]
+texts = [
+  "{ship} reached orbit and came back to Kerbin, both entries under one name in one session, {pilot} at the controls. It is the least glamorous and hardest part of spaceflight: coming home.",
+  "Under the name {ship}, the chronicle has an orbit and a landing on Kerbin tonight. PATO has a twenty-page story about it. The chronicle needed two lines.",
+  "From orbit to Kerbin: {ship}, {pilot} at the controls. The atmosphere took away its orbital speed without sending an invoice, which around PATO is rare.",
+  "{ship} is home. KerbalLeaks has published a memo in which someone at the agency asks whether the return 'was foreseen'. The reply underneath: 'it is now'.",
+  "{ship} has come down from orbit and stands on Kerbin. We checked that the name and the session match. They do. The chronicle knows nothing more about the hull, so neither do we.",
+  "{pilot} at the controls: an orbit and a return to Kerbin in one evening. The Office of Retrospective Planning is already dating the return plan to yesterday. We date the return to today, because the chronicle does.",
+]
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["landing_hard"]
+texts = [
+  "Touchdown on {the_body}, by measurement: {touchdown} m/s. The reading has been noted by {inst:surface}, which is opening a new thesaurus chapter under 'persuasive touchdown'.",
+  "{ship} reached the surface of {the_body} at {touchdown} m/s, by measurement. The agency stresses that the descent was exceptionally brief, which Efficiency counts as a success.",
+  "{pilot} at the controls; the last reading before contact: {touchdown} m/s. Kerbin Insurance Group asked for a copy of the reading, and PATO for discretion. The insurer got the copy.",
+  "A landing on {the_body} at {touchdown} m/s, by measurement. Management confirms that brisk landings are part of the agency's strategy, which has been reprinted in bold.",
+  "{ship} touched down on {the_body} at {touchdown} m/s, by measurement. The Department of Controlled Descent calls the descent controlled, while conceding that control was somewhat abbreviated in the final metres.",
+  "{touchdown} m/s, by measurement. Minmus Petroleum notes that at that rate of descent the vessel saved fuel on braking, and proposes a new scheme for PATO: land faster, pay less.",
+]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["landing_hard"]
+texts = [
+  "Measured: {touchdown} m/s as {ship} touched down on {the_body}. PATO speaks of 'a dynamic landing'. The dictionary speaks of a fast one. The chronicle gives only the number.",
+  "{pilot} at the controls. The last reading before contact with {the_body}: {touchdown} m/s. The measurement has its limitations. The agency has more.",
+  "{ship} came down onto {the_body} faster than common sense advises: {touchdown} m/s by measurement. KerbalLeaks has published a memo in which a director proposes renaming speed 'vertical enthusiasm'.",
+  "{touchdown} m/s: the measured touchdown speed on {the_body}. We rang Kerbin Insurance Group. The actuary who answered said nothing for a long while, then asked us to repeat the number.",
+  "The landing of {ship} on {the_body}: {touchdown} m/s by measurement. The Surface Contact Review Board has a word for it in its thesaurus. We have a shorter one, but we print only the number.",
+  "{pilot} at the controls: {ship} met the surface of {the_body} at {touchdown} m/s, by measurement. What came of it for the vessel, the chronicle does not record. The agency knows that what came of it was a success.",
+]

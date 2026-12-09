@@ -1,0 +1,558 @@
+# Incidents waiting for detection: crash, deorbit, docking, fuel_out, rescue.
+# Nothing here reaches an edition until the collector detects these events
+# reliably; only Press(experimental=True) in tests and the simulator prints them.
+# All we know is {pilot}, {ship} (not always) and {body}. No speeds, altitudes,
+# crews, costs or causes. The satire targets institutions, never players, and
+# says nothing about anyone's health. Docking and rescue are successes.
+
+# ============================ CRASH ============================
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["crash"]
+texts = [
+  { text = "Flight Concludes Ahead of Schedule; Schedule to Be Shortened Accordingly", motifs = ["spin"] },
+  { text = "PATO Completes Rapid Transfer of Hardware to {the_body}", motifs = ["spin"] },
+  { text = "Descent Was Controlled All the Way to the Ground, Says {inst:descent}", motifs = ["terminology"] },
+  { text = "Vessel Achieves Total Surface Integration", motifs = ["corporate"] },
+  { text = "Crash? PATO Prefers 'Expedited Structural Handover to the Ground'", motifs = ["terminology"] },
+  { text = "{ship} Delivers Itself to {the_body} in Several Convenient Parts", motifs = ["spin"] },
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["crash"]
+texts = [
+  { text = "Vessel Lost on {the_body}. PATO Calls It an 'Unscheduled Ground Interface'", motifs = ["terminology"] },
+  { text = "Insurer Rereads the Small Print, Finds the Word 'Ground' in the Exclusions", motifs = ["insurance"] },
+  { text = "Investor Relations Books Lost Vessel as a 'Learning Asset'. We Asked What It Learned", motifs = ["accounting"] },
+  { text = "The Ground Won. PATO Is Calling It a Draw", motifs = ["spin"] },
+  { text = "PATO Hardware Count on {the_body} Up, Vessel Count Down", motifs = ["investigation"] },
+  { text = "{ship} Crashes. The Agency's Thesaurus Takes the Hit", motifs = ["terminology"] },
+]
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["crash"]
+texts = [
+  { text = "A PATO flight ended on {the_body} sooner than anyone at the agency had pencilled in. At the controls: {pilot}. The descent has been classified as controlled by {inst:descent}, there being no other box on the form.", motifs = ["terminology"] },
+  { text = "The agency reports that a vessel has completed its flight by means of direct contact with {the_body}. The contact was brief but, management stresses, extremely decisive.", motifs = ["spin"] },
+  { text = "PATO LIVE's chronicle has recorded the loss of a vessel on impact. {inst:investors} has entered the event on the balance sheet as an investment in knowledge about the firmness of {the_body}.", motifs = ["accounting"] },
+  { text = "Every part of the vessel has arrived on {the_body}. The agency notes that none of them strayed off course, and that the only point still under discussion is how many parts there are.", motifs = ["spin"] },
+  { text = "{ship} ended its flight on {the_body} in what {inst:surface} calls 'a conclusive engagement'. At the controls: {pilot}. The agency insists the flight was exemplary right up to that moment.", motifs = ["terminology"] },
+]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["crash"]
+texts = [
+  { text = "A PATO vessel has crashed on {the_body}. The chronicle needed one line for it; the agency is going to need a thesaurus.", motifs = ["terminology"] },
+  { text = "There is more PATO hardware on {the_body} tonight than there was this morning. We can confirm it is the hardware that was meant to get there, in a different arrangement.", motifs = ["investigation"] },
+  { text = "At the controls: {pilot}. The vessel did not survive its meeting with {the_body}, and the agency is already hunting for a word that will let it call the meeting productive.", motifs = ["spin"] },
+  { text = "Kerbin Insurance Group has received a claim for a vessel lost on {the_body}. We understand it is being reviewed from the most promising angle, which is the exclusions.", motifs = ["insurance"] },
+  { text = "{ship} has crashed on {the_body}. For a few minutes the agency spoke of an 'unplanned ground configuration', after which it stopped speaking altogether.", motifs = ["terminology"] },
+]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["crash"]
+texts = [
+  { text = "Under review by {inst:surface}, the event has been provisionally classed as a 'touchdown of a decisive character'. The word 'crash' does not appear in the Board's thesaurus, and the Board sees no reason why it should.", motifs = ["terminology"] },
+  { text = "The agency notes that the vessel ended its flight precisely on {the_body} and nowhere else. The accuracy of the touchdown site is not in question. Only the pace is.", motifs = ["spin"] },
+  { text = "Every flight produces data. This one produced all of it in the final moment, which {inst:investors} describes as the highest information density the programme has ever achieved.", motifs = ["corporate"] },
+  { text = "Procurement has been instructed to treat the parts on the surface as a forward warehouse. Stocktaking is expected to take a while, as the warehouse has an irregular layout.", motifs = ["incompetence"] },
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["crash"]
+texts = [
+  { text = "An internal memo published by {inst:leaks} says the word 'crash' is banned from agency documents. It has been replaced by UGE, for Unscheduled Ground Event. PATO will not confirm the memo, but its corridors are already using the abbreviation.", motifs = ["leak"] },
+  { text = "PATO Investor Relations has booked the lost vessel as a learning asset. We asked for a valuation of what had been learned and received a chart that goes up and to the right and has no axes.", motifs = ["accounting"] },
+  { text = "Kerbin Insurance Group tells us the policy covers the vessel 'up to the moment of loss of structural integrity'. That moment, it turns out, is exactly where the exclusion begins.", motifs = ["insurance"] },
+  { text = "The agency is not inspecting the site on {the_body} because, in its view, there is nothing there that needs inspecting. Our information is that there is a vessel there, in flat-pack form.", motifs = ["investigation"] },
+]
+
+[[group]]
+slot = "quote"
+voice = "official"
+cats = ["crash"]
+texts = [
+  { text = "The descent was fully controlled. Control was simply handed over to the surface, and we do not interfere in our partners' responsibilities.", inst = "descent", motifs = ["terminology"] },
+  { text = "We do not treat lost hardware as a loss. We treat it as a learning asset with a very short, very intense depreciation schedule.", inst = "investors", motifs = ["accounting"] },
+]
+
+[[group]]
+slot = "quote"
+voice = "times"
+cats = ["crash"]
+texts = [
+  { text = "The policy covers every event except the ones that happen. We are working to make that exclusion easier to find.", inst = "insurer", motifs = ["insurance"] },
+  { text = "Internally it is filed as a 'landing with surplus energy'. Using the word 'crash' needs three directors' signatures, and two of them are on leave.", inst = "leaks", motifs = ["leak"] },
+]
+
+[[group]]
+slot = "punch"
+voice = "official"
+cats = ["crash"]
+texts = [
+  { text = "The agency assures readers that the next vessel will land more slowly. This one was simply very motivated.", motifs = ["spin"] },
+  { text = "The ground on {the_body} has raised no objections. The agency is taking that as consent.", motifs = ["spin"] },
+  { text = "Every part of the vessel reached the destination. Logistics is calling it a clean sweep.", motifs = ["spin"] },
+]
+
+[[group]]
+slot = "punch"
+voice = "times"
+cats = ["crash"]
+texts = [
+  { text = "The vessel did not make it. The agency's euphemisms are thriving.", motifs = ["terminology"] },
+  { text = "Gravity was questioned and offered no explanation. It remains the only party in this affair telling the truth.", motifs = ["investigation"] },
+  { text = "The surface gained parts, the agency gained experience and we gained a story. Only the vessel is out of pocket.", motifs = ["accounting"] },
+]
+
+# ============================ DEORBIT ============================
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["deorbit"]
+texts = [
+  { text = "Orbit Ends Early; Descent Department Could Not Be Happier", motifs = ["terminology"] },
+  { text = "Vessel Returns From Orbit Unannounced. PATO Welcomes It Anyway", motifs = ["spin"] },
+  { text = "Gravity Collects Vessel Ahead of Contract", motifs = ["corporate"] },
+  { text = "PATO Announces a Return From Orbit Nobody Ordered but Everyone Supports", motifs = ["spin"] },
+  { text = "{ship} Leaves Orbit. Agency Calls It a Mature Decision by the Orbit", motifs = ["spin"] },
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["deorbit"]
+texts = [
+  { text = "The Orbit Ran Out. PATO Says That Was Always the Idea", motifs = ["investigation"] },
+  { text = "Vessel Sinks Out of Orbit; Officials Call It 'Controlled, With a Delay'", motifs = ["terminology"] },
+  { text = "Regulator Strikes an Orbit From the Register. The Vessel Got There Ahead of It", motifs = ["bureaucracy"] },
+  { text = "Orbit Around {the_body} Gives Way. PATO Calls It Natural Staff Turnover", motifs = ["corporate"] },
+  { text = "{ship} Comes Down From Orbit Without Being Asked", motifs = ["investigation"] },
+]
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["deorbit"]
+texts = [
+  { text = "A PATO vessel has concluded its stay in orbit around {the_body} and begun its descent. According to {inst:descent}, the descent is controlled, chiefly by gravity at this stage.", motifs = ["terminology"] },
+  { text = "At the controls: {pilot}. The orbit around {the_body} proved less permanent than the agency had assumed, which management is treating as a valuable lesson about orbits in general.", motifs = ["spin"] },
+  { text = "PATO LIVE's chronicle has recorded a return from orbit around {the_body} that appeared in no timetable. The agency reminds readers that timetables exist to be brought forward.", motifs = ["spin"] },
+  { text = "The agency reports that an orbital mission has been shortened. The vessel is leaving orbit in a manner {inst:descent} describes as 'self-initiated', which in departmental language means complete trust in gravity.", motifs = ["terminology"] },
+  { text = "{ship} has left orbit around {the_body} without prior notification. The agency assures us the notification will be filed as soon as the vessel comes to a stop.", motifs = ["bureaucracy"] },
+]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["deorbit"]
+texts = [
+  { text = "An orbit that PATO was recently praising as stable has ceased to exist. The vessel is sinking towards {the_body}, and {inst:descent} appears to be the happiest party involved.", motifs = ["terminology"] },
+  { text = "At the controls: {pilot}. The vessel has dropped out of orbit around {the_body}, though this featured in no document we have been able to obtain.", motifs = ["investigation"] },
+  { text = "PATO has lost an orbit. Not a vessel, an orbit, and we understand an internal search for it is under way.", motifs = ["incompetence"] },
+  { text = "An orbit that no longer exists has been struck from the register by {inst:oversight}, which also wants to know why the application to close it was not received before it closed.", motifs = ["bureaucracy"] },
+  { text = "{ship} left orbit around {the_body} off-plan. The agency calls it an 'accelerated return', though no one there can say who did the accelerating.", motifs = ["terminology"] },
+]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["deorbit"]
+texts = [
+  { text = "As {inst:descent} points out, every orbit ends in a descent sooner or later. This one chose sooner, which the Department regards as decisiveness rather than neglect.", motifs = ["terminology"] },
+  { text = "The agency stresses that the vessel is neither lost nor drifting away. On the contrary, it is closer to {the_body} than ever, which in planning circles counts as progress.", motifs = ["spin"] },
+  { text = "PATO Investor Relations describes the loss of altitude as a technical correction. The mission's fundamentals remain strong, and are getting closer all the time.", motifs = ["accounting"] },
+  { text = "Quality control notes that gravity accepted the vessel with no queue and no surcharge. The agency intends to use the service more often, though not necessarily like this.", motifs = ["corporate"] },
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["deorbit"]
+texts = [
+  { text = "According to {inst:oversight}, the orbit was registered indefinitely. It turns out the period was in fact fairly definite; nobody had written it down.", motifs = ["bureaucracy"] },
+  { text = "A document published by {inst:leaks} reveals a dispute inside the agency over whether the return from orbit was 'uncontrolled' or 'controlled by other factors'. The second version is winning because it has more words.", motifs = ["leak"] },
+  { text = "For years {inst:descent} has maintained there is no such thing as an uncontrolled descent. We asked for an example of a descent the Department had lost control of. The Department asked for an example of one it had ever had.", motifs = ["investigation"] },
+  { text = "The chronicle says one thing: the vessel was in orbit, and then it was not. Everything in between PATO sums up with the word 'dynamics', and it does not plan to expand on the thought.", motifs = ["terminology"] },
+]
+
+[[group]]
+slot = "quote"
+voice = "official"
+cats = ["deorbit"]
+texts = [
+  { text = "There are no uncontrolled descents. There are only descents we trust more than our timetables.", inst = "descent", motifs = ["terminology"] },
+  { text = "The vessel left orbit without the required deregistration form. We will complete the form ourselves, with whatever date suits everyone.", inst = "oversight", motifs = ["bureaucracy"] },
+]
+
+[[group]]
+slot = "quote"
+voice = "times"
+cats = ["deorbit"]
+texts = [
+  { text = "In management's notes a deorbit comes in three kinds: planned, controlled, and the one nobody mentions. Today they are mentioning the second.", inst = "leaks", motifs = ["leak"] },
+  { text = "The policy covers time in orbit and time on the surface. The part in between we assess separately, very slowly and with great interest.", inst = "insurer", motifs = ["insurance"] },
+]
+
+[[group]]
+slot = "punch"
+voice = "official"
+cats = ["deorbit"]
+texts = [
+  { text = "The orbit leaves, gravity stays. The agency values loyalty.", motifs = ["spin"] },
+  { text = "The agency reminds readers that down is always nearer.", motifs = ["spin"] },
+  { text = "The vessel is going lower than it intended. The agency calls it ambition in the other direction.", motifs = ["terminology"] },
+]
+
+[[group]]
+slot = "punch"
+voice = "times"
+cats = ["deorbit"]
+texts = [
+  { text = "The orbit was meant to be stable. It is now a memory.", motifs = ["irony"] },
+  { text = "PATO says it controlled the descent. The descent has not confirmed this.", motifs = ["investigation"] },
+  { text = "The orbit is not giving interviews, on account of no longer existing.", motifs = ["irony"] },
+]
+
+# ============================ DOCKING ============================
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["docking"]
+texts = [
+  { text = "Two Vessels, One Structure: PATO Announces Merger of the Season", motifs = ["corporate"] },
+  { text = "Successful Docking. PATO Joins Forces, Literally", motifs = ["congrats"] },
+  { text = "Precision in Space: Two Vessels Meet and Decide to Stay Together", motifs = ["congrats"] },
+  { text = "Investor Relations Announces Consolidation of Orbital Assets", motifs = ["accounting"] },
+  { text = "{ship} Docks. The Agency Is Officially Moved", motifs = ["congrats"] },
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["docking"]
+texts = [
+  { text = "The Docking Worked. We Checked. It Really Worked", motifs = ["congrats"] },
+  { text = "Two PATO Vessels Join Up Near {the_body}. The Agency Has Earned This Headline", motifs = ["congrats"] },
+  { text = "A Hard Manoeuvre, a Clean Result. No Irony This Time", motifs = ["congrats"] },
+  { text = "Naming Board in Crisis: Two Vessels, One Connection, No Procedure", motifs = ["bureaucracy"] },
+  { text = "{ship} Docks, and Nobody Has to Explain Anything Afterwards", motifs = ["congrats"] },
+]
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["docking"]
+texts = [
+  { text = "Two PATO vessels have joined into a single structure near {the_body}. At the controls: {pilot}. Management considers the manoeuvre a model of its kind and, for once, has nothing to add.", motifs = ["congrats"] },
+  { text = "PATO LIVE's chronicle has recorded a docking. The agency notes that docking takes patience, precision and a steady hand, and is proud to report that all three turned up today.", motifs = ["congrats"] },
+  { text = "The agency is pleased to confirm a successful docking near {the_body}. {inst:investors} calls it a merger, {inst:oversight} calls it a new entry in the register, and the engineers simply call it a connection that holds.", motifs = ["feud"] },
+  { text = "Two independent vessels are, as of today, one undertaking. The agency sees in this a model of cooperation it intends to roll out between its own departments, though that is a far harder manoeuvre.", motifs = ["feud"] },
+  { text = "{ship} has docked near {the_body}. At the controls: {pilot}. The agency offers its congratulations and notes that the connection was made without a single grinding noise.", motifs = ["congrats"] },
+]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["docking"]
+texts = [
+  { text = "Docking is the manoeuvre where space agencies lose their patience and their reputations. Today PATO kept at least its reputation. At the controls: {pilot}.", motifs = ["congrats"] },
+  { text = "Two PATO vessels joined up near {the_body}. We looked for the catch and found only a docking latch, which works.", motifs = ["investigation"] },
+  { text = "PATO LIVE's chronicle has recorded a successful docking. We are writing it without scare quotes or footnotes: the manoeuvre worked.", motifs = ["congrats"] },
+  { text = "Nobody at {inst:naming} knows what to call two vessels that have become one. A joint name is said to be under consideration, hyphenated, countersigned by both parties and stamped.", motifs = ["bureaucracy"] },
+  { text = "{ship} docked near {the_body} and, to this paper's surprise, nobody had to explain it afterwards. At the controls: {pilot}.", motifs = ["congrats"] },
+]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["docking"]
+texts = [
+  { text = "PATO Investor Relations welcomes the union as the largest consolidation in the agency's portfolio. Two orbital assets now operate as one, with full synergy and a shared supply of air.", motifs = ["accounting"] },
+  { text = "An application to enter the combined structure in the register has been accepted by {inst:oversight}. The Authority notes with approval how rarely two objects in space meet on purpose.", motifs = ["bureaucracy"] },
+  { text = "The agency draws attention to the neatness of the manoeuvre: the vessels closed in, matched speeds and joined. Management has ordered the description framed and hung in every department that struggles to cooperate, which is every department.", motifs = ["feud"] },
+  { text = "PATO Maritime Recovery congratulates its colleagues in orbit on a fine piece of mooring and reminds them that sailors coined the word. The dispute over the term has gone to mediation.", motifs = ["feud"] },
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["docking"]
+texts = [
+  { text = "This paper usually reads PATO's announcements for what is missing. Today only one thing was missing: a problem. Docking takes precision, patience and nerve, and there was no shortage of any of them.", motifs = ["congrats"] },
+  { text = "A memo published by {inst:leaks} shows the agency had a piece ready for tonight about an 'unsuccessful approach'. It went into a drawer, and we are pleased to report it will stay there.", motifs = ["leak"] },
+  { text = "The register kept by {inst:naming} has no field for vessels that are two vessels at once. A form for composite objects is under consideration; until then both are listed separately, though they travel together.", motifs = ["bureaucracy"] },
+  { text = "Kerbin Insurance Group has recalculated the premium for the combined structure and concluded that two vessels together are less risky than either alone. It is the warmest thing the insurer has said about PATO all season.", motifs = ["insurance"] },
+]
+
+[[group]]
+slot = "quote"
+voice = "official"
+cats = ["docking"]
+texts = [
+  { text = "The combined structure has been registered as a single object. Both applications were in order, which in this office is rarer than docking.", inst = "oversight", motifs = ["bureaucracy"] },
+  { text = "A textbook merger: two assets, one balance sheet, no restructuring costs. The market could learn something from us.", inst = "investors", motifs = ["accounting"] },
+]
+
+[[group]]
+slot = "quote"
+voice = "times"
+cats = ["docking"]
+texts = [
+  { text = "Two vessels permanently joined means one policy instead of two. I cannot remember the last time PATO did something that saved us money.", inst = "insurer", motifs = ["insurance"] },
+  { text = "At sea we call it mooring and we have been doing it forever. Up there it is harder, so all we can do is offer our sincere congratulations.", inst = "marine", motifs = ["congrats"] },
+]
+
+[[group]]
+slot = "punch"
+voice = "official"
+cats = ["docking"]
+texts = [
+  { text = "Two vessels, one direction. The agency recommends the model to all its departments.", motifs = ["feud"] },
+  { text = "The latch is holding. Management asks that it stay that way.", motifs = ["congrats"] },
+  { text = "The agency offers its congratulations and adds nothing further. That, too, is an achievement.", motifs = ["congrats"] },
+]
+
+[[group]]
+slot = "punch"
+voice = "times"
+cats = ["docking"]
+texts = [
+  { text = "Docking successful. Write it down now, before someone writes it down differently.", motifs = ["congrats"] },
+  { text = "We looked for a hole in this story. We found only a docking port.", motifs = ["investigation"] },
+  { text = "Sometimes a reporter simply has to type: nicely done.", motifs = ["congrats"] },
+]
+
+# ============================ FUEL_OUT ============================
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["fuel_out"]
+texts = [
+  { text = "Vessel Achieves Full Fuel Utilisation. PATO Praises Efficiency", motifs = ["spin"] },
+  { text = "Zero Fuel, Zero Waste: PATO Adopts Lean Tank Policy", motifs = ["corporate"] },
+  { text = "{inst:fuel} Congratulates PATO on Using Every Last Drop", motifs = ["advertising"] },
+  { text = "Agency Switches to Inertial Propulsion. The Decision Made Itself", motifs = ["spin"] },
+  { text = "{ship} Uses Its Fuel to the Last Drop. PATO Sees No Problem, Only a Balance Sheet", motifs = ["accounting"] },
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["fuel_out"]
+texts = [
+  { text = "Tanks Empty. PATO Calls It 'Full Delivery of the Fuel Budget'", motifs = ["terminology"] },
+  { text = "The Fuel Ran Out. The Agency's Enthusiasm Did Not", motifs = ["irony"] },
+  { text = "Fuel Sponsor Counts Loyalty Points While the Vessel Counts on Gravity", motifs = ["advertising"] },
+  { text = "Where Did the Fuel Go? We Checked: It Was Burned", motifs = ["investigation"] },
+  { text = "{ship} Runs Dry. Fuel Sponsor Rubs Its Hands", motifs = ["advertising"] },
+]
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["fuel_out"]
+texts = [
+  { text = "A PATO vessel near {the_body} has used all of its fuel. At the controls: {pilot}. The agency reports that the tanks have fulfilled their purpose completely, something few tanks ever manage.", motifs = ["spin"] },
+  { text = "PATO LIVE's chronicle has recorded a vessel running out of fuel. The agency calls it full tank efficiency and reminds readers that unused fuel is wasted fuel.", motifs = ["corporate"] },
+  { text = "Minmus Petroleum has welcomed news that a PATO vessel has used up its entire supply. Empty tanks, the fuel partner notes, are tanks ready to be refilled, and the invoice is already being prepared.", motifs = ["advertising"] },
+  { text = "The flight has entered a new phase, which {inst:descent} calls 'the celestial mechanics confidence phase'. The vessel near {the_body} carries on without fuel, but with total conviction.", motifs = ["terminology"] },
+  { text = "{ship} has used its last drop of fuel. At the controls: {pilot}. The agency regards this as proof of total resource commitment, and nobody in management is calling it anything else.", motifs = ["corporate"] },
+]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["fuel_out"]
+texts = [
+  { text = "A PATO vessel has no fuel left. The chronicle records it dryly, the agency records it as an economic success, and {inst:fuel} records it as the start of a beautiful friendship.", motifs = ["advertising"] },
+  { text = "At the controls: {pilot}. The vessel's tanks are empty, and PATO has already announced that this is not a shortage of fuel but its complete utilisation.", motifs = ["terminology"] },
+  { text = "We have established where the fuel of the PATO vessel near {the_body} went. It was burned, as intended, all of it. The agency would like the matter closed there; we have a few more questions.", motifs = ["investigation"] },
+  { text = "Loyalty points are awarded by {inst:fuel} for every drop burned. By our reckoning the PATO vessel that has just run dry has earned a great many, and has nowhere to spend them.", motifs = ["advertising"] },
+  { text = "{ship} has run out of fuel. The agency calls it 'flight on zero reserve'; we call it what the headline says.", motifs = ["terminology"] },
+]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["fuel_out"]
+texts = [
+  { text = "PATO Investor Relations has presented the fuel consumption chart as a model: the line goes down to zero and then stabilises there permanently. Management sees the kind of predictability markets value most.", motifs = ["slides"] },
+  { text = "The agency reminds readers that fuel sitting in a tank earns nothing. A vessel that has spent all of it has therefore behaved like the most rational market participant imaginable.", motifs = ["corporate"] },
+  { text = "Minmus Petroleum announces that the vessel now qualifies for Platinum Customer status. The fuel partner adds that Platinum privileges apply only at its filling station, which the vessel is currently some way from.", motifs = ["advertising"] },
+  { text = "Planning notes that a flight without fuel is the cheapest flight to operate. The vessel's running costs fell to nothing today and are forecast to stay there until further notice.", motifs = ["accounting"] },
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["fuel_out"]
+texts = [
+  { text = "Kerbin Insurance Group assures us the policy covers running out of fuel, provided this is reported before it happens. We asked how to report something that has not happened yet. The insurer found the question interesting and promised to look into it.", motifs = ["insurance"] },
+  { text = "According to a document published by {inst:leaks}, the agency is considering renaming its 'fuel remaining' indicator to 'fuel delivered'. It would then only ever report growth.", motifs = ["leak"] },
+  { text = "The agency's fuel sponsor is taking all this calmly, which is understandable: every empty tank is a customer who will be back. The only question is when, since empty tanks make for a slow return.", motifs = ["advertising"] },
+  { text = "PATO argues that a vessel without fuel is still flying. True: celestial mechanics needs no fuel. Changing one's mind does, and the vessel can now afford to do so about as often as the agency does.", motifs = ["irony"] },
+]
+
+[[group]]
+slot = "quote"
+voice = "official"
+cats = ["fuel_out"]
+texts = [
+  { text = "An empty tank is the most beautiful sight in our business. It is not the end of a journey. It is an invitation to refuel.", inst = "fuel", motifs = ["advertising"] },
+  { text = "Fuel utilisation has reached its maximum. It cannot be improved any further, which we regard as conclusive proof of success.", inst = "investors", motifs = ["accounting"] },
+]
+
+[[group]]
+slot = "quote"
+voice = "times"
+cats = ["fuel_out"]
+texts = [
+  { text = "Every drop was burned with the customer in mind. Loyalty points have been awarded in full, and we do not do refunds.", inst = "fuel", motifs = ["advertising"] },
+  { text = "Running out of fuel is not a random event. It is a very, very predictable event, and that excludes it from cover.", inst = "insurer", motifs = ["insurance"] },
+]
+
+[[group]]
+slot = "punch"
+voice = "official"
+cats = ["fuel_out"]
+texts = [
+  { text = "The agency notes that fuel which is not there cannot leak.", motifs = ["spin"] },
+  { text = "Tanks empty, optimism full.", motifs = ["spin"] },
+  { text = "The vessel carries on by momentum alone. The agency knows the feeling.", motifs = ["irony"] },
+]
+
+[[group]]
+slot = "punch"
+voice = "times"
+cats = ["fuel_out"]
+texts = [
+  { text = "The fuel ran out. The agency's explanations, sadly, did not.", motifs = ["irony"] },
+  { text = "Celestial mechanics does not send invoices. Yet.", motifs = ["advertising"] },
+  { text = "The vessel keeps going because it has no choice. So does the agency.", motifs = ["irony"] },
+]
+
+# ============================ RESCUE ============================
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["rescue"]
+texts = [
+  { text = "Rescue Succeeds. PATO Gives Thanks Without Conditions", motifs = ["congrats"] },
+  { text = "PATO Brings Its Own Home", motifs = ["congrats"] },
+  { text = "Nothing Left Behind: PATO Rescue Mission Returns Home", motifs = ["congrats"] },
+  { text = "Management Rises to Applaud a Successful Rescue", motifs = ["congrats"] },
+  { text = "{ship} Home After Successful Rescue", motifs = ["congrats"] },
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["rescue"]
+texts = [
+  { text = "A Successful Rescue. No Irony, No Footnotes", motifs = ["congrats"] },
+  { text = "PATO Brought Its Own Home. We Checked, It Is True", motifs = ["congrats"] },
+  { text = "Rescue Done. Sarcasm Postponed Until Tomorrow", motifs = ["congrats"] },
+  { text = "Rescue Succeeds; Insurer Breathes Out, and So Do We", motifs = ["insurance"] },
+  { text = "{ship} Home After Rescue. Well Done, No Asterisk", motifs = ["congrats"] },
+]
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["rescue"]
+texts = [
+  { text = "A PATO rescue mission has brought home what it set out to fetch. At the controls: {pilot}. The agency gives thanks for the persistence and precision and, for once, attaches no chart.", motifs = ["congrats"] },
+  { text = "PATO LIVE's chronicle has recorded a successful rescue. The agency notes that rescue is the hardest kind of flight: get there, find it, bring it back. Today all three happened.", motifs = ["congrats"] },
+  { text = "A rescue mission has returned home with what it went out for. The agency considers it the best news of the day and, unusually, is making no attempt to improve on it.", motifs = ["congrats"] },
+  { text = "The agency is proud to announce a successful rescue. Every department praised it with a single voice, which {inst:spread} considers unprecedented and intends to study.", motifs = ["feud"] },
+  { text = "{ship} is home after a successful rescue. At the controls: {pilot}. The agency offers its thanks and, this time, has no need to hunt for the right word, because there is only one: done.", motifs = ["congrats"] },
+]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["rescue"]
+texts = [
+  { text = "We have written many things about this agency. Today we are writing one: the rescue worked. At the controls: {pilot}.", motifs = ["congrats"] },
+  { text = "PATO LIVE's chronicle has recorded a return home after a rescue. We checked the entry twice, then put the pen down and were simply glad.", motifs = ["congrats"] },
+  { text = "A rescue mission has brought home what it went out for. PATO will doubtless claim the glory any minute, but this time we know whose it is: whoever was at the controls.", motifs = ["credit"] },
+  { text = "Rescue in space takes patience, accuracy and nerve. All three were in good supply today, and this paper, which usually finds fault with everything, is not looking for any.", motifs = ["congrats"] },
+  { text = "{ship} is back from a rescue. PATO has not yet worked out how to describe it in its own language, so we will: well done.", motifs = ["congrats"] },
+]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["rescue"]
+texts = [
+  { text = "Kerbin Insurance Group confirms that a successful rescue is the best outcome any policy could ask for. The actuaries have put their calculators down and admit they do not know what to do with their hands.", motifs = ["insurance"] },
+  { text = "PATO Maritime Recovery salutes colleagues who brought their own home without any help from the fleet. It is the highest praise a sailor can give a flyer, the navy says, and the invitation aboard stands.", motifs = ["congrats"] },
+  { text = "The agency recognises that there is no room for euphemism in a rescue. Communications is therefore limiting itself, exceptionally, to two words: thank you.", motifs = ["congrats"] },
+  { text = "Management has ordered the rescue written into the agency's training manual. It is one of the few chapters that will not need rewriting.", motifs = ["congrats"] },
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["rescue"]
+texts = [
+  { text = "This is usually where we ask what PATO is hiding. Today the question is how everything went right. The answer comes from no office at all: someone flew out, found what was missing and brought it back.", motifs = ["congrats"] },
+  { text = "A memo published by {inst:leaks} shows a race inside the agency to take the credit for the rescue. We checked the list of claimants. Nobody on it has been to space.", motifs = ["leak", "credit"] },
+  { text = "Kerbin Insurance Group confirmed to us that the rescue requires no payout. There was something in the insurer's voice that in any other industry we would call emotion.", motifs = ["insurance"] },
+  { text = "PATO uses the word 'heroic' so often in its materials that it has lost all meaning. Today it got its meaning back, without the agency's help.", motifs = ["congrats"] },
+]
+
+[[group]]
+slot = "quote"
+voice = "official"
+cats = ["rescue"]
+texts = [
+  { text = "Bringing your own home is the oldest rule of any fleet. We are delighted to see that orbit knows it too.", inst = "marine", motifs = ["congrats"] },
+  { text = "The return was controlled from start to finish. This time we say so with complete conviction and no small print.", inst = "descent", motifs = ["congrats"] },
+]
+
+[[group]]
+slot = "quote"
+voice = "times"
+cats = ["rescue"]
+texts = [
+  { text = "A rescue that works is the one thing in space we never have to price. More of them, please.", inst = "insurer", motifs = ["insurance"] },
+  { text = "Every return form was accepted without objection. Frankly, with an ending like this, nobody in the office had the heart to look for a missing stamp.", inst = "oversight", motifs = ["bureaucracy"] },
+]
+
+[[group]]
+slot = "punch"
+voice = "official"
+cats = ["rescue"]
+texts = [
+  { text = "Everything that went out to be fetched is home. The agency needs no other indicator today.", motifs = ["congrats"] },
+  { text = "The agency is saying less than usual today. It is enough.", motifs = ["congrats"] },
+  { text = "The rescue got there. The rest is detail, and management is happy to skip it.", motifs = ["congrats"] },
+]
+
+[[group]]
+slot = "punch"
+voice = "times"
+cats = ["rescue"]
+texts = [
+  { text = "Tomorrow we go back to criticism. Today: bravo.", motifs = ["congrats"] },
+  { text = "We looked for a hidden angle. We found a homecoming.", motifs = ["investigation"] },
+  { text = "Space rarely gives back what it takes. Today it had no choice.", motifs = ["congrats"] },
+]

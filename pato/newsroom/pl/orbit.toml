@@ -1,0 +1,559 @@
+# Orbity. Kategoria „orbit” jest rodzicem: jej leady, rozwinięcia, cytaty
+# i puenty trafiają też do „orbit_first”, więc muszą być prawdziwe dla każdej
+# orbity, także pierwszej. Nagłówki „orbit” dotyczą tylko kolejnych orbit.
+# Fakty: {ship}, {pilot}, ciało niebieskie, {alt_km} (wysokość w chwili
+# potwierdzenia orbity). Peryapsydy, apoapsydy ani kształtu orbity nie znamy.
+
+# ---------- nagłówki: PATO Official, kolejna orbita ----------
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["orbit"]
+angle = "plan"
+motifs = ["plan"]
+texts = [
+  "Orbita zgodnie z planem. Plan dostarczono po orbicie",
+  "„{ship}” na orbicie {body_gen}. Biuro Retrospektywnego Planowania przyjmuje gratulacje",
+  "Agencja potwierdza: orbita była celem lotu od początku, co ustalono w jego trakcie",
+  "Kolejny statek na orbicie. Harmonogram aktualizowany na bieżąco, wstecz",
+  "Strategia agencji potwierdzona przez wydarzenia, na których ją oparto",
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["orbit"]
+angle = "registry"
+motifs = ["paperwork"]
+texts = [
+  "Urząd Nadzoru Orbitalnego rejestruje statek „{ship}”. Pieczątka przybita na wysokości {alt_km} km",
+  "Orbita {body_gen} zyskuje nowego, w pełni udokumentowanego lokatora",
+  "„{ship}” otrzymuje meldunek na orbicie {body_gen}",
+  "Formalności zakończone: statek krąży legalnie",
+  "Nowy wpis w ewidencji orbit. Rubryka „cel podróży” wypełniona zgodnie z prawdą",
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["orbit"]
+angle = "kpi"
+motifs = ["kpi"]
+texts = [
+  "Wskaźnik obecności orbitalnej rośnie o jeden statek",
+  "Program orbitalny utrzymuje pełną skuteczność wśród statków, które dotarły na orbitę",
+  "PATO Investor Relations: orbita to inwestycja, która zawsze wraca",
+  "Orbita przekracza oczekiwania, które agencja rozważnie ustaliła na wysokości zero",
+  "Dynamika orbitalna agencji pozostaje stabilna i, co ważne, okrężna",
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["orbit"]
+angle = "service"
+texts = [
+  { text = "Kerbin obsłużony z góry. „{ship}” rozpoczyna dyżur orbitalny", when = ["kerbin"] },
+  "Spadanie opanowane do perfekcji: „{ship}” spada i wciąż chybia",
+  "Agencja otwiera kolejny punkt obsługi na orbicie {body_gen}",
+  "Wysokość {alt_km} km uznana za właściwą przez wszystkie zainteresowane departamenty",
+  "Statek „{ship}” przechodzi w tryb ciągły",
+  "Pilot {pilot} prowadzi statek „{ship}” na orbitę. Agencja prowadzi narrację",
+  "Grawitacja i agencja zawierają ugodę w sprawie statku „{ship}”",
+]
+
+# ---------- nagłówki: The Kerbin Times, kolejna orbita ----------
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["orbit"]
+angle = "doubt"
+texts = [
+  "„{ship}” krąży nad {body_ins}. Agencja krąży wokół pytań",
+  "Orbita jest prawdziwa. Komunikat agencji – w mniejszym stopniu",
+  "Telemetria mówi „orbita”, biuro prasowe mówi „strategia”. Wierzymy telemetrii",
+  "Na orbicie bez zmian: statek leci, agencja się chwali",
+  "Co agencja przemilczała w sprawie statku „{ship}”? Niewiele, bo niewiele wie",
+  "Orbita się zgadza. Przymiotniki w komunikacie już nie",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["orbit"]
+angle = "paperwork"
+motifs = ["paperwork"]
+texts = [
+  "Urząd Nadzoru Orbitalnego zarejestrował orbitę, zanim ktokolwiek złożył wniosek",
+  "Orbita bez zezwolenia? Urząd zapowiada, że wyda je wstecznie",
+  "Ile pieczątek kosztuje jedna orbita? Policzyliśmy: wszystkie",
+  "„{ship}” w rejestrze orbit. Rejestr nie przewiduje rubryki na wyjaśnienia",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["orbit"]
+angle = "money"
+motifs = ["money"]
+texts = [
+  "Kto zarabia na orbicie statku „{ship}”? Dział ogłoszeń zna odpowiedź",
+  "Orbita na wysokości {alt_km} km. Agencja już liczy, ile będzie warta w prezentacji",
+  "Inwestorzy zachwyceni orbitą. Nie wszyscy wiedzą, co to jest",
+  "Agencja księguje orbitę jako sukces kwartału, zanim kwartał zdążył zaprotestować",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["orbit"]
+angle = "routine"
+texts = [
+  "Kolejna orbita {body_gen}. Agencja przestaje udawać zaskoczenie, my też",
+  "Orbita w rutynie. Dział śledczy prosi o trudniejsze zadania",
+  "Statek krąży, pytania zostają na ziemi",
+  "Prawo grawitacji wciąż obowiązuje. Agencja znalazła w nim lukę",
+  "Pilot {pilot} na orbicie {body_gen}. Agencja zgłasza współautorstwo",
+  "Szukaliśmy haczyka. Znaleźliśmy tylko orbitę",
+  "Agencja ogłasza orbitę statku „{ship}” trzy razy w jednym komunikacie",
+  "Nad {body_ins} nowy obiekt. Agencja zapewnia, że wie, czyj",
+]
+
+# ---------- nagłówki: PATO Official, pierwsza orbita ----------
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["orbit_first"]
+angle = "pride"
+texts = [
+  "Pierwsza orbita w kronice: za sterami {pilot}. Agencja od początku nie miała wątpliwości",
+  "Pilot {pilot} otwiera konto orbitalne w PATO LIVE",
+  "„{ship}” wpisuje się do kroniki jako pierwsza orbita {body_gen} na koncie pilota",
+  "Za sterami {pilot}, w kronice orbita, w agencji duma",
+  "Od dziś {pilot} ma w PATO LIVE orbitę {body_gen}. Agencja ma z tego slajd",
+  "Historyczny wpis w karcie lotów: orbita na wysokości {alt_km} km",
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["orbit_first"]
+angle = "plan"
+motifs = ["plan"]
+texts = [
+  "Biuro Retrospektywnego Planowania: ta orbita była w planach od lat, a w dokumentach od dziś",
+  "Debiut orbitalny, który agencja przewidziała zaraz po nim",
+  "Sukces potwierdzony telemetrią i, dla porządku, komunikatem",
+  "Orbita {body_gen} zdobyta. Agencja dziękuje sobie za zaufanie",
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["orbit_first"]
+angle = "growth"
+motifs = ["kpi"]
+texts = [
+  "Karta lotów pilota przechodzi na nowy, orbitalny format",
+  "Agencja potwierdza dojrzałość programu: kolejny pilot z orbitą w zapisach",
+  "Urząd Nadzoru Orbitalnego wydaje pierwszą w swojej ewidencji kartę orbitalną dla statku „{ship}”",
+  "PATO Investor Relations: nowy pilot orbitalny podnosi wartość programu o całą orbitę",
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["orbit_first"]
+angle = "frontier"
+when = ["first_agency_body", "other_body"]
+texts = [
+  "{body} na mapie agencji. Pierwsza orbita {body_gen} w kronice PATO LIVE",
+  "Agencja dociera tam, gdzie jej kronika jeszcze nie była: orbita {body_gen}",
+  "Nowy rozdział programu: statek „{ship}” jako pierwszy na orbicie {body_gen} w zapisach agencji",
+  "Urząd Nadzoru Orbitalnego zakłada nową teczkę: {body}",
+  "Biuro Prasowe PATO: orbita {body_gen} to dopiero początek, a początek to dużo",
+  "Granice programu przesunięte o jedno ciało niebieskie",
+]
+
+# ---------- nagłówki: The Kerbin Times, pierwsza orbita ----------
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["orbit_first"]
+angle = "concede"
+texts = [
+  "Niewygodny fakt: tym razem naprawdę się udało",
+  "Szukaliśmy haczyka. Jest tylko orbita",
+  "Dział śledczy potwierdza sukces i prosi o urlop",
+  "Ta orbita jest prawdziwa. Sprawdziliśmy próbka po próbce",
+  "Wysokość {alt_km} km i ani metra przesady. Pierwszy raz w kronice pilota",
+  "Kronika nie kłamie, agencja tym razem nie musi: orbita jest",
+  "Tym razem bez sprostowania. Orbita {body_gen} potwierdzona",
+  "Debiut orbitalny w PATO LIVE. Redakcja przyznaje rację rzeczywistości",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["orbit_first"]
+angle = "credit"
+texts = [
+  "Orbita {body_gen} w kronice. Agencja natychmiast zgłasza się po zasługi",
+  "Kto naprawdę wprowadził statek „{ship}” na orbitę? Na pewno nie rzecznik",
+  "Pierwsza orbita {body_gen} na koncie pilota w PATO LIVE. Gratulujemy bez zastrzeżeń, zastrzeżenia mamy do agencji",
+  "Agencja ogłasza sukces planu. Ustaliliśmy, że plan powstał po sukcesie",
+  "Orbita zdobyta, komunikat w drodze, zasługi w podziale",
+  "Za sterami {pilot}. Na liście podziękowań agencji – dwunastu dyrektorów",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["orbit_first"]
+angle = "frontier"
+when = ["first_agency_body", "other_body"]
+texts = [
+  "Pierwsza orbita {body_gen} w kronice agencji. Tym razem to wiadomość, a nie komunikat",
+  "{body} ma gościa z PATO. Dokumenty to potwierdzają, nawet te prawdziwe",
+  "Agencja tam, dokąd jej kronika jeszcze nie sięgała. Przyznajemy: robi wrażenie",
+  "Orbita {body_gen}, której nikt w zapisach agencji dotąd nie miał",
+  "Redakcja używa słowa „historyczny” i nie robi tego ironicznie",
+  "Nowe ciało niebieskie w kronice PATO LIVE. KerbalLeaks: agencja nie wie, jak je wymówić",
+]
+
+# ---------- leady ----------
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["orbit"]
+texts = [
+  "Statek „{ship}” wszedł na orbitę {body_gen}. Wejście potwierdzono na wysokości {alt_km} km. Biuro Prasowe PATO informuje, że od tej chwili statek okrąża {body} z pełnym zaangażowaniem.",
+  "Kronika odnotowała orbitę statku „{ship}” wokół {body_gen}. Za sterami: {pilot}. Agencja zaznacza, że wysokość {alt_km} km została osiągnięta w pełnej zgodności z wysokością.",
+  "Agencja z satysfakcją potwierdza obecność statku „{ship}” na orbicie {body_gen}. Telemetria zgłosiła stan orbitalny, a {inst:press} – sukces. Oba komunikaty są zgodne, co agencja uważa za kolejne osiągnięcie.",
+  "Na wysokości {alt_km} km statek „{ship}” przestał się wznosić i zaczął krążyć. W języku agencji oznacza to przejście z fazy aspiracji do fazy realizacji.",
+  "Pilot {pilot} prowadzi statek „{ship}” po orbicie {body_gen}. Agencja przypomina, że orbita to stan, w którym statek bez przerwy spada i bez przerwy chybia, czyli dokładnie to, czego oczekuje się od nowoczesnego programu.",
+  "Kronika lotów przyjęła wpis o orbicie {body_gen}. {inst:retro} poinformowało, że stosowny plan istnieje i zostanie udostępniony, gdy tylko zostanie napisany.",
+  "Statek „{ship}” krąży nad {body_ins}. Agencja ocenia orbitę jako stabilną w zakresie, w jakim pozwalają to stwierdzić komunikaty prasowe.",
+  { text = "Nad Kerbinem pojawił się nowy obiekt programu PATO. Statek „{ship}” wszedł na orbitę na wysokości {alt_km} km, a {inst:oversight} niezwłocznie przystąpił do jego rejestracji.", when = ["kerbin"] },
+]
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["orbit_first"]
+texts = [
+  "Pilot {pilot} ma od dziś w kronice orbitę {body_gen}. Statek „{ship}” wszedł na nią na wysokości {alt_km} km. Agencja podkreśla, że sukces jest efektem wieloletniej strategii, przyjętej dziś rano.",
+  "To pierwsza orbita {body_gen} w karcie lotów pilota w PATO LIVE. Za sterami statku „{ship}”: {pilot}. Dyrekcja przyjęła wiadomość ze spokojem osób, które zawsze to wiedziały.",
+  "Kronika PATO LIVE zapisała debiut orbitalny: {pilot}, statek „{ship}”, orbita {body_gen}, wysokość {alt_km} km. Agencja przyjmuje gratulacje w imieniu wszystkich, w tym własnym.",
+  { text = "Agencja ma pierwszą w kronice orbitę {body_gen}. Statek „{ship}” dotarł tam, dokąd zapisy PATO LIVE dotąd nie sięgały. Biuro Prasowe PATO nazywa to rozszerzeniem obecności rynkowej na nowe ciało niebieskie.", when = ["first_agency_body", "other_body"] },
+  "Nowa pozycja w karcie lotów: orbita {body_gen}. Za sterami: {pilot}. Agencja ogłasza, że program przeszedł z fazy ambicji do fazy dowodów.",
+]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["orbit"]
+texts = [
+  "Z zapisu lotu wynika, że statek „{ship}” wszedł na orbitę {body_gen} na wysokości {alt_km} km. Sprawdziliśmy to dwa razy. Agencja potrzebowała mniej czasu, żeby ogłosić to sukcesem strategicznym.",
+  "Statek „{ship}” krąży nad {body_ins}. To fakt potwierdzony telemetrią. Wszystko, co agencja powiedziała później, telemetrią potwierdzone nie jest.",
+  "Za sterami statku „{ship}”: {pilot}. Kronika potwierdza orbitę {body_gen}. {inst:press} potwierdza, że orbitę zaplanowano. Poprosiliśmy o plan. Otrzymaliśmy obietnicę planu.",
+  "Orbita {body_gen}, wysokość {alt_km} km. Tyle wiemy z telemetrii. Z komunikatu agencji wiemy jeszcze, że to „kamień milowy”, choć nikt nie potrafił wskazać, gdzie ten kamień stoi.",
+  "Agencja ogłosiła wejście statku „{ship}” na orbitę, zanim redakcja zdążyła o nie zapytać. To nowość. Zwykle ogłasza rzeczy, zanim się wydarzą.",
+  "Na orbicie {body_gen} krąży statek „{ship}”. Po korytarzach agencji krąży notatka, z której wynika, że orbita od zawsze była celem. Notatka nosi dzisiejszą datę.",
+  "Telemetria zgłosiła stan orbitalny statku „{ship}”. Rzecznik agencji zgłosił się do mikrofonu. Pierwsze zgłoszenie było krótsze i bardziej precyzyjne.",
+  { text = "Nad Kerbinem przybył obiekt PATO: statek „{ship}”, orbita potwierdzona na {alt_km} km. Urząd Nadzoru Orbitalnego nie zgłasza zastrzeżeń. Zgłasza za to formularze.", when = ["kerbin"] },
+]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["orbit_first"]
+texts = [
+  "Redakcja przez cały wieczór szukała haczyka. Sprawdziliśmy zapis lotu statku „{ship}” próbka po próbce. Orbita {body_gen} jest prawdziwa, potwierdzona na {alt_km} km, pierwsza w kronice na koncie pilota. Za sterami: {pilot}.",
+  "To pierwsza orbita {body_gen} w karcie lotów pilota w PATO LIVE i nikt jej nie odbierze. Za sterami statku „{ship}”: {pilot}. Gratulujemy bez zastrzeżeń. Zastrzeżenia zachowujemy dla agencji, która już przygotowuje podziękowania dla samej siebie.",
+  "Nie ma tu afery. Statek „{ship}” wszedł na orbitę {body_gen}, a pilot {pilot} ma ją od dziś w kronice. Dział śledczy przyjął to z godnością i poprosił o wolne.",
+  { text = "W kronice PATO LIVE nie było dotąd ani jednej orbity {body_gen}. Teraz jest: statek „{ship}”, wysokość {alt_km} km. Przyznajemy to bez ironii, co w tej redakcji zdarza się rzadziej niż orbity.", when = ["first_agency_body", "other_body"] },
+  "Sprawdziliśmy, czy agencja czegoś nie przekręciła. Nie przekręciła. Statek „{ship}” krąży wokół {body_gen}, a za sterami siedzi {pilot}.",
+]
+
+# ---------- rozwinięcia ----------
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["orbit"]
+texts = [
+  { text = "{inst:oversight} przydzielił statkowi numer ewidencyjny i przypomniał, że parkowanie na orbicie jest bezpłatne do odwołania. Odwołanie nie jest planowane. Planowanie, jak zawsze, odbędzie się po fakcie.", motifs = ["paperwork"] },
+  { text = "Analitycy agencji podkreślają, że orbita jest najbardziej przewidywalną formą lotu. Statek co okrążenie wraca w to samo miejsce, dzięki czemu dyrekcja może co okrążenie ogłaszać, że wszystko idzie zgodnie z planem.", motifs = ["plan"] },
+  { text = "{inst:investors} przygotowuje już wykres. Na osi pionowej znajdzie się wysokość {alt_km} km, na osi poziomej – zadowolenie zarządu. Obie wartości rosną od rana.", motifs = ["kpi"] },
+  "Agencja przypomina, że orbita jest efektem wieloletnich inwestycji w paliwo, grawitację i optymizm. Grawitacji agencja nie kupuje. Korzysta z niej na zasadach partnerskich.",
+  "Wysokość {alt_km} km zarejestrowano w chwili potwierdzenia orbity. Agencja zastrzega sobie prawo do nazywania jej w komunikatach „bezpieczną”, „optymalną” albo „naszą”, zależnie od odbiorcy.",
+  "Zgodnie z procedurą orbita trafia do kroniki dopiero po kilku zgodnych odczytach. Agencja z dumą informuje, że tym razem odczyty były zgodne zarówno ze sobą, jak i z linią programową.",
+  { text = "{inst:retro} poinformowało, że trajektoria została zatwierdzona w całości. Zatwierdzenie nastąpiło w chwili, gdy statek nią przeleciał, co eliminuje ryzyko niezgodności.", motifs = ["plan"] },
+  { text = "{inst:fuel} składa gratulacje i przypomina, że każda orbita zaczyna się od pełnego zbiornika. Przedstawiciele firmy nie chcieli komentować, czym się kończy.", motifs = ["fuel"] },
+  "Statek nie wymaga obecnie żadnych decyzji, co agencja uważa za najwyższą formę zarządzania.",
+  "Biuro Prasowe PATO zaznacza, że orbita nie jest powrotem do punktu wyjścia, lecz jego cykliczną aktualizacją.",
+  "Dyrekcja zapowiada, że kolejne okrążenia będą raportowane zbiorczo. Na raporty pojedyncze zabrakłoby papieru, a raport zbiorczy mieści się na jednym slajdzie.",
+  "Dział strategii przygotowuje już odpowiedź na pytanie, co dalej. Odpowiedź brzmi: dalej, w tym samym kierunku, do odwołania.",
+  { text = "Nowe ciało niebieskie oznacza dla agencji nowe możliwości: nowy folder, nowy slajd i nową pozycję w raporcie rocznym. {inst:oversight} otworzył już teczkę z napisem „{body}”.", when = ["first_agency_body", "other_body"], motifs = ["paperwork"] },
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["orbit"]
+texts = [
+  { text = "Nasz informator z hangaru przekazał nam plan lotu. Pole „cel” wypełniono innym długopisem niż resztę dokumentu. Agencja odmówiła komentarza w sprawie długopisów.", motifs = ["leak"] },
+  "Zapytaliśmy {inst:press}, ile kosztowało wprowadzenie statku na orbitę. W odpowiedzi dowiedzieliśmy się, ile ta orbita będzie warta w przyszłości. Pytania o przeszłość agencja przyjmuje wyłącznie w przyszłości.",
+  { text = "Według dokumentów opublikowanych przez {inst:leaks} agencja przygotowała trzy wersje dzisiejszego komunikatu: na orbitę, na lot suborbitalny i na „zmianę priorytetów”. Wykorzystano wersję orbitalną. Pozostałe czekają w szufladzie na swoją kolej.", motifs = ["leak"] },
+  "Nie znaleźliśmy w zapisie lotu niczego, co przeczyłoby orbicie. Znaleźliśmy za to w komunikacie agencji wiele rzeczy, które przeczą skromności.",
+  { text = "{inst:oversight} zarejestrował orbitę, zanim statek wykonał pełne okrążenie. Pytany o podstawę prawną, urząd wskazał na pieczątkę.", motifs = ["paperwork"] },
+  "Agencja chwali się wysokością {alt_km} km. Sprawdziliśmy: to rzeczywiście wysokość. Więcej nie da się o niej powiedzieć bez wkraczania w dziedzinę marketingu.",
+  { text = "Ekonomiści naszej redakcji zwracają uwagę, że orbita jest jedynym produktem agencji, który sam wraca do klienta. Raz na okrążenie i bez reklamacji.", motifs = ["money"] },
+  { text = "Gratulacje od {inst_gen:fuel} pojawiły się szybciej niż komunikat agencji. To pokazuje, kto w tym programie naprawdę czyta telemetrię.", motifs = ["fuel"] },
+  "Pytaliśmy, co statek „{ship}” będzie robić na orbicie. Agencja odpowiedziała, że „krążyć”. To jedyna odpowiedź agencji w tym roku, z którą trudno polemizować.",
+  "Rzecznik agencji określił orbitę jako „stan docelowy”. Zapytaliśmy, czy to znaczy, że statek nigdy nie wróci. Rzecznik poprosił o przeformułowanie pytania na takie, które zawiera słowo „sukces”.",
+  "Redakcja zestawiła komunikat agencji z danymi z kroniki. Zgadzają się nazwa statku, ciało niebieskie i wysokość. Nie zgadza się liczba przymiotników.",
+  "W tej sprawie wszystkie fakty są po stronie agencji, co dla naszego działu śledczego jest sytuacją wyjątkowo niekomfortową.",
+  { text = "Jeszcze niedawno nazwa {body} pojawiała się w agencji wyłącznie w prezentacjach. Teraz pojawia się w kronice. To najważniejsza różnica w historii programu i nie zamierzamy jej rozmywać żartem. Prawie.", when = ["first_agency_body", "other_body"] },
+]
+
+# ---------- cytaty ----------
+
+[[group]]
+slot = "quote"
+voice = "official"
+cats = ["orbit"]
+texts = [
+  { inst = "press", text = "Orbita potwierdza to, co mówimy od początku. Od którego początku, ustalimy w trybie roboczym." },
+  { inst = "press", text = "To nie jest zwykła orbita. To orbita PATO." },
+  { inst = "retro", text = "Plan przewidywał orbitę. Plan jest datowany na dziś, ale przewidział ją z wyprzedzeniem kilku minut." },
+  { inst = "retro", text = "Nie ma lotów nieplanowanych. Są loty, których plan nie został jeszcze napisany." },
+  { inst = "oversight", text = "Orbita została zarejestrowana. Wnioski o jej zarejestrowanie przyjmujemy w sąsiednim okienku." },
+  { inst = "oversight", text = "Statek porusza się po orbicie zgodnie z przepisami. Przepisy w tej sprawie przygotujemy." },
+  { inst = "fuel", text = "Każde okrążenie dowodzi jakości naszego paliwa. Prosimy pamiętać o punktach lojalnościowych." },
+  { inst = "fuel", text = "Paliwo zrobiło swoje. Resztę robi grawitacja, niestety bez prowizji dla nas." },
+  { inst = "investors", text = "Obecność orbitalna rośnie. Na wykresie widać to wyraźnie, zwłaszcza po odpowiednim doborze skali." },
+  { inst = "investors", text = "Orbita to model biznesowy marzeń: stały przychód z okrążeń przy zerowym koszcie paliwa." },
+]
+
+[[group]]
+slot = "quote"
+voice = "times"
+cats = ["orbit"]
+texts = [
+  { inst = "leaks", text = "Notatka wewnętrzna z dzisiejszą datą stwierdza, że orbita była celem od początku. W trakcie lotu notatkę aktualizowano dwukrotnie." },
+  { inst = "leaks", text = "Mamy wersję dzisiejszego komunikatu przygotowaną na wypadek niepowodzenia. Słowo „sukces” występuje w niej równie często." },
+  { inst = "leaks", text = "W wewnętrznym słowniku agencji orbita oznacza „dowolny stan, z którego da się zrobić slajd”." },
+  { inst = "press", text = "Nie komentujemy spekulacji. Orbita nie jest spekulacją, więc jej też nie komentujemy." },
+  { inst = "press", text = "Proszę nie pytać o koszty. Proszę pytać o widoki." },
+  { inst = "retro", text = "Mamy plan na wszystko, co się wydarzyło." },
+  { inst = "oversight", text = "Na orbicie obowiązuje regulamin. Statek się do niego stosuje, bo jeszcze go nie przeczytał." },
+  { inst = "oversight", text = "Kontrola wykazała, że statek krąży. Nie wykazała, po co." },
+  { inst = "fuel", text = "Nie mówimy, ile paliwa sprzedaliśmy na tę orbitę. Mówimy, że to była dobra inwestycja. Dla nas." },
+  { inst = "investors", text = "Inwestorzy nie pytają o technikę. Pytają, czy orbita jest skalowalna. Odpowiadamy, że jest okrągła." },
+]
+
+# ---------- pamięć redakcji ----------
+
+[[group]]
+slot = "memory"
+voice = "official"
+cats = ["orbit"]
+when = ["callback"]
+texts = [
+  "Czytelnicy pamiętają statek „{ship}” z wydania nr {prev_issue}. Agencja z przyjemnością informuje, że historia statku rozwija się konsekwentnie, w tym przypadku po okręgu.",
+  "O statku „{ship}” pisaliśmy już w numerze {prev_issue}. Agencja uznaje to za dowód ciągłości programu i niezawodności własnej gazety.",
+  "Statek „{ship}” wraca na łamy po wydaniu nr {prev_issue}. Biuro Prasowe PATO odnotowuje rosnącą rozpoznawalność marki.",
+  "Dla porządku: wcześniejsze doniesienia o statku „{ship}” znajdują się w wydaniu nr {prev_issue}. Agencja nie wnosi do nich poprawek, bo poprawki wnosi się do planów.",
+  "Od wydania nr {prev_issue} statek „{ship}” przebył długą drogę. Agencja nie zmierzyła jej długości, ale ocenia ją jako właściwą.",
+  "Ciągłość potwierdzona: statek „{ship}” w wydaniu nr {prev_issue} i ponownie dziś. Agencja nie przewiduje przerw w obecności medialnej statku.",
+]
+
+[[group]]
+slot = "memory"
+voice = "times"
+cats = ["orbit"]
+when = ["callback"]
+texts = [
+  "Nasza redakcja zna statek „{ship}” z wydania nr {prev_issue}. Agencja również, choć w dzisiejszym komunikacie przedstawia go jak nowego znajomego.",
+  "Przypominamy: o statku „{ship}” pisaliśmy w numerze {prev_issue}. Teczka w redakcji robi się gruba. Teczka w agencji, według naszych ustaleń, nie istnieje.",
+  "Wydanie nr {prev_issue} już raz zajmowało się statkiem „{ship}”. Wtedy agencja też była zadowolona. Agencja jest zadowolona zawsze, co obniża wartość informacyjną jej zadowolenia.",
+  "Czytelnicy, którzy śledzą losy statku „{ship}” od numeru {prev_issue}, wiedzą, że ta historia ma ciąg dalszy. Agencja wie to dopiero od dziś.",
+  "Porównaliśmy dzisiejszy komunikat agencji w sprawie statku „{ship}” z tym z wydania nr {prev_issue}. Różnią się nazwą fazy lotu i niczym więcej.",
+  "Teczka statku „{ship}”, założona przy wydaniu nr {prev_issue}, wraca na biurko działu śledczego. Gumki nikt z niej nigdy nie zdjął.",
+]
+
+# ---------- puenty ----------
+
+[[group]]
+slot = "punch"
+voice = "official"
+cats = ["orbit"]
+texts = [
+  "Kolejne okrążenia zostaną ogłoszone sukcesem automatycznie.",
+  "Agencja dziękuje grawitacji za współpracę i nie wyklucza dalszych wspólnych projektów.",
+  "Plan następnej orbity zostanie przedstawiony zaraz po niej.",
+  "Wszystkie okrążenia odbędą się zgodnie z harmonogramem, ponieważ harmonogram jest okrągły.",
+  "Do odwołania statek pozostaje najpunktualniejszym elementem programu.",
+  "Biuro Prasowe PATO zapewnia, że orbita jest bezpieczna dla wizerunku.",
+  "Pytania dotyczące powrotu prosimy kierować do właściwego departamentu, gdy tylko go powołamy.",
+  "Agencja przypomina: co krąży, to się liczy.",
+  "Komunikat będzie powtarzany przy każdym okrążeniu, jeśli zajdzie potrzeba wizerunkowa.",
+  "Gratulujemy pilotowi. Sobie również.",
+  "Wysokość orbity zostaje utrzymana. Wysokość tonu komunikatu również.",
+  "Dalszych komentarzy nie przewidujemy, bo orbita mówi sama za siebie, i to bez przerwy.",
+  { text = "Agencja przypomina, że granice programu wyznacza wyłącznie kronika. I budżet. Ale głównie kronika.", when = ["first_agency_body"] },
+]
+
+[[group]]
+slot = "punch"
+voice = "times"
+cats = ["orbit"]
+texts = [
+  "Wracamy do sprawy przy lądowaniu.",
+  "Agencja zapowiedziała dalsze sukcesy. Będziemy je sprawdzać po kolei.",
+  "Do zamknięcia wydania statek wykonał więcej okrążeń, niż rzecznik udzielił konkretnych odpowiedzi.",
+  "Gdy statek wróci, mamy do niego kilka pytań. Agencja odpowiada na nie od tygodni, tylko nie nam.",
+  "Telemetria nie udziela wywiadów. Może dlatego jest najbardziej wiarygodnym źródłem w tej sprawie.",
+  "Poprosiliśmy o kopię planu lotu. Agencja obiecała ją przesłać, gdy tylko plan zostanie ukończony. Przez lot.",
+  "Śledztwo w sprawie orbity zostaje zawieszone z braku nieprawidłowości.",
+  "Komunikat agencji liczył więcej słów, niż statek zrobił okrążeń. Na razie.",
+  "Przy następnym okrążeniu sprawdzimy, czy agencja nie przypisała sobie także grawitacji.",
+  "Redakcja zastrzega sobie prawo powrotu do tematu za jedno okrążenie.",
+  "Uprzedzając pytania czytelników: nie, orbita nie jest objęta tajemnicą handlową. Jeszcze.",
+  "Statek krąży. Pytania też.",
+]
+
+# Leads that need no vessel name, so a nameless vessel still gets a column.
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["orbit"]
+texts = ["Kronika potwierdziła orbitę {body_gen} na wysokości {alt_km} km. Za sterami: {pilot}. Biuro Prasowe PATO określa wynik jako „orbitalny w pełnym zakresie”."]
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["orbit"]
+texts = ["Wokół {body_gen} krąży teraz więcej majątku agencji niż przed chwilą. Za sterami: {pilot}. Urząd Nadzoru Orbitalnego prosi o niewykonywanie gwałtownych manewrów do czasu zakończenia spisu."]
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["orbit"]
+unless = ["first_pilot_body"]
+texts = ["Kolejna orbita {body_gen} trafia do kroniki. Za sterami: {pilot}. Komunikat agencji był gotowy wcześniej niż orbita, co Biuro Retrospektywnego Planowania uznaje za dowód dojrzałości procesu."]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["orbit"]
+texts = ["Telemetria potwierdza orbitę {body_gen}. Za sterami: {pilot}. Zapytaliśmy agencję, czy tak to wyglądało w planie. Rzecznik poprosił o doprecyzowanie, którego planu dotyczy pytanie."]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["orbit"]
+texts = ["Kronika odnotowała wejście na orbitę {body_gen}. Sprawdziliśmy to w telemetrii, a nie w komunikacie. Komunikat, jak zwykle, był szybszy."]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["orbit"]
+texts = ["Orbita {body_gen} potwierdzona na wysokości {alt_km} km. Agencja zwołuje konferencję w sprawie sukcesu, którego, jak twierdzi, nigdy nie podawała w wątpliwość. Nikt jej o to zresztą nie prosił."]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["orbit"]
+unless = ["first_pilot_body"]
+texts = ["Na orbicie {body_gen} jest kolejny pojazd agencji. Nasz dział śledczy sprawdził, czy to nie poprzedni, zgłoszony dwa razy. Kronika twierdzi, że nowy wpis to nowa orbita. Na razie przyjmujemy."]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["orbit"]
+texts = ["Orbita {body_gen} jest w kronice, za sterami: {pilot}. Agencja zdążyła już nazwać ją „kamieniem milowym”. Sprawdziliśmy w słowniku: kamień milowy powinien stać w miejscu. Ten nie stoi w miejscu ani przez sekundę."]
+
+# ---------- Leady, transza 3 ----------
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["orbit"]
+texts = [
+  "Statek „{ship}” krąży wokół {body_gen}, za sterami: {pilot}. Dział Logistyki odnotowuje, że od tej chwili statek przemieszcza się bez zużycia paliwa, i pyta, dlaczego inne działy agencji tego nie potrafią.",
+  "Orbita {body_gen} na wysokości {alt_km} km jest faktem. Agencja przypomina, że jeszcze niedawno ta wysokość była liczbą w dokumencie planistycznym, a dziś jest adresem statku „{ship}”.",
+  "Statek „{ship}” jest na orbicie {body_gen}, za sterami: {pilot}. Dyrekcja zapewnia, że statek nie opuści orbity bez pisemnego polecenia służbowego z dwoma podpisami.",
+  "Statek „{ship}” krąży wokół {body_gen}. Kronika nie zapisała prędkości, więc agencja jej nie podaje. Podaje za to wysokość, {alt_km} km, z dumą kogoś, kto osobiście ją zmierzył.",
+  "{inst:oversight} wpisał statek „{ship}” na listę obiektów krążących wokół {body_gen}. Wpis poszedł szybciej niż zwykle, bo statek, w przeciwieństwie do petentów, nie stał w kolejce, tylko wokół niej krążył.",
+  "Statek „{ship}” wszedł na orbitę {body_gen} bez zwoływania zebrania, co w historii agencji zdarza się rzadziej niż orbity. Za sterami: {pilot}.",
+  "Kerbin Insurance Group z ulgą przyjmuje wiadomość, że statek „{ship}” krąży wokół {body_gen}. Według ubezpieczyciela orbita to stan idealny: nic niczego nie dotyka.",
+  "Na wysokości {alt_km} km nad {body_ins} statek „{ship}” przestał potrzebować silnika. Dyrekcja widzi w tym wzór dla całej agencji: osiągnąć pułap, a potem działać siłą rozpędu.",
+  "Pilot {pilot} melduje statek „{ship}” na orbicie {body_gen}. Agencja odpowiada meldunkiem o pełnej gotowości do świętowania, przygotowanym na wszelki wypadek jeszcze przed startem.",
+  "Minmus Petroleum dopisuje okrążenia statku „{ship}” wokół {body_gen} do konta lojalnościowego agencji, choć regulamin przyznaje punkty wyłącznie za spalanie, a na orbicie nikt niczego nie spala.",
+  "Orbita {body_gen} potwierdzona na {alt_km} km, za sterami: {pilot}. Dział Kadr zauważa, że statek „{ship}” jest dziś jedynym pracownikiem agencji, który pracuje w trybie ciągłym i nie prosi o przerwę.",
+]
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["orbit"]
+when = ["kerbin"]
+texts = [
+  "Nad Kerbinem krąży jeszcze jeden obiekt PATO. Statek „{ship}” jest na wysokości {alt_km} km, a Dział Obsługi Mieszkańców zapewnia, że przeloty nad domami odbywają się w godzinach ciszy nocnej, czyli na orbicie zawsze.",
+]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["orbit"]
+texts = [
+  "Za sterami statku „{ship}”: {pilot}. Telemetria potwierdza orbitę {body_gen}. W agencji krążą od dziś dwie rzeczy: statek i wersje wydarzeń. Statek jest stabilniejszy.",
+  "Orbita {body_gen}, {alt_km} km. Wpis w kronice ma jedną linijkę. Przeczytaliśmy go trzy razy, bo w tej redakcji dobre wiadomości o PATO przechodzą podwójną weryfikację.",
+  "Statek „{ship}” wszedł na orbitę {body_gen}. Fizyka zrobiła swoje bez konferencji prasowej i bez podziękowań dla zarządu. Polecamy agencji ten model współpracy.",
+  "Statek „{ship}” krąży nad {body_ins} na wysokości {alt_km} km, za sterami: {pilot}. Sprawdziliśmy to w telemetrii, a nie w ogłoszeniach agencji. Telemetria nie używa wykrzykników.",
+  "Na orbicie {body_gen} jest statek „{ship}”. Nasz reporter zapytał w hangarze, kto za to odpowiada. Wskazano mu pilota, {pilot}, a potem sześć osób, które chciałyby podpisać się obok.",
+  "Minmus Petroleum wystawiło już agencji fakturę za paliwo, które wyniosło statek „{ship}” na orbitę {body_gen}. Faktura dotarła szybciej niż statek, choć leciała niżej.",
+  "Telemetria: statek „{ship}”, orbita {body_gen}, {alt_km} km. Ubezpieczyciel agencji odetchnął, bo na orbicie nie ma o co zahaczyć. Agencja odetchnęła, bo na orbicie nie ma dziennikarzy. Prawie.",
+  "Statek „{ship}” zrobił to, co agencja obiecuje od lat: wzniósł się i pozostał na górze. Za sterami: {pilot}. Kierownictwo agencji pracuje nad tą sztuczką od kilku kadencji.",
+  "Orbita {body_gen} jest w kronice. Uczciwie przyznajemy: to manewr dla kogoś, kto wie, co robi. Tym razem przy sterach: {pilot}, a nie zarząd.",
+  "Kronika zapisała orbitę {body_gen}, za sterami: {pilot}. KerbalLeaks publikuje harmonogram, w którym ten lot figurował pod roboczą nazwą „zobaczymy”. Zobaczyliśmy. Działa.",
+  "Statek „{ship}” krąży wokół {body_gen} i, w odróżnieniu od harmonogramów agencji, trzyma się przewidywalnej trajektorii. Za sterami: {pilot}.",
+]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["orbit"]
+when = ["kerbin"]
+texts = [
+  "Nad Kerbinem krąży statek „{ship}”, {alt_km} km nad naszymi głowami. To bliżej, niż zwykle sięga poczucie odpowiedzialności agencji, ale wciąż dość daleko, by nikt jej z niego nie rozliczył.",
+]
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["orbit_first"]
+texts = [
+  "W karcie lotów pilota pojawia się pierwsza orbita {body_gen}. Za sterami statku „{ship}”: {pilot}. {inst:oversight} zakłada z tej okazji nową teczkę, na razie z jedną kartką.",
+  "Pierwsza orbita {body_gen} w karcie lotów pilota PATO LIVE: {pilot}, statek „{ship}”, {alt_km} km. Agencja oprawia wydruk telemetrii w ramkę i wiesza go tam, gdzie dotąd wisiał plan, którego nikt nie czytał.",
+  "Kronika PATO LIVE zapisuje pierwszą orbitę {body_gen} na koncie pilota {pilot}. Minmus Petroleum przyznaje z tej okazji status klienta orbitalnego, z pełnym pakietem punktów i bez żadnych zniżek.",
+]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["orbit_first"]
+texts = [
+  "Pierwsza orbita {body_gen} w karcie lotów pilota, a my nie mamy się do czego przyczepić. Za sterami statku „{ship}”: {pilot}. Wysokość {alt_km} km, telemetria czysta. Odkładamy lupę.",
+  "W kronice PATO LIVE pilot {pilot} ma od dziś pierwszą orbitę {body_gen}. Statek „{ship}” zrobił to porządnie, co sprawdziliśmy z zawodowej podejrzliwości. Podejrzenia oddalone.",
+  "To pierwsza orbita {body_gen} na koncie pilota w zapisach PATO LIVE. Za sterami: {pilot}. KerbalLeaks donosi, że w agencji trwa spór o to, który departament to umożliwił. My wiemy który: kokpit.",
+]

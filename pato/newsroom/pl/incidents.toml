@@ -1,0 +1,558 @@
+# Incydenty czekające na wykrywanie: crash, deorbit, docking, fuel_out, rescue.
+# Nic z tego pliku nie trafia do wydań, dopóki kolektor nie wykrywa tych zdarzeń
+# pewnie; drukuje je tylko Press(experimental=True) w testach i symulatorze.
+# Znamy wyłącznie: {pilot}, {ship} (nie zawsze) i {body}. Żadnych prędkości,
+# wysokości, załóg, kosztów ani przyczyn. Satyra celuje w instytucje, nigdy
+# w graczy; o zdrowiu Kerbali nie mówimy nic. Dokowanie i ratunek to sukcesy.
+
+# ============================ CRASH ============================
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["crash"]
+texts = [
+  { text = "Lot kończy się przed terminem. Agencja chwali tempo i skraca harmonogram", motifs = ["spin"] },
+  { text = "PATO przekazuje sprzęt powierzchni {body_gen} w ramach programu darowizn", motifs = ["spin"] },
+  { text = "Zejście kontrolowane do samego końca, który nastąpił szybko, zapewnia {inst:descent}", motifs = ["terminology"] },
+  { text = "Statek osiąga pełną integrację z gruntem. Dyrekcja mówi o synergii", motifs = ["corporate"] },
+  { text = "Rozbicie? Agencja woli termin „nagłe przekazanie konstrukcji gruntowi”", motifs = ["terminology"] },
+  { text = "Statek „{ship}” dociera na powierzchnię {body_gen} w kilku poręcznych częściach", motifs = ["spin"] },
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["crash"]
+texts = [
+  { text = "Statek rozbity na {body_loc}. Agencja mówi o „zakończeniu w pełni fizycznym”", motifs = ["terminology"] },
+  { text = "Ubezpieczyciel czyta polisę drugi raz. Szuka w niej słowa „grunt”", motifs = ["insurance"] },
+  { text = "Na {body_loc} przybyło części. Ubyło statku", motifs = ["investigation"] },
+  { text = "{inst:leaks}: w księgach agencji utracony statek pracuje już jako aktywo edukacyjne", motifs = ["leak", "accounting"] },
+  { text = "Grunt wygrał. Agencja ogłasza remis", motifs = ["spin"] },
+  { text = "Statek „{ship}” rozbity. Słownik eufemizmów agencji pracuje pełną parą", motifs = ["terminology"] },
+]
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["crash"]
+texts = [
+  { text = "Lot zakończył się na powierzchni {body_gen} szybciej, niż ktokolwiek w agencji zdążył go rozpisać. Za sterami: {pilot}. {inst:descent} kwalifikuje zejście jako kontrolowane, ponieważ innej rubryki w regulaminie nie przewidziano.", motifs = ["terminology"] },
+  { text = "Agencja informuje o zakończeniu lotu przez bezpośredni kontakt z powierzchnią {body_gen}. Kontakt był krótki, ale według dyrekcji wyjątkowo stanowczy.", motifs = ["spin"] },
+  { text = "Kronika PATO LIVE odnotowała utratę statku przy zetknięciu z gruntem. {inst:investors} wpisuje zdarzenie do bilansu jako inwestycję w wiedzę o twardości {body_gen}.", motifs = ["accounting"] },
+  { text = "Statek agencji dotarł na powierzchnię {body_gen} w całości, tyle że w wielu częściach. Agencja podkreśla, że żadna z nich nie zboczyła z kursu.", motifs = ["spin"] },
+  { text = "Statek „{ship}” zakończył lot na {body_loc} w sposób, który {inst:surface} określa jako „kontakt ostateczny”. Za sterami: {pilot}. Agencja zapewnia, że do tej chwili lot przebiegał wzorowo.", motifs = ["terminology"] },
+]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["crash"]
+texts = [
+  { text = "Statek agencji rozbił się na {body_loc}. Kronika PATO LIVE zapisała to jednym wierszem, agencja potrzebuje na to całego słownika.", motifs = ["terminology"] },
+  { text = "Na powierzchni {body_gen} leży od dziś więcej sprzętu PATO niż rano. Ustaliliśmy, że to sprzęt, który miał tam dolecieć, tylko w innym układzie.", motifs = ["investigation"] },
+  { text = "Za sterami: {pilot}. Statek nie przetrwał spotkania z {body_ins}, a agencja już szuka słowa, które pozwoli nazwać to spotkanie owocnym.", motifs = ["spin"] },
+  { text = "{inst:insurer} otrzymała zgłoszenie szkody dotyczące statku utraconego na {body_loc}. Jak ustaliła redakcja, ubezpieczyciel rozpatruje je od strony najbardziej obiecującej, czyli od wyłączeń.", motifs = ["insurance"] },
+  { text = "Statek „{ship}” rozbił się na {body_loc}. Agencja przez kilka minut mówiła o „nieplanowanej konfiguracji naziemnej”, po czym przestała mówić cokolwiek.", motifs = ["terminology"] },
+]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["crash"]
+texts = [
+  { text = "{inst:surface} przyjęła zdarzenie do rozpatrzenia i wstępnie zakwalifikowała je jako przyziemienie o charakterze rozstrzygającym. Słowo „rozbicie” nie figuruje w tezaurusie komisji, a komisja nie widzi powodu, by figurowało.", motifs = ["terminology"] },
+  { text = "Agencja zwraca uwagę, że statek zakończył lot dokładnie na powierzchni {body_gen}, a nie gdziekolwiek indziej. Precyzja miejsca przyziemienia nie budzi zastrzeżeń. Zastrzeżenia budzi wyłącznie jego tempo.", motifs = ["spin"] },
+  { text = "Każdy lot przynosi dane. Ten przyniósł je wszystkie naraz, w ostatniej chwili, co {inst:investors} nazywa najwyższą gęstością informacji w dziejach programu.", motifs = ["corporate"] },
+  { text = "Dział Zaopatrzenia otrzymał polecenie, by części leżące na powierzchni traktować odtąd jako magazyn wysunięty. Inwentaryzacja potrwa, bo magazyn ma nieregularny kształt.", motifs = ["incompetence"] },
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["crash"]
+texts = [
+  { text = "Z notatki wewnętrznej, którą opublikował {inst:leaks}, wynika, że w dokumentach agencji obowiązuje zakaz używania słowa „rozbicie”. Zastępuje je skrót ZKN, czyli zakończenie kontaktem nagłym. Notatki agencja nie potwierdza, ale skrótu w korytarzach używa.", motifs = ["leak"] },
+  { text = "{inst:investors} zaksięgowała utracony statek jako aktywo edukacyjne. Poprosiliśmy o wycenę wiedzy, którą agencja w ten sposób zdobyła. Otrzymaliśmy wykres, który rośnie w prawo i w górę, i nie ma osi.", motifs = ["accounting"] },
+  { text = "Jak ustaliliśmy w {inst:insurer}, polisa obejmuje statek „do chwili utraty integralności konstrukcji”. Chwila utraty integralności to, jak się okazuje, dokładnie ta chwila, od której zaczyna się wyłączenie.", motifs = ["insurance"] },
+  { text = "Agencja nie prowadzi oględzin na powierzchni {body_gen}, bo jej zdaniem nie ma tam niczego, co by ich wymagało. Z naszych ustaleń wynika, że jest tam statek, w wersji do samodzielnego złożenia.", motifs = ["investigation"] },
+]
+
+[[group]]
+slot = "quote"
+voice = "official"
+cats = ["crash"]
+texts = [
+  { text = "Zejście było w pełni kontrolowane. Kontrolę przejęła powierzchnia, a my nie ingerujemy w kompetencje partnerów.", inst = "descent", motifs = ["terminology"] },
+  { text = "Utraconego sprzętu nie traktujemy jako straty. To aktywo edukacyjne o bardzo krótkim, ale wyjątkowo intensywnym okresie amortyzacji.", inst = "investors", motifs = ["accounting"] },
+]
+
+[[group]]
+slot = "quote"
+voice = "times"
+cats = ["crash"]
+texts = [
+  { text = "Polisa obejmuje wszystkie zdarzenia z wyjątkiem tych, które się wydarzyły. Pracujemy nad tym, by to wyłączenie było lepiej widoczne.", inst = "insurer", motifs = ["insurance"] },
+  { text = "W obiegu wewnętrznym zdarzenie figuruje jako „lądowanie z nadwyżką energii”. Słowo „rozbicie” wymaga podpisu trzech dyrektorów, a dwóch jest na urlopie.", inst = "leaks", motifs = ["leak"] },
+]
+
+[[group]]
+slot = "punch"
+voice = "official"
+cats = ["crash"]
+texts = [
+  { text = "Agencja zapewnia, że następny statek wyląduje wolniej. Ten był po prostu bardzo zmotywowany.", motifs = ["spin"] },
+  { text = "Grunt na {body_loc} nie zgłasza zastrzeżeń. Agencja przyjmuje to jako akceptację.", motifs = ["spin"] },
+  { text = "Wszystkie części statku dotarły na miejsce. Logistyka mówi o komplecie.", motifs = ["spin"] },
+]
+
+[[group]]
+slot = "punch"
+voice = "times"
+cats = ["crash"]
+texts = [
+  { text = "Statek nie przetrwał. Eufemizmy agencji mają się świetnie.", motifs = ["terminology"] },
+  { text = "Grawitację przesłuchano. Nie składała wyjaśnień, ale jako jedyna w tej sprawie mówi prawdę.", motifs = ["investigation"] },
+  { text = "Powierzchnia zyskała części, agencja doświadczenie, a redakcja temat. Stratny jest tylko statek.", motifs = ["accounting"] },
+]
+
+# ============================ DEORBIT ============================
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["deorbit"]
+texts = [
+  { text = "Orbita zakończona przed terminem. {inst:descent} przejmuje sprawę z radością", motifs = ["terminology"] },
+  { text = "Statek wraca z orbity bez zaproszenia. Agencja i tak się cieszy", motifs = ["spin"] },
+  { text = "Atmosfera przyjmuje statek wcześniej, niż przewidywała umowa", motifs = ["corporate"] },
+  { text = "PATO ogłasza zejście z orbity, którego nikt nie zamawiał, ale wszyscy popierają", motifs = ["spin"] },
+  { text = "Statek „{ship}” opuszcza orbitę. Agencja nazywa to dojrzałą decyzją orbity", motifs = ["spin"] },
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["deorbit"]
+texts = [
+  { text = "Orbita się skończyła. Agencja twierdzi, że tak miało być od początku", motifs = ["investigation"] },
+  { text = "Statek opada z orbity {body_gen}. Departament nazywa to „zejściem kontrolowanym z opóźnieniem”", motifs = ["terminology"] },
+  { text = "{inst:oversight} wykreśla orbitę z rejestru. Statek był szybszy", motifs = ["bureaucracy"] },
+  { text = "Orbita {body_gen} oddaje statek. Agencja mówi o „naturalnej rotacji kadr”", motifs = ["corporate"] },
+  { text = "Statek „{ship}” wraca z orbity, choć nikt go o to nie prosił", motifs = ["investigation"] },
+]
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["deorbit"]
+texts = [
+  { text = "Statek agencji zakończył pobyt na orbicie {body_gen} i rozpoczął zejście. {inst:descent} potwierdza, że zejście jest kontrolowane, i dodaje, że kontrolę sprawuje w tej chwili głównie grawitacja.", motifs = ["terminology"] },
+  { text = "Za sterami: {pilot}. Orbita wokół {body_gen} okazała się mniej trwała, niż zakładała agencja, co dyrekcja traktuje jako cenną lekcję o orbitach w ogóle.", motifs = ["spin"] },
+  { text = "Kronika PATO LIVE odnotowała powrót z orbity {body_gen}, którego nie przewidywał żaden harmonogram. Agencja przypomina, że harmonogramy są od tego, by je przyspieszać.", motifs = ["spin"] },
+  { text = "Agencja informuje o skróceniu misji orbitalnej. Statek opuszcza orbitę {body_gen} w trybie, który {inst:descent} nazywa „samoczynnym”, co w języku departamentu oznacza pełne zaufanie do grawitacji.", motifs = ["terminology"] },
+  { text = "Statek „{ship}” opuścił orbitę {body_gen} bez wcześniejszego zgłoszenia. Agencja zapewnia, że zgłoszenie zostanie złożone, gdy tylko statek się zatrzyma.", motifs = ["bureaucracy"] },
+]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["deorbit"]
+texts = [
+  { text = "Orbita, którą agencja jeszcze niedawno chwaliła jako stabilną, przestała istnieć. Statek opada w stronę {body_gen}, a {inst:descent} wydaje się z tego najbardziej zadowolony ze wszystkich.", motifs = ["terminology"] },
+  { text = "Za sterami: {pilot}. Statek zszedł z orbity {body_gen}, choć nie przewidywał tego żaden dokument, do którego dotarliśmy.", motifs = ["investigation"] },
+  { text = "Agencja straciła orbitę. Nie statek, tylko orbitę, i według naszych informacji w wewnętrznym obiegu trwają jej poszukiwania.", motifs = ["incompetence"] },
+  { text = "{inst:oversight} wykreślił z rejestru orbitę, która już nie istnieje. Urząd zażądał przy tym wyjaśnień, dlaczego wniosek o jej likwidację nie wpłynął przed likwidacją.", motifs = ["bureaucracy"] },
+  { text = "Statek „{ship}” opuścił orbitę {body_gen} poza planem. Agencja nazywa to „przyspieszonym powrotem”, choć nikt w niej nie umie wskazać, kto przyspieszał.", motifs = ["terminology"] },
+]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["deorbit"]
+texts = [
+  { text = "{inst:descent} przypomina, że każda orbita kończy się prędzej czy później zejściem. Ta wybrała prędzej, co departament ocenia jako przejaw zdecydowania, a nie zaniedbania.", motifs = ["terminology"] },
+  { text = "Agencja podkreśla, że statek nie zgubił się ani nie oddalił. Przeciwnie: jest dziś bliżej {body_gen} niż kiedykolwiek, co w dziale planowania uchodzi za postęp.", motifs = ["spin"] },
+  { text = "{inst:investors} określa utratę wysokości jako korektę techniczną. Fundamenty misji pozostają mocne, a nawet z każdą chwilą bliższe.", motifs = ["accounting"] },
+  { text = "Dział Jakości zwraca uwagę, że grawitacja przyjęła statek bez kolejki i bez dodatkowych opłat. Agencja zamierza korzystać z tej usługi częściej, choć niekoniecznie w ten sposób.", motifs = ["corporate"] },
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["deorbit"]
+texts = [
+  { text = "{inst:oversight} poinformował nas, że orbita była zarejestrowana na czas nieokreślony. Okazało się, że czas był jednak dość dobrze określony, tylko nikt go nie zapisał.", motifs = ["bureaucracy"] },
+  { text = "Z dokumentu, który opublikował {inst:leaks}, wynika, że w agencji trwa spór, czy zejście z orbity było „niekontrolowane”, czy „kontrolowane przez inne czynniki”. Wygrywa druga wersja, bo ma więcej słów.", motifs = ["leak"] },
+  { text = "{inst:descent} od lat utrzymuje, że nie ma czegoś takiego jak niekontrolowane zejście. Poprosiliśmy o przykład zejścia, nad którym departament stracił kontrolę. Departament poprosił o przykład zejścia, nad którym ją kiedykolwiek miał.", motifs = ["investigation"] },
+  { text = "Kronika PATO LIVE mówi jedno: statek był na orbicie, a potem już nie. Wszystko pomiędzy agencja opisuje słowem „dynamika” i nie zamierza rozwijać tej myśli.", motifs = ["terminology"] },
+]
+
+[[group]]
+slot = "quote"
+voice = "official"
+cats = ["deorbit"]
+texts = [
+  { text = "Nie ma zejść niekontrolowanych. Są zejścia, którym ufamy bardziej niż harmonogramom.", inst = "descent", motifs = ["terminology"] },
+  { text = "Statek opuścił orbitę bez wymaganego formularza wyrejestrowania. Formularz wypełnimy sami, z datą, która odpowiada wszystkim stronom.", inst = "oversight", motifs = ["bureaucracy"] },
+]
+
+[[group]]
+slot = "quote"
+voice = "times"
+cats = ["deorbit"]
+texts = [
+  { text = "W notatkach dyrekcji deorbitacja ma trzy odmiany: planowaną, kontrolowaną i tę, o której się nie rozmawia. Dziś rozmawia się o drugiej.", inst = "leaks", motifs = ["leak"] },
+  { text = "Polisa obejmuje pobyt na orbicie i pobyt na powierzchni. Fazę pośrednią rozpatrujemy osobno, bardzo powoli i z dużym zainteresowaniem.", inst = "insurer", motifs = ["insurance"] },
+]
+
+[[group]]
+slot = "punch"
+voice = "official"
+cats = ["deorbit"]
+texts = [
+  { text = "Orbita odchodzi, grawitacja zostaje. Agencja docenia lojalność.", motifs = ["spin"] },
+  { text = "Agencja przypomina, że w dół zawsze jest bliżej.", motifs = ["spin"] },
+  { text = "Statek schodzi niżej, niż zamierzał. Agencja nazywa to ambicją w przeciwną stronę.", motifs = ["terminology"] },
+]
+
+[[group]]
+slot = "punch"
+voice = "times"
+cats = ["deorbit"]
+texts = [
+  { text = "Orbita miała być stała. Stała się wspomnieniem.", motifs = ["irony"] },
+  { text = "Agencja twierdzi, że kontrolowała zejście. Zejście tego nie potwierdza.", motifs = ["investigation"] },
+  { text = "Orbita nie udziela wywiadów, bo już jej nie ma.", motifs = ["irony"] },
+]
+
+# ============================ DOCKING ============================
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["docking"]
+texts = [
+  { text = "Dwa statki, jedna konstrukcja. PATO ogłasza fuzję sezonu", motifs = ["corporate"] },
+  { text = "Udane dokowanie. Agencja łączy siły, dosłownie", motifs = ["congrats"] },
+  { text = "Precyzja w przestrzeni: statki spotykają się i zostają razem", motifs = ["congrats"] },
+  { text = "{inst:investors} ogłasza konsolidację aktywów orbitalnych", motifs = ["accounting"] },
+  { text = "Statek „{ship}” dokuje. Agencja wzrusza się oficjalnie", motifs = ["congrats"] },
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["docking"]
+texts = [
+  { text = "Dokowanie się udało. Sprawdzaliśmy: naprawdę się udało", motifs = ["congrats"] },
+  { text = "Dwa statki połączone przy {body_loc}. Agencja zasłużyła na ten nagłówek", motifs = ["congrats"] },
+  { text = "Trudny manewr, czysty wynik. Tym razem bez ironii", motifs = ["congrats"] },
+  { text = "{inst:naming} w kłopocie: dwa statki, jedno połączenie, zero procedur", motifs = ["bureaucracy"] },
+  { text = "Statek „{ship}” zadokowany. Redakcja przyznaje: czysta robota", motifs = ["congrats"] },
+]
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["docking"]
+texts = [
+  { text = "Dwa statki agencji połączyły się przy {body_loc} w jedną konstrukcję. Za sterami: {pilot}. Dyrekcja uznaje manewr za wzorcowy i tym razem nie musi niczego dopowiadać.", motifs = ["congrats"] },
+  { text = "Kronika PATO LIVE odnotowała dokowanie. Agencja przypomina, że to manewr wymagający cierpliwości, precyzji i spokojnej ręki, i z dumą informuje, że wszystkie trzy stawiły się dziś w komplecie.", motifs = ["congrats"] },
+  { text = "Agencja z satysfakcją potwierdza udane dokowanie przy {body_loc}. {inst:investors} mówi o fuzji, {inst:oversight} o nowej pozycji w rejestrze, a inżynierowie po prostu o połączeniu, które trzyma.", motifs = ["feud"] },
+  { text = "Dwa niezależne statki są od dziś jednym przedsięwzięciem. Agencja widzi w tym wzór współpracy, który zamierza wdrożyć także między własnymi departamentami, choć to manewr znacznie trudniejszy.", motifs = ["feud"] },
+  { text = "Statek „{ship}” zadokował przy {body_loc}. Za sterami: {pilot}. Agencja gratuluje i podkreśla, że połączenie wykonano bez jednego zgrzytu.", motifs = ["congrats"] },
+]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["docking"]
+texts = [
+  { text = "Dokowanie to manewr, przy którym agencje kosmiczne tracą cierpliwość i dobre imię. Dziś PATO zachowało przynajmniej dobre imię. Za sterami: {pilot}.", motifs = ["congrats"] },
+  { text = "Dwa statki agencji połączyły się przy {body_loc}. Szukaliśmy w tym haczyka i znaleźliśmy wyłącznie zatrzask dokujący, który działa.", motifs = ["investigation"] },
+  { text = "Kronika PATO LIVE odnotowała udane dokowanie. Piszemy to bez cudzysłowów i bez przypisów: manewr się udał.", motifs = ["congrats"] },
+  { text = "{inst:naming} nie wie, jak nazywać dwa statki, które stały się jednym. Z naszych informacji wynika, że rozważa nazwę łączną, z łącznikiem, z podpisami obu stron i z pieczątką.", motifs = ["bureaucracy"] },
+  { text = "Statek „{ship}” zadokował przy {body_loc} i, ku zaskoczeniu redakcji, nikt nie musiał niczego potem tłumaczyć. Za sterami: {pilot}.", motifs = ["congrats"] },
+]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["docking"]
+texts = [
+  { text = "{inst:investors} wita połączenie jako największą konsolidację w portfelu agencji. Dwa aktywa orbitalne działają od dziś jako jedno, z pełną synergią i wspólnym zapasem powietrza.", motifs = ["accounting"] },
+  { text = "{inst:oversight} przyjął wniosek o wpisanie połączonej konstrukcji do rejestru. Urząd z uznaniem zauważa, że to rzadki przypadek, gdy dwa obiekty w przestrzeni spotykają się zgodnie z zamiarem.", motifs = ["bureaucracy"] },
+  { text = "Agencja zwraca uwagę na czystość manewru: statki zbliżyły się, wyrównały prędkości i połączyły. Dyrekcja poleciła oprawić ten opis i powiesić go w każdym departamencie, który ma kłopot ze współpracą, czyli w każdym.", motifs = ["feud"] },
+  { text = "{inst:marine} gratuluje kolegom z orbity udanego cumowania i przypomina, że to marynarze wymyślili to słowo. Spór o prawa do terminu skierowano do mediacji.", motifs = ["feud"] },
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["docking"]
+texts = [
+  { text = "Redakcja zwykle szuka w oświadczeniach agencji tego, czego w nich brakuje. Tym razem brakowało tylko jednego: problemu. Dokowanie wymaga precyzji, cierpliwości i opanowania, a dziś niczego z tego nie zabrakło.", motifs = ["congrats"] },
+  { text = "Z notatki opublikowanej przez {inst:leaks} wynika, że na dzisiejszy wieczór agencja miała przygotowany tekst o „nieudanej próbie zbliżenia”. Tekst trafił do szuflady i z przyjemnością informujemy, że tam zostanie.", motifs = ["leak"] },
+  { text = "{inst:naming} przyznaje, że rejestr nie przewiduje statków, które są dwoma statkami naraz. Komisja rozważa formularz dla obiektów złożonych, a do czasu jego wprowadzenia oba statki figurują osobno, choć lecą razem.", motifs = ["bureaucracy"] },
+  { text = "{inst:insurer} przeliczyła składkę dla połączonej konstrukcji i doszła do wniosku, że dwa statki razem są mniej ryzykowne niż każdy z osobna. To najcieplejsze zdanie, jakie ubezpieczyciel wypowiedział o agencji w tym sezonie.", motifs = ["insurance"] },
+]
+
+[[group]]
+slot = "quote"
+voice = "official"
+cats = ["docking"]
+texts = [
+  { text = "Połączenie wpisaliśmy do rejestru jako jeden obiekt. Oba wnioski były w porządku, co w naszym urzędzie zdarza się rzadziej niż dokowanie.", inst = "oversight", motifs = ["bureaucracy"] },
+  { text = "To klasyczna fuzja: dwa aktywa, jeden bilans, zero kosztów restrukturyzacji. Rynek może się od nas uczyć.", inst = "investors", motifs = ["accounting"] },
+]
+
+[[group]]
+slot = "quote"
+voice = "times"
+cats = ["docking"]
+texts = [
+  { text = "Dwa statki połączone na stałe to dla nas jedna polisa zamiast dwóch. Nie pamiętam, kiedy ostatnio agencja zrobiła coś, co nam się opłaca.", inst = "insurer", motifs = ["insurance"] },
+  { text = "Na morzu nazywamy to cumowaniem i robimy to od zawsze. W przestrzeni jest trudniej, więc pozostaje nam tylko szczerze pogratulować.", inst = "marine", motifs = ["congrats"] },
+]
+
+[[group]]
+slot = "punch"
+voice = "official"
+cats = ["docking"]
+texts = [
+  { text = "Dwa statki, jeden kierunek. Agencja poleca ten model wszystkim swoim departamentom.", motifs = ["feud"] },
+  { text = "Zatrzask trzyma. Dyrekcja prosi, by tak zostało.", motifs = ["congrats"] },
+  { text = "Agencja gratuluje i nie dodaje nic więcej. To też jest osiągnięcie.", motifs = ["congrats"] },
+]
+
+[[group]]
+slot = "punch"
+voice = "times"
+cats = ["docking"]
+texts = [
+  { text = "Dokowanie udane. Zapiszmy to od razu, zanim ktoś zapisze to inaczej.", motifs = ["congrats"] },
+  { text = "Szukaliśmy dziury w tej historii. Znaleźliśmy tylko port dokujący.", motifs = ["investigation"] },
+  { text = "Czasem dziennikarz musi po prostu napisać: dobra robota.", motifs = ["congrats"] },
+]
+
+# ============================ FUEL_OUT ============================
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["fuel_out"]
+texts = [
+  { text = "Statek osiąga pełne wykorzystanie paliwa. Agencja chwali efektywność", motifs = ["spin"] },
+  { text = "Zero paliwa, zero marnotrawstwa. PATO wprowadza politykę pustych zbiorników", motifs = ["corporate"] },
+  { text = "{inst:fuel} gratuluje: każda kropla wykorzystana zgodnie z przeznaczeniem", motifs = ["advertising"] },
+  { text = "Agencja przechodzi na napęd bezwładnościowy. Decyzja podjęła się sama", motifs = ["spin"] },
+  { text = "Statek „{ship}” zużywa paliwo do ostatniej kropli. Agencja nie widzi problemu, widzi bilans", motifs = ["accounting"] },
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["fuel_out"]
+texts = [
+  { text = "Zbiorniki puste. Agencja mówi o „pełnej realizacji budżetu paliwowego”", motifs = ["terminology"] },
+  { text = "Paliwo się skończyło. Entuzjazm agencji nie", motifs = ["irony"] },
+  { text = "Sponsor paliwowy liczy punkty lojalnościowe, statek liczy na grawitację", motifs = ["advertising"] },
+  { text = "Gdzie jest paliwo? Sprawdziliśmy: spalone", motifs = ["investigation"] },
+  { text = "Statek „{ship}” bez paliwa. Sponsor paliwowy zaciera ręce", motifs = ["advertising"] },
+]
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["fuel_out"]
+texts = [
+  { text = "Statek agencji zużył całe paliwo w pobliżu {body_gen}. Za sterami: {pilot}. Agencja informuje, że zbiorniki wykonały swoje zadanie w całości, co rzadko udaje się jakimkolwiek zbiornikom.", motifs = ["spin"] },
+  { text = "Kronika PATO LIVE odnotowała wyczerpanie paliwa. Agencja nazywa to osiągnięciem pełnej efektywności zbiorników i przypomina, że niewykorzystane paliwo to paliwo zmarnowane.", motifs = ["corporate"] },
+  { text = "{inst:fuel} z zadowoleniem przyjmuje wiadomość, że statek agencji zużył całe paliwo. Partner paliwowy przypomina, że pusty zbiornik to zbiornik gotowy na tankowanie, i już szykuje fakturę.", motifs = ["advertising"] },
+  { text = "Lot wszedł w nowy etap, który {inst:descent} nazywa „fazą zaufania do mechaniki nieba”. Statek przy {body_loc} leci dalej bez paliwa, za to z pełnym przekonaniem.", motifs = ["terminology"] },
+  { text = "Statek „{ship}” wykorzystał ostatnią porcję paliwa. Za sterami: {pilot}. Agencja uznaje to za dowód pełnego zaangażowania zasobów i nikt w dyrekcji nie nazywa tego inaczej.", motifs = ["corporate"] },
+]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["fuel_out"]
+texts = [
+  { text = "Statek agencji nie ma już paliwa. Kronika PATO LIVE zapisuje to sucho, agencja jak sukces gospodarczy, a {inst:fuel} jak początek pięknej znajomości.", motifs = ["advertising"] },
+  { text = "Za sterami: {pilot}. Zbiorniki statku są puste, a agencja zdążyła już ogłosić, że to nie brak paliwa, tylko jego pełne wykorzystanie.", motifs = ["terminology"] },
+  { text = "Ustaliliśmy, gdzie podziało się paliwo statku agencji przy {body_loc}. Zostało spalone, zgodnie z przeznaczeniem i do końca. Agencja chciałaby na tym zamknąć sprawę, my mamy jeszcze kilka pytań.", motifs = ["investigation"] },
+  { text = "Za każdą spaloną kroplę {inst:fuel} przyznaje punkty lojalnościowe. Według naszych wyliczeń statek agencji, który właśnie wyczerpał paliwo, zebrał ich mnóstwo i nie ma ich gdzie wykorzystać.", motifs = ["advertising"] },
+  { text = "Statek „{ship}” został bez paliwa. Agencja nazywa to „lotem o zerowym zapasie”, my nazywamy to tak, jak brzmi nagłówek.", motifs = ["terminology"] },
+]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["fuel_out"]
+texts = [
+  { text = "{inst:investors} przedstawiła wykres zużycia paliwa jako wzorcowy: krzywa schodzi do zera i tam stabilizuje się na stałe. Dyrekcja widzi w tym przewidywalność, którą rynek ceni najbardziej.", motifs = ["slides"] },
+  { text = "Agencja przypomina, że paliwo w zbiorniku nie przynosi żadnej korzyści. Statek, który zużył je w całości, zachował się więc jak najbardziej racjonalny uczestnik rynku.", motifs = ["corporate"] },
+  { text = "{inst:fuel} ogłasza, że statek agencji kwalifikuje się do statusu Platynowego Klienta. Partner paliwowy zastrzega, że przywileje obowiązują wyłącznie na jego stacji paliw, od której statek jest w tej chwili dość daleko.", motifs = ["advertising"] },
+  { text = "Dział Planowania zwraca uwagę, że lot bez paliwa to lot najtańszy w eksploatacji. Koszty bieżące statku spadły dziś do zera i według prognoz pozostaną tam do odwołania.", motifs = ["accounting"] },
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["fuel_out"]
+texts = [
+  { text = "{inst:insurer} zapewnia, że polisa obejmuje brak paliwa, o ile zostanie on zgłoszony przed wystąpieniem. Zapytaliśmy, jak zgłosić coś, czego jeszcze nie ma. Ubezpieczyciel uznał pytanie za ciekawe i obiecał się nad nim pochylić.", motifs = ["insurance"] },
+  { text = "Według dokumentu opublikowanego przez {inst:leaks} agencja rozważa przemianowanie wskaźnika „paliwo pozostałe” na „paliwo zrealizowane”. Pozwoli to raportować wyłącznie wzrosty.", motifs = ["leak"] },
+  { text = "Sponsor paliwowy agencji zachowuje w tej sprawie stoicki spokój, co zrozumiałe: każdy pusty zbiornik to klient, który wróci. Pytanie tylko, kiedy, bo z pustym zbiornikiem wraca się powoli.", motifs = ["advertising"] },
+  { text = "Agencja przekonuje, że statek bez paliwa nadal leci. To prawda: mechanika nieba paliwa nie potrzebuje. Potrzebuje go za to każda zmiana zdania, a na te statek może sobie teraz pozwolić równie rzadko jak agencja.", motifs = ["irony"] },
+]
+
+[[group]]
+slot = "quote"
+voice = "official"
+cats = ["fuel_out"]
+texts = [
+  { text = "Pusty zbiornik to najpiękniejszy widok w naszej branży. To nie koniec podróży, to zaproszenie na tankowanie.", inst = "fuel", motifs = ["advertising"] },
+  { text = "Wskaźnik wykorzystania paliwa osiągnął maksimum. Nie da się go już poprawić, co uznajemy za ostateczny dowód sukcesu.", inst = "investors", motifs = ["accounting"] },
+]
+
+[[group]]
+slot = "quote"
+voice = "times"
+cats = ["fuel_out"]
+texts = [
+  { text = "Każda kropla została spalona z myślą o kliencie. Punkty lojalnościowe naliczyliśmy w całości, a zwrotów nie prowadzimy.", inst = "fuel", motifs = ["advertising"] },
+  { text = "Brak paliwa nie jest zdarzeniem losowym. Jest zdarzeniem bardzo, bardzo przewidywalnym, a to wyłącza je z polisy.", inst = "insurer", motifs = ["insurance"] },
+]
+
+[[group]]
+slot = "punch"
+voice = "official"
+cats = ["fuel_out"]
+texts = [
+  { text = "Agencja przypomina: paliwo, którego nie ma, nie może wyciec.", motifs = ["spin"] },
+  { text = "Zbiorniki puste, optymizm pełny.", motifs = ["spin"] },
+  { text = "Statek leci dalej siłą rozpędu. Agencja zna to uczucie.", motifs = ["irony"] },
+]
+
+[[group]]
+slot = "punch"
+voice = "times"
+cats = ["fuel_out"]
+texts = [
+  { text = "Paliwo się skończyło. Wyjaśnienia agencji, niestety, nie.", motifs = ["irony"] },
+  { text = "Mechanika nieba nie wystawia faktur. Na razie.", motifs = ["advertising"] },
+  { text = "Statek leci dalej, bo nie ma wyjścia. Agencja też.", motifs = ["irony"] },
+]
+
+# ============================ RESCUE ============================
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["rescue"]
+texts = [
+  { text = "Akcja ratunkowa udana. Agencja dziękuje bez zastrzeżeń", motifs = ["congrats"] },
+  { text = "PATO sprowadza swoich do domu", motifs = ["congrats"] },
+  { text = "Nic nie zostaje w tyle. Misja ratunkowa wraca do domu", motifs = ["congrats"] },
+  { text = "Dyrekcja wstaje z miejsc. Ratunek się udał", motifs = ["congrats"] },
+  { text = "Statek „{ship}” w domu. Akcja ratunkowa udana", motifs = ["congrats"] },
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["rescue"]
+texts = [
+  { text = "Udana akcja ratunkowa. Bez ironii, bez przypisów", motifs = ["congrats"] },
+  { text = "Agencja sprowadziła swoich do domu. Sprawdziliśmy, to prawda", motifs = ["congrats"] },
+  { text = "Ratunek dotarł. Redakcja odkłada sarkazm do jutra", motifs = ["congrats"] },
+  { text = "Akcja ratunkowa udana. {inst:insurer} oddycha z ulgą, my też", motifs = ["insurance"] },
+  { text = "Statek „{ship}” w domu po akcji ratunkowej. Brawo, bez gwiazdki", motifs = ["congrats"] },
+]
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["rescue"]
+texts = [
+  { text = "Misja ratunkowa agencji sprowadziła do domu to, po co wyruszyła. Za sterami: {pilot}. Agencja dziękuje za wytrwałość i precyzję i tym razem nie dołącza do podziękowań żadnego wykresu.", motifs = ["congrats"] },
+  { text = "Kronika PATO LIVE odnotowała udaną akcję ratunkową. Agencja przypomina, że ratunek to najtrudniejsza odmiana lotu: trzeba dotrzeć, odnaleźć i wrócić. Dziś udały się wszystkie trzy etapy.", motifs = ["congrats"] },
+  { text = "Akcja ratunkowa wróciła do domu z tym, po co wyruszyła. Agencja uznaje to za najlepszą wiadomość dnia i wyjątkowo nie próbuje jej ulepszać.", motifs = ["congrats"] },
+  { text = "Agencja z dumą informuje o udanej akcji ratunkowej. Wszystkie departamenty wyraziły uznanie jednym głosem, co {inst:spread} uważa za zjawisko bez precedensu i zamierza je zbadać.", motifs = ["feud"] },
+  { text = "Statek „{ship}” wrócił do domu po udanej akcji ratunkowej. Za sterami: {pilot}. Agencja dziękuje i tym razem nie musi szukać właściwego słowa, bo jest tylko jedno: udało się.", motifs = ["congrats"] },
+]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["rescue"]
+texts = [
+  { text = "Pisaliśmy o tej agencji wiele rzeczy. Dziś piszemy jedną: akcja ratunkowa się udała. Za sterami: {pilot}.", motifs = ["congrats"] },
+  { text = "Kronika PATO LIVE odnotowała powrót do domu po akcji ratunkowej. Redakcja sprawdziła zapis dwa razy, potem odłożyła pióro i po prostu się ucieszyła.", motifs = ["congrats"] },
+  { text = "Akcja ratunkowa sprowadziła do domu to, po co wyruszyła. Agencja zaraz przypisze sobie zasługę, ale tym razem wiemy, komu się ona należy: temu, kto siedział za sterami.", motifs = ["credit"] },
+  { text = "Ratunek w kosmosie wymaga cierpliwości, dokładności i odwagi. Wszystkiego było dziś pod dostatkiem, a redakcja, która zwykle szuka dziury w całym, tym razem nie szuka.", motifs = ["congrats"] },
+  { text = "Statek „{ship}” wrócił z akcji ratunkowej. Agencja jeszcze nie wymyśliła, jak to opisać po swojemu, więc opiszemy to my: dobrze zrobione.", motifs = ["congrats"] },
+]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["rescue"]
+texts = [
+  { text = "{inst:insurer} potwierdza, że udana akcja ratunkowa to dla polisy najlepszy możliwy scenariusz. Aktuariusze odłożyli kalkulatory i, jak sami przyznają, nie wiedzą, co zrobić z rękami.", motifs = ["insurance"] },
+  { text = "{inst:marine} wyraża uznanie dla kolegów, którzy sprowadzili swoich do domu bez udziału floty. Oddział podkreśla, że to najwyższa pochwała, jaką marynarz może dać lotnikowi, i zostawia otwarte zaproszenie na pokład.", motifs = ["congrats"] },
+  { text = "Agencja przyznaje, że w ratunku nie ma miejsca na eufemizmy. Dział komunikacji ogranicza się więc, wyjątkowo, do jednego słowa: dziękujemy.", motifs = ["congrats"] },
+  { text = "Dyrekcja zarządziła, by przebieg akcji ratunkowej trafił do podręcznika szkoleniowego agencji. To jeden z niewielu rozdziałów, w których nie trzeba będzie niczego poprawiać.", motifs = ["congrats"] },
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["rescue"]
+texts = [
+  { text = "Zwykle w tym miejscu pytamy, co agencja ukrywa. Dziś pytamy, jak to możliwe, że wszystko się udało. Wyjaśnienie jest proste i nie pochodzi z żadnego biura: ktoś poleciał, odnalazł i przywiózł.", motifs = ["congrats"] },
+  { text = "{inst:leaks} opublikował notatkę, z której wynika, że w agencji trwa wyścig o to, kto przypisze sobie zasługę za akcję ratunkową. Przejrzeliśmy listę zgłoszeń. Nie ma na niej nikogo, kto był w kosmosie.", motifs = ["leak", "credit"] },
+  { text = "{inst:insurer} potwierdziła, że akcja ratunkowa nie wymaga od niej żadnej wypłaty. W głosie ubezpieczyciela było coś, co w innej branży nazwalibyśmy wzruszeniem.", motifs = ["insurance"] },
+  { text = "Agencja używa w swoich materiałach słowa „bohaterstwo” tak często, że straciło znaczenie. Dziś odzyskało je bez pomocy agencji.", motifs = ["congrats"] },
+]
+
+[[group]]
+slot = "quote"
+voice = "official"
+cats = ["rescue"]
+texts = [
+  { text = "Sprowadzić swoich do domu to najstarsza zasada każdej floty. Cieszymy się, że orbita też ją zna.", inst = "marine", motifs = ["congrats"] },
+  { text = "Powrót był kontrolowany od początku do końca. Tym razem mówimy to z pełnym przekonaniem i bez drobnego druku.", inst = "descent", motifs = ["congrats"] },
+]
+
+[[group]]
+slot = "quote"
+voice = "times"
+cats = ["rescue"]
+texts = [
+  { text = "Udana akcja ratunkowa to jedyna rzecz w kosmosie, której nie musimy wyceniać. Prosimy o więcej takich.", inst = "insurer", motifs = ["insurance"] },
+  { text = "Wszystkie formularze powrotu przyjęto bez zastrzeżeń. Szczerze mówiąc, przy takim finale nikt w urzędzie nie miał serca szukać brakującej pieczątki.", inst = "oversight", motifs = ["bureaucracy"] },
+]
+
+[[group]]
+slot = "punch"
+voice = "official"
+cats = ["rescue"]
+texts = [
+  { text = "Wszystko, po co wyruszono, jest w domu. Dziś agencja nie potrzebuje innych wykresów.", motifs = ["congrats"] },
+  { text = "Agencja mówi dziś mniej niż zwykle. Wystarczy.", motifs = ["congrats"] },
+  { text = "Ratunek dotarł. Resztę szczegółów dyrekcja z przyjemnością pominie.", motifs = ["congrats"] },
+]
+
+[[group]]
+slot = "punch"
+voice = "times"
+cats = ["rescue"]
+texts = [
+  { text = "Jutro wracamy do krytyki. Dziś: brawo.", motifs = ["congrats"] },
+  { text = "Szukaliśmy drugiego dna. Znaleźliśmy powrót do domu.", motifs = ["investigation"] },
+  { text = "Kosmos rzadko oddaje to, co zabrał. Dziś nie miał wyboru.", motifs = ["congrats"] },
+]

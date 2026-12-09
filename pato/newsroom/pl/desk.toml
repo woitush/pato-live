@@ -1,0 +1,805 @@
+# Dział śledczy i sala konferencyjna. Fragmenty przekrojowe dla wszystkich
+# rodzin: dziennikarstwo śledcze (wnioski o informację, odtworzone osie czasu,
+# źródła sprawdzane krzyżowo), afery rosnące z zapisu w kronice (powtórne
+# twarde lądowania, powroty do wcześniejszych wydań), konferencje prasowe
+# pisane prozą (pytanie z sali, odpowiedź z mównicy, reakcja sali) oraz
+# sprostowania.
+#
+# Pamięć „name_callback”: gazeta pisała już o tej NAZWIE, ale nic nie dowodzi,
+# że to ten sam statek (kolektor nie przysyła numeru kadłuba). Teksty nigdy nie
+# twierdzą, że to ten sam statek.
+
+# ---------- nagłówki: The Kerbin Times ----------
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["landing_hard"]
+when = ["repeat_hard"]
+angle = "scandal"
+motifs = ["scandal"]
+texts = [
+  "To już {hard_n_ord_n} twarde lądowanie w tej karcie lotów. Afera rośnie razem z odczytem",
+  "Sprawa z wydania nr {hard_issue} wraca na biurko redakcji. Kronika: zmierzono {touchdown} m/s",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["launch", "orbit", "landing", "splashdown"]
+when = ["name_callback"]
+angle = "registry"
+motifs = ["investigation"]
+texts = [
+  "Nazwa „{ship}” znów w kronice. Statek ten sam? Rejestr rozkłada ręce",
+  "Ten sam napis co w wydaniu nr {name_issue}. Co jest pod napisem, sprawdzamy",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["orbit"]
+angle = "inquiry"
+motifs = ["investigation"]
+texts = ["Dotarliśmy do wniosku o rejestrację orbity. Rubryka „cel” pusta"]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["landing"]
+angle = "inquiry"
+motifs = ["investigation"]
+texts = ["Kto wskazał miejsce lądowania? Według dokumentów: „teren”"]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["launch"]
+unless = ["jubilee"]
+angle = "inquiry"
+motifs = ["investigation"]
+texts = ["Złożyliśmy wniosek: kto zatwierdził start statku „{ship}”? Odpowiedź mieści się w jednym zdaniu"]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["launch", "orbit", "landing", "splashdown"]
+when = ["callback"]
+unless = ["jubilee"]
+angle = "scandal"
+motifs = ["scandal"]
+texts = ["Akta statku „{ship}” grubsze o kolejny numer. Poprzedni tom: wydanie nr {prev_issue}"]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["splashdown"]
+when = ["kerbin"]
+angle = "presser"
+motifs = ["presser"]
+texts = ["Konferencja na nabrzeżu: pytaliśmy o wodowanie, usłyszeliśmy o tradycjach floty"]
+
+# ---------- nagłówki: PATO Official ----------
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["landing_hard"]
+when = ["repeat_hard"]
+angle = "presser"
+motifs = ["presser"]
+texts = ["Agencja zwołuje konferencję w sprawie nadużywania przez prasę słowa „twarde”"]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["launch", "orbit", "landing", "splashdown"]
+when = ["name_callback"]
+unless = ["jubilee"]
+angle = "registry"
+texts = ["Nazwa „{ship}” powraca. Komisja ds. Nazewnictwa Statków: nazwy są po to, żeby wracały"]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["orbit"]
+angle = "correction"
+motifs = ["correction"]
+texts = ["Biuro Prasowe PATO prostuje: to nie krążenie w kółko, to orbita na {alt_km} km"]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["landing_return", "splashdown_return"]
+when = ["first_return"]
+angle = "presser"
+motifs = ["presser"]
+texts = ["Pierwszy w kronice PATO LIVE powrót z orbity w tej karcie lotów. Sala konferencyjna wstaje"]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["launch"]
+unless = ["jubilee"]
+angle = "presser"
+motifs = ["presser"]
+texts = ["Konferencja po starcie: wszystkie pytania zgłoszone na czas otrzymały odpowiedź"]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["splashdown"]
+angle = "correction"
+motifs = ["correction"]
+texts = ["Agencja prostuje: statek „{ship}” nie wpadł do wody, został przez nią przyjęty"]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["landing"]
+angle = "presser"
+motifs = ["presser"]
+texts = ["Rzeczniczka po lądowaniu: z grawitacją agencja nie dyskutuje publicznie"]
+
+# ---------- rozwinięcia: The Kerbin Times, śledztwa ----------
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["launch"]
+motifs = ["investigation"]
+texts = [
+  "Złożyliśmy w agencji wniosek o udostępnienie informacji: kto zatwierdził start statku „{ship}”. Odpowiedź przyszła w ustawowym terminie. Zawiera jedno zdanie, z którego wynika, że wniosek wpłynął.",
+  "Odtworzyliśmy przebieg wydarzeń przed startem na podstawie zapisów z hangaru. Między decyzją o locie a samym lotem nie zmieściło się żadne zebranie. Zmieściły się za to trzy projekty naszywki na kombinezon.",
+  "Dwa niezależne źródła w hangarze potwierdzają, że lista kontrolna przed startem istnieje. Trzecie źródło potwierdza, że od dawna nikt jej nie czytał, bo służy za podkładkę pod wykres dynamiki startów.",
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["orbit"]
+motifs = ["investigation"]
+texts = [
+  "Zestawiliśmy wysokość orbity z kroniki, {alt_km} km, z opisem w materiałach agencji. Materiały liczby nie podają. Podają za to trzy synonimy słowa „wysoko” i zdjęcie zarządu patrzącego w górę.",
+  "Według dokumentów, do których dotarła redakcja, wniosek o rejestrację orbity wpłynął do {inst_gen:oversight} z rubryką „cel pobytu” wypełnioną słowem „krążenie”. Urząd uznał to za odpowiedź wyczerpującą.",
+  "KerbalLeaks udostępnił nam notatkę wewnętrzną z dopiskiem „nie rozsyłać”. Rozesłano ją do całej agencji. Wynika z niej, że orbitę na wysokości {alt_km} km uznano za sukces, zanim ustalono, czego ten sukces miałby dotyczyć.",
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["landing"]
+motifs = ["investigation"]
+texts = [
+  "Ustaliliśmy, kto wskazał miejsce przyziemienia statku „{ship}”. Według dokumentów agencji: „teren”. Teren, jak zauważył nasz informator, nie bierze udziału w naradach i nie podpisuje protokołów.",
+  "Kronika podaje zmierzone {touchdown} m/s. Materiały agencji podają „pewnie”, „stabilnie” i „wzorowo”. Poprosiliśmy agencję o tabelę przeliczeniową przymiotników na metry na sekundę.",
+  "Wniosek o udostępnienie protokołu lądowania statku „{ship}” wrócił do redakcji z adnotacją „protokół w opracowaniu”. Opracowanie, jak ustaliliśmy w dwóch niezależnych źródłach, polega na doborze czcionki.",
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["splashdown"]
+motifs = ["investigation"]
+texts = [
+  "Złożyliśmy wniosek o protokół odzysku statku „{ship}”. {inst:marine} przesłał kopię, w której rubryka „stan morza” wypełniona jest słowem „gościnne”, a rubryka „kto zdecydował” – słowem „morze”.",
+  "Odtworzyliśmy przebieg powrotu statku „{ship}” na podstawie kroniki i relacji świadków z brzegu. Wersje zgadzają się co do wody. W pozostałych sprawach świadkowie proszą o anonimowość, a kronika o nic nie prosi.",
+]
+
+# ---------- rozwinięcia: The Kerbin Times, afery z kroniki ----------
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["landing_hard"]
+when = ["repeat_hard"]
+motifs = ["scandal"]
+texts = [
+  "Wracamy do sprawy opisanej w wydaniu nr {hard_issue}. Wtedy {inst:surface} zapowiedziała przegląd procedur. Przegląd, jak ustaliliśmy, przyniósł jeden konkretny efekt: procedura ma nową nazwę.",
+  "Kronika odnotowuje w tej karcie lotów {hard_n_ord_n} lądowanie z odczytem powyżej progu twardości. Dotarliśmy do wewnętrznej tabeli agencji, w której kolumnę „twarde” przemianowano na „stanowcze”, a potem ukryto.",
+  "Akta sprawy puchną. W wydaniu nr {hard_issue} pytaliśmy o prędkość przyziemienia, dziś kronika podaje zmierzone {touchdown} m/s. Ubezpieczyciel agencji poprosił nas o kopie obu tekstów, „do dokumentacji klienta”.",
+  "Odtworzyliśmy oś czasu: wydanie nr {hard_issue}, zapowiedź szkolenia z przyziemień, odwołanie szkolenia z braku sali, dzisiejsze {touchdown} m/s. Sala, jak sprawdziliśmy w kalendarzu rezerwacji, przez cały czas była wolna.",
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["launch", "orbit", "landing", "splashdown"]
+when = ["callback"]
+motifs = ["scandal"]
+texts = [
+  "Statek „{ship}” śledzimy od wydania nr {prev_issue}. Od tamtej pory zmienił się stan naszej wiedzy, numer wydania i krój czcionki w materiałach agencji. Liczba wyjaśnień, jakie dostaliśmy, pozostała okrągła: zero.",
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["landing_return", "splashdown_return"]
+when = ["first_return"]
+motifs = ["investigation"]
+texts = [
+  "Szukaliśmy haczyka. Prześledziliśmy zapis od startu przez orbitę po powrót statku „{ship}” i musimy przyznać: kronika PATO LIVE odnotowuje w tej karcie lotów pierwszy pełny powrót z orbity, bez luk i bez niedomówień. Śledztwo zamykamy z uczuciem lekkiego zawodu.",
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["launch"]
+when = ["repeat_session"]
+motifs = ["investigation"]
+texts = [
+  "Poprosiliśmy o wykaz statków o nazwie „{ship}”, które dziś wystartowały. Kronika liczy starty, nie kadłuby: to start {name_n_ord_m} pod tą nazwą w tej sesji. Hangar odmówił liczenia kadłubów, tłumacząc, że wtedy musiałby je jeszcze od siebie odróżniać.",
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["launch", "orbit", "landing", "splashdown"]
+when = ["name_callback"]
+motifs = ["investigation"]
+texts = [
+  "{inst:naming} potwierdza, że nazwa „{ship}” figuruje w rejestrze. Formularz rejestru ma rubrykę „liczba statków o tej nazwie”. Od lat wypełnia się ją słowem „trudno powiedzieć”.",
+]
+
+# ---------- rozwinięcia: The Kerbin Times, konferencje prasowe ----------
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["launch"]
+motifs = ["presser"]
+says = ["spoke:agency"]
+texts = [
+  "Na konferencji prasowej padło pytanie, kto zatwierdził start statku „{ship}”. Rzeczniczka odpowiedziała, że start zatwierdził się sam, w trybie automatycznym, co dowodzi dojrzałości procedur. Sala zanotowała. Część sali zanotowała dwa razy, dla pewności.",
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["orbit"]
+motifs = ["presser"]
+says = ["spoke:agency"]
+texts = [
+  "Pytanie z sali: dlaczego {alt_km} km, a nie więcej? Rzeczniczka odpowiedziała, że agencja nie goni za liczbami, po czym wyświetliła slajd z napisem „{alt_km} km” wysokości drzwi. Sala poprosiła o pytanie dodatkowe. Nie dostała go.",
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["landing"]
+motifs = ["presser"]
+says = ["spoke:agency"]
+texts = [
+  "Na konferencji po lądowaniu nasz reporter zapytał o prędkość przyziemienia. Rzeczniczka odpowiedziała, że agencja nie operuje pojęciem prędkości, tylko pojęciem przybycia. W tylnym rzędzie ktoś zaczął klaskać, po czym udał, że poprawia mankiet.",
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["landing_hard"]
+motifs = ["presser"]
+says = ["spoke:agency"]
+texts = [
+  "Pytanie z trzeciego rzędu: czy zmierzone {touchdown} m/s to dużo? Rzeczniczka odpowiedziała, że to zależy od punktu widzenia, i zaproponowała, by o wrażenia pytać statek. Statek, jak wiadomo, nie udziela wywiadów.",
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["splashdown"]
+when = ["kerbin"]
+motifs = ["presser"]
+says = ["spoke:agency"]
+texts = [
+  "Konferencję zwołano na nabrzeżu. Zapytaliśmy, czy wodowanie statku „{ship}” było przewidziane. Rzeczniczka odpowiedziała, że woda zawsze była w planach agencji, bo zajmuje większość planety. Fotoreporterzy zgodnie uznali to za najlepszą odpowiedź wieczoru.",
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["launch", "orbit", "landing", "splashdown"]
+when = ["callback"]
+motifs = ["presser"]
+says = ["spoke:agency"]
+texts = [
+  "Na konferencji przypomnieliśmy wydanie nr {prev_issue} i zapytaliśmy, co się od tamtej pory zmieniło w sprawie statku „{ship}”. Rzeczniczka odpowiedziała, że zmieniło się wszystko oprócz faktów. Sala długo zastanawiała się, czy to przyznanie, czy strategia.",
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["landing_hard"]
+when = ["repeat_hard"]
+motifs = ["presser"]
+says = ["spoke:agency"]
+texts = [
+  "Pytanie z sali dotyczyło wydania nr {hard_issue}. Rzecznik {inst_gen:spread} odpowiedział, że tamto przyziemienie rozliczono już „w ujęciu zbiorczym”, a dzisiejsze zostanie dopisane do tego samego zbioru. Zbiór, jak się dowiedzieliśmy, nie ma dna.",
+]
+
+# ---------- rozwinięcia: PATO Official, konferencje prasowe ----------
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["launch"]
+motifs = ["presser"]
+says = ["spoke:agency"]
+texts = [
+  "Podczas konferencji prasowej po starcie {inst:press} odpowiedziało na wszystkie pytania zgłoszone na piśmie do godziny przed startem. Pytania zgłoszone później przekazano do archiwum przyszłych konferencji, gdzie czekają w należytym porządku.",
+]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["launch"]
+when = ["repeat_session"]
+motifs = ["presser"]
+says = ["spoke:agency"]
+texts = [
+  "Na konferencji zapytano, dlaczego {name_n_ord_m} start pod nazwą „{ship}” odbywa się tego samego wieczoru co poprzednie. Rzeczniczka odpowiedziała, że agencja ceni sobie rytm, a rytm, jak wiadomo, wymaga powtórzeń.",
+]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["orbit"]
+motifs = ["presser"]
+says = ["spoke:agency"]
+texts = [
+  "Na wieczornej konferencji prasowej agencja zaprezentowała orbitę na wysokości {alt_km} km w skali jeden do jednego. Prezentacja trwała do chwili, w której dziennikarze zrozumieli, że trzeba wyjść na zewnątrz i spojrzeć w górę.",
+]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["landing"]
+motifs = ["presser"]
+says = ["spoke:agency"]
+texts = [
+  "Pytanie z sali dotyczyło przebiegu przyziemienia. Rzeczniczka odpowiedziała, że przebieg był w pełni zgodny z grawitacją, a agencja nie zamierza spierać się z grawitacją publicznie. Sala przyjęła to z szacunkiem należnym obu stronom.",
+]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["landing_hard"]
+when = ["repeat_hard"]
+motifs = ["presser"]
+says = ["spoke:agency"]
+texts = [
+  "Na konferencji zapytano o związek z wydaniem nr {hard_issue}. Rzeczniczka odpowiedziała, że każde przyziemienie agencji jest niepowtarzalne, a podobieństwo odczytów wynika wyłącznie z konsekwencji, z jaką działa grawitacja.",
+]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["splashdown"]
+when = ["kerbin"]
+motifs = ["presser"]
+says = ["spoke:agency"]
+texts = [
+  "Konferencja prasowa po wodowaniu odbyła się na pokładzie łodzi odzysku. {inst:marine} zapewnił obecnych, że pytania przyjmowane są z każdej burty, a odpowiedzi udzielane wyłącznie z mostka.",
+]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["landing_return", "splashdown_return"]
+when = ["first_return"]
+motifs = ["presser"]
+says = ["spoke:agency"]
+texts = [
+  "Konferencję po powrocie statku „{ship}” agencja otworzyła chwilą ciszy dla wszystkich swoich dawnych przymiotników. W kronice PATO LIVE to pierwszy powrót z orbity w tej karcie lotów i, jak przyznała rzeczniczka, fakty tym razem wystarczą same.",
+]
+
+# ---------- rozwinięcia: PATO Official, sprostowania ----------
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["launch"]
+motifs = ["correction"]
+texts = [
+  "Sprostowanie. W porannych materiałach agencji start statku „{ship}” określono jako „udany”. Właściwe określenie brzmi „wzorcowo udany”. Za niedopowiedzenie uprzejmie przepraszamy.",
+]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["orbit"]
+motifs = ["correction"]
+texts = [
+  "Sprostowanie {inst_gen:press}: orbita na wysokości {alt_km} km nie jest „niska”, jak napisała część prasy, lecz „przystępna”. Agencja dziękuje za możliwość doprecyzowania i zachęca do korzystania z niej częściej.",
+]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["landing"]
+when = ["soft"]
+motifs = ["correction"]
+texts = [
+  "Sprostowanie: w części mediów przyziemienie ze zmierzoną prędkością {touchdown} m/s nazwano „miękkim”. {inst:surface} prosi o zastąpienie tego słowa wyrażeniem „kontakt z powierzchnią o charakterze uprzejmym”, zatwierdzonym na dzisiejszym posiedzeniu.",
+]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["landing_hard"]
+motifs = ["correction"]
+texts = [
+  "Sprostowanie {inst_gen:surface}: dzisiejszego przyziemienia nie należy nazywać twardym. Zmierzone {touchdown} m/s należy opisywać jako „kontakt o podwyższonej szczerości”, a w dokumentach wewnętrznych jako „bardzo szczery”.",
+]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["splashdown"]
+motifs = ["correction"]
+texts = [
+  "Sprostowanie: w niektórych mediach pojawiło się sformułowanie, że statek „{ship}” „wpadł do wody”. {inst:marine} prostuje: statek został przyjęty przez akwen zgodnie z ceremoniałem, a akwen nie zgłosił zastrzeżeń.",
+]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["launch", "orbit", "landing", "splashdown"]
+when = ["name_callback"]
+texts = [
+  "{inst:naming} przypomina, że nazwa „{ship}” jest zarejestrowana i dostępna dla każdego, kto potrafi ją przeliterować. Czy za tą nazwą stoi jeden statek, czy kilka, Komisja nie ustala: to leży poza jej kompetencjami, a dokładniej w hangarze.",
+]
+
+# ---------- rozwinięcia: The Kerbin Times, sprostowania ----------
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["launch", "orbit", "landing", "splashdown"]
+motifs = ["correction"]
+texts = [
+  "Sprostowanie. W jednym z poprzednich wydań nazwaliśmy rzeczniczkę agencji „nieuchwytną”. Po interwencji biura prasowego prostujemy: rzeczniczka jest uchwytna, w godzinach, w których nikt nie zadaje pytań.",
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["landing"]
+motifs = ["correction"]
+texts = [
+  "Sprostowanie. W relacji z poprzedniego lądowania użyliśmy słowa „przyziemienie”. {inst:surface} zwraca uwagę, że termin zastrzeżono dla lądowań zakwalifikowanych. Do czasu kwalifikacji dzisiejsze wydarzenie nazywamy „zdarzeniem z udziałem gruntu”.",
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["orbit"]
+motifs = ["correction"]
+texts = [
+  "Sprostowanie. W poprzednim wydaniu podaliśmy, że Urząd Nadzoru Orbitalnego nie zarejestrował żadnej orbity agencji. To nieprawda: urząd zarejestrował wszystkie, w tym kilka, które jeszcze się nie odbyły. Przepraszamy za niedocenienie jego wydajności.",
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["splashdown"]
+motifs = ["correction"]
+texts = [
+  "Sprostowanie. Nazwaliśmy kiedyś {inst:marine} „flotą bez wojny”. Oddział przypomina, że od lat toczy wyczerpujący spór z suchym lądem, i prosi o odnotowanie tego w archiwum.",
+]
+
+# ---------- cytaty ----------
+
+[[group]]
+slot = "quote"
+voice = "official"
+cats = ["launch", "orbit", "landing", "splashdown"]
+motifs = ["presser"]
+texts = [
+  { inst = "press", text = "Na pytania z sali odpowiadamy w kolejności zgłoszeń. Zgłoszenia przyjmujemy po zakończeniu konferencji." },
+]
+
+[[group]]
+slot = "quote"
+voice = "official"
+cats = ["launch", "orbit", "landing", "splashdown"]
+when = ["name_callback"]
+texts = [
+  { inst = "naming", text = "Nazwy się nie zużywają. To jedna z niewielu rzeczy w agencji, o których możemy to powiedzieć z pełnym przekonaniem." },
+]
+
+[[group]]
+slot = "quote"
+voice = "times"
+cats = ["launch", "orbit", "landing", "splashdown"]
+when = ["name_callback"]
+texts = [
+  { inst = "naming", text = "Nazwa jest w rejestrze. Statek to już sprawa hangaru, a hangar formularzy nie wypełnia." },
+]
+
+[[group]]
+slot = "quote"
+voice = "times"
+cats = ["launch", "orbit", "landing", "splashdown"]
+motifs = ["investigation"]
+texts = [
+  { inst = "leaks", text = "Mamy dokument, który agencja nazywa roboczym. Roboczy jest od zawsze, bo tylko roboczych nie trzeba podpisywać." },
+]
+
+[[group]]
+slot = "quote"
+voice = "official"
+cats = ["landing_hard"]
+when = ["repeat_hard"]
+motifs = ["scandal"]
+texts = [
+  { inst = "surface", text = "Każde przyziemienie oceniamy osobno. Teczki trzymamy razem wyłącznie ze względów lokalowych." },
+  { inst = "spread", text = "Odpowiedzialność za przyziemienie rozdzielono między uczestników konferencji. Prasa również otrzymała swoją część, z podziękowaniem za zaangażowanie." },
+]
+
+[[group]]
+slot = "quote"
+voice = "times"
+cats = ["landing_hard"]
+when = ["repeat_hard"]
+motifs = ["scandal"]
+texts = [
+  { inst = "insurer", text = "Nie mówimy o serii. Mówimy o historii klienta, a historia ma swoją taryfę." },
+]
+
+[[group]]
+slot = "quote"
+voice = "times"
+cats = ["orbit"]
+motifs = ["investigation"]
+texts = [
+  { inst = "oversight", text = "Wniosek o dostęp do informacji o tej orbicie rozpatrzymy w terminie. Termin ustali odrębny wniosek." },
+]
+
+[[group]]
+slot = "quote"
+voice = "official"
+cats = ["splashdown"]
+when = ["kerbin"]
+motifs = ["presser"]
+texts = [
+  { inst = "marine", text = "Na nabrzeżu każde pytanie jest mile widziane, o ile dopłynie." },
+]
+
+# ---------- pamięć redakcji: ta sama nazwa, nie wiadomo czy ten sam statek ----------
+
+[[group]]
+slot = "memory"
+voice = "official"
+cats = ["launch", "orbit", "landing", "splashdown"]
+when = ["name_callback"]
+texts = [
+  "Nazwa „{ship}” gościła na naszych łamach w wydaniu nr {name_issue}. Czy to ten sam statek, agencja nie przesądza: dobra nazwa należy do każdego, kto ją z godnością wymaluje.",
+  "{inst:naming} odnotowuje powrót nazwy „{ship}”, znanej czytelnikom z wydania nr {name_issue}. Kadłuba Komisja nie odnotowuje, bo kadłuby nie składają wniosków.",
+  "Archiwum Biura Prasowego wskazuje wydanie nr {name_issue} jako poprzednie, w którym pojawiła się nazwa „{ship}”. Wskazuje nazwę, nie statek. Statków archiwum nie prowadzi, prowadzi wizerunek.",
+  "Nazwa „{ship}” wraca na łamy po wydaniu nr {name_issue}. Agencja traktuje to jako dowód siły marki, niezależnie od tego, ile kadłubów tę markę nosi.",
+]
+
+[[group]]
+slot = "memory"
+voice = "official"
+cats = ["launch"]
+when = ["name_callback"]
+texts = [
+  "Pod nazwą „{ship}” pisaliśmy już w wydaniu nr {name_issue}. Czy dziś startuje tamten statek, czy jego imiennik, agencja uznaje za szczegół techniczny bez wpływu na wizerunek.",
+  "Wydanie nr {name_issue} przedstawiło już czytelnikom nazwę „{ship}”. Biuro Prasowe PATO nie ustala, czy to ten sam statek, bo każda odpowiedź zmniejszyłaby liczbę możliwych sukcesów.",
+]
+
+[[group]]
+slot = "memory"
+voice = "official"
+cats = ["orbit"]
+when = ["name_callback"]
+texts = [
+  "Nazwa „{ship}” krążyła już po naszych łamach w wydaniu nr {name_issue}. Dziś krąży po orbicie. Czy to ta sama konstrukcja, agencja nie bada, bo orbita nie pyta o dowód osobisty.",
+]
+
+[[group]]
+slot = "memory"
+voice = "official"
+cats = ["landing"]
+when = ["name_callback"]
+texts = [
+  "Czytelnicy pamiętają nazwę „{ship}” z wydania nr {name_issue}. Agencja z zadowoleniem odnotowuje, że nazwa ponownie dotarła do powierzchni, i nie dopytuje, w jakim kadłubie.",
+  "Nazwę „{ship}” opisywaliśmy w wydaniu nr {name_issue}. {inst:surface} ocenia lądowania, nie tożsamość, więc dzisiejsze ocenia od nowa i z czystą kartą.",
+]
+
+[[group]]
+slot = "memory"
+voice = "official"
+cats = ["splashdown"]
+when = ["name_callback"]
+texts = [
+  "Nazwa „{ship}” była już na łamach w wydaniu nr {name_issue}. {inst:marine} przypomina, że na morzu imię statku przechodzi z kadłuba na kadłub i nikt nie robi z tego sprawy.",
+]
+
+[[group]]
+slot = "memory"
+voice = "times"
+cats = ["launch", "orbit", "landing", "splashdown"]
+when = ["name_callback"]
+motifs = ["investigation"]
+texts = [
+  "Nazwa „{ship}” była już bohaterką wydania nr {name_issue}. Czy to ten sam statek? Kronika nie dostaje numeru kadłuba, a agencja nie dostaje od nas spokoju.",
+  "Złożyliśmy wniosek o ustalenie, czy statek „{ship}” to ten sam, o którym pisaliśmy w wydaniu nr {name_issue}. {inst:naming} wyjaśniła pisemnie, że rejestruje nazwy, a nie ich nosicieli, i przekazała wniosek do hangaru.",
+  "Archiwista redakcji wyciągnął akta z wydania nr {name_issue}: ta sama nazwa, „{ship}”. Czy to ta sama historia, czy tylko zbieżność napisów na kadłubie, śledztwo dopiero ustala.",
+  "Kronika nie przekazała numeru seryjnego, więc trzymamy się faktów: nazwa „{ship}” była już w wydaniu nr {name_issue}. Resztę mogłaby dopowiedzieć agencja, gdyby wiedziała więcej od kroniki.",
+]
+
+[[group]]
+slot = "memory"
+voice = "times"
+cats = ["launch"]
+when = ["name_callback"]
+motifs = ["investigation"]
+texts = [
+  "W wydaniu nr {name_issue} pisaliśmy o statku nazwanym „{ship}”. Dziś startuje statek o tej samej nazwie. Ten sam? Inny? W hangarze wzruszają ramionami, w rejestrze nazw – pieczątką.",
+  "Pod nazwą „{ship}” pisaliśmy już w wydaniu nr {name_issue}. Komisja ds. Nazewnictwa Statków nie widzi przeszkód w ponownym użyciu nazwy. My widzimy przeszkodę w ustaleniu, kogo właściwie opisujemy.",
+]
+
+[[group]]
+slot = "memory"
+voice = "times"
+cats = ["orbit"]
+when = ["name_callback"]
+motifs = ["investigation"]
+texts = [
+  "Nazwa „{ship}” pojawiła się u nas w wydaniu nr {name_issue}. Teraz krąży nad {body_ins}. Czy pod nią jest ten sam kadłub, nie wiemy. Wiemy tylko, że farba z napisem jest bardzo wytrzymała.",
+]
+
+[[group]]
+slot = "memory"
+voice = "times"
+cats = ["landing"]
+when = ["name_callback"]
+motifs = ["investigation"]
+texts = [
+  "Nazwa „{ship}” trafiła do nas już w wydaniu nr {name_issue}. Czy dziś ląduje ten sam statek, nie wiadomo: kronika zna nazwy, nie zna kadłubów. Na razie piszemy o napisie.",
+  "Nazwę „{ship}” znamy z wydania nr {name_issue}. Czy to ten sam statek, ustalimy, gdy agencja zacznie nadawać kadłubom numery. Według naszych szacunków stanie się to po nadaniu numerów rzecznikom.",
+]
+
+[[group]]
+slot = "memory"
+voice = "times"
+cats = ["splashdown"]
+when = ["name_callback"]
+motifs = ["investigation"]
+texts = [
+  "Ta sama nazwa unosiła się na naszych łamach w wydaniu nr {name_issue}. Czy dziś na wodzie jest ten sam statek „{ship}”, nie potwierdza nikt. Morze nie wydaje zaświadczeń.",
+]
+
+# ---------- puenty ----------
+
+[[group]]
+slot = "punch"
+voice = "times"
+cats = ["launch", "orbit", "landing", "splashdown"]
+motifs = ["investigation"]
+texts = [
+  "Wniosek o dostęp do informacji leży w agencji. Kopia wisi u nas na tablicy, żeby nie czuła się samotna.",
+  "Kronika liczy, źródła potwierdzają, agencja zaprzecza. Podział ról bez zmian.",
+  "Odpowiedź agencji wydrukujemy w całości. Zostawiliśmy na nią miejsce wielkości przecinka.",
+]
+
+[[group]]
+slot = "punch"
+voice = "times"
+cats = ["launch", "orbit", "landing", "splashdown"]
+motifs = ["scandal"]
+texts = [
+  "Szafa z aktami tej sprawy przestała się domykać. Kupujemy drugą, agencja kupuje czas.",
+  "Oś czasu na ścianie redakcji ma jeszcze sporo wolnego miejsca. Obawiamy się, że nie na długo.",
+]
+
+[[group]]
+slot = "punch"
+voice = "times"
+cats = ["launch", "orbit", "landing", "splashdown"]
+motifs = ["presser"]
+texts = ["Konferencja skończyła się przed pytaniami. Pytania zostają z nami."]
+
+[[group]]
+slot = "punch"
+voice = "times"
+cats = ["launch", "orbit", "landing", "splashdown"]
+motifs = ["correction"]
+texts = ["Sprostowania do tego tekstu nie przewidujemy. Agencja przewiduje, ale ona przewiduje wszystko."]
+
+[[group]]
+slot = "punch"
+voice = "times"
+cats = ["launch", "orbit", "landing", "splashdown"]
+when = ["name_callback"]
+texts = ["Ta sama nazwa, inna sprawa? Albo ta sama sprawa, inny statek. Na wszelki wypadek piszemy ołówkiem."]
+
+[[group]]
+slot = "punch"
+voice = "official"
+cats = ["launch", "orbit", "landing", "splashdown"]
+motifs = ["presser"]
+texts = [
+  "Pytania niezadane na konferencji uznaje się za przyjęte przez aklamację.",
+  "Brawa na sali odnotowano w protokole jako głosowanie jednomyślne.",
+  "Dziennikarzy, którzy nie zdążyli z pytaniem, zapraszamy na kolejny sukces.",
+  "Dalsze pytania prosimy kierować na piśmie, w kilku egzemplarzach i w tonie konstruktywnym.",
+]
+
+[[group]]
+slot = "punch"
+voice = "official"
+cats = ["launch", "orbit", "landing", "splashdown"]
+motifs = ["correction"]
+texts = [
+  "Sprostowania agencji mają moc wiążącą. Fakty mają charakter pomocniczy.",
+  "Agencja prostuje z wyprzedzeniem wszystkie przyszłe nieścisłości prasy.",
+  "Agencja dziękuje prasie za zainteresowanie i przypomina, że zainteresowanie nie jest dowodem.",
+]
+
+# ---------- ogłoszenia wydań specjalnych ----------
+
+[[group]]
+slot = "notice"
+voice = "official"
+cats = ["orbit_first"]
+motifs = ["presser"]
+texts = [
+  { title = "Zaproszenie na konferencję prasową", text = "{inst:press} zaprasza na konferencję w sprawie orbity {body_gen}, pierwszej w kronice PATO LIVE. Pytania prosimy zgłaszać z wyprzedzeniem. Odpowiedzi zostały już zatwierdzone." },
+]
+
+[[group]]
+slot = "notice"
+voice = "times"
+cats = ["orbit_first"]
+texts = [
+  { title = "Sprostowanie", text = "W poprzednich wydaniach pisaliśmy, że agencja „krąży wokół tematu”. Od dziś, według kroniki PATO LIVE, po raz pierwszy krąży wokół {body_gen}. Przepraszamy za nieścisłość metafory.", motifs = ["correction"] },
+  { title = "Z notesu reportera", text = "Na konferencji zapytaliśmy, czy to pierwsza orbita {body_gen} w kronice PATO LIVE. Rzeczniczka odpowiedziała twierdząco. Sprawdziliśmy w kronice: to prawda. Z przyzwyczajenia sprawdziliśmy jeszcze raz.", motifs = ["presser"] },
+]
+
+[[group]]
+slot = "notice"
+voice = "times"
+cats = ["landing_first"]
+motifs = ["investigation"]
+texts = [
+  { title = "Wniosek redakcji", text = "Redakcja składa wniosek o pełną dokumentację lądowania na {body_loc}, pierwszego w kronice PATO LIVE. Do czasu odpowiedzi publikujemy jedyny dostępny dokument: wpis w kronice. Zgadza się co do joty." },
+]
+
+[[group]]
+slot = "notice"
+voice = "official"
+cats = ["landing_first"]
+motifs = ["correction"]
+texts = [
+  { title = "Sprostowanie Komisji ds. Kontaktów z Powierzchnią", text = "W związku z doniesieniami prasy {inst:surface} prostuje: przyziemienie na {body_loc}, pierwsze w kronice PATO LIVE, nie było „lądowaniem w nieznane”. Od chwili przyziemienia teren jest znany i figuruje w rejestrze." },
+]
+
+[[group]]
+slot = "notice"
+voice = "any"
+cats = ["landing_first"]
+motifs = ["presser"]
+texts = [
+  { title = "Konferencja prasowa", text = "Konferencja w sprawie lądowania na {body_loc}, pierwszego w zapisie PATO LIVE, odbędzie się na miejscu. Dziennikarze dojeżdżają we własnym zakresie. Akredytacje wydaje statek „{ship}”, jedyny obecny." },
+]
+
+[[group]]
+slot = "notice"
+voice = "official"
+cats = ["mission_complete"]
+motifs = ["presser"]
+texts = [
+  { title = "Konferencja zwycięstwa", text = "Obie karty lotów mają w tym wyścigu lądowanie na Munie. Biuro Prasowe PATO zaprasza na konferencję, na której pytania zadawać będą obie strony, a odpowiadać – jak zawsze – agencja." },
+]
+
+[[group]]
+slot = "notice"
+voice = "times"
+cats = ["mission_complete"]
+motifs = ["investigation"]
+texts = [
+  { title = "Z akt redakcji", text = "Teczkę „wyścig na Muna” zamykamy z adnotacją: obie strony dotarły, kronika to potwierdza. Śledztwo w sprawie tego, kto komu kibicował, przekazujemy kronice, która jest bezstronna z zasady." },
+]

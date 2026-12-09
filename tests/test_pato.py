@@ -158,7 +158,7 @@ class Flight(unittest.TestCase):
         self.s.db.execute("PRAGMA user_version=1")
         self.s.close()
         self.s = Store(self.path)
-        self.assertEqual(self.s.db.execute("PRAGMA user_version").fetchone()[0], 3)
+        self.assertEqual(self.s.db.execute("PRAGMA user_version").fetchone()[0], 4)
         self.assertEqual(len(self.s.history()["events"]), 3)
 
     def test_rotation(self):
@@ -181,26 +181,18 @@ class Flight(unittest.TestCase):
             )
 
     def test_press_in_english(self):
-        """Each edition carries an English version of the same column, never a different joke."""
-        from pato.press import EDITIONS, EDITIONS_EN
-
-        self.assertEqual(EDITIONS.keys(), EDITIONS_EN.keys())
-        for kind, editions in EDITIONS.items():
-            self.assertEqual(len(editions), len(EDITIONS_EN[kind]))
-            for pl, en in zip(editions, EDITIONS_EN[kind]):
-                self.assertEqual(len(pl), len(en))
-                for voice_pl, voice_en in zip(pl, en):
-                    self.assertEqual(len(voice_pl), 3)
-                    self.assertEqual(len(voice_en), 3)
-                    self.assertEqual("{ship}" in " ".join(voice_pl), "{ship}" in " ".join(voice_en))
+        """Every column is printed in both languages with the same structure."""
         with patch("socket.socket.connect", side_effect=OSError("offline")):
-            for i in range(12):
+            for i in range(80):
                 self.send(i)
-            for article in self.s.history()["articles"]:
+            history = self.s.history()
+            self.assertTrue(history["articles"])
+            for article in history["articles"]:
                 self.assertTrue(article["en"]["satire"])
+                self.assertTrue(article["paragraphs"])
                 self.assertEqual(len(article["en"]["paragraphs"]), len(article["paragraphs"]))
-                self.assertNotIn("{ship}", " ".join(article["en"]["paragraphs"]))
-            Chronicle.model_validate(self.s.history())
+                self.assertNotIn("{", " ".join(article["paragraphs"] + article["en"]["paragraphs"]))
+            Chronicle.model_validate(history)
 
 
 class Chronicle_(unittest.TestCase):

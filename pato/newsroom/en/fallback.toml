@@ -1,0 +1,45 @@
+# Safe texts for when the rules leave nothing else. They assume no kind of
+# event and no fact at all.
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["fallback"]
+texts = [
+  "PATO Confirms New Entry in Chronicle, Calls It Encouraging",
+  "Space Programme Continues to Occur, Agency Reports",
+]
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["fallback"]
+texts = [
+  "The PATO Press Office is pleased to report that the chronicle has recorded a new event. Details appear in the dispatch alongside. Commentary will be aligned with the results in due course.",
+  "A new entry has been added to the flight chronicle. The agency regards it as further proof that the programme works, and that the chronicle does too.",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["fallback"]
+texts = [
+  "Something Happened. PATO Says That Was the Idea",
+  "New Chronicle Entry Leaves More Questions Than Entries",
+]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["fallback"]
+texts = [
+  "The chronicle has recorded an event, described in the dispatch alongside. The agency had not commented by the time we went to print. Neither have we, but only until the next issue.",
+  "Everything known for certain is in the dispatch next to this column. The rest is up to the agency, which has promised to answer as soon as it works out what the question was.",
+]
+
+[[group]]
+slot = "headline"
+voice = "any"
+cats = ["fallback"]
+when = ["callback"]
+texts = ["Back to the Matter of {ship}"]

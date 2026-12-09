@@ -1,0 +1,710 @@
+# Biuro: biurokracja, korpomowa, kreatywna księgowość i niekompetencja
+# organizacyjna, we wszystkich rodzinach. Fragmenty z kategorii rodzica
+# (launch, orbit, landing, splashdown) są prawdziwe dla każdej kategorii
+# rodziny albo zawężone przez when/unless.
+
+# ======================= NAGŁÓWKI =======================
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["launch"]
+texts = [
+  { text = "Start zatwierdzony. Parafki zebrane, pieczątka przybita, rakieta w powietrzu", angle = "office_procedure", motifs = ["bureaucracy"] },
+  { text = "PATO dowozi start. Zarząd dziękuje zespołowi za zaopiekowanie się grawitacją", angle = "office_corporate", motifs = ["corporate"] },
+  { text = "Start zaksięgowany jako inwestycja w wysokość. Stopa zwrotu rośnie z każdym metrem", angle = "office_ledger", motifs = ["accounting"] },
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["launch"]
+texts = [
+  { text = "Zgoda na start ma komplet podpisów. Redakcja ustala, czy któryś jest czytelny", angle = "office_procedure", motifs = ["bureaucracy"] },
+  { text = "Start się odbył. Pozwolenie na start wciąż krąży między piętrami agencji", angle = "office_reorg", motifs = ["incompetence"] },
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["launch_repeat"]
+texts = [
+  { text = "Nazwa „{ship}” w kronice sesji po raz {name_n_ord_m}. Rejestr nazw prosi o kalkę", angle = "office_procedure", motifs = ["bureaucracy"] },
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["launch_first"]
+texts = [
+  { text = "Pierwszy start tej karty lotów w kronice PATO LIVE. Agencja zakłada teczkę i komplet segregatorów", angle = "office_procedure", motifs = ["bureaucracy"] },
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["orbit"]
+texts = [
+  { text = "Wysokość {alt_km} km wpisana do ewidencji środków trwałych", angle = "office_ledger", motifs = ["accounting"] },
+  { text = "Statek na orbicie. Zarząd: projekt wszedł na właściwą trajektorię wzrostu", angle = "office_corporate", motifs = ["corporate"] },
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["orbit"]
+texts = [
+  { text = "{alt_km} km nad {body_ins}. Urząd żąda zezwolenia na krążenie, wydawanego od jutra", angle = "office_procedure", motifs = ["bureaucracy"] },
+  { text = "Orbita osiągnięta. Agencja wciąż szuka w swojej strukturze komórki, której przypisano to zadanie", angle = "office_reorg", motifs = ["incompetence"] },
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["orbit_first"]
+texts = [
+  { text = "Pierwsza orbita {body_gen} w kronice tej karty lotów. Urząd zakłada dla niej książkę obiektu", angle = "office_procedure", motifs = ["bureaucracy"] },
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["landing"]
+texts = [
+  { text = "Statek „{ship}” dowozi lądowanie. Zespół domyka temat powierzchni", angle = "office_corporate", motifs = ["corporate"] },
+  { text = "Agencja księguje lądowanie jako zwrot wysokości do magazynu", angle = "office_ledger", motifs = ["accounting"] },
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["landing"]
+texts = [
+  { text = "Statek wylądował. Wydział Lądowań dowie się o tym z obiegu dokumentów", angle = "office_reorg", motifs = ["incompetence"] },
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["landing_hard"]
+texts = [
+  { text = "{touchdown} m/s. Agencja nazywa to amortyzacją przyspieszoną. Amortyzatory składają zdanie odrębne", angle = "office_ledger", motifs = ["accounting"] },
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["landing_hard"]
+texts = [
+  { text = "Przyziemienie z prędkością {touchdown} m/s. Zarząd chwali zespół za skrócenie procesu lądowania", angle = "office_corporate", motifs = ["corporate"] },
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["landing_return"]
+texts = [
+  { text = "Powrót z orbity. Agencja rozlicza delegację i prosi o paragony z apogeum", angle = "office_ledger", motifs = ["accounting"] },
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["landing_first"]
+texts = [
+  { text = "Pierwsze w kronice lądowanie na {body_loc} w tej karcie lotów. Powierzchnia {body_gen} przyjęta na stan", angle = "office_ledger", motifs = ["accounting"] },
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["mission_complete"]
+texts = [
+  { text = "Komplet na Munie. Sukces trafił już do celów rocznych kilku działów, w tym takich, które o misji czytają dopiero teraz", angle = "office_corporate", motifs = ["corporate"] },
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["splashdown"]
+when = ["kerbin"]
+texts = [
+  { text = "Statek na wodzie. Zarząd ogłasza wdrożenie strategii błękitnego oceanu", angle = "office_corporate", motifs = ["corporate"] },
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["splashdown_return"]
+texts = [
+  { text = "Z orbity prosto do wody. Wydział Lądowań przekazuje sprawę Wydziałowi Wodowań według właściwości", angle = "office_procedure", motifs = ["bureaucracy"] },
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["summary"]
+texts = [
+  { text = "Wieczór zamknięty. Wszystkie wydziały raportują sukces, każdy inny", motifs = ["incompetence"] },
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["summary"]
+texts = [
+  { text = "Kronika wieczoru gotowa. Agencja jeszcze się reorganizuje, żeby ustalić, kto ją podsumuje", motifs = ["incompetence"] },
+]
+
+# ======================= ROZWINIĘCIA: starty =======================
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["launch"]
+texts = [
+  { text = "Zgodnie z regulaminem start wymagał zgody Wydziału Startów i Wydziału Zgód na Starty. Obie zgody wydano w tej samej sekundzie, każdą z powołaniem się na drugą. Agencja uznaje to za wzorcową współpracę międzywydziałową.", motifs = ["bureaucracy", "incompetence"] },
+  { text = "Zarząd wyznaczył na start target: wysokość większa od wysokości płyty startowej. Target dowieziono z nawiązką, zanim ktokolwiek zdążył wpisać go do arkusza. Arkusz zaktualizowano, target podniesiono, a zespół dostał feedback: „można było szybciej”.", motifs = ["corporate"] },
+  { text = "Dział Finansowy zaksięgował paliwo jako koszt bieżący, a wysokość jako przychód przyszłych okresów. Bilans lotu zamyka się na plus dopóty, dopóki statek nie zacznie tracić wysokości.", motifs = ["accounting"] },
+  { text = "Startu nie udało się ująć w kosztach miesiąca, bo w chwili księgowania statek był już poza zasięgiem księgowości. Dział Finansowy nazywa to najskuteczniejszą optymalizacją kosztową w dziejach agencji.", motifs = ["accounting"] },
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["launch"]
+texts = [
+  { text = "Według naszych informacji Wydział Startów dowiedział się o starcie od Wydziału Telemetrii, a Wydział Telemetrii z naszej depeszy. Dyrekcja podziękowała obu wydziałom za sprawny przepływ informacji.", motifs = ["incompetence"] },
+  { text = "W kancelarii agencji pokazano nam podstawę startu: pieczątkę „zatwierdzono” na zupełnie czystej kartce. Treść, jak nas zapewniono, jest w procedurze sprawą drugorzędną, bo kartki i tak nikt nie czyta, a pieczątkę widać z daleka.", motifs = ["bureaucracy"] },
+  { text = "W wewnętrznej korespondencji agencji start nazywany jest „inicjatywą wzrostową o charakterze wysokościowym”. Zapytaliśmy, czy chodzi o to, że rakieta poleciała w górę. Usłyszeliśmy, że to „zbyt wąskie ujęcie tematu”.", motifs = ["corporate"] },
+  { text = "Z dokumentów finansowych agencji wynika, że start księguje się jako inwestycję, a spalone paliwo jako darowiznę na rzecz atmosfery. Biegły rewident poprosił o wyjaśnienia i otrzymał zaproszenie na kolejny start, którego wciąż nie wie, jak zaksięgować.", motifs = ["accounting"] },
+]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["launch_repeat"]
+texts = [
+  { text = "{inst:naming} wprowadza dla powracających nazw procedurę uproszczoną: wniosek składa się raz, a każdy kolejny start potwierdza się parafką na marginesie. Według kroniki pod nazwą „{ship}” odnotowano w tej sesji już {name_n_ord_m} start, więc margines się kończy.", motifs = ["bureaucracy"] },
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["launch_repeat"]
+texts = [
+  { text = "Kronika notuje {name_n_ord_m} start pod nazwą „{ship}” w tej sesji. W agencji ta sama nazwa ma już kilka teczek, bo każdy wydział zakłada własną i żaden nie sprawdza, czy inny już ją założył.", motifs = ["incompetence"] },
+]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["launch"]
+when = ["jubilee"]
+texts = [
+  { text = "Licznik startów w kronice agencji wskazuje {total}. {inst:investors} ogłasza kamień milowy i od razu proponuje, żeby zaliczyć go do wyników poprzedniego kwartału, który, jak przyznaje, wypadł nieco blado.", motifs = ["accounting"] },
+]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["launch_first"]
+texts = [
+  { text = "Kronika PATO LIVE odnotowuje pierwszy start nowej karty lotów. Za sterami: {pilot}. Dział Kadr zakłada teczkę, Dział Finansowy konto, a Dział Ewidencji nadaje numer. Każdy z działów nadał przy tym ten sam numer, tyle że innej sprawie.", motifs = ["bureaucracy", "incompetence"] },
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["launch_first"]
+texts = [
+  { text = "Pierwszy start tej karty lotów w kronice PATO LIVE, a agencja od razu wystawia zaświadczenie o odbyciu szkolenia BHP w zakresie startów. Szkolenie należy według regulaminu odbyć przed startem, a agencja właśnie je organizuje. Start uznano za zgodny z przepisami warunkowo.", motifs = ["bureaucracy"] },
+]
+
+# ======================= ROZWINIĘCIA: orbity =======================
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["orbit"]
+texts = [
+  { text = "Wysokość {alt_km} km przyjęto do ewidencji środków trwałych. Dział Finansowy ma tylko kłopot z przypisaniem jej do grupy w klasyfikacji: „budynki” odpadają, „maszyny” też, więc powstała nowa grupa „inne, krążące”.", motifs = ["accounting"] },
+  { text = "{inst:investors} przedstawia orbitę jako „model biznesowy oparty na powtarzalności”: koszt ponosi się jednorazowo, a okrążenia przychodzą same. Zarząd pyta, czy ten model da się wdrożyć w pozostałych działach agencji.", motifs = ["corporate"] },
+  { text = "Z okazji orbity agencja powołała pełnomocnika zarządu ds. orbit. Pełnomocnik nie ma budżetu, biura ani uprawnień. Ma za to wizytówkę, tytuł i prawo zwoływania spotkań, na które nikt nie przychodzi.", motifs = ["incompetence"] },
+]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["orbit"]
+when = ["kerbin"]
+texts = [
+  { text = "{inst:oversight} przyjął zgłoszenie orbity na wysokości {alt_km} km i nadał jej znak sprawy. Statek ma obowiązek okazywać go przy każdym przelocie nad siedzibą Urzędu, dlatego Urząd wprowadził w okienku dyżur całodobowy.", motifs = ["bureaucracy"] },
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["orbit"]
+texts = [
+  { text = "Statek krąży na wysokości {alt_km} km, ale Pion Startów nie przekazał go jeszcze Pionowi Orbit. Protokół przekazania wymaga podpisów obu stron złożonych przy statku, a przy statku na razie nikt nie stoi. Według dokumentów statek wciąż jest więc w fazie startu.", motifs = ["incompetence"] },
+  { text = "Z ksiąg agencji wynika, że orbitę na wysokości {alt_km} km wyceniono metodą „ile dałby za nią konkurent”. Konkurenta agencja nie ma, więc wycena wyszła dowolna, a według Działu Finansowego „rekordowa”.", motifs = ["accounting"] },
+  { text = "W agencji orbitę opisuje się jako „projekt w fazie utrzymaniowej”. Oznacza to, że nikt już nad nim nie pracuje, ale wszyscy raportują postęp. Trzeba przyznać, że na wysokości {alt_km} km postęp wygląda imponująco.", motifs = ["corporate"] },
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["orbit_first"]
+unless = ["kerbin"]
+texts = [
+  { text = "Kronika PATO LIVE odnotowała pierwszą orbitę {body_gen} w tej karcie lotów i nie mamy do niej zastrzeżeń. Ma je {inst:oversight}: według właściwości miejscowej orbita {body_gen} nie podlega żadnemu urzędowi, więc Urząd utworzył tam delegaturę i od razu zgłosił braki kadrowe.", motifs = ["bureaucracy"] },
+]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["orbit_first"]
+texts = [
+  { text = "{inst:oversight} wydał zaświadczenie o pierwszej w zapisach tej karty lotów orbicie {body_gen}. Dokument poświadczono za zgodność z oryginałem, choć oryginał wciąż krąży i do urzędu nie przyszedł.", motifs = ["bureaucracy"] },
+]
+
+# ======================= ROZWINIĘCIA: lądowania =======================
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["landing"]
+texts = [
+  { text = "Zarząd ocenił lądowanie w ramach okresowej oceny grawitacji: „spełnia oczekiwania, wykazuje inicjatywę, powinna wcześniej komunikować zamiary”. Ocenę przekazano grawitacji drogą służbową, za potwierdzeniem odbioru.", motifs = ["corporate"] },
+  { text = "Lądowanie zamyka okres rozliczeniowy lotu. Dział Finansowy sporządził remanent, który wykazał statek, powierzchnię oraz nadwyżkę grawitacji, zaksięgowaną jako przychód nadzwyczajny.", motifs = ["accounting"] },
+  { text = "Po przyziemieniu statek otrzymał numer ewidencyjny i kartę obiegową. Przed odlotem musi zebrać podpisy wszystkich wydziałów, w tym Wydziału Odlotów, który podpisuje wyłącznie przy odlocie.", motifs = ["bureaucracy"] },
+  { text = "Informację o lądowaniu Wydział Lądowań przekazał według właściwości do Wydziału Startów, a ten odesłał ją według właściwości z adnotacją „nie nasz kierunek”. Agencja uznaje obieg za zamknięty, a lądowanie za w pełni udokumentowane.", motifs = ["incompetence"] },
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["landing"]
+texts = [
+  { text = "Złożyliśmy w agencji wniosek o udostępnienie protokołu lądowania. Otrzymaliśmy potwierdzenie złożenia wniosku, potwierdzenie otrzymania potwierdzenia oraz informację, że protokół jest „w dekretacji”. Lądowanie, w odróżnieniu od protokołu, zdążyło się odbyć.", motifs = ["bureaucracy"] },
+  { text = "Agencja ma regulamin lądowań w kilku wersjach, a każda obowiązuje w innym budynku. Lądowanie przeprowadzono według wersji wywieszonej w hangarze, raport sporządzono według wersji z sekretariatu. Każdy dokument jest więc zgodny z regulaminem, tylko nie z drugim dokumentem.", motifs = ["incompetence"] },
+  { text = "Dotarliśmy do arkusza, w którym agencja rozlicza loty. Wysokość zapisuje się w nim po stronie Ma, lądowanie po stronie Winien, a różnicę jako wartość niematerialną i prawną. Według naszego źródła w księgowości to jedyny sposób, żeby grawitacja nie wychodziła na minus.", motifs = ["accounting"] },
+  { text = "W wewnętrznym słowniku agencji lądowanie to „przejście zasobu w tryb stacjonarny z zachowaniem ciągłości wartości”. Zapytaliśmy, co robi wartość, kiedy statek stoi. Usłyszeliśmy, że „pracuje”.", motifs = ["corporate"] },
+]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["landing"]
+when = ["other_body"]
+texts = [
+  { text = "Lądowanie na {body_loc} postawiło Wydział Ewidencji Gruntów przed problemem: {body} nie ma gminy, a bez gminy nie można nadać numeru porządkowego. Do czasu wyjaśnienia miejsce lądowania przypisano do gminy, w której agencja ma siedzibę.", motifs = ["bureaucracy"] },
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["landing"]
+when = ["kerbin"]
+texts = [
+  { text = "Lądowanie na Kerbinie przechodzi w agencji pełną ścieżkę akceptacji: zgłoszenie, weryfikację, kontrasygnatę i archiwizację. Według naszych źródeł procedura trwa dłużej niż lot, ale krócej niż ustalanie, kto ją wymyślił.", motifs = ["bureaucracy"] },
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["landing"]
+when = ["unmeasured"]
+texts = [
+  { text = "Pomiaru przyziemienia brak, więc w karcie lądowania rubryka „prędkość” została pusta. Regulamin zabrania zostawiania pustych rubryk, dlatego wpisano w niej „bez zastrzeżeń”. W ten sposób brak danych stał się opinią.", motifs = ["bureaucracy"] },
+]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["landing"]
+when = ["soft"]
+texts = [
+  { text = "Prędkość przyziemienia według pomiaru, {touchdown} m/s, zakwalifikowano jako wynik powyżej celu. Zarząd natychmiast podniósł cel, żeby w kolejnym kwartale też było do czego dążyć.", motifs = ["corporate"] },
+]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["landing_hard"]
+texts = [
+  { text = "Dział Finansowy kwalifikuje zmierzone {touchdown} m/s jako zdarzenie objęte rezerwą na nieprzewidziane przyziemienia. Rezerwę utworzono i w całości wykorzystano w tej samej chwili, co Dział uznaje za wzorowe zarządzanie ryzykiem.", motifs = ["accounting"] },
+  { text = "{inst:surface} wszczęła postępowanie klasyfikacyjne. Do akt dołączono pomiar {touchdown} m/s, fotografię gruntu oraz oświadczenie gruntu, że czuje się dobrze. Postępowanie zostanie zakończone w terminie ustawowym, liczonym od następnego lądowania.", motifs = ["bureaucracy"] },
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["landing_hard"]
+texts = [
+  { text = "Pomiar {touchdown} m/s wpłynął do kancelarii agencji i otrzymał dekretację „do wiadomości”. Zgodnie z instrukcją kancelaryjną takie pisma nie wymagają działania, więc sprawę uznano za załatwioną z chwilą przeczytania.", motifs = ["bureaucracy", "incompetence"] },
+  { text = "W notatce dla zarządu przyziemienie z prędkością {touchdown} m/s opisano jako „przyspieszone osiągnięcie kamienia milowego”. Zarząd pogratulował zespołowi tempa i poprosił, żeby przy następnym kamieniu zwolnić.", motifs = ["corporate"] },
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["landing_hard"]
+when = ["repeat_hard"]
+texts = [
+  { text = "W tej karcie lotów to już {hard_n_ord_n} przyziemienie powyżej progu. Agencja prowadzi dla nich osobny rejestr, ale rejestr ma rubrykę na pojedynczy wpis, więc kolejne trafiają na margines, a ostatnio na okładkę.", motifs = ["bureaucracy"] },
+]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["landing_return"]
+texts = [
+  { text = "Powrót statku z orbity na Kerbin otworzył procedurę odprawy. Wydział Ceł Orbitalnych pyta, czy statek nie przywozi wysokości ponad limit zwolniony od cła, i prosi o deklarację na właściwym druku.", motifs = ["bureaucracy"] },
+  { text = "Powrót z orbity zamyka rachunek lotu: wysokość pożyczona od atmosfery wróciła do niej w całości. Dział Finansowy odnotowuje rzadki w agencji przypadek pożyczki spłaconej w terminie.", motifs = ["accounting"] },
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["landing_return"]
+texts = [
+  { text = "Statek wrócił z orbity, ale w ewidencji agencji wciąż figuruje jako „na orbicie”, bo zmiana statusu wymaga podpisu kierownika orbity. Kierownik orbity, jak ustaliliśmy, nie istnieje. Istnieje za to jego pieczątka.", motifs = ["incompetence"] },
+]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["landing_first"]
+texts = [
+  { text = "Kronika PATO LIVE odnotowuje pierwsze w tej karcie lotów lądowanie na {body_loc}. Wydział Ewidencji Gruntów zakłada dla {body_gen} księgę wieczystą, w której agencja figuruje jako właściciel, a grawitacja jako wierzyciel hipoteczny.", motifs = ["bureaucracy"] },
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["landing_first"]
+texts = [
+  { text = "Pierwsze w zapisach lądowanie na {body_loc} w tej karcie lotów agencja zdążyła już ująć w bilansie jako wartość firmy. Nie protestujemy: tym razem wartość jest prawdziwa, a lądowanie, sprawdziliśmy w kronice, też.", motifs = ["accounting"] },
+]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["mission_complete"]
+texts = [
+  { text = "Zarząd nazywa domknięcie wspólnej misji na Munie „pełną synergią zasobów pilotażowych”. W strukturze agencji powstał już Pion Synergii Munowej, na razie bez pracowników, ale z pełnym zakresem obowiązków.", motifs = ["corporate"] },
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["mission_complete"]
+texts = [
+  { text = "Oba lądowania wspólnej misji są w kronice i oba są prawdziwe. W agencji sukces przypisało sobie równocześnie kilka wydziałów, które z naszego tekstu dowiedzą się o swoim wzajemnym istnieniu.", motifs = ["incompetence"] },
+]
+
+# ======================= ROZWINIĘCIA: wodowania =======================
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["splashdown"]
+texts = [
+  { text = "Wodowanie wymaga przeksięgowania statku z konta „środki transportu lotniczego” na konto „środki transportu wodnego”. Dział Finansowy zrobił to w trybie pilnym i zapowiada, że po wyłowieniu statku przeksięguje go z powrotem, tym razem z pieczątką.", motifs = ["accounting"] },
+  { text = "Wodowanie trafiło w agencji do kategorii projektów przekrojowych, bo dotyczy jednocześnie Pionu Lotów i Pionu Morskiego. Oba piony powołały wspólny zespół roboczy, którego zadaniem jest ustalić, który z pionów powołał zespół.", motifs = ["incompetence"] },
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["splashdown"]
+texts = [
+  { text = "Statek jest na wodzie, a w agencji trwa ustalanie, czy wodowanie to lądowanie. Sprawę skierowano o interpretację indywidualną do działu prawnego, który poprosił o doprecyzowanie, co wnioskodawca rozumie przez „wodę”.", motifs = ["bureaucracy"] },
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["splashdown_return"]
+texts = [
+  { text = "Po powrocie z orbity statek trafił do wody, a jego dokumenty do sekretariatu. Korespondencję z orbity rejestruje się w dzienniku podawczym, wodowania w dzienniku portowym, więc sprawę zarejestrowano w obu, pod różnymi numerami. Według ewidencji agencja ma dziś na wodzie więcej statków, niż widać z łodzi.", motifs = ["incompetence"] },
+]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["splashdown_return"]
+texts = [
+  { text = "{inst:marine} wystawił statkowi świadectwo przynależności do portu macierzystego. Jako port macierzysty statek wracający z orbity podał Kerbin, co Oddział uznał za odpowiedź wymijającą, ale formalnie poprawną.", motifs = ["bureaucracy"] },
+]
+
+# ======================= ROZWINIĘCIA: podsumowanie =======================
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["summary"]
+texts = [
+  { text = "Dział Finansowy zamyka wieczór bilansem, w którym każdy wpis w kronice występuje jako przychód. Koszty, zgodnie z polityką rachunkowości agencji, przenosi się na kolejny wieczór, który zamknie się w ten sam sposób.", motifs = ["accounting"] },
+  { text = "Wieczór zakończył się spotkaniem podsumowującym, na którym ustalono termin kolejnego spotkania podsumowującego. Wnioski z dzisiejszego wieczoru zostaną na nim przedstawione w formie wniosków do dalszych wniosków.", motifs = ["corporate"] },
+  { text = "Oba kokpity pracowały dziś w strukturze macierzowej: każdy z nich podlegał jednocześnie Pionowi Startów i Pionowi Lądowań. Spory kompetencyjne rozstrzygała grawitacja, zawsze na korzyść Pionu Lądowań.", when = ["duo"], motifs = ["corporate", "incompetence"] },
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["summary"]
+texts = [
+  { text = "Kronika wieczoru jest kompletna: {s_launch}. Tego samego nie da się powiedzieć o raporcie zbiorczym agencji, który według naszych informacji powstaje równolegle w kilku wydziałach i w każdym ma inną liczbę startów. My podajemy liczbę z kroniki.", motifs = ["incompetence"] },
+  { text = "Po każdym wieczorze agencja sporządza protokół, który zatwierdza komisja, której skład zatwierdza protokół z poprzedniego wieczoru. Dzisiejszy protokół jest więc zatwierdzony warunkowo, do czasu zatwierdzenia jutrzejszego.", motifs = ["bureaucracy"] },
+  { text = "W zestawieniu agencji orbita wieczoru figuruje jako aktywo, w zestawieniu ubezpieczyciela jako ryzyko, a w kronice po prostu jako orbita. Z tych dokumentów tylko kronika nie wymagała korekty.", when = ["has_orbit"], motifs = ["accounting"] },
+]
+
+# ======================= CYTATY =======================
+
+[[group]]
+slot = "quote"
+voice = "official"
+cats = ["orbit"]
+texts = [
+  { inst = "oversight", motifs = ["bureaucracy"], text = "Orbita na wysokości {alt_km} km została zarejestrowana. Jeśli statek zamierza zmienić wysokość, prosimy o aktualizację wniosku przed zmianą, a nie w jej trakcie." },
+]
+
+[[group]]
+slot = "quote"
+voice = "official"
+cats = ["launch"]
+texts = [
+  { inst = "investors", motifs = ["accounting"], text = "Każdy start powiększa nasze aktywa o wysokość, a pasywa o nic. Takiej struktury bilansu nie ma w branży nikt." },
+]
+
+[[group]]
+slot = "quote"
+voice = "times"
+cats = ["launch"]
+texts = [
+  { inst = "fuel", motifs = ["corporate"], text = "Każdy start agencji to dla nas transakcja, a każde okrążenie to klient, który wraca. Programu lojalnościowego dla grawitacji na razie nie przewidujemy." },
+]
+
+[[group]]
+slot = "quote"
+voice = "times"
+cats = ["launch_repeat"]
+texts = [
+  { inst = "naming", motifs = ["bureaucracy"], text = "Wniosek o nazwę rozpatrzyliśmy pozytywnie raz. Każdy kolejny start pod tą nazwą traktujemy jako ten sam wniosek, złożony z większym naciskiem." },
+]
+
+[[group]]
+slot = "quote"
+voice = "times"
+cats = ["landing"]
+texts = [
+  { inst = "spread", motifs = ["incompetence"], text = "Decyzja o lądowaniu zapadła w wyniku konsultacji międzywydziałowych. Konsultacje wciąż trwają, decyzja już obowiązuje." },
+  { inst = "leaks", motifs = ["bureaucracy"], text = "Mamy wewnętrzny schemat obiegu dokumentów po lądowaniu. Ma kształt koła i, jak twierdzi nasz informator, nikt jeszcze nie znalazł z niego wyjścia." },
+]
+
+[[group]]
+slot = "quote"
+voice = "official"
+cats = ["landing_hard"]
+texts = [
+  { inst = "surface", motifs = ["bureaucracy"], text = "Przyziemienie z prędkością {touchdown} m/s rozpatrujemy w trybie uproszczonym. Uproszczenie polega na tym, że prędkości nie rozpatrujemy." },
+]
+
+[[group]]
+slot = "quote"
+voice = "times"
+cats = ["landing_hard"]
+texts = [
+  { inst = "insurer", motifs = ["incompetence"], text = "Polisa obejmuje lądowania do określonej prędkości. Określenie tej prędkości należy do agencji, a agencja przekazała je do działu, który jeszcze nie powstał." },
+]
+
+[[group]]
+slot = "quote"
+voice = "official"
+cats = ["landing_first"]
+texts = [
+  { inst = "oversight", motifs = ["bureaucracy"], text = "Teren wpisaliśmy do ewidencji. Brakuje tylko numeru działki, który nadamy, gdy ktoś wyznaczy granice {body_gen}." },
+]
+
+[[group]]
+slot = "quote"
+voice = "official"
+cats = ["splashdown"]
+texts = [
+  { inst = "marine", motifs = ["bureaucracy"], text = "Każdy statek, który wodował, staje się z mocy regulaminu jednostką pływającą. Regulamin pisaliśmy sami, więc nie przewiduje wyjątków." },
+]
+
+[[group]]
+slot = "quote"
+voice = "official"
+cats = ["summary"]
+texts = [
+  { inst = "investors", motifs = ["accounting"], text = "Wieczór zamykamy wynikiem dodatnim. Wynik ujemny, gdyby się pojawił, zaksięgowalibyśmy jako inwestycję w doświadczenie." },
+]
+
+# ======================= PUENTY =======================
+
+[[group]]
+slot = "punch"
+voice = "official"
+cats = ["launch"]
+texts = [
+  { text = "Wnioski o kolejny start przyjmowane są już teraz. Rozpatrywane będą w kolejności wpływu, licząc od końca.", motifs = ["bureaucracy"] },
+  { text = "Zespół startowy dostał od zarządu feedback: „w górę, tak trzymać”.", motifs = ["corporate"] },
+  { text = "Paliwo rozliczono jako koszt. Wysokość – jako sukces.", motifs = ["accounting"] },
+]
+
+[[group]]
+slot = "punch"
+voice = "times"
+cats = ["launch"]
+texts = [
+  { text = "Wydział, który zatwierdził start, ma się ujawnić do końca kwartału. Kwartał przesunięto.", motifs = ["incompetence"] },
+]
+
+[[group]]
+slot = "punch"
+voice = "times"
+cats = ["launch_repeat"]
+texts = [
+  { text = "Teczek z tą nazwą przybywa szybciej niż startów.", motifs = ["incompetence"] },
+]
+
+[[group]]
+slot = "punch"
+voice = "official"
+cats = ["orbit"]
+texts = [
+  { text = "Wysokość {alt_km} km pozostaje na stanie agencji do odwołania.", motifs = ["accounting"] },
+  { text = "Zarząd zapowiada, że od dziś wszystkie tematy w agencji będą domykane w pętli, wzorem statku.", motifs = ["corporate"] },
+]
+
+[[group]]
+slot = "punch"
+voice = "times"
+cats = ["orbit"]
+texts = [
+  { text = "Formularz zmiany wysokości orbity dostępny jest w okienku na parterze.", motifs = ["bureaucracy"] },
+  { text = "Okrążenia są liczone. Przez kogo – w trakcie ustalania.", motifs = ["incompetence"] },
+]
+
+[[group]]
+slot = "punch"
+voice = "official"
+cats = ["landing"]
+texts = [
+  { text = "Protokół lądowania przekazano do podpisu. Do czyjego – ustali komisja.", motifs = ["bureaucracy"] },
+  { text = "Statek stoi, wartość pracuje, dokumenty krążą.", motifs = ["corporate"] },
+]
+
+[[group]]
+slot = "punch"
+voice = "times"
+cats = ["landing"]
+texts = [
+  { text = "Pismo w tej sprawie przekazaliśmy agencji. Wróciło z adnotacją „według właściwości”.", motifs = ["incompetence"] },
+]
+
+[[group]]
+slot = "punch"
+voice = "times"
+cats = ["landing_hard"]
+texts = [
+  { text = "Dział Finansowy obiecuje rozliczyć przyziemienie do końca kwartału. Grunt rozliczył je od razu.", motifs = ["accounting"] },
+]
+
+[[group]]
+slot = "punch"
+voice = "official"
+cats = ["landing_return"]
+texts = [
+  { text = "Rachunek lotu zamknięty. Rachunek za lot – w drodze.", motifs = ["accounting"] },
+]
+
+[[group]]
+slot = "punch"
+voice = "times"
+cats = ["landing_first"]
+texts = [
+  { text = "Tym razem rubryka „zrealizowano” jest wypełniona zgodnie z prawdą.", motifs = ["bureaucracy"] },
+]
+
+[[group]]
+slot = "punch"
+voice = "official"
+cats = ["mission_complete"]
+texts = [
+  { text = "Premia za wspólną misję zostanie podzielona sprawiedliwie, według schematu organizacyjnego.", motifs = ["corporate"] },
+]
+
+[[group]]
+slot = "punch"
+voice = "official"
+cats = ["splashdown"]
+texts = [
+  { text = "Statek jest na wodzie, dokumenty na lądzie. Agencja pracuje nad połączeniem.", motifs = ["incompetence"] },
+]
+
+[[group]]
+slot = "punch"
+voice = "times"
+cats = ["splashdown"]
+texts = [
+  { text = "Interpretacja w sprawie wodowania zostanie wydana na piśmie. Pismo będzie wodoodporne.", motifs = ["bureaucracy"] },
+]
+
+[[group]]
+slot = "punch"
+voice = "official"
+cats = ["summary"]
+texts = [
+  { text = "Wyniki wieczoru zbada audyt wewnętrzny, prowadzony przez dział, który je wypracował.", motifs = ["incompetence"] },
+]
+
+[[group]]
+slot = "punch"
+voice = "times"
+cats = ["summary"]
+texts = [
+  { text = "Raport zbiorczy agencji ukaże się, gdy wydziały ustalą, który z nich go zbiera.", motifs = ["incompetence"] },
+]
+
+# ======================= OGŁOSZENIA I REKLAMY =======================
+
+[[group]]
+slot = "notice"
+voice = "official"
+cats = ["landing_first"]
+when = ["first_agency_body"]
+texts = [
+  { title = "Obwieszczenie Wydziału Ewidencji Gruntów", motifs = ["bureaucracy"], text = "W związku z pierwszym w kronice PATO LIVE lądowaniem statku agencji na {body_loc} wszczyna się postępowanie o założenie ewidencji gruntów {body_gen}. Uwagi można wnosić w terminie, który wyznaczy organ właściwy do wyznaczania terminów, gdy sam zostanie wyznaczony." },
+]
+
+[[group]]
+slot = "notice"
+voice = "any"
+cats = ["orbit_first"]
+when = ["first_agency_body"]
+texts = [
+  { title = "Ogłoszenie o naborze", motifs = ["bureaucracy"], text = "{inst:oversight} ogłasza nabór na stanowisko inspektora orbity {body_gen}. Wymagane doświadczenie na orbicie {body_gen}. Według kroniki PATO LIVE wymaganie spełnia obecnie wyłącznie statek „{ship}”." },
+]
+
+[[group]]
+slot = "notice"
+voice = "official"
+cats = ["mission_complete"]
+texts = [
+  { title = "Zarządzenie Dyrektora Generalnego", motifs = ["bureaucracy"], text = "W związku z domknięciem wspólnej misji na Munie każdy wydział agencji otrzymuje premię proporcjonalną do swojego udziału w sukcesie. Udziały ustali komisja, której skład ustali komisja do spraw komisji." },
+]
+
+[[group]]
+slot = "ad"
+voice = "any"
+cats = ["summary"]
+texts = [
+  { title = "Biuro Rachunkowe „Apogeum”", motifs = ["accounting"], text = "Prowadzimy księgi agencji kosmicznych od startu do wodowania. Każdy lot zamykamy na plus, a gdy się nie da, zmieniamy kolor czcionki. Dokumenty odbieramy z każdej wysokości." },
+  { title = "Szkolenia dla kadry kierowniczej", motifs = ["bureaucracy"], text = "Kurs „Pismo przewodnie do pisma przewodniego”: jak prowadzić sprawę latami, nie dotykając jej ani razu. Zajęcia prowadzą praktycy z wieloletnim stażem w przekazywaniu dalej. Certyfikat wydajemy po zebraniu kompletu parafek." },
+]

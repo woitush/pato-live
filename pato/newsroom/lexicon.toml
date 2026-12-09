@@ -1,0 +1,223 @@
+# Shared lexicon of the PATO LIVE press. guides/PRESS.md explains every part.
+#
+# Institutions are the satirical universe both papers live in. Each has a
+# character, its own vocabulary and a moment when it speaks. They are fiction:
+# none of them stands for a player, and a quote is always theirs, never a
+# player's. Writers mention one with {inst:id} or, in Polish genitive,
+# {inst_gen:id}. A quote fragment names its speaker with inst = "id".
+
+[[institution]]
+id = "press"
+character = "PATO's own press office. Calm, smiling, never surprised. Every outcome was the plan."
+vocabulary = "zgodnie z harmonogramem, w pełni, z satysfakcją / on schedule, fully, pleased to confirm"
+speaks = "any event, Official mostly; the Times quotes it to contradict it"
+pl = { name = "Biuro Prasowe PATO", gen = "Biura Prasowego PATO", speaker = "Grażyna Pułap, rzeczniczka prasowa PATO" }
+en = { name = "the PATO Press Office", gen = "the PATO Press Office", speaker = "Brenda Oakes, PATO Head of Communications" }
+
+[[institution]]
+id = "retro"
+character = "Writes plans after the fact, so that every flight followed one. Dates them earlier when asked."
+vocabulary = "plan przyjęty dziś rano, zgodnie z założeniami / plan adopted this morning, as anticipated"
+speaks = "successes and surprises alike; recurring when a pilot keeps improvising"
+pl = { name = "Biuro Retrospektywnego Planowania", gen = "Biura Retrospektywnego Planowania", speaker = "Zdzisław Apsyda, dyrektor Biura Retrospektywnego Planowania" }
+en = { name = "the Office of Retrospective Planning", gen = "the Office of Retrospective Planning", speaker = "Nigel Brackett, Director of the Office of Retrospective Planning" }
+
+[[institution]]
+id = "descent"
+character = "Considers every descent controlled, gravity a trusted partner and the ground a destination."
+vocabulary = "kontrolowana, partner grawitacyjny, profil zejścia / controlled, gravitational partner, descent profile"
+speaks = "landings, splashdowns, returns from orbit"
+pl = { name = "Departament Kontrolowanej Deorbitacji", gen = "Departamentu Kontrolowanej Deorbitacji", speaker = "inż. Bożena Grawitacka, naczelniczka Departamentu Kontrolowanej Deorbitacji" }
+en = { name = "the Department of Controlled Descent", gen = "the Department of Controlled Descent", speaker = "Dr Howard Plummet, Undersecretary for Controlled Descent" }
+
+[[institution]]
+id = "surface"
+character = "Classifies every touchdown by vocabulary, never by speed. Keeps a thesaurus instead of a speedometer."
+vocabulary = "kontakt z powierzchnią, przyziemienie zdecydowane, kwalifikacja / surface engagement, assertive touchdown, classification"
+speaks = "landings, especially measured ones; recurring for repeat hard landings"
+pl = { name = "Komisja ds. Kontaktów z Powierzchnią", gen = "Komisji ds. Kontaktów z Powierzchnią", speaker = "Teodor Przyziem, przewodniczący Komisji ds. Kontaktów z Powierzchnią" }
+en = { name = "the Surface Contact Review Board", gen = "the Surface Contact Review Board", speaker = "Gail Thudd, Chair of the Surface Contact Review Board" }
+
+[[institution]]
+id = "spread"
+character = "Makes sure responsibility is shared so widely that nobody holds any of it. Speaks only in the passive voice."
+vocabulary = "zostało podjęte, w ujęciu zbiorczym, czynniki / it was decided, collectively, factors"
+speaks = "hard landings, repeated launches, anything the Times asks awkward questions about"
+pl = { name = "Departament Odpowiedzialności Rozproszonej", gen = "Departamentu Odpowiedzialności Rozproszonej", speaker = "rzecznik Departamentu Odpowiedzialności Rozproszonej, którego nazwisko ustalane jest zespołowo" }
+en = { name = "the Department of Distributed Accountability", gen = "the Department of Distributed Accountability", speaker = "a spokesperson for the Department of Distributed Accountability, who asked that no one be named, including themselves" }
+
+[[institution]]
+id = "insurer"
+character = "The agency's insurer. Polite, numerate, permanently revising the premium. Has an exclusion for everything."
+vocabulary = "składka, wyłączenie odpowiedzialności, ryzyko / premium, exclusion, exposure"
+speaks = "hard landings, repeated launches of one name; recurring once a pilot has a history"
+pl = { name = "Kerbin Insurance Group", gen = "Kerbin Insurance Group", speaker = "Waldemar Składka, główny aktuariusz Kerbin Insurance Group" }
+en = { name = "Kerbin Insurance Group", gen = "Kerbin Insurance Group", speaker = "Fiona Pemberton, Chief Actuary at Kerbin Insurance Group" }
+
+[[institution]]
+id = "fuel"
+character = "Fuel supplier and eager sponsor. Treats every burn as a sale and every launch as a loyalty programme."
+vocabulary = "punkty lojalnościowe, tankowanie, partner paliwowy / loyalty points, refuelling, fuel partner"
+speaks = "launches, orbits, summaries; the source of most advertisements"
+pl = { name = "Minmus Petroleum", gen = "Minmus Petroleum", speaker = "Roman Rafin, dyrektor ds. relacji z klientem w Minmus Petroleum" }
+en = { name = "Minmus Petroleum", gen = "Minmus Petroleum", speaker = "Chad Barrow, Vice President of Customer Delight at Minmus Petroleum" }
+
+[[institution]]
+id = "investors"
+character = "Turns any count into growth. Has a chart for everything and a slide for the rest."
+vocabulary = "dynamika, wskaźnik, wzrost rok do roku / momentum, KPI, year-on-year growth"
+speaks = "jubilees, records, session summaries"
+pl = { name = "PATO Investor Relations", gen = "PATO Investor Relations", speaker = "Kamila Wskaźnik, dyrektorka PATO Investor Relations" }
+en = { name = "PATO Investor Relations", gen = "PATO Investor Relations", speaker = "Trent Margin, Head of PATO Investor Relations" }
+
+[[institution]]
+id = "leaks"
+character = "Anonymous leak site the Times relies on. Its documents are fiction and say so; they mock the agency, never a player."
+vocabulary = "notatka wewnętrzna, dokument, którego agencja nie potwierdza / internal memo, a document the agency will not confirm"
+speaks = "the Times only; investigations and repeated incidents"
+pl = { name = "KerbalLeaks", gen = "KerbalLeaks", speaker = "anonimowe źródło w KerbalLeaks" }
+en = { name = "KerbalLeaks", gen = "KerbalLeaks", speaker = "an anonymous source at KerbalLeaks" }
+
+[[institution]]
+id = "oversight"
+character = "Orbital regulator. Registers orbits, stamps forms, asks for permits that do not exist yet."
+vocabulary = "rejestracja, zezwolenie, formularz, pieczątka / registration, permit, form, stamp"
+speaks = "orbits, returns, first visits to a body"
+pl = { name = "Urząd Nadzoru Orbitalnego", gen = "Urzędu Nadzoru Orbitalnego", speaker = "Halina Perygeum, inspektorka Urzędu Nadzoru Orbitalnego" }
+en = { name = "the Orbital Oversight Authority", gen = "the Orbital Oversight Authority", speaker = "Inspector Doug Ellipse of the Orbital Oversight Authority" }
+
+[[institution]]
+id = "naming"
+character = "Registers vessel names and despairs at reused ones. Believes a new name is a new start."
+vocabulary = "rejestr nazw, wniosek, oznaczenie / name register, application, designation"
+speaks = "launches, above all repeated launches of one name"
+pl = { name = "Komisja ds. Nazewnictwa Statków", gen = "Komisji ds. Nazewnictwa Statków", speaker = "Leokadia Mianownik, sekretarz Komisji ds. Nazewnictwa Statków" }
+en = { name = "the Vessel Naming Board", gen = "the Vessel Naming Board", speaker = "Rupert Byline, Registrar of the Vessel Naming Board" }
+
+[[institution]]
+id = "marine"
+character = "The agency's navy, delighted every time space comes to it. Speaks in nautical terms about rockets."
+vocabulary = "port, bandera, akwen, odzysk / harbour, ensign, waters, recovery"
+speaks = "splashdowns"
+pl = { name = "Morski Oddział Odzysku PATO", gen = "Morskiego Oddziału Odzysku PATO", speaker = "kpt. Ryszard Fala z Morskiego Oddziału Odzysku PATO" }
+en = { name = "PATO Maritime Recovery", gen = "PATO Maritime Recovery", speaker = "Commodore Pip Wetherby of PATO Maritime Recovery" }
+
+# Polish cases of the stock bodies: nominative, genitive, locative, instrumental.
+# A body missing here is written as "ciało niebieskie X" in every case.
+[bodies.pl]
+Kerbol = ["Kerbol", "Kerbolu", "Kerbolu", "Kerbolem"]
+Moho = ["Moho", "Moho", "Moho", "Moho"]
+Eve = ["Eve", "Eve", "Eve", "Eve"]
+Gilly = ["Gilly", "Gilly", "Gilly", "Gilly"]
+Kerbin = ["Kerbin", "Kerbina", "Kerbinie", "Kerbinem"]
+Mun = ["Mun", "Muna", "Munie", "Munem"]
+Minmus = ["Minmus", "Minmusa", "Minmusie", "Minmusem"]
+Duna = ["Duna", "Duny", "Dunie", "Duną"]
+Ike = ["Ike", "Ike", "Ike", "Ike"]
+Dres = ["Dres", "Dresa", "Dresie", "Dresem"]
+Jool = ["Jool", "Jool", "Jool", "Jool"]
+Laythe = ["Laythe", "Laythe", "Laythe", "Laythe"]
+Vall = ["Vall", "Vall", "Vall", "Vall"]
+Tylo = ["Tylo", "Tylo", "Tylo", "Tylo"]
+Bop = ["Bop", "Bop", "Bop", "Bop"]
+Pol = ["Pol", "Pol", "Pol", "Pol"]
+Eeloo = ["Eeloo", "Eeloo", "Eeloo", "Eeloo"]
+
+# English: the name after a preposition ({the_body}).
+[bodies.en]
+Mun = "the Mun"
+
+[ordinals.pl]
+m = ["pierwszy", "drugi", "trzeci", "czwarty", "piąty", "szósty", "siódmy", "ósmy", "dziewiąty", "dziesiąty", "jedenasty", "dwunasty", "trzynasty", "czternasty", "piętnasty", "szesnasty", "siedemnasty", "osiemnasty", "dziewiętnasty", "dwudziesty"]
+f = ["pierwsza", "druga", "trzecia", "czwarta", "piąta", "szósta", "siódma", "ósma", "dziewiąta", "dziesiąta", "jedenasta", "dwunasta", "trzynasta", "czternasta", "piętnasta", "szesnasta", "siedemnasta", "osiemnasta", "dziewiętnasta", "dwudziesta"]
+n = ["pierwsze", "drugie", "trzecie", "czwarte", "piąte", "szóste", "siódme", "ósme", "dziewiąte", "dziesiąte", "jedenaste", "dwunaste", "trzynaste", "czternaste", "piętnaste", "szesnaste", "siedemnaste", "osiemnaste", "dziewiętnaste", "dwudzieste"]
+
+[ordinals.en]
+words = ["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth", "eleventh", "twelfth", "thirteenth", "fourteenth", "fifteenth", "sixteenth", "seventeenth", "eighteenth", "nineteenth", "twentieth"]
+
+# Counted nouns. Polish: one, two to four, five and more.
+[nouns.pl]
+launch = ["start", "starty", "startów"]
+orbit = ["orbita", "orbity", "orbit"]
+landing = ["lądowanie", "lądowania", "lądowań"]
+splashdown = ["wodowanie", "wodowania", "wodowań"]
+minute = ["minuta", "minuty", "minut"]
+
+[nouns.en]
+launch = ["launch", "launches"]
+orbit = ["orbit", "orbits"]
+landing = ["landing", "landings"]
+splashdown = ["splashdown", "splashdowns"]
+minute = ["minute", "minutes"]
+
+# Words the chronicle cannot confirm. No fragment may print them.
+[forbidden]
+pl = ["rozbi", "eksplo", "wybuch", "katastrof", "zniszcz", "wrak", "zginą", "zginęł", "zginął", "nie żyje", "misja zakończ", "awari"]
+en = ["crash", "explod", "explosion", "destroyed", "wreck", "disaster", "killed", " died", "mission accomplished", "mission complete", "malfunction"]
+
+# A fragment about a first must say whose record it is.
+[first_words]
+pl = "pierwsz"
+en = "\\bfirst\\b"
+
+[record_words]
+pl = "kronik|kronic|pato live|zapis|w karcie|archiw|odnotowan|ewidencj|rejestr"
+en = "record|chronicle|on file|\\blog|archive|pato live|register"
+
+# Institutions that belong to the agency: when one of them is quoted, PATO
+# has spoken, and a column cannot later say that it stayed silent.
+[agency]
+units = ["press", "retro", "descent", "surface", "spread", "investors", "naming", "marine"]
+
+# What a paragraph says about the story, read from its words. A column never
+# combines a paragraph that says one of these with one that says its opposite
+# (guides/PRESS.md, "Narrative state"). A fragment can name its states itself
+# with `says = [...]`, which replaces what is read from the words.
+[states.pl]
+"silent:agency" = "do zamknięcia wydania agencja nie|agencja nie odpowiedziała na (nasze )?pytania|agencja (milczy|milczała)|agencja odmówiła komentarza|nie otrzymaliśmy odpowiedzi"
+"spoke:agency" = "rzeczni\\w* (agencji |pato )?(odpowiedzia|wyjaśni|zapewni|powiedzia|stwierdzi|zapytan\\w* .*odpowiedzia)|odpowiedź brzmiała|usłyszeliśmy|agencja odpowiedziała|biuro prasowe pato odpowiedzia"
+"shown:plan" = "przesłała nam plan|przekazał nam plan|dotarliśmy do planu|mamy kopię planu"
+"hidden:plan" = "nie możemy go pokazać|obiecała (ją|go) przesłać|nie przedstawiła planu|planu nie pokazano"
+
+[states.en]
+"silent:agency" = "had not responded|did not respond to our questions|pato declined to comment|the agency declined to comment|pato (is|was|remains) silent|we received no reply"
+"spoke:agency" = "spokesperson (said|replied|explained|assured|told)|came the reply|the reply was|we were told|pato (replied|answered)|the agency (replied|answered|said that)"
+"shown:plan" = "sent us the plan|handed us the (flight )?plan|obtained the flight plan|we have a copy of the plan"
+"hidden:plan" = "can't show it|cannot show it|promised to send it|produced no flight plan|no flight plan was shown"
+
+# Silence of a named institution other than the agency: the same words with
+# the institution in the paragraph.
+[states.silence]
+pl = "nie komentuje|odmówi\\w* (komentarza|podania)|bez komentarza"
+en = "declined to (comment|say)|no comment"
+
+# Recurring joke mechanisms, read from the words. The paper spreads them out:
+# a motif printed in the last editions waits, and the simulator reports how
+# often each one appears. Explicit `motifs = [...]` add to these.
+[motifs.pl]
+statement = "komunikat"
+spokesperson = "rzeczni"
+silence = "nie odpowiedzia|odmówi|bez komentarza|nie komentuje|milcz"
+retro_plan = "retrospekt|plan\\w* (powstał|napisan|datowan)|po fakcie|wstecz"
+slides = "slajd|prezentacj|wykres"
+accounting = "kwarta|budżet|księg|wskaźnik|bilans|aktyw|portfel|składk"
+paperwork = "formularz|wniosek|wniosk|pieczęć|pieczątk|rejestr|zgłoszeni|regulamin|procedur"
+insurance = "ubezpiecz|polis|odszkodow"
+fuel_sales = "punkty lojalnościowe|stacja paliw|zatankuj|petroleum"
+leak = "kerballeaks|informator|przeciek|notatk\\w* wewnętrzn"
+credit = "zasług|przypisuje sobie|gratuluje sobie|podziękowania dla samej"
+congrats = "gratulujemy|gratulacje|bez zastrzeżeń|bez ironii|nie ma kogo .*przyłapać|nie ma w tej sprawie pytań|bez rezerwy|dobra robota|nie znalazł haczyka|szukaliśmy haczyka|bez dramatu"
+
+[motifs.en]
+statement = "statement|press release"
+spokesperson = "spokesperson"
+silence = "had not responded|declined to|no comment|silent"
+retro_plan = "retrospective|backdat|after the fact|plan written"
+slides = "slide|presentation|chart"
+accounting = "quarter|budget|balance sheet|asset|portfolio|premium|ledger"
+paperwork = "\\bforms?\\b|application|stamp|register|filing|regulation|procedure"
+insurance = "insur|policy|claim"
+fuel_sales = "loyalty points|filling station|minmus petroleum"
+leak = "kerballeaks|our source|leaked|internal memo"
+credit = "credit|takes the credit|thanks itself"
+congrats = "congratulat|no asterisk|no irony|no questions[.]|without reservation|must concede|no catch|good work|without drama"

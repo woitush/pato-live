@@ -1,0 +1,701 @@
+# The office: bureaucracy, corporate language, creative accounting and
+# organisational incompetence, across every family. Fragments in a parent
+# category (launch, orbit, landing, splashdown) hold for every category of
+# the family, or are narrowed with when/unless.
+
+# ======================= HEADLINES =======================
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["launch"]
+texts = [
+  { text = "Launch Delivered Ahead of Its Own Approval Process", angle = "office_procedure", motifs = ["bureaucracy"] },
+  { text = "PATO Achieves Lift-Off; Stakeholders Report Full Alignment", angle = "office_corporate", motifs = ["corporate"] },
+  { text = "Launch Lifts Quarterly Figures by an Altitude Finance Cannot Yet Value", angle = "office_ledger", motifs = ["accounting"] },
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["launch"]
+texts = [
+  { text = "Who Approved the Launch? Each Department Cites Another", angle = "office_reorg", motifs = ["incompetence"] },
+  { text = "Launch Approved by a Committee That Has Not Yet Been Appointed", angle = "office_procedure", motifs = ["bureaucracy"] },
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["launch_repeat"]
+texts = [
+  { text = "Chronicle Logs the {name_n_ord} {ship} Launch of the Session; Naming Board Orders a Bigger Cabinet", angle = "office_procedure", motifs = ["bureaucracy"] },
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["launch_first"]
+texts = [
+  { text = "First Launch on the PATO LIVE Record for a New Flight Card; Induction Pack Already Out of Date", angle = "office_corporate", motifs = ["corporate"] },
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["orbit"]
+texts = [
+  { text = "PATO Circles Back at {alt_km} km, as Promised in Every Meeting", angle = "office_corporate", motifs = ["corporate"] },
+  { text = "{alt_km} km Up and Holding: Finance Marks Orbit to Market, Finds No Market", angle = "office_ledger", motifs = ["accounting"] },
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["orbit"]
+texts = [
+  { text = "Orbit at {alt_km} km Confirmed; Forms Confirming It Still Climbing", angle = "office_procedure", motifs = ["bureaucracy"] },
+  { text = "Vessel Reaches Orbit; Every Department Says It Sent It", angle = "office_reorg", motifs = ["incompetence"] },
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["orbit_first"]
+texts = [
+  { text = "First Orbit of {the_body} on the Pilot's Record; Oversight Drafts a Form to Match", angle = "office_procedure", motifs = ["bureaucracy"] },
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["landing"]
+texts = [
+  { text = "PATO Touches Base With {the_body}", angle = "office_corporate", motifs = ["corporate"] },
+  { text = "Landing Delivered Under Budget, Mainly Because Nobody Set One", angle = "office_ledger", motifs = ["accounting"] },
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["landing"]
+texts = [
+  { text = "Landing Confirmed by Everyone at the Agency Except the Desk Responsible", angle = "office_reorg", motifs = ["incompetence"] },
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["landing_hard"]
+texts = [
+  { text = "{touchdown} m/s Touchdown Approved by Every Committee, None of Which Saw It", angle = "office_reorg", motifs = ["incompetence"] },
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["landing_hard"]
+texts = [
+  { text = "Touchdown at {touchdown} m/s Fast-Tracked Through Every Approval Stage at Once", angle = "office_procedure", motifs = ["bureaucracy"] },
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["landing_return"]
+texts = [
+  { text = "Back From Orbit: Agency Reconciles a Round Trip It Budgeted One Way", angle = "office_ledger", motifs = ["accounting"] },
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["landing_first"]
+texts = [
+  { text = "First Landing on {the_body} on the Pilot's Record; Estates Asks Who Pays the Rates", angle = "office_ledger", motifs = ["accounting", "bureaucracy"] },
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["mission_complete"]
+texts = [
+  { text = "Joint Mun Mission Lands Its Other Half; PATO Forms a Working Group to Decide Who Gets the Slide", angle = "office_corporate", motifs = ["corporate"] },
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["splashdown"]
+texts = [
+  { text = "Vessel Converted Into a Liquid Asset", angle = "office_ledger", motifs = ["accounting"] },
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["splashdown_return"]
+texts = [
+  { text = "Orbit-to-Ocean Return Logged; Agency Debates Whether to File It Under Flights or Fleets", angle = "office_procedure", motifs = ["bureaucracy"] },
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["summary"]
+texts = [
+  { text = "Session Closes; Board Approves Results It Will Read Later", motifs = ["bureaucracy"] },
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["summary"]
+texts = [
+  { text = "Tonight's Summary: The Chronicle Agrees With Itself, the Agency Is Still Reconciling", motifs = ["incompetence"] },
+]
+
+# ======================= BODY: launches =======================
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["launch"]
+texts = [
+  { text = "Under standing orders, launch clearance may be issued only once the vessel is certified airworthy, and airworthiness may be certified only after a successful launch. The agency resolved the matter in its usual way: it issued both at once and filed each inside the other.", motifs = ["bureaucracy"] },
+  { text = "The launch followed a stakeholder alignment session at which all parties agreed on direction (up) and timing (now). Finer points, such as where, were put in the parking lot, which the agency notes is now some distance below the vessel.", motifs = ["corporate"] },
+  { text = "Finance reports strong EBIDA for the launch: earnings before interest, descent and altitude. Figures including descent and altitude are, the agency says, still being finalised.", motifs = ["accounting"] },
+  { text = "The launch was coordinated jointly by the Launch Directorate and the Ascent Unit, which were merged last year, separated in the spring and are now, according to the latest organogram, each other's line manager. Each has praised the other's leadership.", motifs = ["incompetence"] },
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["launch"]
+texts = [
+  { text = "We asked the agency's registry for the launch permit and were sent to the permits office, which sent us back to the registry, which explained that permits are filed by launch date and launch dates are filed under permits. The vessel, unaffected, is in the air.", motifs = ["bureaucracy", "incompetence"] },
+  { text = "A leaked onboarding deck for flight staff defines a launch as 'a cross-functional journey from ground-level thinking to blue-sky outcomes'. Ground-level thinking, we can confirm, remains well represented at head office.", motifs = ["corporate"] },
+  { text = "The agency's accounts carry the launch pad as an appreciating asset, on the grounds that 'things keep going up from it'. The auditors point out that this is not how appreciation works. The agency points out that it is how launches work.", motifs = ["accounting"] },
+  { text = "The launch appears twice in the agency's calendar: once under the Launch Directorate and once under Unplanned Events, which had booked the same pad for the same minute. Both departments describe it as having gone exactly to schedule.", motifs = ["incompetence"] },
+]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["launch_repeat"]
+texts = [
+  { text = "{inst:naming} reminds the agency that a name is registered to a vessel, not to an aspiration. The chronicle shows the {name_n_ord} launch under the name {ship} this session; the Board has introduced a reuse fee and spent the proceeds on another filing cabinet.", motifs = ["bureaucracy"] },
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["launch_repeat"]
+texts = [
+  { text = "The chronicle records the {name_n_ord} launch under the name {ship} this session. The agency's name register, we have learned, is a spreadsheet that each department copies before editing, so the name now exists in several versions, all of them marked FINAL.", motifs = ["incompetence"] },
+]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["launch"]
+when = ["jubilee"]
+texts = [
+  { text = "The agency's chronicle now shows {total} launches. {inst:investors} has marked the milestone by renaming the launch counter a 'growth engine' and setting a stretch target of more, with no date attached, which it calls 'ambition without constraint'.", motifs = ["corporate"] },
+]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["launch_first"]
+texts = [
+  { text = "The PATO LIVE chronicle records the first launch of a new flight card, with {pilot} at the controls. Human Resources has issued an induction pack: a handbook, an organogram and a list of contacts accurate as of the reorganisation before last.", motifs = ["incompetence"] },
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["launch_first"]
+texts = [
+  { text = "First launch on record for this flight card, and the agency's onboarding machine has already started: a welcome email, a compulsory e-learning module on flying, and a satisfaction survey about the launch, sent before the launch began.", motifs = ["corporate"] },
+]
+
+# ======================= BODY: orbits =======================
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["orbit"]
+texts = [
+  { text = "An altitude of {alt_km} km has been entered on the fixed asset register. Finance will depreciate it on a straight-line basis to a residual value of nothing, which, it notes, is also where the surface is.", motifs = ["accounting"] },
+  { text = "The board stresses that orbit is not going round in circles but 'iterative value delivery'. Each lap is reported as a separate deliverable, which gives the agency its most productive quarter on paper.", motifs = ["corporate"] },
+  { text = "{inst:oversight} has registered the orbit at {alt_km} km. Any change of altitude greater than a kilometre requires a fresh entry, so the Authority has assigned the orbit a dedicated case officer, who has already requested an assistant.", motifs = ["bureaucracy"] },
+  { text = "To mark the orbit, the agency has merged the Ascent Division and the Descent Division into a single Division of Going Round. The restructure is expected to last exactly as long as the orbit and then be reversed, at some cost.", motifs = ["incompetence"] },
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["orbit"]
+texts = [
+  { text = "The vessel is holding orbit at {alt_km} km, but the agency's tracking sheet still shows it climbing, because the colleague who updates the sheet is attending a workshop on updating it.", motifs = ["incompetence"] },
+  { text = "Agency ledgers carry the orbit at {alt_km} km as an asset, a cost and a 'strategic initiative', all at once. The auditor we asked about the arrangement asked us, politely, to stop asking.", motifs = ["accounting"] },
+  { text = "Agency documents describe orbit as 'a sustained engagement loop'. We checked: the vessel is going round. Engagement is measured in laps, growth in kilometres, and the deck says both are up.", motifs = ["corporate"] },
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["orbit_first"]
+unless = ["kerbin"]
+texts = [
+  { text = "The PATO LIVE chronicle shows this pilot's first orbit of {the_body}, and we have no quarrel with it. {inst:oversight} does: it has no form for {the_body} yet, so the permit went out on a Kerbin form with the planet's name crossed out in biro.", motifs = ["bureaucracy"] },
+]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["orbit_first"]
+texts = [
+  { text = "{inst:oversight} has issued a certificate confirming the first orbit of {the_body} on this pilot's record. The certificate must be renewed in person at the end of every lap.", motifs = ["bureaucracy"] },
+]
+
+# ======================= BODY: landings =======================
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["landing"]
+texts = [
+  { text = "Management has adopted 'landed' as its new favourite verb. Projects across the agency are now being landed, including several that never took off.", motifs = ["corporate"] },
+  { text = "Finance confirms the landing completed the flight's depreciation schedule ahead of time. All altitude has been written off, and the vessel is now carried at ground level, where the agency says valuations are at their most stable.", motifs = ["accounting"] },
+  { text = "The landing has been minuted. Under any other business, the committee noted that nobody had told it about the flight, and resolved to be told about the next one in good time to minute that too.", motifs = ["bureaucracy"] },
+  { text = "The Landings Desk confirmed the touchdown within minutes, only to learn it had been abolished in last month's restructure. Its successor, the Surface Outcomes Team, has not yet been told it exists, so the confirmation stands.", motifs = ["incompetence"] },
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["landing"]
+texts = [
+  { text = "We asked for the landing report under the agency's openness rules. The request was refused under an exemption for 'information likely to be published'. On appeal the agency accepted that the landing had happened, but not that we could say so. We are saying so.", motifs = ["bureaucracy"] },
+  { text = "The agency employs both a Head of Landings and a Director of Surface Operations. Their job descriptions are word for word the same, and each, we understand, believes the other is a consultant.", motifs = ["incompetence"] },
+  { text = "A spreadsheet seen by this paper shows the agency booking each landing as revenue 'recognised on arrival'. Each launch is booked as revenue too, 'recognised on departure'. The same vessel, in other words, is income coming and going, and paid for by nobody.", motifs = ["accounting"] },
+  { text = "The agency's style guide bans the word 'landing' from internal documents as 'too final'. The approved term is 'surface-side engagement phase', which staff are encouraged to abbreviate, and have, to 'landing'.", motifs = ["corporate"] },
+]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["landing"]
+when = ["other_body"]
+texts = [
+  { text = "Procurement has opened a tender for 'surface services on {the_body}'. The rules require competing bids; so far the only bidder is the vessel already there.", motifs = ["bureaucracy"] },
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["landing"]
+when = ["kerbin"]
+texts = [
+  { text = "Landings on Kerbin go through the agency's local delivery process, which was designed for parcels. The vessel is therefore listed as signed for and left with a neighbour.", motifs = ["bureaucracy"] },
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["landing"]
+when = ["unmeasured"]
+texts = [
+  { text = "No touchdown speed was measured, which leaves a mandatory box empty on the landing return. Rather than leave it empty, the agency entered 'TBC', which its data team has since averaged with earlier landings to produce a new standard.", motifs = ["incompetence"] },
+]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["landing"]
+when = ["soft"]
+texts = [
+  { text = "The measured touchdown of {touchdown} m/s came in below target. Finance, reading the figure as a cost line, has praised the descent for its savings and asked other departments to land their budgets as gently.", motifs = ["accounting"] },
+]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["landing_hard"]
+texts = [
+  { text = "Finance treats the measured touchdown of {touchdown} m/s as an exceptional item, which keeps it out of underlying performance. Underlying performance is accordingly described as smooth.", motifs = ["accounting"] },
+  { text = "{inst:surface} has opened a formal review of the touchdown at {touchdown} m/s and agreed terms of reference, which exclude speed. The review is expected to find that the landing met every criterion within its terms of reference.", motifs = ["bureaucracy"] },
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["landing_hard"]
+texts = [
+  { text = "The measured {touchdown} m/s reached the agency's Quality, Communications and Statistics teams at the same time. Quality logged it as a sensor fault, Communications as a highlight and Statistics as an outlier, which it removed, so that statistically the landing did not happen.", motifs = ["incompetence"] },
+  { text = "A briefing for senior management lists the touchdown at {touchdown} m/s as 'a learning opportunity'. Management has asked for the learning to be shared across the organisation, though not quite so firmly.", motifs = ["corporate"] },
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["landing_hard"]
+when = ["repeat_hard"]
+texts = [
+  { text = "This is the {hard_n_ord} landing above the threshold on this flight card. The agency's lessons-learned database now holds a lesson for each of them, all identical, none yet opened.", motifs = ["incompetence"] },
+]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["landing_return"]
+texts = [
+  { text = "The return closes the flight as a project. The agency's project office has rated it green, then amber out of habit, then green again after a meeting.", motifs = ["corporate"] },
+  { text = "{inst:descent} has signed off the return under its Controlled Descent Procedure, which requires the vessel to have descended and the descent to have been controlled. One condition has been verified; the other has been assumed.", motifs = ["bureaucracy"] },
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["landing_return"]
+texts = [
+  { text = "The agency keeps separate registers for departures and returns, on different floors. The return of {ship} was entered on the right floor in the wrong register, and is now formally another departure.", motifs = ["incompetence"] },
+]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["landing_first"]
+texts = [
+  { text = "The PATO LIVE chronicle shows the first landing on {the_body} on this pilot's record. Estates has entered the site on the asset register at the cost of getting there, making it the dearest patch of ground the agency owns and the only one it has never had to mow.", motifs = ["accounting"] },
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["landing_first"]
+texts = [
+  { text = "We expected the paperwork to outrun the achievement. It has not: the first landing on {the_body} on this pilot's record is in the chronicle and checks out, and the agency's forms are still catching up. We do not say this often: well done.", motifs = ["bureaucracy"] },
+]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["mission_complete"]
+texts = [
+  { text = "The board calls the completed joint mission 'best-in-class collaboration across pilot seats'. A case study is being prepared for the leadership programme, and the leadership programme is being prepared for the case study.", motifs = ["corporate"] },
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["mission_complete"]
+texts = [
+  { text = "Both landings of the joint mission are in the chronicle, and both are genuine. At the agency the success has been adopted by a project board, a steering group and a working group, which are now meeting to decide which of them met.", motifs = ["incompetence"] },
+]
+
+# ======================= BODY: splashdowns =======================
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["splashdown"]
+texts = [
+  { text = "Finance observes that the vessel cost a fortune to lift and nothing at all to float, and has asked whether future flights could begin on water, to save on the lifting.", motifs = ["accounting"] },
+  { text = "Splashdowns belong to the Flight Directorate until the moment of contact with water and to {inst:marine} from then on. The handover is instantaneous, so the agency has appointed a liaison officer to attend that moment, wherever it happens.", motifs = ["incompetence"] },
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["splashdown"]
+texts = [
+  { text = "The agency's splashdown checklist, we can reveal, is the landing checklist with 'ground' crossed out and 'sea' written in. One item still asks the crew to confirm the terrain is level, which, to be fair, it is.", motifs = ["bureaucracy"] },
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["splashdown_return"]
+texts = [
+  { text = "The vessel came back from orbit and straight into the sea, a route the agency's handbook covers in neither the orbital chapter nor the maritime one. Officially it remains between chapters.", motifs = ["bureaucracy"] },
+]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["splashdown_return"]
+texts = [
+  { text = "Finance has signed off the return from orbit by sea as cost-neutral: altitude was paid for on the way up, and the water was free on the way down.", motifs = ["accounting"] },
+]
+
+# ======================= BODY: summary =======================
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["summary"]
+texts = [
+  { text = "The evening has been audited by the department that ran it, which found it exemplary and nominated itself for an award. The award is now being audited.", motifs = ["incompetence"] },
+  { text = "Every objective set for the evening was achieved. Those that were not have been reclassified as 'learnings', of which the agency is now a net exporter.", motifs = ["corporate"] },
+  { text = "With both cockpits occupied, the agency trialled a dual-reporting model: each seat reported to the other, and both reported to a dashboard nobody had permission to open.", when = ["duo"], motifs = ["corporate", "incompetence"] },
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["summary"]
+texts = [
+  { text = "Tonight's chronicle shows {s_launch} and {s_landing}. The agency's draft summary, we understand, lists the same figures under 'Pipeline', because its template has no heading for things that have already happened.", motifs = ["incompetence"] },
+  { text = "The agency has promised a full debrief of the evening. Its rules say a debrief needs a brief, and no brief was written, so the debrief will begin by writing one.", motifs = ["bureaucracy"] },
+  { text = "The evening's orbit sits in the agency's accounts as a long-term holding, on the grounds that it shows no sign of being sold. Finance has asked whether it could at least be let.", when = ["has_orbit"], motifs = ["accounting"] },
+]
+
+# ======================= QUOTES =======================
+
+[[group]]
+slot = "quote"
+voice = "official"
+cats = ["orbit"]
+texts = [
+  { inst = "oversight", motifs = ["bureaucracy"], text = "The orbit is registered. We now wait for the vessel to come in and sign the register, which, we accept, may take a while." },
+]
+
+[[group]]
+slot = "quote"
+voice = "official"
+cats = ["launch"]
+texts = [
+  { inst = "investors", motifs = ["corporate"], text = "We report launches as growth, landings as consolidation and splashdowns as diversification. There is no outcome we cannot present." },
+]
+
+[[group]]
+slot = "quote"
+voice = "times"
+cats = ["launch"]
+texts = [
+  { inst = "fuel", motifs = ["accounting"], text = "Our partnership with PATO is invoice-led. We send the invoices, and PATO leads us to believe they will be paid." },
+]
+
+[[group]]
+slot = "quote"
+voice = "times"
+cats = ["launch_repeat"]
+texts = [
+  { inst = "naming", motifs = ["bureaucracy"], text = "There is no rule against reusing a name. We are drafting one, and we intend to reuse the draft." },
+]
+
+[[group]]
+slot = "quote"
+voice = "times"
+cats = ["landing"]
+texts = [
+  { inst = "spread", motifs = ["incompetence"], text = "The decision to land was taken collectively. Anyone asking who took it will be referred to the collective." },
+  { inst = "leaks", motifs = ["incompetence"], text = "The internal memo announcing the landing went to every department except the one that landed. That department has asked us for a copy." },
+]
+
+[[group]]
+slot = "quote"
+voice = "official"
+cats = ["landing_hard"]
+texts = [
+  { inst = "surface", motifs = ["bureaucracy"], text = "Every touchdown is classified. This one has been classified so thoroughly that we can no longer find the file." },
+]
+
+[[group]]
+slot = "quote"
+voice = "times"
+cats = ["landing_hard"]
+texts = [
+  { inst = "insurer", motifs = ["bureaucracy"], text = "We are not disputing the touchdown. We are disputing the form it arrived on, which is last year's." },
+]
+
+[[group]]
+slot = "quote"
+voice = "official"
+cats = ["landing_first"]
+texts = [
+  { inst = "oversight", motifs = ["bureaucracy"], text = "We congratulate the agency and remind it that a site visit is required. Ours. We are looking into the travel expenses." },
+]
+
+[[group]]
+slot = "quote"
+voice = "official"
+cats = ["splashdown"]
+texts = [
+  { inst = "marine", motifs = ["bureaucracy"], text = "From the moment of contact with water this is a maritime matter, and the paperwork is now in a language the flight people cannot read." },
+]
+
+[[group]]
+slot = "quote"
+voice = "official"
+cats = ["summary"]
+texts = [
+  { inst = "investors", motifs = ["corporate"], text = "Tonight was strong for our KPIs, several of which were introduced this evening to make sure of it." },
+]
+
+# ======================= PUNCHLINES =======================
+
+[[group]]
+slot = "punch"
+voice = "official"
+cats = ["launch"]
+texts = [
+  { text = "Next launch subject to approval; approval subject to launch.", motifs = ["bureaucracy"] },
+  { text = "The board has asked for the launch to be cascaded to all teams.", motifs = ["corporate"] },
+  { text = "Launch costs will be reported below the line, which has been moved for the occasion.", motifs = ["accounting"] },
+]
+
+[[group]]
+slot = "punch"
+voice = "times"
+cats = ["launch"]
+texts = [
+  { text = "The permit is said to be in the post. The rocket was quicker.", motifs = ["bureaucracy"] },
+]
+
+[[group]]
+slot = "punch"
+voice = "times"
+cats = ["launch_repeat"]
+texts = [
+  { text = "The naming spreadsheet now has more versions than the name has launches.", motifs = ["incompetence"] },
+]
+
+[[group]]
+slot = "punch"
+voice = "official"
+cats = ["orbit"]
+texts = [
+  { text = "The altitude of {alt_km} km is held at cost, and the cost is not discussed.", motifs = ["accounting"] },
+  { text = "All other matters have been parked in a stable orbit.", motifs = ["corporate"] },
+]
+
+[[group]]
+slot = "punch"
+voice = "times"
+cats = ["orbit"]
+texts = [
+  { text = "Oversight has asked to be copied in on every lap.", motifs = ["bureaucracy"] },
+  { text = "Oversight is still deciding whether to bill per lap or per kilometre.", motifs = ["accounting"] },
+]
+
+[[group]]
+slot = "punch"
+voice = "official"
+cats = ["landing"]
+texts = [
+  { text = "The landing has been minuted, approved and filed under 'Done'.", motifs = ["bureaucracy"] },
+  { text = "Gravity has been thanked in writing, with all departments copied in.", motifs = ["corporate"] },
+]
+
+[[group]]
+slot = "punch"
+voice = "times"
+cats = ["landing"]
+texts = [
+  { text = "We will return to the matter once it has been allocated a department.", motifs = ["incompetence"] },
+]
+
+[[group]]
+slot = "punch"
+voice = "times"
+cats = ["landing_hard"]
+texts = [
+  { text = "A review of the speed threshold has been commissioned, reporting at a speed to be determined.", motifs = ["bureaucracy"] },
+]
+
+[[group]]
+slot = "punch"
+voice = "official"
+cats = ["landing_return"]
+texts = [
+  { text = "Return ticket validated. The agency has asked for a refund on the unused altitude.", motifs = ["accounting"] },
+]
+
+[[group]]
+slot = "punch"
+voice = "times"
+cats = ["landing_first"]
+texts = [
+  { text = "We checked the paperwork twice. For once, it undersells the achievement.", motifs = ["bureaucracy"] },
+]
+
+[[group]]
+slot = "punch"
+voice = "official"
+cats = ["mission_complete"]
+texts = [
+  { text = "Both halves of the mission have been booked as one success, and Finance is looking into booking it twice.", motifs = ["accounting"] },
+]
+
+[[group]]
+slot = "punch"
+voice = "official"
+cats = ["splashdown"]
+texts = [
+  { text = "Sea conditions: calm. Paperwork conditions: choppy.", motifs = ["incompetence"] },
+]
+
+[[group]]
+slot = "punch"
+voice = "times"
+cats = ["splashdown"]
+texts = [
+  { text = "The checklist will be revised once the sea has been consulted.", motifs = ["bureaucracy"] },
+]
+
+[[group]]
+slot = "punch"
+voice = "official"
+cats = ["summary"]
+texts = [
+  { text = "The evening's accounts balance, provided nobody adds them up.", motifs = ["accounting"] },
+]
+
+[[group]]
+slot = "punch"
+voice = "times"
+cats = ["summary"]
+texts = [
+  { text = "The agency's version of tonight will appear once it matches ours. We are not holding our breath.", motifs = ["incompetence"] },
+]
+
+# ======================= NOTICES AND ADVERTISEMENTS =======================
+
+[[group]]
+slot = "notice"
+voice = "official"
+cats = ["landing_first"]
+when = ["first_agency_body"]
+texts = [
+  { title = "Notice of Public Consultation", motifs = ["bureaucracy"], text = "Following the first recorded landing of an agency vessel on {the_body} in the PATO LIVE chronicle, the agency invites comments on the proposed designation of the site. Comments must be submitted in person, on site." },
+]
+
+[[group]]
+slot = "notice"
+voice = "any"
+cats = ["orbit_first"]
+when = ["first_agency_body"]
+texts = [
+  { title = "Planning Notice", motifs = ["bureaucracy"], text = "An application has been received to keep a vessel in orbit around {the_body}, the first such entry in the PATO LIVE chronicle. Objections may be lodged with {inst:oversight}, whose local office will open as soon as somebody goes there to open it." },
+]
+
+[[group]]
+slot = "notice"
+voice = "official"
+cats = ["mission_complete"]
+texts = [
+  { title = "Memorandum From the Director General", motifs = ["corporate"], text = "Following the completion of the joint Mun mission, all departments are to update their email signatures to read 'Part of the Mun team'. Departments that took no part are to use 'Proudly supporting the Mun team'." },
+]
+
+[[group]]
+slot = "ad"
+voice = "any"
+cats = ["summary"]
+texts = [
+  { title = "Gravity-Neutral Accounting Ltd", motifs = ["accounting"], text = "We book your altitude, depreciate your descent and present the whole thing as growth. Quarterly, annually, or whenever the board is watching." },
+  { title = "Executive Education", motifs = ["corporate"], text = "Upward Delegation: a masterclass in passing every decision a floor up until it reaches orbit. Certificates signed by your line manager's line manager." },
+]

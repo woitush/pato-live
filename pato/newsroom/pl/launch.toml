@@ -1,0 +1,633 @@
+# Starty. Rodzina „launch”: zwykły start, pierwszy start w karcie pilota,
+# kolejny start pod tą samą nazwą w sesji oraz jubileusze agencji.
+# Fragmenty kategorii „launch” trafiają do wszystkich startów, więc muszą być
+# prawdziwe także dla samolotu i dla startu z Muna. Nie piszemy „wyrzutnia”.
+
+# ---------- nagłówki: PATO Official ----------
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["launch"]
+unless = ["jubilee"]
+angle = "logistics"
+texts = [
+  "Powierzchnia {body_gen} odciążona o jeden statek",
+  "Wolne miejsce na płycie. Agencja ogłasza zwiększenie przepustowości nieba",
+  "Statek „{ship}” zmienia adres na „wyżej”",
+  "Ruch odlotowy w normie, czyli powyżej zera",
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["launch"]
+unless = ["jubilee"]
+angle = "kpi"
+texts = [
+  "Wskaźnik startów agencji rośnie. Zarząd: to już trend",
+  "Start statku „{ship}” poprawia wszystkie wskaźniki, które agencja postanowiła dziś mierzyć",
+  "Program kosmiczny notuje dodatnią wysokość",
+  "Agencja przekracza oczekiwania. Oczekiwania obniżono przed startem",
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["launch"]
+unless = ["jubilee"]
+angle = "planning"
+texts = [
+  "Start zgodny z planem, który właśnie powstaje",
+  "Statek „{ship}” w powietrzu. Harmonogram dopisany na marginesie",
+  "Biuro Retrospektywnego Planowania potwierdza: tak miało być",
+  "Lot przebiega według scenariusza. Scenariusz przebiega za lotem",
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["launch"]
+unless = ["jubilee"]
+angle = "brand"
+texts = [
+  "„{ship}” – nowa jakość w opuszczaniu powierzchni",
+  "Agencja prezentuje strategiczny kierunek rozwoju: do góry",
+  "PATO wprowadza na rynek nowy produkt: wysokość",
+  "Statek „{ship}” zabiera markę PATO tam, gdzie jeszcze jej nie było, czyli wyżej",
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["launch"]
+unless = ["jubilee"]
+angle = "calm"
+texts = [
+  "Kolejny start, kolejny dowód, że starty się udają",
+  "Bez zbędnych emocji: {pilot} wyprowadza statek „{ship}” w powietrze",
+  "Spokojny start, spokojny komunikat, spokojny zarząd",
+  "Agencja z satysfakcją odnotowuje oderwanie od gruntu",
+  "Grawitacja pokonana w zakresie przewidzianym budżetem",
+  "Statek „{ship}” w drodze. Cel zostanie ogłoszony po dotarciu",
+]
+
+# ---------- nagłówki: The Kerbin Times ----------
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["launch"]
+unless = ["jubilee"]
+angle = "doubt"
+texts = [
+  "Statek „{ship}” w powietrzu. Dokąd? Agencja odsyła do komunikatu, którego jeszcze nie ma",
+  "Start bez celu podróży w dokumentach. Sprawdziliśmy",
+  "Pytamy, dokąd leci statek „{ship}”. Agencja pyta, kto nas wpuścił",
+  "Plan lotu? Rzecznik: plan jest w drodze, razem ze statkiem",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["launch"]
+unless = ["jubilee"]
+angle = "money"
+texts = [
+  "Kto płaci za ten start? Idziemy śladem paliwa",
+  "Minmus Petroleum zaciera ręce: kolejny start agencji",
+  "Kolejny start, kolejny rachunek. Księgowość agencji milczy",
+  "Paliwo spalone, odpowiedzi brak",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["launch"]
+unless = ["jubilee"]
+angle = "sources"
+texts = [
+  "Nieoficjalnie: start statku „{ship}” nie był konsultowany z nikim, kto chciałby się pod nim podpisać",
+  "KerbalLeaks: w hangarze krąży notatka „po prostu leć”",
+  "Nasz informator: przed startem nikt nie zadał pytania „po co”",
+  "Dotarliśmy do dokumentacji startu. Ma jedną stronę, w większości logo",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["launch"]
+unless = ["jubilee"]
+angle = "watch"
+texts = [
+  "Statek „{ship}” w powietrzu. Urząd Nadzoru Orbitalnego dowiaduje się z naszej gazety",
+  "Start odnotowany. Kontrola zapowiedziana. Termin nieznany",
+  "Zezwolenie na start: wydane, zgubione, nieistotne. Agencja prosi wybrać jedną odpowiedź",
+  "Inspektorzy zapowiadają przegląd startu. Start nie zamierzał czekać",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["launch"]
+unless = ["jubilee"]
+angle = "fact"
+texts = [
+  "Statek „{ship}” oderwał się od {body_gen}. To akurat prawda",
+  "Fakt: jest start. Reszta to komunikat prasowy",
+  "Kronika potwierdza start. Agencja potwierdza wszystko inne",
+  "Statek „{ship}” w powietrzu. Redakcja na razie bez zastrzeżeń, ale wieczór długi",
+  "Za sterami: {pilot}. Za komunikatem: nikt, kto chciałby się przedstawić",
+  "Agencja nazywa start „historycznym”. Agencja tak nazywa wszystko",
+]
+
+# ---------- nagłówki: kolejny start tej samej nazwy ----------
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["launch_repeat"]
+unless = ["jubilee"]
+angle = "iteration"
+texts = [
+  "„{ship}”, podejście {name_n_ord_n}. Agencja: proces dojrzewa",
+  "Już {name_n_ord_m} start pod nazwą „{ship}”. Powtarzalność potwierdzona",
+  "Metoda iteracyjna w praktyce: statek „{ship}” startuje ponownie",
+  "Agencja doskonali start przez powtarzanie startu",
+  "Kolejny start statku „{ship}” potwierdza, że poprzednie były dobrym treningiem",
+  "Ta sama nazwa, świeże podejście: statek „{ship}” startuje",
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["launch_repeat"]
+unless = ["jubilee"]
+angle = "reuse"
+texts = [
+  "Nazwa „{ship}” wielokrotnego użytku. Agencja liderem zrównoważonego nazewnictwa",
+  "Recykling na najwyższym poziomie: ta sama nazwa, kolejny start",
+  "„{ship}” – marka, która nie zna słowa „wystarczy”",
+  "Nazwa „{ship}” sprawdzona w boju, więc zostaje",
+  "Komisja ds. Nazewnictwa Statków nie widzi potrzeby nowej nazwy. Komisja jest zmęczona",
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["launch_repeat"]
+unless = ["jubilee"]
+angle = "persistence"
+texts = [
+  "Wytrwałość to wartość PATO. Start {name_n_ord_m} pod nazwą „{ship}”",
+  "Agencja nie zna pojęcia „ostatnie podejście”",
+  "Statek „{ship}” ponownie w powietrzu. Zarząd: to wyraz zaufania do nazwy",
+  "Kronika odnotowuje {name_n_ord_m} start statku „{ship}”. Agencja odnotowuje sukces",
+  "Biuro Prasowe: to nie powtórka, to kontynuacja",
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["launch_repeat"]
+unless = ["jubilee"]
+angle = "kpi"
+texts = [
+  "Starty pod nazwą „{ship}” rosną szybciej niż jakikolwiek inny wskaźnik agencji",
+  "Seria „{ship}” bije rekord serii „{ship}”",
+  "Agencja ogłasza program „{ship}”. Program trwa już od kilku startów",
+  "Dział Analiz: każdy kolejny start statku „{ship}” jest najnowszym",
+  "Lojalność wobec marki sięga zenitu: znów „{ship}”",
+  "Dynamika startów „{ship}” przekracza prognozy, których nikt nie sporządził",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["launch_repeat"]
+unless = ["jubilee"]
+angle = "count"
+texts = [
+  "Statek „{ship}”: kronika liczy już {name_n_ord_m} start w tej sesji",
+  "Licznik startów pod nazwą „{ship}” pokazuje {name_n}. Licznik wyjaśnień – zero",
+  "Znowu „{ship}”. Sprawdziliśmy, czy to nie pomyłka w kronice",
+  "Ten sam statek czy ta sama nazwa? Agencja nie chce rozróżniać",
+  "Start pod nazwą „{ship}”, odsłona {name_n_ord_f}",
+  "Kronika odnotowała kolejny start statku „{ship}”. My też, z coraz mniejszym zdziwieniem",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["launch_repeat"]
+unless = ["jubilee"]
+angle = "before"
+texts = [
+  "Co z poprzednim startem pod nazwą „{ship}”? Agencja zmienia temat",
+  "Pytamy o poprzedni start statku „{ship}”. Rzecznik pyta o następny",
+  "Statek „{ship}” znów startuje. Poprzednie podejście nie ma zakończenia w komunikatach",
+  "Seria „{ship}”: śledztwo w sprawie zaginionego ciągu dalszego",
+  "Agencja: to nie ten sam start. Kronika: ta sama nazwa",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["launch_repeat"]
+unless = ["jubilee"]
+angle = "insurer"
+texts = [
+  "Kerbin Insurance Group pyta o nazwę „{ship}”. Ze zrozumiałych powodów",
+  "Ubezpieczyciel agencji unosi brwi. Na razie tylko brwi",
+  "Polisa na „{ship}” do renegocjacji? Ubezpieczyciel nie zaprzecza",
+  "Aktuariusze liczą starty statku „{ship}”. Szybciej niż agencja",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["launch_repeat"]
+unless = ["jubilee"]
+angle = "naming"
+texts = [
+  "Komisja ds. Nazewnictwa Statków bezczynna. Wyjaśniamy, dlaczego",
+  "Nazwa „{ship}” wraca na start częściej niż rzecznik z odpowiedzią",
+  "Kreatywność w agencji: jedna nazwa na cały wieczór",
+  "Agencja oszczędza na nazwach. Na czym jeszcze?",
+  "{pilot} nie odpuszcza. Statek „{ship}” znów w powietrzu",
+  "Upór czy metoda? Kolejny start pod nazwą „{ship}”",
+  "Déjà vu w kronice: „{ship}” po raz kolejny",
+]
+
+# ---------- nagłówki: pierwszy start w karcie pilota ----------
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["launch_first"]
+unless = ["jubilee"]
+angle = "welcome"
+texts = [
+  "{pilot} w kronice PATO LIVE: pierwszy start, pierwszy sukces",
+  "Nowa karta w ewidencji agencji: {pilot} zaczyna loty",
+  "Witamy w programie. Kronika PATO LIVE otwiera kartę lotów: {pilot}",
+  "Pierwszy start w karcie: {pilot}. Agencja od zawsze w to wierzyła",
+  "Kadra lotnicza rośnie. Zarząd przypisuje to strategii",
+  "Debiut w kronice. Agencja ogłasza nową erę, na razie roboczo",
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["launch_first"]
+unless = ["jubilee"]
+angle = "talent"
+texts = [
+  "Statek „{ship}” otwiera karierę w kronice PATO LIVE",
+  "Rekrutacja przynosi efekty: nowa osoba za sterami, nowy start w kronice",
+  "Pierwszy wpis w karcie lotów i od razu w górę",
+  "Agencja z dumą prezentuje: debiut w zapisie lotów",
+  "Nowy talent, sprawdzony kierunek: w górę",
+  "Od dziś w ewidencji: {pilot}. Od dziś także w powietrzu",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["launch_first"]
+unless = ["jubilee"]
+angle = "welcome"
+texts = [
+  "Debiut w kronice. Szkolenie? Agencja milczy",
+  "Nowe nazwisko w kronice PATO LIVE. Sprawdzamy, czy agencja o tym wie",
+  "Pierwszy start w zapisie lotów: {pilot}. Gratulujemy, choć niechętnie",
+  "Debiut, który kronika potwierdza. Rzadki przypadek zgodności faktów z komunikatem",
+  "Za sterami: {pilot}. Kronika otwiera nową kartę, my nowy segregator",
+  "Pierwszy start w kronice PATO LIVE. Pytania od pierwszego dnia",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["launch_first"]
+unless = ["jubilee"]
+angle = "credit"
+texts = [
+  "Debiut statku „{ship}” w kronice. Odnotowujemy z ciekawością",
+  "Nowa karta lotów, stare pytania o plan",
+  "Od zera do startu: {pilot} w kronice",
+  "Pierwszy wpis w kronice PATO LIVE, pierwsza wysokość, pierwsze wątpliwości redakcji",
+  "Debiut w powietrzu. Agencja już przypisuje sobie zasługi",
+  "Nowa osoba za sterami. Stary komunikat w szufladzie agencji",
+]
+
+# ---------- nagłówki: jubileusz agencji ----------
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["launch", "launch_first", "launch_repeat"]
+when = ["jubilee"]
+angle = "jubilee"
+texts = [
+  "Start numer {total} w kronice agencji. PATO Investor Relations przygotowuje wykres",
+  "Start numer {total}. Agencja świętuje okrągłą liczbę i siebie",
+  "Kronika PATO LIVE liczy {total} startów. Zarząd liczy gratulacje",
+  "Jubileusz: {total} startów w zapisie. Tort w kształcie wykresu",
+  "Okrągła liczba, okrągła satysfakcja: {total} startów agencji",
+  "Agencja przekracza próg {total} startów. Próg trafi do muzeum",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["launch", "launch_first", "launch_repeat"]
+when = ["jubilee"]
+angle = "jubilee"
+texts = [
+  "{total} startów w kronice. Ile z nich miało plan? Liczymy dalej",
+  "Agencja świętuje start numer {total}. My świętujemy, że ktoś to policzył",
+  "Jubileusz w kronice: {total} startów. Rzecznik zapowiada tort, nie odpowiedzi",
+  "Start numer {total} i ani jednego pytania mniej",
+  "Okrągła rocznica startów. Agencja kroi tort, my kroimy dane",
+  "{total} startów agencji w kronice. Liczba prawdziwa, gratulacje też",
+]
+
+# ---------- leady ----------
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["launch"]
+texts = [
+  "Statek „{ship}” oderwał się od powierzchni {body_gen} i nabiera wysokości. Za sterami: {pilot}. Biuro Prasowe PATO ocenia przebieg startu jako zgodny z oczekiwaniami, które sformułowano bezpośrednio po nim.",
+  "Kronika lotów odnotowała start statku „{ship}”. Agencja z satysfakcją informuje, że kierunek lotu jest właściwy, to znaczy: od gruntu.",
+  "{pilot} prowadzi statek „{ship}” w powietrze nad {body_ins}. Dział Komunikacji zapewnia, że wszystkie elementy programu są tam, gdzie powinny: większość na powierzchni, jeden statek znacznie wyżej.",
+  "Agencja potwierdza start statku „{ship}”. Start nastąpił w terminie, który od tej chwili jest terminem planowym.",
+  "Powierzchnia {body_gen} ma o jeden statek mniej, a przestrzeń nad nią o jeden więcej. Biuro Prasowe PATO nazywa to bilansem dodatnim.",
+  "Start statku „{ship}” przebiegł zgodnie z procedurą. Procedurę napisano tak, żeby przebiegał zgodnie z nią.",
+  "Z przyjemnością informujemy o starcie statku „{ship}”. Za sterami {pilot}, w kronice nowy wpis, w komunikacie same superlatywy.",
+  "Kolejny statek agencji opuszcza grunt. Zarząd podkreśla, że to efekt wieloletniej strategii, którą przyjęto w trakcie wznoszenia.",
+  "Kronika PATO LIVE potwierdza: statek „{ship}” jest w powietrzu. Agencja potwierdza wszystko pozostałe, łącznie z tym, o co nikt nie pytał.",
+  "Wysokość statku „{ship}” rośnie, podobnie jak zaufanie zarządu do wysokości. Biuro Prasowe PATO prosi o wstrzymanie pytań o wysokość docelową do czasu, aż odpowiedź będzie dobra.",
+  "Start odbył się sprawnie, godnie i w kierunku od gruntu. {pilot} prowadzi statek, agencja prowadzi narrację.",
+  "Statek „{ship}” rozpoczął lot. Agencja informuje, że cel lotu zostanie ogłoszony z wyprzedzeniem, gdy tylko zostanie osiągnięty.",
+]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["launch"]
+texts = [
+  "Kronika potwierdza start statku „{ship}” z {body_gen}. Za sterami: {pilot}. Agencja nie przedstawiła planu lotu, celu ani budżetu. Przedstawiła za to komunikat, w którym słowo „sukces” pada częściej niż słowo „statek”.",
+  "Statek „{ship}” jest w powietrzu, co potwierdzamy z kroniki, nie z komunikatu. Zapytaliśmy agencję, dokąd leci. Odpowiedź brzmiała: „wyżej”.",
+  "Start się odbył. To jedyna rzecz, co do której redakcja i agencja są dziś zgodne, i tę zgodność również badamy.",
+  "Statek „{ship}” opuścił powierzchnię {body_gen} mniej więcej wtedy, gdy rzecznik agencji opuścił salę konferencyjną. Rzecznik był szybszy: zdążył przed pierwszym pytaniem.",
+  "Kronika lotów odnotowała start statku „{ship}”. Nie odnotowała ani jednej osoby gotowej się pod nim podpisać.",
+  "{pilot} prowadzi statek „{ship}” w górę, agencja przypisuje sobie zasługi, a my robimy notatki. Na początek chcielibyśmy wiedzieć, dlaczego komunikat o sukcesie powstał przed startem.",
+  "Agencja nazywa start statku „{ship}” „kamieniem milowym”, choć nie potrafi wskazać, ile kamieni było wcześniej ani dokąd prowadzą.",
+  "Jest start, jest wysokość, jest wpis w kronice. Nie ma odpowiedzi na pytanie „po co”. Do zamknięcia wydania agencja nie odpowiedziała.",
+  "Nasz reporter relacjonował start statku „{ship}” z kroniki lotów, bo na konferencję go nie wpuszczono. Kronika okazała się rozmowniejsza.",
+  "W kronice przybył start statku „{ship}”. Rzecznik agencji zapewnia, że wszystko idzie zgodnie z planem. Poprosiliśmy o plan. Otrzymaliśmy zapewnienie.",
+  "Statek „{ship}” oderwał się od gruntu. To fakt. W komunikacie agencji oderwał się także od rzeczywistości, ale to na razie nasza interpretacja, nie zapis kroniki.",
+  "Start statku „{ship}” potwierdzony. Za sterami według kroniki: {pilot}. Nazwiska osób, które zatwierdziły start, agencja uważa za sprawę wewnętrzną.",
+]
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["launch_repeat"]
+texts = [
+  "Kronika odnotowała kolejny start pod nazwą „{ship}”, dziś już {name_n_ord_m}. Za sterami: {pilot}. Agencja podkreśla, że wierność jednej nazwie to fundament każdej silnej marki.",
+  "Statek o nazwie „{ship}” ponownie opuścił powierzchnię {body_gen}. Biuro Prasowe PATO zapewnia, że każde kolejne podejście jest lepsze od poprzedniego, choć nie precyzuje, pod jakim względem.",
+  "Program „{ship}” kontynuuje fazę intensywnych startów. To {name_n_ord_m} start pod tą nazwą w tej sesji, co agencja określa jako dojrzałość procesu.",
+  "Ta sama nazwa, ten sam entuzjazm, nowy wpis w kronice. Start pod nazwą „{ship}” prowadzi ponownie {pilot}, a agencja ponownie jest zachwycona.",
+]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["launch_repeat"]
+texts = [
+  "Kronika lotów odnotowała {name_n_ord_m} dziś start pod nazwą „{ship}”. Ile to statków, a ile podejść, agencja nie chce rozróżniać. My chcemy, ale nikt nie chce nam pokazać hangaru.",
+  "Znowu „{ship}”. Kolejny start pod tą samą nazwą trafił do kroniki, zanim zdążyliśmy zamknąć tekst o poprzednim.",
+  "Za sterami ponownie {pilot}, w kronice ponownie start pod nazwą „{ship}”. Agencja milczy o tym, co wydarzyło się pomiędzy. Kronika też, bo nie wszystko widzi.",
+  "Statek nazwany „{ship}” znów jest w powietrzu. Komisja ds. Nazewnictwa Statków nie dostała nowego wniosku. Nie dostała też wyjaśnień.",
+]
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["launch_first"]
+texts = [
+  "Kronika PATO LIVE otwiera nową kartę lotów. Pierwszy zapisany start: {pilot}, statek „{ship}”. Agencja wita nową osobę za sterami i od razu przypisuje sobie zasługi za rekrutację.",
+  "Pierwszy start w karcie lotów: {pilot}. Biuro Prasowe PATO zapewnia, że agencja od początku wiedziała, iż ten moment nadejdzie, i ma na to dokument z dzisiejszą datą.",
+  "W ewidencji agencji pojawiła się nowa osoba za sterami: {pilot}. Kronika potwierdza start, zarząd potwierdza dumę, a kadry potwierdzają, że nikt nie pamięta rozmowy kwalifikacyjnej.",
+]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["launch_first"]
+texts = [
+  "{pilot} ma w kronice PATO LIVE pierwszy zapisany start. Gratulujemy szczerze. Agencji, która już ogłasza „nowy rozdział”, gratulujemy mniej szczerze.",
+  "Debiut w kronice. Pierwszy zapisany start, za sterami {pilot}, statek „{ship}”. Zapytaliśmy agencję o program szkolenia. Agencja zapytała, czy to naprawdę konieczne.",
+  "Nowa osoba w kronice lotów i od razu w powietrzu. Ten fakt odnotowujemy z uznaniem. Komunikat agencji, który nazywa debiut „owocem wieloletniej polityki kadrowej”, odnotowujemy z niedowierzaniem.",
+]
+
+# ---------- rozwinięcia ----------
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["launch"]
+texts = [
+  "Biuro Retrospektywnego Planowania przygotowuje już dokumentację, z której jasno wynika, że start był częścią planu. Dokumenty zostaną antydatowane zgodnie z procedurą antydatowania, również antydatowaną.",
+  "Dział Analiz przypomina, że każdy start zwiększa liczbę startów. To wskaźnik, którego agencja nigdy jeszcze nie pogorszyła.",
+  "Minmus Petroleum, partner paliwowy agencji, gratuluje udanego spalania i przypomina o punktach lojalnościowych naliczanych za każdą tonę paliwa zamienioną w postęp.",
+  "Departament Odpowiedzialności Rozproszonej poinformował, że za start odpowiada cała agencja. Oznacza to, że nikt nie musi odpowiadać za niego osobiście, co znacznie przyspiesza procedury.",
+  "Zarząd przyjął uchwałę wyrażającą zadowolenie. Projekt przygotowano z wyprzedzeniem w trzech wersjach. Wybrano najbardziej zadowoloną.",
+  "Agencja przypomina, że start jest najtrudniejszą częścią lotu, z wyjątkiem wszystkich pozostałych. Dlatego dziś skupia się na nim.",
+  "Biuro Prasowe PATO zapowiada kolejne komunikaty w miarę zdobywania wysokości. Komunikaty o jej traceniu agencja uznaje na tym etapie za zbędne.",
+  "Kerbin Insurance Group potwierdziła, że polisa obejmuje start. Dalsze etapy lotu są przedmiotem uprzejmej i obszernej korespondencji.",
+  "Urząd Nadzoru Orbitalnego potwierdził wpłynięcie zgłoszenia startu. Kwestia, dokąd wpłynie sam statek, pozostaje poza kompetencjami urzędu.",
+  "W imieniu zarządu dziękujemy wszystkim, którzy przyczynili się do sukcesu, w szczególności grawitacji, która w kluczowym momencie zachowała się profesjonalnie i ustąpiła.",
+  "Agencja podkreśla, że statek „{ship}” wystartował dokładnie wtedy, kiedy wystartował. Tę zgodność czasu z harmonogramem zarząd uznaje za wzorcową.",
+  { text = "Dział Marki przygotowuje kampanię „Wyżej z PATO”. Hasło przetestowano na grupie fokusowej, która akurat patrzyła w górę.", angles = ["brand"] },
+  { text = "PATO Investor Relations zapowiada wykres dzisiejszego startu. Wstępna wersja ma jedną linię, jeden kierunek i słowo „dynamika” zapisane bardzo dużą czcionką.", angles = ["kpi"] },
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["launch"]
+texts = [
+  "Z naszych ustaleń wynika, że decyzja o starcie zapadła w trybie, który agencja nazywa „operacyjnym”, a każda inna instytucja nazywa „bez narady”. Rzecznik odmówił komentarza, zasłaniając się harmonogramem.",
+  "KerbalLeaks opublikował notatkę, w której ktoś z agencji pyta, czy przed startem nie należałoby czegoś policzyć. Pod spodem widnieje odpowiedź: „policzymy po”. Agencja nie potwierdza autentyczności dokumentu, choć styl zgadza się co do przecinka.",
+  "Minmus Petroleum odmówiło podania, ile paliwa sprzedało agencji w tym tygodniu. Uśmiech przedstawiciela firmy był jednak wystarczająco szeroki, by zastąpić tabelę.",
+  "Zapytaliśmy Urząd Nadzoru Orbitalnego, czy start był zgłoszony. Urząd odpowiedział, że zgłoszenie jest „w trakcie wpływania”. Statek wpłynął w powietrze wyraźnie szybciej.",
+  "Agencja chwali się startem, ale nigdy nie opublikowała kryteriów sukcesu. Przejrzeliśmy dawne komunikaty: kryteria zawsze ustalano po zdarzeniu i zawsze były spełnione.",
+  "Rozmawialiśmy z ludźmi z hangaru. Proszą o anonimowość, bo – jak mówią – w agencji nazwiska podaje się tylko przy sukcesach, a sukcesu jeszcze nikt nie zdefiniował.",
+  "Biuro Prasowe PATO wydało komunikat o starcie w ciągu kilku sekund. Na nasze pytania z zeszłego tygodnia wciąż nie odpowiedziało. To dużo mówi o priorytetach, choć nie o tych, o które pytaliśmy.",
+  "W kronice start wygląda skromnie: zmiana stanu, wzrost wysokości. W komunikacie agencji to „przełom”. Między tymi dwoma opisami mieści się cały dział public relations.",
+  "Departament Odpowiedzialności Rozproszonej potwierdził, że za decyzję o starcie odpowiada „ogół”. Ogół nie odebrał od nas telefonu.",
+  "Kerbin Insurance Group nie chciała komentować startu, ale jej przedstawiciel poprosił nas o numer wpisu w kronice. Na wszelki wypadek.",
+  "Uczciwie przyznajemy: statek się wzniósł, co jest więcej, niż dowiozła połowa komunikatów agencji z ostatniego kwartału. Druga połowa jest wciąż w przygotowaniu.",
+  { text = "Dokąd zmierza statek „{ship}”? Agencja odpowiada, że to informacja strategiczna. Strategiczna, jak ustaliliśmy, oznacza tu „jeszcze nieustalona”.", angles = ["doubt"] },
+]
+
+# ---------- cytaty fikcyjnych instytucji ----------
+
+[[group]]
+slot = "quote"
+voice = "official"
+cats = ["launch"]
+texts = [
+  { inst = "press", text = "Start przebiegł dokładnie tak, jak zostanie opisany w raporcie." },
+  { inst = "retro", text = "Plan przewidywał ten start od samego początku, czyli od chwili, w której się odbył." },
+  { inst = "fuel", text = "Każdy start dowodzi, że paliwo to najlepsza inwestycja w wysokość. Punkty lojalnościowe naliczamy automatycznie." },
+  { inst = "investors", text = "Liczba startów rośnie, a my rośniemy razem z nią. Trend jest jednoznacznie pionowy." },
+  { inst = "naming", text = "Nazwa jest krótka, czytelna i mieści się w rubryce formularza. Tego oczekujemy od programu kosmicznego." },
+  { inst = "spread", text = "Decyzja o starcie została podjęta. Przez kogo, to sprawa drugorzędna wobec faktu, że została podjęta dobrze." },
+  { inst = "insurer", text = "Start mieści się w zakresie polisy. Dalsze etapy lotu oceniamy z ostrożnym optymizmem i ostrożnym kalkulatorem." },
+  { inst = "press", text = "Nie ma pytań, na które nie mielibyśmy odpowiedzi. Są tylko pytania, których jeszcze nie zadaliśmy sobie sami." },
+  { inst = "retro", text = "Mamy plan na każdy scenariusz. Piszemy je w kolejności, w jakiej scenariusze się wydarzają." },
+  { inst = "investors", text = "Rynek przyjął start bardzo pozytywnie. Rynkiem był w tym przypadku zarząd, ale reakcja była szczera." },
+]
+
+[[group]]
+slot = "quote"
+voice = "times"
+cats = ["launch"]
+texts = [
+  { inst = "leaks", text = "Na odprawie padło jedno pytanie: kto następny. Nikt nie zapytał, dokąd." },
+  { inst = "press", text = "Nie będziemy komentować celu lotu, ponieważ nie chcemy go ograniczać." },
+  { inst = "spread", text = "Odpowiedzialność za start rozkłada się równo na wszystkich, którzy byli wtedy w budynku, oraz na budynek." },
+  { inst = "fuel", text = "Nie rozmawiamy o ilościach. Rozmawiamy o relacjach. Relacja z agencją jest bardzo paliwożerna." },
+  { inst = "insurer", text = "Nie komentujemy pojedynczych startów. Komentujemy je zbiorczo, raz na kwartał, w wysokości składki." },
+  { inst = "leaks", text = "Wewnętrzny regulamin agencji zaczyna się od słów: najpierw lecimy. Punkt drugi jest w przygotowaniu." },
+  { inst = "oversight", text = "Zgłoszenie startu do nas nie dotarło. Dotarł natomiast sam start." },
+  { inst = "naming", text = "Nazwę zgłoszono w terminie. W terminie startu, ale jednak w terminie." },
+  { inst = "retro", text = "Plan istnieje. Pokażemy go, kiedy będzie zgodny z tym, co się wydarzyło." },
+  { inst = "investors", text = "Nie mówimy o kosztach, mówimy o inwestycji w wysokość. Wysokość nie wystawia faktur." },
+]
+
+# ---------- pamięć redakcji ----------
+
+[[group]]
+slot = "memory"
+voice = "official"
+cats = ["launch"]
+when = ["callback"]
+texts = [
+  "Statek „{ship}” znają czytelnicy wydania nr {prev_issue}. Agencja z przyjemnością przypomina tamte sukcesy i równie chętnie pomija resztę.",
+  "O statku „{ship}” pisaliśmy ostatnio w numerze {prev_issue}. Od tamtej pory jego wizerunek zyskał na wysokości.",
+  "Przypominamy: nazwa „{ship}” gościła na naszych łamach w wydaniu nr {prev_issue}. Marka buduje rozpoznawalność.",
+  "Archiwum Biura Prasowego potwierdza: statek „{ship}” gościł już w wydaniu nr {prev_issue}. Agencja podtrzymuje każde tamto słowo, poprawione tylko raz.",
+  "Statek „{ship}” wraca na łamy po wydaniu nr {prev_issue}. Agencja ceni stałych bohaterów.",
+  "Stali czytelnicy pamiętają statek „{ship}” z numeru {prev_issue}. Agencja pamięta go jeszcze lepiej, bo sama zatwierdzała tytuł.",
+]
+
+[[group]]
+slot = "memory"
+voice = "times"
+cats = ["launch"]
+when = ["callback"]
+texts = [
+  "Statek „{ship}” zna nasz archiwista: poprzednio pisaliśmy o nim w wydaniu nr {prev_issue}. Pytania z tamtego numeru pozostają aktualne.",
+  "To nie pierwszy nasz tekst o statku „{ship}” – zob. nr {prev_issue}. Agencja wciąż nie odpowiedziała na poprzedni.",
+  "Nasze archiwum podpowiada: statek „{ship}” był już w wydaniu nr {prev_issue}. Archiwum agencji podpowiada, że nic się nie stało.",
+  "Czytelnikom przypominamy wydanie nr {prev_issue}, w którym statek „{ship}” również trafił na łamy. Wnioski zostawiamy im.",
+  "W wydaniu nr {prev_issue} obiecaliśmy mieć statek „{ship}” na oku. Słowa dotrzymujemy. Agencja dotrzymuje komunikatów.",
+  "Akta statku „{ship}” rosną. Poprzedni wpis: wydanie nr {prev_issue}.",
+]
+
+[[group]]
+slot = "memory"
+voice = "official"
+cats = ["launch"]
+when = ["jubilee"]
+texts = [
+  "Ten start to {total_ord_m} start w kronice agencji. PATO Investor Relations przygotowuje okolicznościowy wykres z jedną linią, skierowaną w górę.",
+  "Licznik kroniki pokazuje {total} startów agencji. Zarząd rozważa pamiątkowy medal z wykresem na awersie i większym wykresem na rewersie.",
+  "Z okazji startu numer {total} agencja ogłasza tydzień jubileuszowy. Potrwa do następnego jubileuszu.",
+  "Kronika PATO LIVE liczy już {total} startów. Każdy z nich był według agencji najważniejszy w historii. Ten jest najważniejszy z nich.",
+]
+
+[[group]]
+slot = "memory"
+voice = "times"
+cats = ["launch"]
+when = ["jubilee"]
+texts = [
+  "Kronika liczy {total} startów agencji. To liczba prawdziwa, co w tym budynku zasługuje na osobną tablicę pamiątkową.",
+  "Start numer {total}. Agencja świętuje licznik, my szukamy mianownika.",
+  "Przy okazji startu numer {total} poprosiliśmy agencję o zestawienie celów wszystkich poprzednich. Usłyszeliśmy, że jubileusz to nie czas na rozliczenia.",
+  "Uczciwie przyznajemy: {total} startów w kronice to dorobek. Agencja przyznaje to częściej, ale tym razem ma rację.",
+]
+
+[[group]]
+slot = "memory"
+voice = "official"
+cats = ["launch"]
+when = ["repeat_session"]
+texts = [
+  "To {name_n_ord_m} start pod nazwą „{ship}” w tej sesji. Agencja nazywa to konsekwencją, a Biuro Retrospektywnego Planowania kampanią.",
+  "Kronika odnotowuje {name_n_ord_m} dziś start pod tą nazwą. Każdy kolejny jest według agencji dojrzalszy od poprzedniego.",
+  "Licznik dzisiejszych startów pod nazwą „{ship}” wskazuje kolejną pozycję: start {name_n_ord_m}. Agencja dziękuje nazwie za lojalność.",
+  "Agencja przypomina, że start {name_n_ord_m} pod tą samą nazwą to nie powtórka, tylko seria. Seria brzmi lepiej.",
+]
+
+[[group]]
+slot = "memory"
+voice = "times"
+cats = ["launch"]
+when = ["repeat_session"]
+texts = [
+  "Według kroniki to {name_n_ord_m} start pod nazwą „{ship}” w tej sesji. Kronika nie mówi, ile statków kryje się za tą nazwą. Agencja też nie.",
+  "Liczymy razem z kroniką: start {name_n_ord_m} pod tą nazwą dzisiaj. Zastrzegamy, że kronika liczy starty, nie statki – w odróżnieniu od agencji, która nie liczy niczego.",
+  "Kronika odnotowała dziś {name_n_ord_m} start statku o nazwie „{ship}”. Zapytaliśmy, co się stało z wcześniejszymi podejściami. Rzecznik odpowiedział, że to pytanie o przeszłość, a agencja patrzy w górę.",
+  "W kronice kolejny, {name_n_ord_m} dziś start pod nazwą „{ship}”. Prosimy agencję o wyjaśnienie. Agencja prosi o cierpliwość.",
+]
+
+# ---------- puenty ----------
+
+[[group]]
+slot = "punch"
+voice = "official"
+cats = ["launch"]
+texts = [
+  "Agencja dziękuje za uwagę i prosi o utrzymanie jej na wysokości.",
+  "Kolejny komunikat zostanie wydany, gdy będzie dobry.",
+  "Wszelkie podobieństwo do improwizacji jest przypadkowe.",
+  "Plan na resztę lotu zostanie przedstawiony po jego zakończeniu.",
+  "Agencja przypomina: w górę to także kierunek strategiczny.",
+  "Zarząd składa gratulacje sobie, a przy okazji także osobie za sterami.",
+  "Zmiany kursu będą komunikowane jako aktualizacje wizji.",
+  "Pytania o lądowanie prosimy kierować do przyszłości.",
+  "Sukces potwierdzono wewnętrznie, czyli ostatecznie.",
+  "Agencja nie komentuje spekulacji, zwłaszcza trafnych.",
+  "Niebo pozostaje otwarte dla biznesu.",
+  "W razie pytań uprzejmie odsyłamy do poprzedniego zdania.",
+  { text = "Biuro Retrospektywnego Planowania już się pod tym podpisało, z wczorajszą datą.", angles = ["planning"] },
+]
+
+[[group]]
+slot = "punch"
+voice = "times"
+cats = ["launch"]
+texts = [
+  "Do zamknięcia wydania agencja nie odpowiedziała. Mamy czas. Statek najwyraźniej też.",
+  "Śledztwo trwa. Lot również.",
+  "Wrócimy do sprawy przy lądowaniu, jeśli takie nastąpi.",
+  "Rzecznik obiecał oddzwonić, gdy tylko statek przestanie się wznosić. Czekamy przy telefonie.",
+  "Redakcja nie wyklucza, że to był dobry start. Redakcja niczego nie wyklucza.",
+  "Komentarz agencji zamieścimy, gdy powstanie. Szacujemy: po fakcie.",
+  "Kronika pamięta. My też.",
+  "Pytania zostają w notesie, notes w redakcji, a redakcja przy swoim.",
+  "Gratulujemy osobie za sterami. Agencji gratulujemy refleksu przy pisaniu komunikatów.",
+  "Kto podpisał zgodę na start? Szukamy dalej.",
+  "Wszystko, co wiemy, jest w depeszy. Wszystko, czego agencja wolałaby, żebyśmy nie wiedzieli, będzie w następnym numerze.",
+  "Paragon za paliwo wciąż nie dotarł do redakcji.",
+  { text = "Nasze źródła w hangarze proszą o dyskrecję. Zapewniamy ją, w odróżnieniu od agencji, która zapewnia wyłącznie o sukcesie.", angles = ["sources"] },
+]

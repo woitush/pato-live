@@ -1,13 +1,16 @@
 from collections import deque
 from datetime import datetime, timezone
 import json
+import logging
 from pathlib import Path
 import shutil
 import sqlite3
 import time
 from .model import Detector, connected, orbit, staging, stamp
 from .phase import Tracker
-from .press import articles
+from .press import PRINTED, Press
+
+log = logging.getLogger("pato.store")
 
 PLAYERS = ("p1", "p2")
 TANKS = {"fuel": "LiquidFuel", "ox": "Oxidizer", "energy": "ElectricCharge"}
@@ -30,8 +33,9 @@ class Ignored(ValueError):
 
 
 class Store:
-    def __init__(self, path, source="telemachus", stock=False):
+    def __init__(self, path, source="telemachus", stock=False, names=None, press=None):
         self.path = Path(path)
+        self.press = press or Press(names or {"p1": "Gracz 1", "p2": "Gracz 2"})
         self.source = source
         self.stock = stock
         self.db = None
@@ -54,7 +58,7 @@ class Store:
             self.db = sqlite3.connect(self.path, timeout=0.15)
             self.db.row_factory = sqlite3.Row
             version = self.db.execute("PRAGMA user_version").fetchone()[0]
-            if version not in (0, 1, 2, 3):
+            if version not in (0, 1, 2, 3, 4):
                 raise RuntimeError("Nieobsługiwana wersja schematu")
             self.db.execute("PRAGMA journal_mode=WAL")
             if version == 0:
@@ -75,7 +79,16 @@ class Store:
                 self.db.executescript(
                     Path(__file__).with_name("migrations").joinpath("003.sql").read_text()
                 )
+            if version < 4:
+                self.db.executescript(
+                    Path(__file__).with_name("migrations").joinpath("004.sql").read_text()
+                )
+                if version:
+                    # Events from before the archive keep the columns they had.
+                    with self.db:
+                        self.press.legacy(self.db)
             self.problem = None
+            self.write_press()
         except (sqlite3.Error, OSError):
             self.fail()
 
@@ -139,18 +152,42 @@ class Store:
         if not kind and orbit(list(buf)[-3:], self.stock):
             kind = "orbit"
         kind = kind or staging(list(buf)[-2:])
+        event_id = None
         if self.db:
             try:
                 with self.db:
-                    self.persist(player, data, ts, now, kind)
+                    event_id = self.persist(player, data, ts, now, kind)
                 self.problem = None
             except (sqlite3.Error, OSError):
                 self.fail()
                 buf.clear()
+            # The event is committed. The paper writes about it separately, so
+            # a failure there never loses it.
+            if kind in PRINTED and self.db:
+                self.write_press()
         return {
             "archived": self.db is not None,
             "interval_s": 1 if self.reserve and self.db else 5,
+            "photo_event_id": event_id if self.db else None,
         }
+
+    def write_press(self):
+        """Editions for recorded events that have none yet."""
+        try:
+            if self.db:
+                self.press.pending(self.db)
+        except Exception:
+            log.exception("The press could not write")
+
+    def tick(self, now):
+        """Run every half a minute: late editions and the evening's summary."""
+        if self.db is None:
+            return
+        self.write_press()
+        try:
+            self.press.summary(self.db, now)
+        except Exception:
+            log.exception("The press could not write a summary")
 
     def server_time(self, player, sid, ts, now):
         """Moment of a reading on the server's clock.
@@ -214,6 +251,8 @@ class Store:
                 "source",
             )
         }
+        # Where it happened, from the same reading: the map marks landing sites with it.
+        event.update({k: d[k] for k in ("lat_deg", "lon_deg") if d.get(k) is not None})
         event.update(
             id=eid,
             schema_version=1,
@@ -237,6 +276,7 @@ class Store:
                 json.dumps(list(self.samples[player])),
             ),
         )
+        return eid
 
     def detail(self, player, d, kind):
         """Facts that only some kinds of event carry."""
@@ -377,11 +417,54 @@ class Store:
             for r in self.select("""SELECT player,json_extract(data,'$.type') AS kind,
             count(*) AS n FROM events GROUP BY player,kind""")
         ]
+        printed = {}
+        if events:
+            marks = ",".join("?" * len(events))
+            for (data,) in self.select(
+                f"SELECT data FROM editions WHERE event_id IN ({marks})",
+                tuple(e["id"] for e in events),
+            ):
+                for a in json.loads(data)["articles"]:
+                    printed.setdefault(a["event_id"], []).append(a)
+        # The atlas: what happened on each body over the whole chronicle, with the first
+        # time (SQLite takes the bare columns from the row with the smallest ts), and
+        # where the most recent landings were.
+        bodies = [
+            dict(r)
+            for r in self.select("""SELECT json_extract(data,'$.body') AS body,
+            json_extract(data,'$.type') AS kind, count(*) AS n, min(ts) AS first_ts,
+            player AS first_player, json_extract(data,'$.vessel_name') AS first_vessel
+            FROM events WHERE json_extract(data,'$.body') IS NOT NULL GROUP BY body,kind""")
+        ]
+        places = [
+            dict(r)
+            for r in self.select("""SELECT id, player AS player_id,
+            json_extract(data,'$.type') AS type, json_extract(data,'$.body') AS body,
+            json_extract(data,'$.vessel_name') AS vessel_name,
+            json_extract(data,'$.real_timestamp') AS real_timestamp,
+            json_extract(data,'$.lat_deg') AS lat_deg, json_extract(data,'$.lon_deg') AS lon_deg
+            FROM events WHERE json_extract(data,'$.type') IN ('landing','splashdown')
+            AND json_extract(data,'$.lat_deg') IS NOT NULL
+            AND json_extract(data,'$.lon_deg') IS NOT NULL
+            ORDER BY ts DESC LIMIT 100""")
+        ]
         return dict(
             events=events,
             sessions=sessions,
             vessels=vessels,
             records=stats,
             totals=totals,
-            articles=[a for e in events for a in articles(e)],
+            bodies=bodies,
+            places=places,
+            articles=[a for e in events for a in printed.get(e["id"], [])],
+            summaries=self.summaries(),
         )
+
+    def summaries(self, before=None, limit=20):
+        """Evening summaries, newest first, older than edition number before."""
+        rows = self.select(
+            """SELECT data FROM editions WHERE category='summary' AND issue<?
+            ORDER BY issue DESC LIMIT ?""",
+            (before or 2**62, max(1, min(limit, 50))),
+        )
+        return [a for (data,) in rows for a in json.loads(data)["articles"]]

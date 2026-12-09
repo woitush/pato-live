@@ -1,0 +1,45 @@
+# Bezpieczne teksty na wypadek, gdy reguły odrzucą wszystko inne.
+# Nie wolno tu zakładać rodzaju zdarzenia ani żadnego faktu.
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["fallback"]
+texts = [
+  "Agencja potwierdza: w kronice przybył wpis",
+  "Kolejny dzień programu kosmicznego przebiega zgodnie z kroniką",
+]
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["fallback"]
+texts = [
+  "Biuro Prasowe PATO z satysfakcją informuje, że kronika odnotowała nowe zdarzenie. Szczegóły znajdują się w depeszy obok. Komentarz zostanie dostosowany do wyników.",
+  "Kronika lotów przyjęła nowy wpis. Agencja uznaje go za kolejny dowód, że program działa, a kronika również.",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["fallback"]
+texts = [
+  "Coś się wydarzyło. Agencja zapewnia, że właśnie tak miało być",
+  "Nowy wpis w kronice. Pytania zostają w redakcji",
+]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["fallback"]
+texts = [
+  "Kronika odnotowała zdarzenie, którego opis podajemy w depeszy obok. Agencja nie skomentowała go do zamknięcia wydania. Redakcja również wstrzymuje się z oceną, ale tylko do następnego numeru.",
+  "W depeszy obok wszystko, co wiadomo na pewno. Reszta to sprawa agencji, która obiecała odpowiedzieć, gdy tylko ustali, jakie było pytanie.",
+]
+
+[[group]]
+slot = "headline"
+voice = "any"
+cats = ["fallback"]
+when = ["callback"]
+texts = ["Wracamy do sprawy statku „{ship}”"]

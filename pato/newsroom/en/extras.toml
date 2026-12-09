@@ -1,0 +1,103 @@
+# Notices for special editions, and more advertisements for summaries.
+# Special editions: the first orbit on record of a body other than Kerbin, the
+# first landing on record on a body, and a full house in the Mun race.
+
+[[group]]
+slot = "notice"
+voice = "official"
+cats = ["orbit_first"]
+texts = [
+  { title = "Notice From the Orbital Oversight Authority", text = "An orbit of {the_body} has been entered in the register for the first time in the PATO LIVE chronicle, {inst:oversight} confirms. Applications for further entries may be made at a counter yet to be opened." },
+  { title = "Open Day", text = "PATO declares an open day above {the_body}. Visits by orbit only, in the direction prescribed by celestial mechanics. The guide does not stop on request." },
+]
+
+[[group]]
+slot = "notice"
+voice = "any"
+cats = ["orbit_first"]
+texts = [
+  { title = "Correction", text = "Previous editions listed an orbit of {the_body} under 'plans'. We are moving it to 'chronicle'. The plans desk apologises for taking up the space." },
+]
+
+[[group]]
+slot = "notice"
+voice = "times"
+cats = ["orbit_first"]
+texts = [
+  { title = "From the Editor", text = "The Kerbin Times is opening a bureau above {the_body}. Our correspondent has not arrived yet, but already has concerns about the agency's statements." },
+]
+
+[[group]]
+slot = "notice"
+voice = "official"
+cats = ["landing_first"]
+texts = [
+  { title = "Special Bulletin", text = "This is to confirm, on behalf of {inst:surface}, the agency's first recorded contact with the surface of {the_body} in the PATO LIVE chronicle. The surface lodged no objection within the statutory period." },
+  { title = "Statement From the Office of Retrospective Planning", text = "A landing on {the_body} has always been part of the agency's plans, {inst:retro} announced today. Supporting documents will be prepared by the end of the week." },
+]
+
+[[group]]
+slot = "notice"
+voice = "any"
+cats = ["landing_first"]
+texts = [
+  { title = "Heritage Notice", text = "Future vessels landing on {the_body} are asked to keep a respectful distance from the first touchdown in the chronicle, which has been listed as a protected site." },
+]
+
+[[group]]
+slot = "notice"
+voice = "times"
+cats = ["landing_first"]
+texts = [
+  { title = "Newsroom Hours", text = "The Kerbin Times now accepts tip-offs from {the_body}. For the moment the only address in the area is {ship}." },
+]
+
+[[group]]
+slot = "notice"
+voice = "any"
+cats = ["orbit_first", "landing_first"]
+texts = [
+  { title = "Minmus Petroleum Announcement", text = "Minmus Petroleum congratulates the agency on a new destination and reminds customers that its filling station near {the_body} is still awaiting planning permission." },
+]
+
+[[group]]
+slot = "notice"
+voice = "any"
+cats = ["mission_complete"]
+texts = [
+  { title = "On the Mun Race", text = "Both pilot seats now have a Mun landing on record in the current race. PATO declares a full house, and a victory whose division has been referred to {inst:spread}." },
+  { title = "Notice From Kerbin Insurance Group", text = "{inst:insurer} wishes to advise that the Mun race was not covered by any policy. As of today it is, retroactively, with premiums payable going forward." },
+]
+
+[[group]]
+slot = "notice"
+voice = "official"
+cats = ["mission_complete"]
+texts = [
+  { title = "Board Resolution", text = "The PATO board resolves that the Mun race has been won by the agency. A podium will be installed on the Mun as soon as somebody packs one." },
+]
+
+[[group]]
+slot = "notice"
+voice = "times"
+cats = ["mission_complete"]
+texts = [
+  { title = "Classified", text = "Will swap two Mun landings for one consistent account of events from the agency. Offers to the newsroom." },
+]
+
+# ---------- More advertisements for summaries ----------
+
+[[group]]
+slot = "ad"
+voice = "any"
+cats = ["summary"]
+texts = [
+  { title = "Ablator Plus Heat Shields", text = "Because coming home can get heated. Ablator Plus protects your vessel from the atmosphere, and your board from questions about the atmosphere in the team." },
+  { title = "Classified", text = "For sale: compass, unused. Everyone just went up." },
+  { title = "No Comment Media Training", text = "Learn to answer questions so that nobody remembers the question. Our graduates work at the finest space agencies, except the ones that admit it." },
+  { title = "Kerbin Planetarium", text = "See the stars up close without a space programme. The sky, minus the risk and the premium." },
+  { title = "Hangar and Son, Hangar Hire", text = "Hangars by the hour, by the day or by the very long technical pause. First sweep free." },
+  { title = "Round Trip Travel", when = ["has_orbit"], text = "Round-the-world tours with no changes. Depart and arrive at the same place, though arrival dates are not guaranteed." },
+  { title = "Everything for the Pad", text = "Bolts, rivets, gaskets and hoses. We stock every part an engineer swears was fitted." },
+  { title = "The PATO Wall Calendar", text = "Twelve photographs of the sky, each taken on a day of success. Available from the PATO Press Office while stocks are deemed planned." },
+]

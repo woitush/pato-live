@@ -1,0 +1,437 @@
+# Splashdowns. "splashdown" is the parent: its leads, bodies, quotes and
+# punchlines also appear under "splashdown_return" (back from an orbit under
+# the same name in the same session, always on Kerbin). Water may also be on
+# Laythe or Eve, so a text about Kerbin's ocean needs when = ["kerbin"].
+# The chronicle does not confirm recovery of the vessel, and no text claims it.
+
+# ---------- headlines: PATO Official ----------
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["splashdown"]
+angle = "maritime"
+motifs = ["navy"]
+texts = [
+  "Space Programme Expands Into Maritime Sector",
+  "PATO Maritime Recovery Placed on Alert, Finally Has Something to Be Alert About",
+  "PATO Flies the Flag Afloat",
+  "PATO Opens a New Body of Water to the Space Programme",
+  "{pilot} Brings {ship} Into Naval Service",
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["splashdown"]
+angle = "plan"
+motifs = ["plan"]
+texts = [
+  "Splashdown Goes to Plan; Water Added to Plan at the End",
+  "{ship} Chooses Water; PATO Backs the Choice",
+  "{ship} Completes Flight. Water Confirms",
+  "Splashdown Confirmed by Two Readings and One Press Release",
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["splashdown"]
+angle = "euphemism"
+motifs = ["vocabulary"]
+texts = [
+  "{ship} Ends Flight in the Water; PATO Hails Hydrodynamic Success",
+  "Controlled Descent Concludes With Controlled Splash",
+  "Agency Confirms Surface Was Level and Predictably Wet",
+  "Department of Controlled Descent: Any Water Is the Right Water",
+  "Landing, Liquid Edition: Agency Broadens Definition",
+  "{ship} Settles on the Water; Softness Index of Statements Maintained",
+  "Water Accepts {ship}. Agency Thanks Water",
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["splashdown"]
+angle = "measure"
+texts = [
+  { text = "{touchdown} m/s: Water Praises Entry Technique", when = ["soft"] },
+  { text = "Assertive Splashdown at {touchdown} m/s; PATO Speaks of 'Dynamic Engagement With the Water'", when = ["hard"] },
+  { text = "Splashdown Speed Not Measured. Agency Calls It Discretion", when = ["unmeasured"] },
+  { text = "Waters of {the_body} Receive PATO Vessel; Agency Keeps Calm and Its Feet Dry", when = ["other_body"] },
+  { text = "{ship} Afloat on {the_body}; PATO Speaks of Interplanetary Shipping", when = ["other_body"] },
+  { text = "First Splashdown on {pilot}'s Record", when = ["first_pilot_splash"] },
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["splashdown_return"]
+angle = "cycle"
+texts = [
+  "{ship} Returns From Orbit Straight Into the Water; PATO Hails Full Flight Cycle",
+  "Orbit and Splashdown in One Session: Programme Works Both Ways",
+  "Department of Controlled Descent Celebrates Control All the Way to the Water",
+  "From Orbit to Ocean: Agency Confirms Programme Completeness",
+  "Return From Orbit Ends in Splashdown; Return Plan Approved En Route",
+  "{ship} Closes the Loop: Orbit, Descent, Water",
+  "What Went Up Came Down Where Planned, Plan Drafted on Arrival",
+  "Chronicle Holds Orbit and Splashdown Under One Name; Agency Holds Press Conference",
+  "{pilot} at the Controls: Orbit to Ocean in One Evening",
+  "Return From Orbit, Naval Style",
+  "Gravity Delivers {ship} to Stated Address; Address Stated Afterwards",
+  "Success in Both Directions: Press Office Requests Applause Twice",
+]
+
+# ---------- headlines: The Kerbin Times ----------
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["splashdown"]
+angle = "words"
+motifs = ["vocabulary"]
+texts = [
+  "{ship} in the Water, Agency on the Defensive Over Vocabulary",
+  "The Splash PATO Didn't Predict but Did Describe",
+  "Splashdown or Landing With a Slight Slip? We Ask the Agency",
+  "Chronicle Says 'Water', Statement Says 'Naval Operation'. The Difference Is Budget",
+  "PATO Declares Splashdown a Success. Water Declines to Comment",
+  "Space Ends in the Water; PATO Insists That Was the Point",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["splashdown"]
+angle = "recovery"
+motifs = ["recovery"]
+texts = [
+  "Where Is {ship}? In the Water. What Next? PATO Has No Idea",
+  "Vessel Recovered? PATO Won't Confirm, and Neither Will We",
+  "Maritime Recovery: Plenty of Caps, Not Much Information",
+  "{ship} in the Water, Spokesperson Safely Ashore",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["splashdown"]
+angle = "plan"
+motifs = ["plan"]
+texts = [
+  "Did PATO Mean to Land? We Asked; the Water Answered",
+  "We Checked: The Flight Plan Never Mentioned Water. Until Today",
+  "Flight Record Reveals One Thing: It Was Wet",
+  "{ship} on the Water, Agency Riding the Wave",
+  "{pilot} Steers Vessel Into Water; PATO Steers Statement Into Success",
+  "Naval Edition of the Space Programme: Helm {pilot}, Narrative PATO",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["splashdown"]
+angle = "measure"
+texts = [
+  { text = "{touchdown} m/s Into the Water. PATO Says 'Decisive'; We Say 'Measured'", when = ["hard"] },
+  { text = "Gentle Splashdown at {touchdown} m/s. We Have No Questions, Which Worries Us", when = ["soft"] },
+  { text = "Splashdown Speed Unrecorded. Agency Unusually Relaxed About It", when = ["unmeasured"] },
+  { text = "PATO Vessel Afloat on {the_body}. Agency Can't Say Where the Water Came From, Delighted Anyway", when = ["other_body"] },
+  { text = "Water on {the_body}: Now Confirmed by Experiment", when = ["other_body"] },
+  { text = "First Splashdown on {pilot}'s PATO LIVE Record. Water Raises No Objection", when = ["first_pilot_splash"] },
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["splashdown_return"]
+angle = "concede"
+texts = [
+  "It Came Back. We Checked: Really From Orbit",
+  "Orbit, Descent, Ocean. We Looked for a Hole in the Story and Found Only Ocean",
+  "Return From Orbit Confirmed; PATO Begins Claiming Credit for Gravity",
+  "{ship} Back From Orbit. Success in the Water, a Queue for Credit at the Press Conference",
+  "No Corrections Needed: Orbit to Ocean",
+  "Chronicle Confirms the Return From Orbit. PATO Confirms Everything Else",
+  "Orbit to Ocean in One Session. Investigations Desk Defeated by Facts",
+  "{pilot} at the Controls. Up, Round and Back Without Drama, to This Paper's Disappointment",
+  "PATO Says 'Complete Success'. We Rarely Agree. Today We Agree",
+  "Coming Back From Orbit Is an Art. Announcing It Three Times in One Statement Is a Craft",
+  "Ocean Receives Vessel From Orbit. Recovered? The Chronicle Doesn't Say",
+  "Orbit and Splashdown Under One Name. We Established It Was No Accident",
+]
+
+# ---------- leads ----------
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["splashdown"]
+texts = [
+  "{ship} has ended its flight on the water. The chronicle recorded the switch from flight to splashdown. The PATO Press Office reports that the surface was reached in full and on time.",
+  "The chronicle confirms the splashdown of {ship}, with {pilot} at the controls. The agency stresses that water is the natural continuation of a space programme, only horizontally.",
+  "PATO is pleased to announce the splashdown of {ship}. The descent has been classified as controlled by {inst:descent}, which describes the water as cooperative.",
+  "{ship} has settled on the water. Under procedure, the chronicle entry followed two consistent readings, which the agency notes is one more reading than a press release requires.",
+  "The flight of {ship} ended on the water, and {inst:marine} has declared itself ready. The agency regards the readiness itself as an operational success.",
+  "The water has accepted {ship}. PATO will not say whether this matched the original plan, as the original plan is currently being updated.",
+  { text = "According to the measurement, {ship} met the water at {touchdown} m/s. The agency classifies this as an assertive splashdown and assures readers the water was ready for it.", when = ["hard"] },
+  { text = "{ship} settled on the water at a measured {touchdown} m/s. The agency hails it as a model splashdown and the model as binding from today.", when = ["soft"] },
+  { text = "{ship} splashed down at a measured {touchdown} m/s. The agency rates the result as within the norm it adopted a moment ago.", when = ["normal"] },
+  { text = "The chronicle has recorded the splashdown of {ship}. The speed at contact was not measured, which the Press Office regards as a sign of trust in the water.", when = ["unmeasured"] },
+  { text = "{ship} has splashed down on {the_body}. The agency says the PATO programme has once again proved its versatility, this time on the waters of {the_body}.", when = ["other_body"] },
+  { text = "It is the first splashdown on {pilot}'s PATO LIVE record, flown in {ship}. The agency welcomes a new member of its navy, though it cannot recall founding one.", when = ["first_pilot_splash"] },
+]
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["splashdown_return"]
+texts = [
+  "{ship} has come back from orbit and ended its flight on the water. Under this name the chronicle shows an orbit earlier in the session and now a splashdown. The agency calls it closing the full flight cycle.",
+  "{pilot} at the controls: {ship} descended from orbit and settled on Kerbin's waters. The Department of Controlled Descent reports the descent was controlled from the first metre to the last, wet ones included.",
+  "The chronicle has recorded a return: orbit and splashdown under the same name in one session. PATO presents it as proof that the programme can not only send but also receive.",
+]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["splashdown"]
+texts = [
+  "{ship} ended its flight in the water. That is what the chronicle says. The agency says a great deal more, but could not point to which part of it was information.",
+  "{pilot} at the controls of {ship}; the flight ended in a splashdown. We asked whether that was the intention. We were told that 'water was always in scope'.",
+  "The chronicle confirms the splashdown of {ship}. It does not confirm recovery of the vessel, and neither do we. PATO, meanwhile, has announced 'complete operational success', without specifying which operation.",
+  "{ship} is in the water. The spokesperson is at the press conference, in a dry suit and with a ready statement. The statement was ready before the splashdown.",
+  "From the flight record: flight, then two consistent readings in the water. From the press release: 'a maritime operation with space elements'. The first version is shorter and true.",
+  { text = "PATO describes the {ship} splashdown as 'planned contact with a body of water'. We asked for the plan. We received a map with the entire ocean circled.", when = ["kerbin"] },
+  { text = "By the measurement, {ship} hit the water at {touchdown} m/s. The agency calls this 'an energetic splashdown'. The measurement has its limits, but fewer than the agency's vocabulary.", when = ["hard"] },
+  { text = "The measurement shows {touchdown} m/s as {ship} met the water. That is gentle. We checked three times, because the agency only boasted about it twice.", when = ["soft"] },
+  { text = "{ship} splashed down at a measured {touchdown} m/s. Neither soft nor hard, much like every answer the agency gives.", when = ["normal"] },
+  { text = "The splashdown speed of {ship} was not recorded, so we are not printing one. Neither is the agency, though for different reasons.", when = ["unmeasured"] },
+  { text = "{ship} has settled on water on {the_body}. PATO is acting as though this was obvious. For clarity: water on {the_body} featured in no agency statement until the vessel found it.", when = ["other_body"] },
+  { text = "The first splashdown on {pilot}'s PATO LIVE record, flown in {ship}. Congratulations, without irony; we are saving our irony for the agency's statement.", when = ["first_pilot_splash"] },
+]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["splashdown_return"]
+texts = [
+  "We checked the record: under the name {ship}, the chronicle has an orbit earlier this session and now a splashdown on Kerbin. That is a return from orbit, and we will not pretend it is nothing. The chronicle does not confirm recovery of the vessel, but the return itself, yes.",
+  "{ship} came down from orbit and into the ocean, {pilot} at the controls. We searched this story for a weak point. We found only the agency's statement, which was not part of the flight.",
+  "Orbit and splashdown under one name, in one session. PATO announced it as 'a full cycle'. We do not enjoy agreeing with the agency, so we will be brief: agreed.",
+]
+
+# ---------- bodies ----------
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["splashdown"]
+texts = [
+  { text = "{inst:marine} reminds readers that water is the most forgiving surface in the system. The agency insists the choice of water was not driven by image considerations, though image-wise it worked out superbly.", motifs = ["navy"] },
+  { text = "In the view of {inst:descent}, splashdown is the highest form of descent control: the vessel chooses the spot and the agency chooses the words.", motifs = ["vocabulary"] },
+  "The agency points out that water provides instant cooling, free braking and an excellent backdrop for photographs. No launch pad offers so complete a package.",
+  "The Press Office asks that splashdown not be confused with landing. Landing is a success; splashdown is a success with a water view.",
+  { text = "Management has announced the founding of a fleet. For now it consists of one vessel and a great deal of water, which analysts say is typical of young fleets.", motifs = ["navy"] },
+  { text = "Recovery of the vessel is outside the scope of this statement. As a rule, the agency does not announce successes it has not yet announced.", motifs = ["recovery"] },
+  { text = "{inst:investors} notes that expansion onto open water opens new markets. The fish market has yet to express interest.", motifs = ["kpi"] },
+  { text = "The agency reminds readers that most of the planet is covered in water, making splashdown statistically the most successful kind of touchdown.", when = ["kerbin"] },
+  { text = "Under internal classification, a splashdown counts as a landing and a landing counts as a success. Legal has approved the syllogism.", motifs = ["vocabulary"] },
+  "The vessel remains in a state of splashdown. The agency describes this as stable, within the meaning of the press release.",
+  { text = "The flight plan has been updated by {inst:retro} with a new 'destination body of water' field. It was filled in immediately after the splashdown, which the Office considers exemplary punctuality.", motifs = ["plan"] },
+  { text = "According to {inst:surface}, the measurement records the reading just before contact and has its limitations. The agency is making full use of those limitations.", when = ["hard"] },
+  { text = "The Department of Controlled Descent will present the descent on a special chart. The chart begins in orbit, ends in the water and raises no questions anywhere in between.", cats = ["splashdown_return"] },
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["splashdown"]
+texts = [
+  { text = "Our sources at {inst:marine} confirm the division was ready. They do not confirm for what. The chronicle holds nothing on recovery of the vessel, and we will not guess.", motifs = ["recovery"] },
+  { text = "Documents published by {inst:leaks} show the agency keeps a list of synonyms for splashdown. The list is longer than the fleet.", motifs = ["leak"] },
+  "PATO presents the splashdown as a choice. We asked when the choice was made. The spokesperson said 'at the appropriate moment' and pointed at the splashdown.",
+  { text = "The chronicle is sparing on this: flight, then water. The press release is lavish: 'operation', 'body of water', 'as anticipated'. We are sticking with the chronicle.", motifs = ["vocabulary"] },
+  { text = "The question PATO skips: what happens to the vessel after splashdown? The answer we do not have: the chronicle does not say. The agency says 'all fine', which is a mood rather than an answer.", motifs = ["recovery"] },
+  "A spokesperson for {inst:insurer} declined to comment on the splashdown. We understand the vessel's policy covers 'fresh water, salt water and other'. The last box is the largest.",
+  { text = "We compared the flight plan with the flight. The plan does not mention water. The post-flight statement mentions it eleven times.", motifs = ["plan"] },
+  "Water has the advantage of leaving no marks anyone could ask about. The agency greatly values this quality in a surface.",
+  "PATO says splashdown was 'always one of the options'. We asked about the other options. All of them, it turns out, have been delivered, in press releases.",
+  "Our investigations desk has analysed the splashdown record. Conclusion: the vessel is on the water. Further analysis would require a boat, which we lack, and enthusiasm, of which the agency has too much.",
+  { text = "Every descent is called controlled by {inst:descent}. We asked about uncontrolled descents. The Department said it keeps no such category, as none have been reported.", motifs = ["vocabulary"] },
+  { text = "Water on {the_body} has entered the chronicle thanks to {ship}. PATO is already calling it a discovery. We would point out that the water was there before, just without a press release.", when = ["other_body"] },
+  { text = "This time we have no objections to the flight. The orbit is in the chronicle, and so is the splashdown. Our objections concern only the press conference, where credit was shared among everyone present except the vessel.", cats = ["splashdown_return"] },
+]
+
+# ---------- quotes ----------
+
+[[group]]
+slot = "quote"
+voice = "official"
+cats = ["splashdown"]
+texts = [
+  { inst = "marine", text = "A vessel on the water and a fleet on standby. Best day this division has had since it was founded." },
+  { inst = "marine", text = "Space is just a very long way round to the harbour." },
+  { inst = "descent", text = "The descent was controlled. The water merely confirmed it." },
+  { inst = "descent", text = "Gravity did its part, and we did ours, namely the statement." },
+  { inst = "press", text = "A splashdown is a landing with added scenic value." },
+  { inst = "press", text = "The agency chose water deliberately. The deliberation took place during the descent." },
+  { inst = "retro", text = "The destination body of water was in the plan. We drew up the plan at sea level." },
+  { inst = "retro", text = "In our documents, splashdown has always been the primary option. Since tonight." },
+  { inst = "insurer", text = "The policy covers splashdown, provided the water was water. We are verifying." },
+  { inst = "insurer", text = "From an actuarial standpoint, water is just very soft ground with a delayed invoice." },
+]
+
+[[group]]
+slot = "quote"
+voice = "times"
+cats = ["splashdown"]
+texts = [
+  { inst = "leaks", text = "The agency's internal glossary lists splashdown under 'alternative landing, to be communicated as intended'." },
+  { inst = "leaks", text = "A pre-flight memo names land as the destination. A post-flight memo names water. Same signature on both." },
+  { inst = "leaks", text = "PATO keeps three statement templates ready: land, water and 'mixed environment'." },
+  { inst = "press", text = "We are not commenting on the location of the splashdown. We are commenting on its success." },
+  { inst = "press", text = "Any water we splash down in is our water." },
+  { inst = "retro", text = "The plan was flexible. So was the water." },
+  { inst = "insurer", text = "We don't pay out for splashdowns. We pay out for surprise, and the agency assures us it was not surprised." },
+  { inst = "marine", text = "I'm not taking questions on recovery. I'm taking questions on the flag." },
+  { inst = "descent", text = "There are no uncontrolled descents. There are descents whose control becomes apparent afterwards." },
+  { inst = "descent", text = "The vessel splashed down in line with the descent profile. We drew the profile from the splashdown." },
+]
+
+# ---------- editorial memory ----------
+
+[[group]]
+slot = "memory"
+voice = "official"
+cats = ["splashdown"]
+when = ["callback"]
+texts = [
+  "{ship} has appeared in these pages before, in issue {prev_issue}. The agency is proud to note that the vessel's story now has a maritime chapter.",
+  "The archive recalls that we covered {ship} in issue {prev_issue}. Today we cover it again, from the waterfront.",
+  "Since issue {prev_issue}, {ship} has remained a key holding in the agency's portfolio. Today the holding is afloat.",
+  "Issue {prev_issue} was already devoted to {ship}. The agency assures readers that today's splashdown is the logical continuation of that story, whatever it was.",
+  "Readers know {ship} from issue {prev_issue}. The Press Office notes strong brand recognition, now extending to bodies of water.",
+  "Programme continuity confirmed: {ship} in issue {prev_issue} and again today. No break in the vessel's media presence is foreseen.",
+]
+
+[[group]]
+slot = "memory"
+voice = "times"
+cats = ["splashdown"]
+when = ["callback"]
+texts = [
+  "{ship} is back in our archive; previous entry, issue {prev_issue}. The file is getting damp.",
+  "Our file on {ship} begins with issue {prev_issue}. Today we clip on a page marked 'water'.",
+  "A reminder that we covered {ship} in issue {prev_issue}. The agency was pleased then too, which is starting to look like part of the scenery.",
+  "We have followed {ship} since issue {prev_issue}. Tonight the investigation moved to the waterfront.",
+  "{ship} returns to these pages after issue {prev_issue}. Comparing the agency's statements from both days, only the noun has changed.",
+  "Readers will remember {ship} from issue {prev_issue}. The agency, judging by its statement, remembers only the good bits, and not all of those.",
+]
+
+# ---------- punchlines ----------
+
+[[group]]
+slot = "punch"
+voice = "official"
+cats = ["splashdown"]
+texts = [
+  "The agency thanks the water for its professionalism.",
+  "Future splashdowns will be announced in advance, as soon as they have happened.",
+  "The PATO fleet remains on standby. Standby was declared after the splashdown.",
+  "The agency confirms that all of the water was in the plan, shore to shore.",
+  "Questions about recovery may be directed to PATO Maritime Recovery, which will be delighted to receive them.",
+  "This statement is waterproof.",
+  "From today, PATO's space programme is also a surface-water programme. A submarine programme is not planned.",
+  "For the avoidance of doubt: the water is on our side.",
+  "Further statements on this matter will follow once the vessel has dried off.",
+  "Every splashdown ends in success, provided the statement ends in a full stop.",
+  "The splashdown closes the flight, not the subject. The subject is closed by the Press Office.",
+  "Congratulations to the pilot and to the water, in that order.",
+]
+
+[[group]]
+slot = "punch"
+voice = "times"
+cats = ["splashdown"]
+texts = [
+  "Recovered? The chronicle is silent. The agency is not, which does not mean it knows.",
+  "The investigation continues, for now strictly on dry land.",
+  "The water did not answer our questions. Unlike the agency, it did not pretend to.",
+  "We will return to this when the chronicle says more than the agency.",
+  "PATO declared a success. The water declared only a state.",
+  "Our investigations desk is drying off.",
+  "The spokesperson assured us nobody got wet. The chronicle has no field for getting wet, so we cannot check.",
+  "We asked whether the plan foresaw water. The reply arrived in suspiciously smudged ink.",
+  "Water was served at the press conference. Answers were not.",
+  "We asked for the splashdown coordinates. PATO gave 'the waters of success'.",
+  "This paper acknowledges the splashdown. Not the press release.",
+  "Our next question will be put once the vessel is dry. The agency has until then to prepare an answer.",
+]
+
+# Leads that need no vessel name, so a nameless vessel still gets a column.
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["splashdown"]
+texts = ["The chronicle records a splashdown on {the_body}, with {pilot} at the controls. PATO Maritime Recovery has raised its ensign and declared itself ready to write a report."]
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["splashdown"]
+texts = ["An agency vessel has completed its flight on water. The Department of Controlled Descent notes that the water was exactly where the descent profile said, and the profile exactly where the water was."]
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["splashdown"]
+texts = ["Pilot: {pilot}. Location: the waters of {the_body}. Result: splashdown, confirmed by telemetry. The press office has added the word “scheduled”, over which telemetry has no say."]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["splashdown"]
+texts = ["Telemetry shows a splashdown on {the_body}, with {pilot} flying. PATO calls it a “maritime operation”. We asked when it acquired a navy. Today, apparently."]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["splashdown"]
+texts = ["The flight ended in water, which the chronicle notes without adjectives. The adjectives were supplied separately by the PATO Press Office, in quantities beyond requirement."]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["splashdown"]
+texts = ["A splashdown is confirmed. That is all we know for certain, so that is all we print. The rest, including the word “recovery”, is the agency's business, and the agency is still recovering its voice."]
+
+# ---------- Leads, tranche 3: returns and hard landings ----------
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["splashdown_return"]
+texts = [
+  "{ship} has come back from orbit straight onto Kerbin's waters. PATO Maritime Recovery records in its log: 'arrived from above, received with honours'.",
+  "Under the name {ship}, the chronicle shows an orbit this session and now a splashdown. The agency calls it diversification of working environments: land, vacuum, water.",
+  "{pilot} at the controls: {ship} descended from orbit and settled on Kerbin's waters. Minmus Petroleum reminds the agency that contact with seawater does not void loyalty points.",
+  "{ship} traded orbit for ocean in a single session. Kerbin Insurance Group is moving it from the space policy to the marine one, and assures us that only PATO will notice the difference in premium.",
+  "A return from orbit, ending on the water. Procurement has put in a request for towels, and the Department of Controlled Descent one for recognition. Both applications will be handled in order of receipt.",
+  "{ship} was in orbit and is now on the water. Management declares the flight cycle closed 'with nothing left over', and asks that nobody mention recovery of the vessel, since the chronicle doesn't either.",
+]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["splashdown_return"]
+texts = [
+  "{ship} came down from orbit and settled on Kerbin's waters, {pilot} at the controls. The atmosphere did its part, the water the rest. The agency will do the rest of the rest, which is a press conference.",
+  "Orbit and splashdown under the name {ship}, in one session. PATO Maritime Recovery has run up every flag it owns. We counted: three, one of them a towel.",
+  "From orbit to the sea: {ship}. The chronicle confirms the return but not recovery, so what happens to the vessel now is known only to the ocean. The ocean issues no statements.",
+  "{ship} is back from orbit on Kerbin's waters. A memo published by KerbalLeaks shows that 'splashdown' has been replaced at the agency by 'coming alongside'. There is nothing alongside in the chronicle.",
+  "{pilot} at the controls: an orbit, then the water on Kerbin. Kerbin Insurance Group asks whether the vessel was insured against getting wet. PATO asks whether it can be insured retrospectively.",
+  "Under the name {ship}, the chronicle has an orbit and a splashdown tonight. That is a full flight and we will not pretend otherwise. We note only that the agency started celebrating before the vessel reached the water.",
+]

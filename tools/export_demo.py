@@ -10,13 +10,14 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from html import escape
 from pato.demo import LOOP, NAMES, WARMUP, frame
+from pato.press import QUIET_S
 from pato.store import Store
 
 
 def build(out):
     web = ROOT / "pato/web"
     with tempfile.TemporaryDirectory() as tmp:
-        store = Store(Path(tmp) / "fiction.db", "demo", True)
+        store = Store(Path(tmp) / "fiction.db", "demo", True, names=NAMES)
         frames = []
         archives = []
         series = {}
@@ -25,6 +26,9 @@ def build(out):
         # One finished loop fills the chronicle. The next one is what the file plays.
         for t in range(WARMUP + LOOP):
             frame(store, t, epoch)
+            if t == WARMUP - 1:
+                # The warm-up stands for an earlier evening: the paper sums it up.
+                store.tick(epoch + t + QUIET_S)
             if t >= WARMUP and (t - WARMUP) % 2 == 0:
                 history = store.history()
                 # Sessions and vessels tick with every sample. The rest of the
@@ -97,6 +101,19 @@ def build(out):
         + "</script>"
     )
     html = html.replace('<script src="/assets/app.js" defer></script>', script)
+    # The atlas goes in whole. Its textures are worked out in the browser from the same
+    # recipes the baked files come from, so the file stays one file.
+    atlas = web / "atlas"
+    html = html.replace(
+        '<link rel="stylesheet" href="/assets/atlas/atlas.css" />',
+        "<style>" + (atlas / "atlas.css").read_text(encoding="utf-8") + "</style>",
+    )
+    html = html.replace('<script src="/assets/atlas/tex/manifest.js" defer></script>', "")
+    for name in ("i18n.js", "catalog.js", "kepler.js", "textures.js", "map.js"):
+        html = html.replace(
+            f'<script src="/assets/atlas/{name}" defer></script>',
+            "<script>" + (atlas / name).read_text(encoding="utf-8") + "</script>",
+        )
     if 'href="/assets/' in html or 'src="/assets/' in html:
         raise ValueError("Demo wciąż odwołuje się do zewnętrznego pliku")
     out.write_text(html, encoding="utf-8", newline="\n")

@@ -1,0 +1,419 @@
+# End-of-evening summary. Facts: {s_launch}, {s_orbit}, {s_landing},
+# {s_splash} (ready phrases with their number), {s_minutes}, {lead_pilot},
+# {lead_n}, {prev_issue}. Counts stand after a colon or in a list, or as the
+# subject of a past-tense verb, which reads the same for one and for many.
+
+# ---------- PATO Official ----------
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["summary"]
+texts = [
+  "PATO Closes Session Ahead of a Schedule Drafted Afterwards",
+  "Evening Delivers Record Activity in the Activity Category",
+  "Agency Reports Strong Upward Momentum, Literally",
+  "{s_launch} and Counting: PATO Hails Evening as Transformational",
+  "Investor Relations Confirms Evening Met All Revised Expectations",
+  "PATO Session Ends on a High, Mostly in Altitude",
+  "Every Launch Fully Reported, Agency Reports",
+  "Session Wrapped. KPIs Green, Including Ones Still Being Defined",
+  "Space Programme Still Partly in Space, Session Report Finds",
+  "Session Enters History; History Raises No Objections",
+  "Results Exceed Every Benchmark Selected for the Purpose",
+  "Evening Concludes in Line With Guidance Issued During It",
+  { text = "Landings Remain a Long-Term Strategic Priority, Says PATO", when = ["no_landing"] },
+  { text = "Orbit Added to Portfolio; Board Considers Having It Framed", when = ["has_orbit"] },
+  { text = "Busy Night at the Pad Underlines Agency's Bias for Action", when = ["busy"] },
+  { text = "Intimate Session Showcases Agency's Selective Excellence", when = ["quiet"] },
+  { text = "Both Pilot Seats Filled, Both Reported as Successes", when = ["duo"] },
+  { text = "Single-Cockpit Evening Hailed as Lean Operations Breakthrough", when = ["solo"] },
+  { text = "Dead Heat in Launches Shows Healthy Internal Competition", when = ["tie"] },
+  "{lead_pilot} Tops the Launch Table; PATO Creates an Award to Match",
+  { text = "Returns to the Surface Confirm Gravity Partnership Remains Strong", when = ["has_landing"], motifs = ["gravity"] },
+]
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["summary"]
+texts = [
+  "PATO Investor Relations is pleased to present the results of tonight's session: {s_launch}. The agency regards this as a firm platform for further growth, and also as a platform.",
+  "The evening concluded with every objective delivered. Objectives were set in real time, which kept variance at zero throughout.",
+  "In aggregate, the chronicle shows {s_launch}, {s_orbit}, {s_landing} and {s_splash}. The agency notes that every one of these figures exists.",
+  "Session length: {s_minutes}. Not one of them passed without a strategy.",
+  "Tonight's session added {s_launch} to the agency's chronicle. Investor Relations is already preparing a chart on which the figure will only fit vertically.",
+  { text = "The evening's standout asset is orbital: {s_orbit}. Investor Relations is preparing a slide on which this figure occupies the full height of the screen.", when = ["has_orbit"], motifs = ["chart"] },
+  { text = "The session was defined by launches: {s_launch}. Landings remain part of the agency's long-term vision, which PATO considers ambition rather than oversight.", when = ["no_landing"] },
+  { text = "Tonight's pace outran the press office printer. Final tally: {s_launch}. The agency thanks the launch pad for its flexibility.", when = ["busy"] },
+  { text = "This was a focused, boutique session. The agency reminds stakeholders that quality is measured not in chronicle entries, but in press releases about them.", when = ["quiet"] },
+  { text = "The whole evening was delivered from a single cockpit, which Human Resources describes as best-in-class headcount efficiency.", when = ["solo"] },
+  { text = "Both pilot seats were occupied tonight, confirming that the two-person model scales to at least two people.", when = ["duo"] },
+  "Top of the launch table: {lead_pilot}, with {lead_n}. PATO is presenting an award in a category created for the occasion.",
+  { text = "Returns: {s_landing} and {s_splash}. The agency reminds investors that every return to the surface is also preparation for the next launch, and therefore an investment.", when = ["has_landing"] },
+]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["summary"]
+texts = [
+  "The board points to a healthy mix of results. Every result has been booked as a growth asset. Any returns still outstanding are being treated as upside for future quarters.",
+  { text = "Results will go to the board as a chart with a vertical axis. The direction of the axis was chosen to harmonise with the direction of travel.", motifs = ["chart"] },
+  { text = "Officials speaking for {inst:retro} confirmed that the evening matched the plan in every respect, the plan having been amended in every respect to match the evening.", motifs = ["plan"] },
+  { text = "Special mention goes to the orbit, which, unlike other assets, needs no further fuel to hold its value. Analysts call it the most stable position the agency has ever held, and the roundest.", when = ["has_orbit"] },
+  { text = "The absence of landings is a deliberate investment decision. The agency sees no reason to bring down anything that may yet appreciate in altitude.", when = ["no_landing"] },
+  "It was a strong evening for fuel partners, according to {inst:fuel}, and a strong evening for the agency, according to the agency. Both sides agree the invoice is a matter for another meeting.",
+  { text = "Such a high entry rate places PATO among the most active space programmes in its room. The board is considering a cap, for competitors only.", when = ["busy"] },
+  { text = "A lighter schedule let the team concentrate on what matters most: preparing this summary. The agency considers it one of its finest.", when = ["quiet"] },
+  { text = "Cooperation between the two seats followed what {inst:spread} calls the model arrangement: every success has two authors, and every question goes to a third party.", when = ["duo"] },
+  { text = "Identical launch counts are, for PATO, proof of a perfectly balanced programme. Both seats have been awarded joint first place, with second place held in reserve for future generations.", when = ["tie"] },
+  { text = "Discipline on returns was exemplary. Every vessel the chronicle shows back on the surface came home in full compliance with gravity, with which PATO enjoys excellent relations.", when = ["has_landing"], motifs = ["gravity"] },
+  "The session also confirmed the agency's resilience to the unexpected. Everything was expected, some of it while it was happening.",
+  "A brochure for stakeholders follows in the coming days. It contains only photographs of the sky, which best illustrate the agency's direction of travel.",
+]
+
+[[group]]
+slot = "quote"
+voice = "official"
+cats = ["summary"]
+texts = [
+  { inst = "investors", text = "Tonight delivered growth in every category where anything happened. Elsewhere we are seeing stability." },
+  { inst = "investors", text = "We don't say launches. We say vertical engagement." },
+  { inst = "press", text = "We are proud of every entry in the chronicle. Of some immediately, of others after the appropriate briefing." },
+  { inst = "retro", text = "The plan for tonight was finished before tonight was. That is our best turnaround since the previous plan.", motifs = ["plan"] },
+  { inst = "fuel", text = "For us a launch is not just combustion. It's a relationship, and our relationship with PATO has never been warmer." },
+  { inst = "spread", text = "Tonight's results belong to the whole team, particularly the part of it that isn't answering the phone." },
+  { inst = "insurer", text = "Our assessment of the evening is ongoing. The agency's policy remains valid, although its wording is under continuous review." },
+  { inst = "investors", when = ["has_orbit"], text = "An orbit is an asset that literally goes round by itself. You rarely see income this passive." },
+  { inst = "press", when = ["no_landing"], text = "A landing is only one of several ways a flight may conclude. The agency remains open to all of them." },
+  { inst = "retro", when = ["busy"], text = "With this many launches we had to plan backwards in shifts.", motifs = ["plan"] },
+  { inst = "investors", text = "People ask about costs. We answer with a chart.", motifs = ["chart"] },
+]
+
+[[group]]
+slot = "memory"
+voice = "official"
+cats = ["summary"]
+when = ["has_feature"]
+texts = [
+  "The evening's crowning achievement is covered at length in issue {prev_issue}. We recommend reading it, then reading it again.",
+  "Issue {prev_issue} remains the jewel of tonight's coverage. The archive had it framed before the session closed.",
+  "Details of the session's greatest success appear in issue {prev_issue}. Other successes will be covered in descending order of modesty.",
+  "The agency archive has been enriched by issue {prev_issue}, now required reading for anyone asking about results.",
+  "Issue {prev_issue} has already been passed to marketing as source material for the coming decade.",
+  "Missed issue {prev_issue}? Then you missed the best moment of the evening. A reprint has not been ruled out.",
+]
+
+[[group]]
+slot = "punch"
+voice = "official"
+cats = ["summary"]
+texts = [
+  { text = "The next session follows shortly. Its plan will be announced once it is over.", motifs = ["plan"] },
+  { text = "The agency thanks everyone who took part tonight, and gravity for its patience.", motifs = ["gravity"] },
+  "Results are final until revised upwards.",
+  "An investor presentation is available on request. Only positive requests will be accepted.",
+  "The next report will follow the next evening, in keeping with a tradition established tonight.",
+  "The results were approved unanimously. One office voted.",
+  { text = "Landings are scheduled for a future quarter, to be selected accordingly.", when = ["no_landing"] },
+  { text = "The orbit remains in the agency's portfolio, quite literally circling our success.", when = ["has_orbit"] },
+  { text = "The launch pad has been granted well-earned leave, starting after the next launch.", when = ["busy"] },
+  { text = "Less is more, especially when the more is in the press release.", when = ["quiet"] },
+  "The agency anticipates no questions. It has already anticipated all the answers.",
+  "PATO's share price remains stable, PATO having no shares. This, too, is a success.",
+  "The session closed at a time that will be recorded as scheduled.",
+]
+
+# ---------- The Kerbin Times ----------
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["summary"]
+texts = [
+  "The Evening in Numbers, and What PATO Did to Them",
+  "Session Closed. Questions Remain Open",
+  "We Checked Every Chronicle Entry From Tonight. Here Is What Holds Up",
+  "Tonight's Figures, Without the Spokesperson. You're Welcome",
+  "Who Launched, Who Landed, Who Explained: The Night Reviewed",
+  "The Session Left Two Things Behind: Entries, and a Press Release Disputing Them",
+  "We Recounted the Evening. The Numbers Add Up. The Story Doesn't",
+  "End of Session: What the Data Says, and What PATO Says",
+  "Balance Sheet for the Evening, Unaudited by the Agency",
+  "Chronicle Versus Press Release: Final Score After Extra Time",
+  "Tonight's Figures Reached Us Before PATO Could Improve Them",
+  "The Evening, Unretouched and Unslided",
+  { text = "{s_launch} Went Up. The Record Is Silent on the Way Down", when = ["no_landing"] },
+  { text = "There Is an Orbit. The Rest of the Evening Would Like Some Privacy", when = ["has_orbit"] },
+  { text = "Launches, Returns and One Uncomfortable Column", when = ["has_landing"] },
+  "{lead_pilot} Leads on Launches. The Chronicle Leads on Detail",
+  { text = "A Tie. PATO Calls It a Double Victory; We Call It a Tie", when = ["tie"] },
+  { text = "A Quiet Evening. Suspiciously Quiet", when = ["quiet"] },
+  { text = "Busy Night at the Pad, Busier Morning at the Excuses Desk", when = ["busy"] },
+  { text = "One Cockpit at the Controls, Whole Agency at the Microphone", when = ["solo"] },
+  { text = "Good Night for the Programme. It Pains Us, but We Report It", when = ["has_feature"] },
+]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["summary"]
+texts = [
+  "The session is over. The chronicle's balance: {s_launch}, {s_orbit}, {s_landing}, {s_splash}. We print every figure, including the ones the agency tends to leave out of its releases.",
+  { text = "Tonight the chronicle recorded {s_launch} and not a single landing or splashdown. What happened to the vessels afterwards we don't know. Neither does the chronicle, and the agency isn't saying.", when = ["no_landing"] },
+  "We went through every entry from tonight's session. The unretouched balance: {s_launch}. The agency has its own version, in which the figure is more optimistic though somehow identical.",
+  "Session length: {s_minutes}. That is how long it took PATO to produce material its press office will spend a week interpreting.",
+  { text = "Credit where due: the chronicle shows {s_orbit}. We checked the samples and have no objections, which in this newsroom is rarer than orbits.", when = ["has_orbit"] },
+  { text = "A busy night. Tally: {s_launch}. The launch pad didn't get a moment's peace, and nor did our fact desk.", when = ["busy"] },
+  { text = "A quiet night at the agency, with only a handful of chronicle entries. The press office still promised a comprehensive review. We got there first.", when = ["quiet"] },
+  { text = "Only one seat at the controls was occupied tonight. The other half of the agency's pilot corps existed mainly on the org chart.", when = ["solo"] },
+  { text = "Both pilot seats were occupied tonight. Good news for the programme, bad news for the spokesperson, who now has two versions of events to reconcile.", when = ["duo"] },
+  "Most launches: {lead_pilot}, with {lead_n}. We compiled the table ourselves, as the agency's version listed only successes.",
+  { text = "Both seats finished level on launches. PATO announced a double victory. We are announcing a tie, because that is what it is called.", when = ["tie"] },
+  { text = "Tonight's returns, according to the chronicle: {s_landing} and {s_splash}. These are the figures at which the agency usually moves on to the next slide.", when = ["has_landing"], motifs = ["chart"] },
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["summary"]
+texts = [
+  "For the record: a chronicle entry is not a completed flight. A launch means something left the pad. Beyond that we know only what later entries show. PATO's releases rarely notice the difference.",
+  { text = "We asked PATO to comment on the balance. We received a slide deck with a chart and no labelled axes. Our analysts say the line goes up. So does the agency, with more feeling.", motifs = ["chart"] },
+  { text = "Launches without recorded landings prove nothing bad. They also prove nothing good. They prove that the chronicle has a good memory and the sense to say nothing.", when = ["no_landing"] },
+  { text = "An orbit is hard to argue with, though PATO does its best to oversweeten it. The chronicle confirms orbital insertion with consecutive samples. The press release confirms it with seven adjectives.", when = ["has_orbit"] },
+  { text = "At this pace it is easy to lose track of entries, so we printed them all and laid them out on the newsroom floor. The agency laid its own out on slides, picking only the photogenic ones.", when = ["busy"] },
+  { text = "Few entries does not mean a bad night. It means few entries. We mention this because the agency is already drafting a release about 'strategic focus'.", when = ["quiet"] },
+  { text = "PATO Investor Relations has promised a 'breakthrough' report. We asked what had been broken through. After some deliberation, officials cited the record for slides in a single presentation.", motifs = ["chart"] },
+  { text = "A one-cockpit evening has one advantage: it is easy to establish who was at the controls. PATO has nonetheless referred the question to a committee.", when = ["solo"] },
+  { text = "Two seats, two flight records, one press release. The agency can fit two different stories into a single sentence, as long as neither contains the word 'landing' without the word 'controlled'.", when = ["duo"] },
+  "A memo published by {inst:leaks} suggests the agency wrote its evening summary before the evening began, with the figures pencilled in. PATO does not confirm this, though the pencil matches.",
+  { text = "PATO describes the landings in the chronicle at length and with feeling. We describe them briefly: they happened, and they are on record. The rest is for the measurements, not the adjectives.", when = ["has_landing"] },
+  "One last thing: every figure in this piece comes from the chronicle. None comes from a press release. We recommend the distinction to the agency.",
+  { text = "A tie is a tie. PATO presents it as proof of harmony; we see proof that both seats can count to the same number.", when = ["tie"] },
+]
+
+[[group]]
+slot = "quote"
+voice = "times"
+cats = ["summary"]
+texts = [
+  { inst = "leaks", text = "In the internal post-session memo, the word 'success' appears more often than the word 'landing'. We recommend counting both in the chronicle." },
+  { inst = "press", text = "We won't comment on figures that are a comment in themselves." },
+  { inst = "spread", text = "The question of responsibility has been passed to the appropriate unit, which has passed it on with its compliments." },
+  { inst = "insurer", text = "We are reviewing the evening for risk. So far the risk seems very pleased with itself." },
+  { inst = "leaks", text = "The investor deck was ready before the session started. Only the figures and the conclusions were changed.", motifs = ["chart"] },
+  { inst = "retro", text = "Asking whether tonight went to plan is premature. The plan isn't finished yet.", motifs = ["plan"] },
+  { inst = "fuel", text = "We don't comment on the agency's results. We comment on orders, and orders look excellent." },
+  { inst = "leaks", when = ["no_landing"], text = "According to a document we obtained after the session, the landings desk had a speech ready for tonight. It never got to give it." },
+  { inst = "press", when = ["quiet"], text = "A quiet evening is a result too. Please don't belittle it, or we will demand a correction." },
+  { inst = "investors", text = "Of course the numbers are good. We're the ones presenting them." },
+  { inst = "spread", when = ["busy"], text = "With so many launches it's hard to single out anyone responsible. Which is rather the point." },
+]
+
+[[group]]
+slot = "memory"
+voice = "times"
+cats = ["summary"]
+when = ["has_feature"]
+texts = [
+  "Fairness obliges us to mention issue {prev_issue}. Something genuinely worked there, and even our investigations desk could not find the catch.",
+  "We covered the evening's best moment in issue {prev_issue}. PATO has been quoting it ever since, without attribution.",
+  "Readers are referred to issue {prev_issue}, the only piece tonight we wrote without gritting our teeth.",
+  "Issue {prev_issue} remains the bright spot of the session. The agency would like it to be the only one you remember.",
+  "Recall issue {prev_issue}, in which the facts and PATO's statement said the same thing. We noted this with some alarm.",
+  "In issue {prev_issue} we conceded the agency had a point. This should not be taken as a precedent.",
+]
+
+[[group]]
+slot = "punch"
+voice = "times"
+cats = ["summary"]
+texts = [
+  "We will return to this after the next session. So will the agency, with different numbers.",
+  "The full data is in the chronicle. The full press release is in the spokesperson's imagination.",
+  { text = "We asked where the landings were. We were told they were on their way.", when = ["no_landing"] },
+  "The results table is pinned up in the newsroom. The agency's statement is next to it, facing the wall.",
+  "The agency had not answered our questions by the time we went to print. It answered several others we hadn't asked.",
+  { text = "The orbit is real. We checked twice, because the agency had already boasted about it once.", when = ["has_orbit"] },
+  { text = "We counted launches late into the night. The agency was counting on us to stop.", when = ["busy"] },
+  { text = "A quiet evening. Our investigations desk is resting too, with one eye open.", when = ["quiet"] },
+  { text = "A tie remains a tie. This newspaper does not run an interpretation desk.", when = ["tie"] },
+  "The chronicle does not lie. It can, however, be eloquently silent.",
+  { text = "Whatever landed is in the chronicle. The rest of the evening awaits an explanation.", when = ["has_landing"] },
+  { text = "Both seats at the controls were filled. Responsibility, as ever, was not.", when = ["duo"] },
+  "Our next issue follows the next session. The agency promises its own, in a different genre.",
+]
+
+# ---------- Advertisements (both papers carry the same paid ads) ----------
+
+[[group]]
+slot = "ad"
+voice = "any"
+cats = ["summary"]
+texts = [
+  { title = "Minmus Petroleum. Fill Up at the Source", text = "Fuel from the mint-green fields, pumped with unshakeable optimism. Loyalty points for every tonne that leaves the pad. Points cannot be exchanged for fuel." },
+  { title = "Kerbin Insurance Group: The Ceiling Cover Plan", text = "We cover everything standing on the launch pad. Cover ends at liftoff, but it ends very thoroughly." },
+  { title = "Gentle Return Parachutes", when = ["no_landing"], text = "Not every flight has to end off the record. Gentle Return parachutes open at precisely the right moment: whenever somebody opens them." },
+  { title = "Kerbin Gravity. Trusted Since Forever", text = "Reliable, free and available around the clock. Kerbin Gravity brings every project down to earth. No complaints accepted, none yet received.", motifs = ["gravity"] },
+  { title = "Prograde School of Orbital Motoring", text = "Our foundation course: how to drive straight when everything is going round in circles. Graduates receive a certificate and mild dizziness." },
+  { title = "Delta-V and Partners, Chartered Accountants", text = "We account for every metre per second. If the velocity budget won't balance, we'll balance the report." },
+  { title = "Munview Estates", text = "Plots with uninterrupted views of the home planet. Peace, quiet, no neighbours and a moderate number of craters. Transport not included." },
+  { title = "Conviction Brand Structural Tape", text = "When the design is held together by sheer conviction, add tape. Recommended by engineers who prefer not to be named." },
+  { title = "Minmus Petroleum: Evening Offer", text = "Second tank half price when you buy a third. Minmus Petroleum: the relationship that really burns." },
+  { title = "Kerbin Insurance Group: Group Cover", text = "One premium, one contract, one remarkably long list of exclusions. We're with you, up to a point." },
+]
+
+# ---------- Leads, tranche 3 ----------
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["summary"]
+texts = [
+  "Session closed. Planning asks that the record show that everything that happened tonight happened according to plan, and everything that did not remains in the plan for later.",
+  "Tonight's results: {s_launch}, {s_orbit}. Management proposes counting them twice from now on: once for flight and once for enthusiasm.",
+  "The evening is over. Minmus Petroleum thanks PATO for another session of close partnership and reminds it that loyalty points expire if nothing launches for a week.",
+  "Session length: {s_minutes}. HR stresses that all of it was worked without overtime, as overtime in space has not yet been regulated.",
+  "The agency's working day is over. Kerbin Insurance Group sends its compliments and a new price list, in that order.",
+  "Management closed the evening with a short speech: {s_launch}, {s_orbit}, {s_landing}, {s_splash}. It has been described as the shortest and most substantive speech in the agency's history.",
+]
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["summary"]
+when = ["has_orbit"]
+texts = [
+  "Orbits tonight: {s_orbit}. The Orbital Oversight Authority is extending the opening hours of its registration window, which PATO takes as proof that traffic is growing.",
+]
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["summary"]
+when = ["has_landing"]
+texts = [
+  "Returns tonight: {s_landing}, {s_splash}. The Department of Controlled Descent confirms that every one of them complied fully with gravity.",
+]
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["summary"]
+when = ["quiet"]
+texts = [
+  "A measured pace tonight. The agency explains this was deliberate: a space programme that moves too fast leaves no time for celebrating.",
+]
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["summary"]
+when = ["busy"]
+texts = [
+  "A brisk evening: {s_launch}. Procurement reports that the only thing the launch pad ran short of was free time, which nobody had ordered anyway.",
+]
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["summary"]
+when = ["solo"]
+texts = [
+  "One seat at the controls carried the whole evening. The board calls it a 'concentrated model'; HR notes that the other seat was off, as the rules allow.",
+]
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["summary"]
+when = ["duo"]
+texts = [
+  "Both pilot seats were busy tonight. Management sees proof of a well-drilled team and has ordered a second mug with the agency logo.",
+]
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["summary"]
+texts = [
+  "Top of tonight's launch table: {lead_pilot}, with {lead_n}. A certificate will follow once Graphic Design agrees which way the rocket in the logo is pointing.",
+]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["summary"]
+texts = [
+  "Session over. What remains in the chronicle: {s_launch}, {s_orbit}, {s_landing}, {s_splash}. PATO will turn the same list into 'a landmark evening' before we have finished printing it.",
+  "The evening is over, and our fact desk ends it with a clear conscience. Everything we print is in the chronicle. Everything we leave out is in the agency's materials.",
+  "Session length: {s_minutes}. We tried to work out how much of it was flying and how much was explaining. The chronicle only keeps the flying.",
+  "Minmus Petroleum has had a good evening. So has PATO, though in its case that depends on whom you ask, and when.",
+  "Tonight in the chronicle: {s_launch}. KerbalLeaks has published a draft of the agency's summary for tomorrow. The figure is the same, only in bold.",
+  "Most launches tonight: {lead_pilot}, with {lead_n}. The table was not compiled by the agency, otherwise the agency would be top of it.",
+]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["summary"]
+when = ["has_orbit"]
+texts = [
+  "Orbits tonight, per the chronicle: {s_orbit}. This is the part of the evening where we put the red pen down.",
+]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["summary"]
+when = ["has_landing"]
+texts = [
+  "Returns per the chronicle: {s_landing}, {s_splash}. We checked each one separately. The agency checked them in bulk and declared a collective success.",
+]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["summary"]
+when = ["quiet"]
+texts = [
+  "A quiet night in the chronicle. PATO will probably call it 'a period of consolidation'. We call it an evening when not much went up.",
+]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["summary"]
+when = ["busy"]
+texts = [
+  "The pad worked without a break: {s_launch}. So did our proofreader. The difference is that the pad did not have to read the agency's announcements.",
+]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["summary"]
+when = ["solo"]
+texts = [
+  "One seat at the controls all evening. PATO speaks of 'the team'. We looked up the definition: a team is more than one person.",
+]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["summary"]
+when = ["duo"]
+texts = [
+  "Both seats at the controls were busy tonight, so we have two flight records to check and one agency claiming it filled in both.",
+]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["summary"]
+when = ["tie"]
+texts = [
+  "Level on launches between the two seats. PATO is looking for a tiebreaker to produce a winner. We suggest a tiebreaker: stop looking.",
+]

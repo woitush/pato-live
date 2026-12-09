@@ -1,0 +1,437 @@
+# Wodowania. Kategoria „splashdown” jest rodzicem: jej leady, rozwinięcia,
+# cytaty i puenty trafiają też do „splashdown_return” (powrót z orbity pod tą
+# samą nazwą w tej samej sesji, zawsze na Kerbinie). Woda może być też na
+# Laythe czy Eve, więc tekst o oceanie Kerbina wymaga when = ["kerbin"].
+# Odzysku pojazdu kronika nie potwierdza i żaden tekst go nie ogłasza.
+
+# ---------- nagłówki: PATO Official ----------
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["splashdown"]
+angle = "maritime"
+motifs = ["navy"]
+texts = [
+  "Program kosmiczny poszerza działalność o sektor morski",
+  "Morski Oddział Odzysku PATO przechodzi w stan gotowości. Wreszcie jest do czego",
+  "Bandera PATO na wodzie. Hydrografia nie zgłasza zastrzeżeń",
+  "PATO otwiera nowy akwen dla programu kosmicznego",
+  "Pilot {pilot} wprowadza statek „{ship}” do żeglugi",
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["splashdown"]
+angle = "plan"
+motifs = ["plan"]
+texts = [
+  "Wodowanie zgodne z planem, w którym wodę dopisano na końcu",
+  "„{ship}” wybiera wodę. Agencja popiera ten wybór",
+  "Statek „{ship}” zakończył lot. Woda potwierdza",
+  "Wodowanie potwierdzone dwoma odczytami i jednym komunikatem",
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["splashdown"]
+angle = "euphemism"
+motifs = ["vocabulary"]
+texts = [
+  "„{ship}” kończy lot na wodzie. Agencja mówi o sukcesie hydrodynamicznym",
+  "Kontrolowane zejście zakończone kontrolowanym pluskiem",
+  "Agencja potwierdza: powierzchnia była płaska i w pełni przewidywalnie mokra",
+  "Departament Kontrolowanej Deorbitacji: każda woda jest właściwą wodą",
+  "Lądowanie w wersji płynnej. Agencja rozszerza definicję",
+  "„{ship}” osiada na wodzie. Wskaźnik miękkości komunikatów utrzymany",
+  "Woda przyjęła statek „{ship}”. Agencja dziękuje wodzie",
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["splashdown"]
+angle = "measure"
+texts = [
+  { text = "{touchdown} m/s według pomiaru. Woda chwali technikę wejścia", when = ["soft"] },
+  { text = "Wodowanie zdecydowane: {touchdown} m/s według pomiaru. Agencja mówi o „dynamicznym kontakcie z akwenem”", when = ["hard"] },
+  { text = "Wodowanie bez pomiaru prędkości. Agencja uznaje to za dowód dyskrecji", when = ["unmeasured"] },
+  { text = "Wody {body_gen} przyjmują statek PATO. Agencja zachowuje spokój i suche nogi", when = ["other_body"] },
+  { text = "„{ship}” na wodach {body_gen}. Agencja mówi o żegludze międzyplanetarnej", when = ["other_body"] },
+  { text = "Pierwsze wodowanie w karcie lotów: za sterami {pilot}", when = ["first_pilot_splash"] },
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["splashdown_return"]
+angle = "cycle"
+texts = [
+  "„{ship}” wraca z orbity prosto do wody. Agencja: pełny cykl lotu zamknięty",
+  "Orbita i wodowanie w jednej sesji. Program działa w obie strony",
+  "Departament Kontrolowanej Deorbitacji świętuje: zejście kontrolowane aż do samej wody",
+  "Z orbity do oceanu. Agencja potwierdza kompletność programu",
+  "Powrót z orbity zakończony wodowaniem. Plan powrotu zatwierdzono w trakcie",
+  "Statek „{ship}” zamyka pętlę: orbita, zejście, woda",
+  "Co poleciało w górę, wróciło w zaplanowane miejsce. Miejsce zaplanowano po wodowaniu",
+  "Kronika ma orbitę i wodowanie pod jedną nazwą. Agencja ma powód do dumy",
+  "Za sterami {pilot}: z orbity na wodę w jeden wieczór",
+  "Powrót z orbity w stylu morskim. Bandera PATO na falach",
+  "Grawitacja dostarcza statek „{ship}” pod wskazany adres. Adres wskazano później",
+  "Sukces w obie strony. Biuro Prasowe PATO prosi o oklaski w dwóch kierunkach",
+]
+
+# ---------- nagłówki: The Kerbin Times ----------
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["splashdown"]
+angle = "words"
+motifs = ["vocabulary"]
+texts = [
+  "Statek „{ship}” w wodzie. Agencja w defensywie terminologicznej",
+  "Plusk, którego agencja nie przewidziała, ale opisała",
+  "Wodowanie czy lądowanie z poślizgiem? Pytamy agencję",
+  "Kronika: woda. Komunikat: „operacja morska”. Różnica: budżet",
+  "Agencja ogłasza wodowanie sukcesem. Woda nie skomentowała",
+  "Kosmos kończy się w wodzie. Agencja uważa, że to celowe",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["splashdown"]
+angle = "recovery"
+motifs = ["recovery"]
+texts = [
+  "Gdzie jest „{ship}”? W wodzie. Co dalej? Agencja nie wie",
+  "Odzysk statku? Agencja nie potwierdza, my też nie",
+  "Morski Oddział Odzysku PATO: dużo czapek, mało informacji",
+  "„{ship}” na wodzie, rzecznik na suchym lądzie",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["splashdown"]
+angle = "plan"
+motifs = ["plan"]
+texts = [
+  "Agencja chciała lądować? Pytamy, odpowiada woda",
+  "Ustaliliśmy: plan lotu nie wspominał o wodzie. Do dziś",
+  "Z zapisu lotu wynika jedno: było mokro",
+  "Statek „{ship}” na wodzie, agencja na fali",
+  "Pilot {pilot} doprowadza statek do wody. Agencja doprowadza komunikat do sukcesu",
+  "Morskie wydanie programu kosmicznego. Ster: {pilot}, narracja: agencja",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["splashdown"]
+angle = "measure"
+texts = [
+  { text = "{touchdown} m/s w wodę. Agencja mówi „zdecydowanie”, my mówimy „zmierzone”", when = ["hard"] },
+  { text = "Miękkie wodowanie: {touchdown} m/s. Nie mamy pytań i to nas niepokoi", when = ["soft"] },
+  { text = "Prędkości wodowania nie zmierzono. Agencji wyjątkowo to nie przeszkadza", when = ["unmeasured"] },
+  { text = "Statek PATO w wodach {body_gen}. Agencja nie umie wyjaśnić, skąd ta woda, ale bardzo się cieszy", when = ["other_body"] },
+  { text = "Woda na {body_loc} potwierdzona doświadczalnie", when = ["other_body"] },
+  { text = "Pierwsze wodowanie pilota w kronice PATO LIVE. Woda nie zgłasza zastrzeżeń", when = ["first_pilot_splash"] },
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["splashdown_return"]
+angle = "concede"
+texts = [
+  "Wrócił. Sprawdziliśmy: naprawdę z orbity",
+  "Orbita, zejście, woda. Szukaliśmy dziury w tej historii, jest tylko ocean",
+  "Powrót z orbity potwierdzony. Agencja zaczyna przypisywać sobie grawitację",
+  "Statek „{ship}” wraca z orbity. Na wodzie sukces, na konferencji kolejka po zasługi",
+  "Tym razem bez sprostowań: z orbity do wody",
+  "Kronika potwierdza powrót z orbity. Agencja potwierdza wszystko inne",
+  "Z orbity do oceanu w jedną sesję. Dział śledczy bezradny wobec faktów",
+  "Za sterami {pilot}. Na orbitę i z powrotem bez dramatu, ku rozczarowaniu redakcji",
+  "Agencja mówi „pełny sukces”. Rzadko się zgadzamy. Dziś się zgadzamy",
+  "Wrócić z orbity to sztuka. Ogłosić to trzy razy w jednym komunikacie to rzemiosło",
+  "Ocean przyjmuje statek z orbity. Odzysk? Tego kronika nie mówi",
+  "Orbita i wodowanie pod jedną nazwą. Ustaliliśmy, że to nie przypadek",
+]
+
+# ---------- leady ----------
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["splashdown"]
+texts = [
+  "Statek „{ship}” zakończył lot na wodzie. Kronika odnotowała przejście z lotu do stanu wodowania. Biuro Prasowe PATO informuje, że powierzchnię osiągnięto w całości i w terminie.",
+  "Kronika potwierdza wodowanie statku „{ship}”. Za sterami: {pilot}. Agencja podkreśla, że woda jest naturalnym przedłużeniem programu kosmicznego, tyle że w poziomie.",
+  "Agencja z satysfakcją informuje o wodowaniu statku „{ship}”. {inst:descent} określa zejście jako kontrolowane, a wodę jako współpracującą.",
+  "Statek „{ship}” osiadł na wodzie. Zgodnie z procedurą wpis do kroniki nastąpił po dwóch zgodnych odczytach. Agencja przypomina, że to o jeden odczyt więcej, niż potrzeba do komunikatu.",
+  "Lot statku „{ship}” zakończył się na wodzie. {inst:marine} ogłosił gotowość, co agencja uznaje za sukces operacyjny samo w sobie.",
+  "Woda przyjęła statek „{ship}”. Agencja nie ujawnia, czy było to zgodne z pierwotnym planem, ponieważ pierwotny plan jest właśnie aktualizowany.",
+  { text = "Według pomiaru statek „{ship}” wszedł w wodę z prędkością {touchdown} m/s. Agencja klasyfikuje to jako wodowanie zdecydowane i zapewnia, że woda była na to gotowa.", when = ["hard"] },
+  { text = "Statek „{ship}” osiadł na wodzie z prędkością {touchdown} m/s według pomiaru. Agencja uznaje to za wzorcowe wodowanie, a wzorzec za obowiązujący od dziś.", when = ["soft"] },
+  { text = "Statek „{ship}” wodował z prędkością {touchdown} m/s według pomiaru. Agencja ocenia wynik jako mieszczący się w normie, którą właśnie przyjęła.", when = ["normal"] },
+  { text = "Kronika odnotowała wodowanie statku „{ship}”. Prędkości kontaktu z wodą nie zmierzono, co {inst:press} uznaje za przejaw zaufania do wody.", when = ["unmeasured"] },
+  { text = "Statek „{ship}” wodował na {body_loc}. Agencja informuje, że program PATO po raz kolejny udowadnia swoją wszechstronność, tym razem na wodach {body_gen}.", when = ["other_body"] },
+  { text = "To pierwsze wodowanie w karcie lotów pilota w PATO LIVE. Za sterami statku „{ship}”: {pilot}. Agencja wita nowego członka floty, choć nie pamięta, kiedy ją powołała.", when = ["first_pilot_splash"] },
+]
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["splashdown_return"]
+texts = [
+  "Statek „{ship}” wrócił z orbity i zakończył lot na wodzie. W kronice widnieje pod tą nazwą najpierw orbita, a teraz wodowanie. Agencja nazywa to domknięciem pełnego cyklu lotu.",
+  "Za sterami: {pilot}. Statek „{ship}” zszedł z orbity i osiadł na wodach Kerbina. {inst:descent} zgłasza, że zejście było kontrolowane od pierwszego do ostatniego metra, w tym metrów mokrych.",
+  "Kronika odnotowała powrót: orbita i wodowanie pod tą samą nazwą w jednej sesji. Agencja przedstawia to jako dowód, że program potrafi nie tylko wysyłać, ale też przyjmować.",
+]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["splashdown"]
+texts = [
+  "Statek „{ship}” zakończył lot w wodzie. Tyle mówi kronika. Agencja mówi znacznie więcej, ale nie potrafiła wskazać, w której części wypowiedzi jest informacja.",
+  "Za sterami statku „{ship}”: {pilot}. Lot zakończył się wodowaniem. Zapytaliśmy agencję, czy taki był zamiar. Usłyszeliśmy, że „woda zawsze była w zakresie”.",
+  "Kronika potwierdza wodowanie statku „{ship}”. Nie potwierdza odzysku pojazdu i my również tego nie robimy. Agencja tymczasem ogłosiła „pełny sukces operacji”, nie precyzując, której.",
+  "Statek „{ship}” jest w wodzie. Rzecznik agencji jest na konferencji, w suchym garniturze i z gotowym komunikatem. Komunikat był gotowy przed wodowaniem.",
+  "Z zapisu lotu: lot, a potem dwa zgodne odczyty stanu na wodzie. Z komunikatu agencji: „operacja morska z elementami kosmicznymi”. Pierwsza wersja jest krótsza i prawdziwa.",
+  { text = "Wodowanie statku „{ship}” agencja opisuje jako „zaplanowany kontakt z akwenem”. Poprosiliśmy o plan. Dostaliśmy mapę z zakreślonym całym oceanem.", when = ["kerbin"] },
+  { text = "Według pomiaru statek „{ship}” wszedł w wodę z prędkością {touchdown} m/s. Agencja nazywa to „energicznym wodowaniem”. Pomiar ma swoje ograniczenia, ale mniejsze niż słownik agencji.", when = ["hard"] },
+  { text = "Pomiar pokazuje {touchdown} m/s przy kontakcie statku „{ship}” z wodą. To miękko. Sprawdziliśmy to trzy razy, bo agencja chwaliła się tym tylko dwa.", when = ["soft"] },
+  { text = "Statek „{ship}” wodował z prędkością {touchdown} m/s według pomiaru. Ani miękko, ani twardo, czyli dokładnie tak, jak brzmią wszystkie odpowiedzi agencji.", when = ["normal"] },
+  { text = "Prędkości wodowania statku „{ship}” nie zapisano. Nie podajemy jej więc. Agencja też nie, choć z innych powodów.", when = ["unmeasured"] },
+  { text = "Statek „{ship}” osiadł na wodzie na {body_loc}. Agencja zachowuje się, jakby to było oczywiste. Dla jasności: woda na {body_loc} nie pojawiła się w żadnym komunikacie agencji, dopóki statek jej nie znalazł.", when = ["other_body"] },
+  { text = "Pierwsze wodowanie w kronice na koncie pilota. Za sterami statku „{ship}”: {pilot}. Gratulujemy i to bez ironii, której zapas oszczędzamy na komunikat agencji.", when = ["first_pilot_splash"] },
+]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["splashdown_return"]
+texts = [
+  "Redakcja sprawdziła zapis: pod nazwą „{ship}” kronika ma w tej sesji orbitę, a teraz wodowanie na Kerbinie. To powrót z orbity i nie zamierzamy udawać, że to nic. Odzysku pojazdu kronika nie potwierdza, ale sam powrót owszem.",
+  "Statek „{ship}” zszedł z orbity i trafił do oceanu. Za sterami: {pilot}. Szukaliśmy w tej historii słabego punktu. Znaleźliśmy tylko komunikat agencji, ale on nie jest częścią lotu.",
+  "Orbita i wodowanie pod jedną nazwą, w jednej sesji. Agencja ogłosiła to jako „pełny cykl”. Nie lubimy przyznawać agencji racji, więc zrobimy to krótko: racja.",
+]
+
+# ---------- rozwinięcia ----------
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["splashdown"]
+texts = [
+  { text = "{inst:marine} przypomina, że woda jest najbardziej wyrozumiałą powierzchnią w układzie. Agencja zapewnia, że wybór akwenu nie był podyktowany względami wizerunkowymi, choć wizerunkowo wyszedł znakomicie.", motifs = ["navy"] },
+  { text = "Według {inst_gen:descent} wodowanie jest szczytową formą kontroli zejścia: statek sam wybiera miejsce, a agencja sama wybiera słowa.", motifs = ["vocabulary"] },
+  "Agencja zwraca uwagę, że woda zapewnia natychmiastowe chłodzenie, bezpłatne hamowanie i doskonałe tło do zdjęć. Żadna wyrzutnia nie oferuje tak kompletnego pakietu.",
+  "Biuro Prasowe PATO prosi, by nie mylić wodowania z lądowaniem. Lądowanie to sukces, a wodowanie to sukces z widokiem na wodę.",
+  { text = "Dyrekcja ogłasza powołanie floty. Na razie składa się z jednego statku i dużej ilości wody, co analitycy uznają za proporcje typowe dla młodych flot.", motifs = ["navy"] },
+  { text = "Odzysk pojazdu nie jest przedmiotem niniejszego komunikatu. Agencja z zasady nie ogłasza sukcesów, których jeszcze nie ogłosiła.", motifs = ["recovery"] },
+  { text = "{inst:investors} zauważa, że ekspansja na akweny otwiera nowe rynki. Rynek rybny nie zgłosił na razie zainteresowania.", motifs = ["kpi"] },
+  { text = "Agencja przypomina, że planeta jest w większości pokryta wodą, więc statystycznie wodowanie jest najbardziej udaną formą przyziemienia.", when = ["kerbin"] },
+  { text = "Zgodnie z wewnętrzną klasyfikacją wodowanie zalicza się do lądowań, a lądowanie do sukcesów. Sylogizm zatwierdził dział prawny.", motifs = ["vocabulary"] },
+  "Statek pozostaje w stanie wodowania. Agencja informuje, że jest to stan stabilny w rozumieniu komunikatu.",
+  { text = "{inst:retro} uzupełniło plan lotu o rubrykę „akwen docelowy”. Rubrykę wypełniono natychmiast po wodowaniu, co Biuro uznaje za wzorową punktualność.", motifs = ["plan"] },
+  { text = "{inst:surface} przypomina, że pomiar dotyczy odczytu tuż przed kontaktem i ma swoje ograniczenia. Agencja korzysta z tych ograniczeń bardzo chętnie.", when = ["hard"] },
+  { text = "Departament Kontrolowanej Deorbitacji przedstawi przebieg zejścia na specjalnym wykresie. Wykres zaczyna się na orbicie, kończy w wodzie i nigdzie po drodze nie budzi wątpliwości.", cats = ["splashdown_return"] },
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["splashdown"]
+texts = [
+  { text = "Nasze źródła z {inst_gen:marine} potwierdzają, że oddział był w gotowości. Nie potwierdzają, do czego. Kronika nie zawiera informacji o odzysku pojazdu i nie będziemy tego zgadywać.", motifs = ["recovery"] },
+  { text = "Według dokumentów opublikowanych przez {inst:leaks} agencja ma gotową listę synonimów wodowania. Lista jest dłuższa niż flota.", motifs = ["leak"] },
+  "Agencja przedstawia wodowanie jako wybór. Zapytaliśmy, kiedy go dokonano. Rzecznik odpowiedział, że „w odpowiednim momencie”, i wskazał na zapis wodowania.",
+  { text = "Kronika jest w tej sprawie oszczędna: lot, a potem woda. Komunikat agencji jest rozrzutny: „operacja”, „akwen”, „zgodnie z założeniami”. Zostajemy przy kronice.", motifs = ["vocabulary"] },
+  { text = "Pytanie, które agencja pomija: co dzieje się ze statkiem po wodowaniu? Odpowiedź, której nie mamy: kronika tego nie mówi. Agencja mówi „wszystko w porządku”, co nie jest odpowiedzią, tylko nastrojem.", motifs = ["recovery"] },
+  "Rzecznik {inst_gen:insurer} odmówił komentarza w sprawie wodowania. Według naszych informacji polisa statku obejmuje „wodę słodką, słoną i inną”. Ostatnia rubryka jest najdłuższa.",
+  { text = "Zestawiliśmy plan lotu z jego przebiegiem. W planie nie ma słowa o wodzie. W komunikacie po locie woda pojawia się jedenaście razy.", motifs = ["plan"] },
+  "Woda ma tę zaletę, że nie zostawia śladów, o które można by zapytać. Agencja bardzo ceni tę cechę u powierzchni.",
+  "Agencja twierdzi, że wodowanie było „zawsze jedną z opcji”. Zapytaliśmy o pozostałe opcje. Okazało się, że wszystkie zostały zrealizowane, w komunikatach.",
+  "Dział śledczy przeanalizował zapis wodowania. Wniosek: statek jest na wodzie. Dalsza analiza wymagałaby łodzi, której redakcja nie ma, i entuzjazmu, którego agencja ma za dużo.",
+  { text = "{inst:descent} nazywa każde zejście kontrolowanym. Zapytaliśmy o zejścia niekontrolowane. Departament odpowiedział, że takiej kategorii nie prowadzi, bo nie wpłynęły żadne zgłoszenia.", motifs = ["vocabulary"] },
+  { text = "Woda na {body_loc} trafiła do kroniki dzięki statkowi „{ship}”. Agencja już nazywa to odkryciem. Przypominamy, że woda była tam wcześniej, tylko bez komunikatu.", when = ["other_body"] },
+  { text = "Tym razem nie mamy zastrzeżeń do lotu. Orbita jest w kronice, wodowanie też. Zastrzeżenia mamy wyłącznie do konferencji, na której zasługi rozdzielono między wszystkich obecnych, z wyjątkiem statku.", cats = ["splashdown_return"] },
+]
+
+# ---------- cytaty ----------
+
+[[group]]
+slot = "quote"
+voice = "official"
+cats = ["splashdown"]
+texts = [
+  { inst = "marine", text = "Statek na wodzie, flota w gotowości. Najlepszy dzień oddziału od jego powołania." },
+  { inst = "marine", text = "Kosmos to po prostu bardzo długa droga do portu." },
+  { inst = "descent", text = "Zejście było kontrolowane. Woda tylko to potwierdziła." },
+  { inst = "descent", text = "Grawitacja wykonała swoją część, my naszą, czyli komunikat." },
+  { inst = "press", text = "Wodowanie to lądowanie z dodatkową wartością widokową." },
+  { inst = "press", text = "Agencja wybrała wodę świadomie. Świadomość pojawiła się w trakcie zejścia." },
+  { inst = "retro", text = "Akwen docelowy figurował w planie. Plan sporządziliśmy na poziomie lustra wody." },
+  { inst = "retro", text = "W naszych dokumentach wodowanie zawsze było wariantem podstawowym. Od dziś." },
+  { inst = "insurer", text = "Polisa obejmuje wodowanie, o ile woda była wodą. Weryfikujemy." },
+  { inst = "insurer", text = "Z punktu widzenia aktuariusza woda to po prostu bardzo miękki grunt z odroczoną fakturą." },
+]
+
+[[group]]
+slot = "quote"
+voice = "times"
+cats = ["splashdown"]
+texts = [
+  { inst = "leaks", text = "W wewnętrznym słowniku agencji wodowanie występuje pod hasłem „lądowanie alternatywne, komunikowane jako zamierzone”." },
+  { inst = "leaks", text = "Notatka sprzed lotu wymienia ląd jako cel. Notatka po locie wymienia wodę jako cel. Obie podpisała ta sama osoba." },
+  { inst = "leaks", text = "Agencja ma gotowe trzy szablony komunikatów: na ląd, na wodę i na „środowisko mieszane”." },
+  { inst = "press", text = "Nie komentujemy miejsca wodowania. Komentujemy jego sukces." },
+  { inst = "press", text = "Każda woda, na której wodujemy, jest naszą wodą." },
+  { inst = "retro", text = "Plan był elastyczny. Woda też." },
+  { inst = "insurer", text = "Nie wypłacamy odszkodowań za wodowanie. Wypłacamy za zaskoczenie, a agencja zapewnia, że zaskoczona nie była." },
+  { inst = "marine", text = "Nie odpowiadam na pytania o odzysk. Odpowiadam na pytania o banderę." },
+  { inst = "descent", text = "Nie ma zejść niekontrolowanych. Są zejścia, których kontrola ujawnia się po fakcie." },
+  { inst = "descent", text = "Statek wodował zgodnie z profilem zejścia. Profil narysowaliśmy na podstawie wodowania." },
+]
+
+# ---------- pamięć redakcji ----------
+
+[[group]]
+slot = "memory"
+voice = "official"
+cats = ["splashdown"]
+when = ["callback"]
+texts = [
+  "Statek „{ship}” gościł już na naszych łamach w wydaniu nr {prev_issue}. Agencja z dumą odnotowuje, że jego historia ma teraz także rozdział morski.",
+  "Archiwum przypomina: o statku „{ship}” pisaliśmy w numerze {prev_issue}. Dziś piszemy o nim znowu, tym razem z nabrzeża.",
+  "Od wydania nr {prev_issue} statek „{ship}” pozostaje ważną pozycją w portfelu agencji. Dziś ta pozycja unosi się na wodzie.",
+  "Wydanie nr {prev_issue} poświęciliśmy już statkowi „{ship}”. Agencja zapewnia, że dzisiejsze wodowanie jest logiczną kontynuacją tamtej historii, jakakolwiek była.",
+  "Czytelnicy znają statek „{ship}” z numeru {prev_issue}. Biuro Prasowe PATO odnotowuje wysoką rozpoznawalność marki, także wśród akwenów.",
+  "Ciągłość programu potwierdzona: statek „{ship}” w wydaniu nr {prev_issue} i ponownie dziś. Agencja nie przewiduje przerw w obecności medialnej statku.",
+]
+
+[[group]]
+slot = "memory"
+voice = "times"
+cats = ["splashdown"]
+when = ["callback"]
+texts = [
+  "Statek „{ship}” ponownie w naszym archiwum; poprzedni wpis to wydanie nr {prev_issue}. Teczka statku zaczyna nasiąkać.",
+  "Teczka statku „{ship}” w naszej redakcji zaczyna się od numeru {prev_issue}. Dziś dopinamy do niej kartkę z napisem „woda”.",
+  "Przypominamy, że o statku „{ship}” pisaliśmy w numerze {prev_issue}. Agencja wtedy także była zadowolona, co zaczyna przypominać stały element krajobrazu.",
+  "Od numeru {prev_issue} śledzimy statek „{ship}”. Dziś śledztwo przeniosło się nad wodę.",
+  "Statek „{ship}” wraca na nasze łamy po wydaniu nr {prev_issue}. Porównanie komunikatów agencji z obu dni wykazało, że zmieniono tylko rzeczownik.",
+  "Czytelnicy pamiętają statek „{ship}” z numeru {prev_issue}. Agencja, sądząc po komunikacie, pamięta tylko dobre chwile, i to nie wszystkie.",
+]
+
+# ---------- puenty ----------
+
+[[group]]
+slot = "punch"
+voice = "official"
+cats = ["splashdown"]
+texts = [
+  "Agencja dziękuje wodzie za profesjonalizm.",
+  "Kolejne wodowania będą ogłaszane z wyprzedzeniem, gdy tylko się odbędą.",
+  "Flota PATO pozostaje w gotowości. Gotowość ogłoszono po wodowaniu.",
+  "Agencja zapewnia, że cała woda była w planie, od brzegu do brzegu.",
+  "Pytania o odzysk pojazdu prosimy kierować do Morskiego Oddziału Odzysku PATO, który przyjmie je z wielką radością.",
+  "Niniejszy komunikat jest wodoodporny.",
+  "Program kosmiczny PATO jest od dziś również programem nawodnym. Program podwodny nie jest planowany.",
+  "Dla jasności: woda jest po naszej stronie.",
+  "Następny komunikat w tej sprawie ukaże się, gdy statek wyschnie.",
+  "Agencja przypomina, że każde wodowanie kończy się sukcesem, jeśli komunikat kończy się kropką.",
+  "Wodowanie zamyka lot, ale nie zamyka tematu. Temat zamyka Biuro Prasowe.",
+  "Gratulujemy pilotowi i wodzie, w tej kolejności.",
+]
+
+[[group]]
+slot = "punch"
+voice = "times"
+cats = ["splashdown"]
+texts = [
+  "Odzysk pojazdu? Kronika milczy. Agencja nie, co nie znaczy, że coś wie.",
+  "Śledztwo trwa. Na razie wyłącznie na suchym lądzie.",
+  "Woda nie odpowiedziała na nasze pytania. W przeciwieństwie do agencji nie udawała, że odpowiada.",
+  "Do sprawy wrócimy, gdy kronika powie coś więcej niż agencja.",
+  "Agencja ogłosiła sukces. Woda ogłosiła tylko stan.",
+  "Dział śledczy schnie.",
+  "Rzecznik zapewnił, że nikt nie zmókł. Kronika nie prowadzi rubryki „zmoknięcie”, więc nie możemy tego sprawdzić.",
+  "Zapytaliśmy, czy plan przewidywał wodę. Odpowiedź przyszła podejrzanie rozmazanym atramentem.",
+  "Na konferencji podano wodę. Odpowiedzi nie podano.",
+  "Poprosiliśmy o współrzędne wodowania. Agencja podała „akwen sukcesu”.",
+  "Redakcja przyjmuje do wiadomości wodowanie. Komunikatu nie przyjmuje.",
+  "Następne pytanie zadamy, gdy statek będzie suchy. Agencja ma do tego czasu na przygotowanie odpowiedzi.",
+]
+
+# Leads that need no vessel name, so a nameless vessel still gets a column.
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["splashdown"]
+texts = ["Kronika odnotowała wodowanie na {body_loc}. Za sterami: {pilot}. Morski Oddział Odzysku PATO podnosi banderę i ogłasza gotowość do sporządzenia raportu."]
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["splashdown"]
+texts = ["Pojazd agencji zakończył lot na wodzie. Departament Kontrolowanej Deorbitacji ocenia, że woda była dokładnie tam, gdzie wskazywał profil zejścia, a profil zejścia dokładnie tam, gdzie woda."]
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["splashdown"]
+texts = ["Za sterami: {pilot}. Miejsce: wody {body_gen}. Wynik: wodowanie potwierdzone przez telemetrię. Biuro Prasowe PATO dopisuje od siebie słowo „planowe”, na co telemetria nie ma wpływu."]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["splashdown"]
+texts = ["Telemetria pokazuje wodowanie na {body_loc}. Za sterami: {pilot}. Agencja mówi o „operacji morskiej”. Zapytaliśmy, od kiedy ma flotę. Odpowiedź: od dziś."]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["splashdown"]
+texts = ["Lot zakończył się w wodzie, co kronika zapisała bez przymiotników. Przymiotniki dostarczyło Biuro Prasowe PATO, w ilości przekraczającej zapotrzebowanie."]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["splashdown"]
+texts = ["Wodowanie potwierdzone. Tylko tyle wiemy na pewno i tylko tyle drukujemy. Reszta, łącznie ze słowem „odzysk”, należy do agencji, która na razie odzyskuje głos."]
+
+# ---------- Leady, transza 3: powroty i twarde lądowania ----------
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["splashdown_return"]
+texts = [
+  "Statek „{ship}” wrócił z orbity prosto na wody Kerbina. {inst:marine} odnotowuje w dzienniku pokładowym: „przybył z góry, przyjęty z honorami”.",
+  "Kronika zapisała pod nazwą „{ship}” w tej sesji orbitę, a teraz wodowanie. Agencja nazywa to dywersyfikacją środowisk pracy: ląd, próżnia, woda.",
+  "Za sterami: {pilot}. Statek „{ship}” zszedł z orbity i osiadł na wodach Kerbina. Minmus Petroleum przypomina, że kontakt z wodą morską nie unieważnia punktów lojalnościowych.",
+  "Statek „{ship}” zamienił orbitę na ocean w ciągu jednej sesji. Kerbin Insurance Group przenosi go z polisy kosmicznej do morskiej i zapewnia, że różnicę w składce odczuje wyłącznie agencja.",
+  "Powrót z orbity zakończony na wodzie. Dział Zaopatrzenia złożył wniosek o ręczniki, a {inst:descent} o uznanie. Oba wnioski zostaną rozpatrzone w kolejności wpływu.",
+  "Statek „{ship}” był na orbicie, a jest na wodzie. Dyrekcja ogłasza, że cykl lotu zamknął się „bez reszty”, i prosi, by nikt nie pytał o odzysk pojazdu, skoro kronika też nie pyta.",
+]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["splashdown_return"]
+texts = [
+  "Statek „{ship}” zszedł z orbity i osiadł na wodach Kerbina, za sterami: {pilot}. Atmosfera zrobiła swoje, woda resztę. Agencja zrobi resztę reszty, czyli konferencję.",
+  "Orbita i wodowanie pod nazwą „{ship}”, w jednej sesji. Morski Oddział Odzysku PATO wciągnął na maszt wszystkie flagi, jakie ma. Policzyliśmy: trzy, w tym jedna z ręcznika.",
+  "Z orbity do morza: statek „{ship}”. Kronika potwierdza powrót, ale nie odzysk, więc o tym, co dzieje się teraz z pojazdem, wie tylko ocean. Ocean nie wydaje oświadczeń.",
+  "Statek „{ship}” wrócił z orbity na wody Kerbina. KerbalLeaks publikuje notatkę, według której słowo „wodowanie” zastąpiono w agencji zwrotem „przybicie do brzegu”. Brzegu w kronice nie ma.",
+  "Za sterami: {pilot}. Orbita, a potem woda na Kerbinie. Kerbin Insurance Group pyta, czy statek był ubezpieczony od zamoczenia. Agencja pyta, czy da się go ubezpieczyć wstecz.",
+  "Pod nazwą „{ship}” kronika ma dziś orbitę i wodowanie. To pełny lot i nie będziemy udawać, że nie. Odnotowujemy tylko, że agencja zaczęła świętować, zanim statek dotknął wody.",
+]

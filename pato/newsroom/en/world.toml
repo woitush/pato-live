@@ -1,0 +1,756 @@
+# The world of the institutions: their feuds, advertisements, technical
+# comparisons and sincere congratulations for real successes. Fragments in a
+# parent category (launch, orbit, landing, splashdown) must hold for every
+# event of the family, or narrow themselves with when/unless.
+
+# ======================= HEADLINES: congratulations =======================
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["launch_first"]
+angle = "congrats"
+motifs = ["congrats"]
+texts = [
+  "New Name at the Controls in PATO LIVE's Chronicle; Welcome Speech Cut to One Word",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["launch_first"]
+angle = "congrats"
+motifs = ["congrats"]
+texts = [
+  "A Debut on the Record, and This Paper Has Nothing Sarcastic Ready",
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["orbit_first"]
+angle = "congrats"
+motifs = ["congrats"]
+texts = [
+  "Orbit of {the_body} at {alt_km} km. Board Passes Motion Without a Single Slide",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["orbit_first"]
+angle = "congrats"
+motifs = ["congrats", "technical"]
+texts = [
+  "Sideways, Fast and for Long Enough: {ship} Makes Orbit",
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["landing_first"]
+angle = "congrats"
+unless = ["hard"]
+motifs = ["congrats"]
+texts = [
+  "{ship} on {the_body}. PATO, Briefly, Speechless",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["landing_first"]
+angle = "congrats"
+when = ["first_agency_body"]
+motifs = ["congrats"]
+texts = [
+  "The Chronicle's First Footprint on {the_body}. Hats Off",
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["mission_complete"]
+angle = "congrats"
+motifs = ["congrats"]
+texts = [
+  "Both Seats on the Mun. PATO Lost for Words, Eventually Finds Two",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["mission_complete"]
+angle = "congrats"
+motifs = ["congrats"]
+texts = [
+  "Two Pilots, One Mun, Zero Notes From Our Fact-Checkers",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["landing_return"]
+angle = "congrats"
+motifs = ["congrats"]
+texts = [
+  "Down From Orbit, In Through the Air, Home on Kerbin. Well Flown",
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["splashdown_return"]
+angle = "congrats"
+motifs = ["congrats"]
+texts = [
+  "Fleet Welcomes {ship} Home From Orbit With Every Flag It Owns",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["landing"]
+angle = "congrats"
+when = ["record_soft"]
+motifs = ["congrats"]
+texts = [
+  "{touchdown} m/s on {the_body}: The Gentlest on Record, and Yes, We Checked",
+]
+
+# ======================= HEADLINES: feuds and engineering =======================
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["launch"]
+angle = "feud"
+motifs = ["feud"]
+texts = [
+  "Fuel Partner and Insurer in Full Agreement That a Launch Took Place",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["splashdown"]
+angle = "feud"
+motifs = ["feud"]
+texts = [
+  "Making Port or Coming Down? Navy and Descent Department Fall Out Over the Waterline",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["orbit"]
+angle = "technical"
+motifs = ["technical"]
+texts = [
+  "Orbit Confirmed. Kepler Would Approve; Our Fact-Checkers Mostly Do",
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["launch"]
+angle = "technical"
+motifs = ["technical"]
+texts = [
+  "Launch Obeys the Rocket Equation to the Letter. Budget Obeys It Rather Less Closely",
+]
+
+# ======================= LEADS: congratulations =======================
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["launch_first"]
+motifs = ["congrats"]
+texts = [
+  "PATO LIVE's chronicle has a new name at the controls: {pilot}. The rocket left the pad, and for a moment the Press Office, which has a sentence ready for every occasion, could not find one. It has decided this was the correct response.",
+]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["launch_first"]
+motifs = ["congrats"]
+texts = [
+  "The first launch on {pilot}'s PATO LIVE record. The rocket left the pad and went where rockets are meant to go, which is up. We note it without a raised eyebrow, because a debut deserves a clean page.",
+]
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["orbit_first"]
+motifs = ["congrats"]
+texts = [
+  "{ship} has entered orbit of {the_body} at {alt_km} km, the first such orbit on {pilot}'s PATO LIVE record. A speech had been written. The board asked that, on this occasion, the altitude be allowed to speak instead.",
+]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["orbit_first"]
+motifs = ["congrats"]
+texts = [
+  "{pilot} at the controls, and the chronicle records the first orbit of {the_body} on their file. Every tonne of fuel, every calculation and every nerve of the evening has been converted into a single figure: {alt_km} km. There is no harder currency in this business.",
+  { text = "PATO's map has one more colour from tonight. {ship} is circling {the_body} at {alt_km} km, the first vessel in PATO LIVE's chronicle to get there, with {pilot} at the controls. Our cartographer asked to say a few words, and said one: 'finally'.", when = ["first_agency_body", "other_body"] },
+]
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["landing_first"]
+motifs = ["congrats"]
+texts = [
+  { text = "{ship} is on {the_body}, the first landing there on {pilot}'s PATO LIVE record. The agency, which keeps three adjectives ready for any occasion, has used one: 'beautiful'.", unless = ["hard"] },
+  { text = "The first landing on {the_body} anywhere in PATO LIVE's chronicle: {ship}, with {pilot} at the controls. The agency has no press office on {the_body} yet, so for once the event is doing the talking.", when = ["first_agency_body"] },
+]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["landing_first"]
+motifs = ["congrats"]
+texts = [
+  "{pilot} at the controls; {ship} has come down on {the_body}, and the chronicle files it as the first landing there on the pilot's record. Between orbit and ground lies the stretch where space programmes lose most of their confidence. This vessel crossed it.",
+]
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["mission_complete"]
+motifs = ["congrats"]
+texts = [
+  "Both pilot seats now hold a Mun landing on record in the current mission. Closing it out: {pilot}, after {other_pilot} had got there earlier. The agency declares a full house and, unusually, leaves it at that.",
+]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["mission_complete"]
+motifs = ["congrats"]
+texts = [
+  "The Mun now carries the marks of both seats in this mission: {other_pilot} earlier, {pilot} tonight. The shared objective has been met to the letter. For once this newsroom has nobody to catch out, and we are taking the evening to get used to it.",
+]
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["landing_return"]
+unless = ["hard"]
+motifs = ["congrats"]
+texts = [
+  "{ship} has returned from orbit and is on Kerbin, with {pilot} at the controls. {inst:descent} describes the descent as controlled, and on this occasion nobody in the agency is filing a dissent, not even out of habit.",
+]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["landing_return"]
+motifs = ["congrats"]
+texts = [
+  "Nobody prints posters about the second half of an orbital flight. {ship} shed its orbital speed, came down through the atmosphere and is back on Kerbin, with {pilot} at the controls. Respect.",
+  "A vessel has come back from orbit to Kerbin, flown by {pilot}. Anyone who has tried to lose orbital speed in an atmosphere knows it is an art. Anyone who hasn't can ask PATO, which will describe it at length, with other people's courage.",
+]
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["splashdown_return"]
+motifs = ["congrats"]
+texts = [
+  "{ship} has come back from orbit straight into the sea, with {pilot} at the controls. {inst:marine} received the vessel with full honours, and the Press Office with applause instead of a statement.",
+]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["splashdown_return"]
+motifs = ["congrats"]
+texts = [
+  "Orbit to ocean, no stops. {ship} has splashed down on Kerbin with {pilot} at the controls. The air took the orbital speed, braking took the rest, and the sea accepted what was left. Our congratulations to the whole chain, and most of all to the pilot.",
+]
+
+# ======================= BODIES: feuds =======================
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["launch"]
+motifs = ["feud"]
+texts = [
+  "Ahead of the launch, {inst:fuel} and {inst:insurer} resumed their long-running correspondence. The supplier maintains that a full tank is the best insurance there is. The insurer maintains that a full tank is the best reason for insurance there is. PATO filled the tank and framed both letters.",
+  "{inst:investors} and {inst:insurer} have reached full agreement on the number of launches. Talks continue on whether it is good news.",
+  { text = "{inst:fuel} has offered to sponsor the countdown. {inst:press} has accepted in principle, provided the commercial break falls after ignition and the numbers are read out in the agency's voice.", says = ["spoke:agency"] },
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["launch"]
+motifs = ["feud"]
+texts = [
+  "This paper has seen correspondence between {inst:naming} and {inst:oversight} on a question neither will drop: is a vessel its name or its tracking number? The Board says a name is an identity. The Authority says a name is a rumour with paint on it. Pending a ruling, every rocket on the pad is legally two rockets.",
+]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["orbit"]
+motifs = ["feud"]
+texts = [
+  "{inst:oversight} requires a flight plan before an orbit can be registered. {inst:retro} produces flight plans once an orbit has happened. The two offices have reached a working arrangement in which each waits politely for the other, and the vessel goes round regardless.",
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["orbit"]
+motifs = ["feud"]
+texts = [
+  "In orbit a vessel burns nothing and touches nothing. {inst:insurer} calls this the ideal client. {inst:fuel} calls it churn.",
+  { text = "{inst:investors} has asked {inst:descent} to stop bringing vessels down, altitude being the agency's most visible growth metric. The Department replied that, in its experience, everything that goes up is simply a future client.", says = ["spoke:agency"] },
+]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["landing"]
+motifs = ["feud"]
+texts = [
+  "{inst:surface} and {inst:insurer} exchange paperwork after every landing. The Board sends a word; the insurer sends back a number. Neither has ever opened the other's envelope, and both describe the relationship as mature.",
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["landing"]
+motifs = ["feud"]
+texts = [
+  { text = "{inst:fuel} has lodged a formal complaint against {inst:descent} for promoting gravity, a competitor that delivers vessels to the surface free of charge. The Department's defence is that most landings still need an engine at the end. The supplier is now lobbying for a longer end.", says = ["spoke:agency"] },
+]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["splashdown"]
+motifs = ["feud"]
+texts = [
+  { text = "{inst:marine} has formally asked {inst:descent} to stop calling splashdowns descents. In naval usage, it points out, a vessel that arrives and settles on the water is making port. The Department has offered 'descending into port', a phrase both sides now find equally unbearable.", says = ["spoke:agency"] },
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["splashdown"]
+motifs = ["feud"]
+texts = [
+  "{inst:insurer} files every splashdown with its shipping department, which has no category for a vessel arriving from above. {inst:marine} has offered to explain. The insurer has asked for the explanation as a bill of lading.",
+]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["summary"]
+motifs = ["feud"]
+texts = [
+  "The evening's invoices have been forwarded to {inst:fuel} for celebration and to {inst:insurer} for mourning. Both replied within the hour, each enclosing a bill for the other.",
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["summary"]
+motifs = ["feud"]
+texts = [
+  "We obtained the slides that {inst:investors} and {inst:insurer} each prepared on tonight's numbers: {s_launch}. The figures are identical. On one slide the line is green and labelled 'momentum'. On the other it is red and labelled 'momentum'.",
+]
+
+# ======================= BODIES: engineering =======================
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["launch"]
+motifs = ["technical"]
+texts = [
+  "Agency engineers note that, under the rocket equation, most of a rocket's fuel is there to lift the rest of its fuel. The board has studied this carefully and finds it an excellent model for the committee structure, in which most committees exist to lift other committees.",
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["launch"]
+motifs = ["technical"]
+texts = [
+  "Every ascent passes through max Q, the moment the air pushes back hardest. Engineers design rockets to throttle down and ride it out. The agency meets its own max Q at the opening question of a press briefing, and handles it the same way.",
+  "A launch goes straight up and then tips gently towards the horizon, which engineers call a gravity turn. Agency statements fly the same profile: vertical confidence at liftoff, then a slow and graceful lean towards the facts.",
+]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["orbit"]
+motifs = ["technical"]
+texts = [
+  "The Press Office reminds readers of the Oberth effect: a burn is worth most where a vessel is moving fastest. The agency applies the same principle to announcements, which it always makes at the moment of greatest velocity, before anyone has had time to check anything.",
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["orbit"]
+motifs = ["technical"]
+texts = [
+  "The cheapest way between two orbits is the Hohmann transfer: two short burns and a long coast in between. PATO has mastered the long coast. We are still waiting for the second burn.",
+  "Changing orbital plane is famously expensive; turning sideways at speed costs more fuel than almost anything else in spaceflight. This may explain why the agency never changes its position on anything once it is moving.",
+]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["landing"]
+motifs = ["technical"]
+texts = [
+  "{inst:descent} notes that a landing is the only manoeuvre in spaceflight that is aiming for zero. The Department is proud to report that it always gets there in the end.",
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["landing"]
+unless = ["unmeasured"]
+motifs = ["technical"]
+texts = [
+  "The chronicle records the vertical speed at touchdown: {touchdown} m/s. It does not record the sideways speed, which is where landings usually pick up their anecdotes.",
+]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["splashdown"]
+motifs = ["technical"]
+texts = [
+  "{inst:marine} reminds readers that water is the only landing surface in the system that politely moves out of the way. The fleet holds it up as an example to every other surface, and to several departments.",
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["landing_return", "splashdown_return"]
+motifs = ["technical"]
+texts = [
+  "Re-entry is the one part of spaceflight where friction is the plan. The atmosphere takes the orbital speed, turns it into heat, and the shield carries the heat away. Friction is also plentiful inside the agency; it has simply never been pointed anywhere useful.",
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["summary"]
+motifs = ["technical"]
+texts = [
+  "Tonight's flying was paid for in delta-v, the one currency in spaceflight that cannot be printed, borrowed or restated. This paper would like to see the agency's other figures held to the same standard.",
+]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["summary"]
+motifs = ["technical"]
+texts = [
+  "The board likens the evening to aerobraking: instead of spending fuel to slow down, the programme let the atmosphere of the evening do the work. Management calls this efficient. Finance calls it free.",
+]
+
+# ======================= BODIES: congratulations =======================
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["launch_first"]
+motifs = ["congrats"]
+texts = [
+  "The agency had a welcome pack ready for {pilot}: a lanyard, a mission patch and a leaflet on the rocket equation. On reflection, it has decided the launch said everything the leaflet did, and more briefly.",
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["launch_first"]
+motifs = ["congrats"]
+texts = [
+  "Every pilot's record starts with one launch and a great deal of not yet knowing. The knowing comes later, with the chronicle. Tonight we note only that the rocket left the pad with {pilot} at the controls, and that we hope to be writing this name for a long time.",
+]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["orbit_first"]
+motifs = ["congrats"]
+texts = [
+  "The board met in emergency session to pass a motion of congratulation. The motion ran to one sentence and passed without amendment, footnote or slide, and members left the room looking faintly alarmed at themselves.",
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["orbit_first"]
+motifs = ["congrats", "technical"]
+texts = [
+  "Orbit is not a matter of going up; anyone can go up. It is a matter of going sideways, hard, for longer than seems reasonable. Someone at the controls of {ship} understood that, and {alt_km} km is the receipt.",
+]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["landing_first"]
+unless = ["hard"]
+motifs = ["congrats"]
+texts = [
+  { text = "The Press Office had prepared remarks, a backdrop and a short film. Shown the telemetry from {the_body}, the Head of Communications set the remarks aside, watched the screen for some time and said, to nobody in particular, 'well, there it is'.", says = ["spoke:agency"] },
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["landing_first"]
+motifs = ["congrats"]
+texts = [
+  "This paper keeps a drawer of careful phrases for agency claims: 'reportedly', 'what PATO describes as', 'according to a statement'. Tonight the drawer stays shut. {ship} came down on {the_body}, the chronicle says so in plain words, and we will use the same ones.",
+]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["mission_complete"]
+motifs = ["congrats"]
+texts = [
+  "Both pilot seats now hold a Mun landing on record in this mission, and the agency finds itself, unusually, with nothing to add. A statement was drafted. It was judged smaller than the event and withdrawn with thanks.",
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["mission_complete"]
+motifs = ["congrats"]
+texts = [
+  "This paper has spent a long time asking PATO to finish what it starts. Tonight it did, twice over, on the Mun. We congratulate both pilot seats. The agency we congratulate on its timing: it stopped talking just long enough for this to happen.",
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["landing_return", "splashdown_return"]
+motifs = ["congrats"]
+texts = [
+  "Coming home is the unglamorous half of spaceflight: shed orbital speed, survive the air you are shedding it into, then find the ground or the sea at a sensible pace. {ship} did all of it. Posters are rarely printed for the second half of a flight. We would print this one.",
+]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["splashdown_return"]
+motifs = ["congrats"]
+texts = [
+  "{inst:marine} has run up every flag it owns. The fleet has waited a long time for a vessel to arrive from orbit directly into its waters, and it would like it known that the welcoming party has been standing on deck since the deorbit burn.",
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["landing"]
+when = ["record_soft"]
+motifs = ["congrats"]
+texts = [
+  "{ship} touched down on {the_body} at {touchdown} m/s; the previous best in the chronicle was {record_prev} m/s. That is how it is done. We have no punchline, because a punchline needs something to have gone wrong.",
+]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["landing"]
+when = ["record_soft"]
+motifs = ["congrats"]
+texts = [
+  "{inst:surface} has spent years classifying touchdowns by adjective. Tonight it simply wrote down the number, {touchdown} m/s, the gentlest on {the_body} in the chronicle, and is said to be considering a thesaurus with fewer words in it.",
+]
+
+# ======================= QUOTES =======================
+
+[[group]]
+slot = "quote"
+voice = "any"
+cats = ["launch"]
+motifs = ["feud"]
+texts = [
+  { inst = "insurer", text = "Every tonne Minmus Petroleum sells is a tonne we insure until it has been burnt. We have asked them, very nicely, to sell lighter fuel." },
+  { inst = "fuel", text = "Our friends at Kerbin Insurance would cover a rocket most happily if it never left the pad. We have built an entire business on the opposite view." },
+  { inst = "naming", text = "A tracking number tells you where a vessel is. A name tells you what it hoped to be. The Authority keeps only the former, which is why its records are so accurate and so sad." },
+]
+
+[[group]]
+slot = "quote"
+voice = "any"
+cats = ["orbit"]
+motifs = ["feud"]
+texts = [
+  { inst = "oversight", text = "We require a flight plan before registration. The Office of Retrospective Planning supplies flight plans after the event. We have agreed to meet in the middle, which in orbit is the far side." },
+]
+
+[[group]]
+slot = "quote"
+voice = "times"
+cats = ["orbit"]
+motifs = ["technical"]
+texts = [
+  { inst = "leaks", text = "We have an internal document listing the agency's orbital parameters. Apoapsis: excellent. Periapsis: also excellent. Inclination: positive." },
+]
+
+[[group]]
+slot = "quote"
+voice = "any"
+cats = ["splashdown"]
+motifs = ["feud"]
+texts = [
+  { inst = "marine", text = "We have been asked to describe the arrival in the Department of Controlled Descent's terminology. It came in from the sky and it is now afloat. In the navy, that is called a ship." },
+]
+
+[[group]]
+slot = "quote"
+voice = "any"
+cats = ["landing_return", "splashdown_return"]
+motifs = ["congrats"]
+texts = [
+  { inst = "descent", text = "We describe every descent as controlled. On this occasion, we would like it noted, nobody needed to take our word for it." },
+]
+
+[[group]]
+slot = "quote"
+voice = "any"
+cats = ["landing_first", "mission_complete"]
+unless = ["hard"]
+motifs = ["congrats"]
+texts = [
+  { inst = "press", text = "We had a statement ready. Then we read the telemetry and put the statement away. Some things are better left unimproved." },
+  { inst = "surface", text = "The Board keeps a great many words for a firm touchdown. For this one we had nothing prepared, and we find we rather like it that way." },
+]
+
+[[group]]
+slot = "quote"
+voice = "any"
+cats = ["orbit_first"]
+motifs = ["congrats"]
+texts = [
+  { inst = "investors", text = "Normally we choose the scale of the chart. Tonight we left it on the default. That is all I intend to say." },
+]
+
+# ======================= PUNCHLINES =======================
+
+[[group]]
+slot = "punch"
+voice = "official"
+cats = ["orbit_first"]
+motifs = ["congrats"]
+texts = ["Nothing further to add. For once, that is not evasion."]
+
+[[group]]
+slot = "punch"
+voice = "times"
+cats = ["landing_first"]
+motifs = ["congrats"]
+texts = ["Congratulations. No asterisk."]
+
+[[group]]
+slot = "punch"
+voice = "times"
+cats = ["mission_complete"]
+motifs = ["congrats"]
+texts = ["We will be back to doubting PATO tomorrow. Tonight the Mun gets the last word."]
+
+[[group]]
+slot = "punch"
+voice = "official"
+cats = ["landing_return", "splashdown_return"]
+motifs = ["congrats"]
+texts = ["Out, round and back. The agency would like the record to show it did not need to add anything."]
+
+[[group]]
+slot = "punch"
+voice = "times"
+cats = ["landing"]
+when = ["record_soft"]
+motifs = ["congrats"]
+texts = ["Softest on the record. We would have softened the headline, but there was nothing left to soften."]
+
+[[group]]
+slot = "punch"
+voice = "times"
+cats = ["launch"]
+motifs = ["technical"]
+texts = ["The rocket burned fuel to go up. The statement will burn adjectives to go higher."]
+
+[[group]]
+slot = "punch"
+voice = "official"
+cats = ["landing"]
+motifs = ["technical"]
+texts = ["Altitude above ground: nil. Altitude of morale: undisclosed, but high."]
+
+[[group]]
+slot = "punch"
+voice = "times"
+cats = ["orbit"]
+motifs = ["technical"]
+texts = ["Orbit: the one place where going round in circles counts as progress. The agency has been training for years."]
+
+[[group]]
+slot = "punch"
+voice = "times"
+cats = ["summary"]
+motifs = ["technical"]
+texts = ["Delta-v spent tonight: all of it. Explanations spent: none so far."]
+
+[[group]]
+slot = "punch"
+voice = "times"
+cats = ["splashdown"]
+motifs = ["feud"]
+texts = ["Jurisdiction over the vessel will go to whoever gets a boat to it."]
+
+[[group]]
+slot = "punch"
+voice = "official"
+cats = ["launch"]
+motifs = ["feud"]
+texts = ["Commercial partners are reminded that liftoff is not a discount event."]
+
+[[group]]
+slot = "punch"
+voice = "official"
+cats = ["summary"]
+motifs = ["feud"]
+texts = ["Every partner of the agency reports a successful evening. Several have already invoiced for it."]
+
+# ======================= ADVERTISEMENTS =======================
+
+[[group]]
+slot = "ad"
+voice = "any"
+cats = ["summary"]
+motifs = ["ads"]
+texts = [
+  { title = "Hohmann & Hohmann Removals", text = "We move you between orbits for the least effort known to physics. Two short lifts, one very long wait. Our vans arrive when the planets say so." },
+  { title = "The Oberth Club", text = "An exclusive members' lounge at the bottom of the gravity well. Spend your money where it goes furthest: deep down, at speed." },
+  { title = "Small Step Ladders", text = "For the short last bit nobody ever plans for. Three rungs, one footnote in history, lifetime guarantee on Kerbin only." },
+  { title = "Asparagus Staging Ltd", text = "Gardeners to the space industry. We arrange your tanks in bunches and drop each one the moment it is ripe." },
+  { title = "Courtesy RCS Thrusters", text = "For when a vessel needs a gentle nudge and a project needs a firm one. Available in monopropellant and tact." },
+  { title = "Minmus Petroleum: Now With a Free Fuel Gauge", text = "See at a glance exactly how much of our product your insurer is worried about." },
+  { title = "Kerbin Insurance Group: The Light Tank Discount", text = "The less fuel you carry, the less you pay. Minmus Petroleum has asked us to stop saying this." },
+  { title = "The Vessel Naming Board: Names Still Available", text = "Unused vessel names in excellent condition, never flown, never repeated. The Board reminds applicants that adding a numeral is not a new name." },
+  { title = "Navball Valeting", text = "We polish your navball until the horizon is where you left it. Prograde marker restored at no extra charge." },
+  { title = "Apoapsis Heights", text = "Penthouse living at the highest point of every lap, with a view all the way down. Short stays only; residents depart automatically." },
+  { title = "PATO Maritime Recovery Evening Cruises", text = "Sail out to wherever the next capsule might come down. Binoculars provided. Bring a net." },
+  { title = "The Kerbin Times: Subscribe Today", text = "Facts delivered daily from the chronicle. Adjectives extra, and only when earned." },
+]

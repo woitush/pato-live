@@ -7,6 +7,7 @@
     <title>PATO LIVE</title>
     <link rel="icon" href="/assets/duck.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/assets/style.css" />
+    <link rel="stylesheet" href="/assets/atlas/atlas.css" />
   </head>
   <body data-view="overview">
     <svg class="defs" aria-hidden="true" width="0" height="0" focusable="false">
@@ -89,6 +90,7 @@
               <p id="luna-status" role="status" class="subtle"></p>
               <div id="luna-vessels"></div>
             </section>
+            <section id="tr-layers" class="at-layers" hidden></section>
           </aside>
           <div class="map trmap">
             <div class="crumbs" id="tr-crumbs"></div>
@@ -208,6 +210,12 @@
       </section>
     </main>
     <nav class="tabbar" id="tabbar" data-i18n-aria="views"></nav>
+    <script src="/assets/atlas/tex/manifest.js" defer></script>
+    <script src="/assets/atlas/i18n.js" defer></script>
+    <script src="/assets/atlas/catalog.js" defer></script>
+    <script src="/assets/atlas/kepler.js" defer></script>
+    <script src="/assets/atlas/textures.js" defer></script>
+    <script src="/assets/atlas/map.js" defer></script>
     <script src="/assets/app.js" defer></script>
   </body>
 </html>

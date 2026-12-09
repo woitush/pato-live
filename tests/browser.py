@@ -202,6 +202,67 @@ def flows(browser, demo_file):
         page.close()
 
 
+KEPLER = """() => {
+  const K = Atlas.kepler, gm = 3.5316e12;
+  let worst = 0;
+  for (const e of [0, 0.001, 0.2, 0.55, 0.9]) for (let nu = -179; nu <= 180; nu += 7) for (const inc of [0, 28, 120]) {
+    const o = K.fromSample({sma_m: 900000, ecc: e, inc_deg: inc, lan_deg: 40, argpe_deg: 75, true_anomaly_deg: nu, game_ut: 5000});
+    const a = K.at(o, nu), b = K.position(o, gm, 5000);
+    worst = Math.max(worst, Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z));
+  }
+  return { worst, period: K.period({ sma: 700000, ecc: 0 }, gm), mun: Atlas.catalog('stock').name(2) };
+}"""
+
+
+def atlas(browser, demo_file):
+    """The atlas map: its geometry, its levels, its atlas page, and the SVG map without the atlas."""
+    page = browser.new_page(viewport={"width": 1440, "height": 900})
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.goto(demo_file.resolve().as_uri())
+    page.wait_for_selector("#ov-op h1")
+    visit(page, "tracker")
+    page.wait_for_function("(Atlas.stats.frames || []).length > 0")
+    # The vessel's place from its true anomaly and from the propagated mean anomaly agree,
+    # and a 100 km orbit around Kerbin takes the game's 32 minutes.
+    k = page.evaluate(KEPLER)
+    assert k["worst"] < 1e-3, k
+    assert abs(k["period"] / 60 - 32.6) < 0.1, k
+    assert k["mun"] == "Mun"
+    zoom = page.locator("#tr-zoom")
+    zoom.get_by_role("button", name="Planet").click()
+    page.locator("#tr-crumbs").get_by_role("button", name="Kerbin").wait_for()
+    page.locator('.at-overlay [data-at="body"][data-id="Mun"]').click()
+    card = page.locator(".at-card")
+    card.get_by_text("Agency record").wait_for()
+    assert card.get_by_role("heading", name="Mun").count() == 1
+    card.get_by_role("button", name="Close").click()
+    zoom.get_by_role("button", name="Surface").click()
+    page.locator("#tr-legend").get_by_text("not terrain data", exact=False).wait_for()
+    page.locator("#tr-plot").focus()
+    page.keyboard.press("Escape")
+    page.wait_for_function("document.querySelector('#tr-zoom [aria-pressed=true]').textContent === 'Orbit'")
+    profile = page.locator(".at-tools").get_by_role("button", name="Graphics profile", exact=False)
+    before = profile.inner_text()
+    profile.click()
+    # The tools are redrawn with the next frame.
+    page.wait_for_function(
+        "b => document.querySelector('.at-tools [data-at=profile]').textContent !== b", arg=before
+    )
+    assert not errors, errors
+    page.close()
+    # The atlas modules did not load (here: they cannot add to a frozen namespace): the SVG map.
+    ctx = browser.new_context(viewport={"width": 1440, "height": 900})
+    ctx.add_init_script("Object.defineProperty(window, 'Atlas', { value: Object.freeze({}) })")
+    page = ctx.new_page()
+    page.goto(demo_file.resolve().as_uri())
+    page.wait_for_selector("#ov-op h1")
+    visit(page, "tracker")
+    page.wait_for_selector("#tr-plot svg")
+    assert page.locator("#tr-plot canvas").count() == 0
+    ctx.close()
+
+
 @contextmanager
 def server(db):
     keys = {f"PATO_{p}_{r}": secrets.token_urlsafe(34) for p in ("P1", "P2") for r in ("VIEW", "INGEST")}
@@ -338,6 +399,7 @@ def run(args):
         browser = pw.chromium.launch(channel=args.channel, headless=True)
         checked = matrix(browser, args.demo)
         flows(browser, args.demo)
+        atlas(browser, args.demo)
         with tempfile.TemporaryDirectory() as tmp:
             live(browser, tmp)
             away(browser, tmp)
@@ -345,7 +407,8 @@ def run(args):
     print(
         f"PASS: {checked} view checks (1920/1440/1024/390 px, both themes, EN/PL) without overflow or "
         "overlapping text, zero external requests, English demo with PL/EN switch, mission card to Missions, "
-        "broadcast and map follow, replay, press in both languages, away band with Missions/Chronicle/replays, "
+        "broadcast and map follow, replay, press in both languages, atlas geometry, levels, atlas page and "
+        "SVG fallback, away band with Missions/Chronicle/replays, "
         "authenticated SSE, reaction, HTML treated as text"
     )
 

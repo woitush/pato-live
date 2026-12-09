@@ -22,6 +22,9 @@ One `GET /telemachus/datalink?alias=key&alias=key…` per reading, on `127.0.0.1
 | mass_t | v.mass | 8.05 t |
 | fuel, oxidizer, energy: amount and capacity | r.resource[X], r.resourceMax[X] | 468/468, 572/572, 210/210 |
 | (gate) | p.paused | 0 in flight, 1 paused, 5 outside a flight scene |
+| orbit_body, sma_m, ecc | o.referenceBody, o.sma, o.eccentricity | not yet read in the game |
+| inc_deg, lan_deg, argpe_deg, true_anomaly_deg | o.inclination, o.lan, o.argumentOfPeriapsis, o.trueAnomaly | degrees, per the mod's source; not yet read in the game |
+| soi_change_s | o.timeToTransition1 | seconds; 0 is dropped as "no transition ahead"; not yet read in the game |
 
 Notes from the game:
 
@@ -46,6 +49,7 @@ These work in the unit tests and in the demo scene, which feed synthetic reading
 - `v.heightFromTerrain` over water and high above terrain;
 - behaviour under time warp;
 - two players in one Luna Multiplayer session, docking, switching vessels;
-- the effect of the 1 Hz reads on frame rate during a heavy flight.
+- the effect of the 1 Hz reads on frame rate during a heavy flight;
+- the orbit keys in the table above: their units (the mod's source says degrees for the angles) and the answer of `o.timeToTransition1` with no transition ahead.
 
 If you fly these, the readings in the event's "black box" replay are the evidence to compare with what happened in the game.

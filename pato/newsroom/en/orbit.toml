@@ -1,0 +1,553 @@
+# Orbits. "orbit" is the parent: its leads, bodies, quotes and punchlines
+# also appear under "orbit_first", so they must hold for any orbit, a first one
+# included. "orbit" headlines are only used for later orbits.
+# Facts: {ship}, {pilot}, {body}, {alt_km} (altitude when the orbit was
+# confirmed). Periapsis, apoapsis and the shape of the orbit are not known.
+
+# ---------- headlines: PATO Official, a later orbit ----------
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["orbit"]
+angle = "plan"
+motifs = ["plan"]
+texts = [
+  "Orbit Achieved Exactly as Planned, Says Plan Written Shortly Afterwards",
+  "{ship} Reaches Orbit of {the_body}; Office of Retrospective Planning Accepts Congratulations",
+  "PATO Confirms Orbit Was the Goal All Along, With Immediate Effect",
+  "Agency Hits Orbital Target It Set Moments Later",
+  "Strategy Vindicated by the Events It Was Based On",
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["orbit"]
+angle = "registry"
+motifs = ["paperwork"]
+texts = [
+  "{ship} Formally Registered in Orbit at {alt_km} km",
+  "Orbital Oversight Authority Welcomes New Resident Above {body}",
+  "Orbit Paperwork Completed Ahead of Opening Lap",
+  "New Entry in the Orbital Register: Destination Field Filled In Honestly",
+  "{ship} Granted Orbital Residency, Pending Forms",
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["orbit"]
+angle = "kpi"
+motifs = ["kpi"]
+texts = [
+  "Orbital Presence Up by One Vessel, Investor Relations Confirms",
+  "PATO Maintains Perfect Success Rate Among Vessels That Succeeded",
+  "Orbit Hailed as 'the Investment That Always Comes Back Around'",
+  "Orbit Beats Expectations, Which PATO Prudently Set at Ground Level",
+  "Orbital Momentum Remains Strong and, Crucially, Circular",
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["orbit"]
+angle = "service"
+texts = [
+  { text = "{ship} Begins Round-the-Clock Service Above Kerbin", when = ["kerbin"] },
+  "Falling Perfected: {ship} Falls Continuously and Keeps Missing",
+  "PATO Opens Another Service Point in Orbit of {the_body}",
+  "{alt_km} km Declared the Correct Altitude by All Departments Concerned",
+  "{ship} Moves to a Rolling Schedule",
+  "{pilot} Flies {ship} to Orbit; PATO Handles the Narrative",
+  "Gravity and Agency Reach Amicable Settlement Over {ship}",
+]
+
+# ---------- headlines: The Kerbin Times, a later orbit ----------
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["orbit"]
+angle = "doubt"
+texts = [
+  "{ship} Circles {body}. PATO Circles the Questions",
+  "The Orbit Is Real. The Press Release, Less So",
+  "Telemetry Says 'Orbit', Press Office Says 'Strategy'. We Go With Telemetry",
+  "Nothing New in Orbit: Vessel Flies, Agency Boasts",
+  "What PATO Didn't Tell You About {ship} (Not Much; It Doesn't Know Much)",
+  "The Orbit Checks Out. The Adjectives Do Not",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["orbit"]
+angle = "paperwork"
+motifs = ["paperwork"]
+texts = [
+  "Regulator Registers Orbit Before Anyone Applied",
+  "No Permit, No Problem: Authority to License Orbit Retroactively",
+  "How Many Stamps Does One Orbit Take? We Counted: All of Them",
+  "{ship} Enters Orbital Register, Which Has No Box for Explanations",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["orbit"]
+angle = "money"
+motifs = ["money"]
+texts = [
+  "Who Profits From the {ship} Orbit? Follow the Fuel",
+  "{alt_km} km Up and Already Worth a Slide, Insiders Say",
+  "Investors Thrilled by Orbit, Some Unsure What One Is",
+  "Agency Books Orbit as Quarterly Win Before the Quarter Can Object",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["orbit"]
+angle = "routine"
+texts = [
+  "Another Orbit of {the_body}. PATO Stops Pretending to Be Surprised",
+  "Orbit Now So Routine Our Investigations Desk Asks for Harder Cases",
+  "Vessel in Orbit, Questions Still on the Ground",
+  "Law of Gravity Still in Force; PATO Finds Loophole",
+  "{pilot} Reaches Orbit; PATO Claims Co-Authorship",
+  "We Looked for the Catch. Found an Orbit",
+  "Agency Announces {ship} Orbit Three Times in One Statement",
+  "New Object Above {body}. PATO Insists It Knows Whose",
+]
+
+# ---------- headlines: PATO Official, a first orbit ----------
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["orbit_first"]
+angle = "pride"
+texts = [
+  "{pilot} Joins the Orbital Club on PATO LIVE's Record",
+  "First Orbit of {the_body} on Record for {pilot}; PATO Never Doubted It",
+  "{ship} Delivers a Career-First Orbit, Says Chronicle",
+  "{pilot} at the Controls, Orbit in the Chronicle, Pride at Headquarters",
+  "From Tonight, {pilot} Holds an Orbit of {the_body}. PATO Holds the Slide",
+  "Historic Entry in the Logbook: Orbit at {alt_km} km",
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["orbit_first"]
+angle = "plan"
+motifs = ["plan"]
+texts = [
+  "Retrospective Planning Office: This Orbit Was Planned for Years, Documented Since Tonight",
+  "Orbital Debut Predicted by Agency Immediately Afterwards",
+  "Success Confirmed by Telemetry and, for Good Measure, by Press Release",
+  "Orbit of {the_body} Secured. Agency Thanks Itself for Its Trust",
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["orbit_first"]
+angle = "growth"
+motifs = ["kpi"]
+texts = [
+  "Pilot Logbook Upgraded to Orbital Edition",
+  "Programme Maturity Confirmed: Another Pilot With an Orbit on File",
+  "Regulator Issues Orbital Card to {ship}, the First in Its Register",
+  "Investor Relations: New Orbital Pilot Adds a Whole Orbit to Programme Value",
+]
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["orbit_first"]
+angle = "frontier"
+when = ["first_agency_body", "other_body"]
+texts = [
+  "{body} Added to PATO's Map: First Orbit on Record",
+  "PATO Reaches Where Its Chronicle Has Never Been: Orbit of {the_body}",
+  "New Chapter as {ship} Becomes the First Vessel on Record to Orbit {body}",
+  "Orbital Oversight Authority Opens New File: {body}",
+  "Press Office: Orbit of {the_body} Only the Beginning, and Beginnings Are Big",
+  "Programme Boundaries Moved Outward by One Celestial Body",
+]
+
+# ---------- headlines: The Kerbin Times, a first orbit ----------
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["orbit_first"]
+angle = "concede"
+texts = [
+  "Inconvenient Fact: This Time It Actually Worked",
+  "We Looked for the Catch. There Isn't One",
+  "Investigations Desk Confirms Success, Requests Leave",
+  "This Orbit Is Real. We Checked Every Sample",
+  "{alt_km} km and Not a Metre of Exaggeration",
+  "The Chronicle Doesn't Lie, and This Time PATO Didn't Have To",
+  "No Correction Required: Orbit of {the_body} Confirmed",
+  "Orbital Debut on PATO LIVE. This Paper Concedes to Reality",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["orbit_first"]
+angle = "credit"
+texts = [
+  "Orbit of {the_body} Logged; PATO Instantly Queues for Credit",
+  "Who Really Put {ship} in Orbit? Not the Spokesperson",
+  "First Orbit of {the_body} on {pilot}'s Record. Congratulations Without Reservation; Reservations Held for PATO",
+  "PATO Hails the Plan's Success. The Plan Arrived After the Success",
+  "Orbit Won, Statement Drafted, Credit Being Divided",
+  "{pilot} at the Controls. On PATO's Thank-You List: Twelve Directors",
+]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["orbit_first"]
+angle = "frontier"
+when = ["first_agency_body", "other_body"]
+texts = [
+  "First Orbit of {the_body} in the Chronicle. This Time It's News, Not a Press Release",
+  "{body} Has a Visitor From PATO, and the Documents Agree, Even the Real Ones",
+  "PATO Goes Where Its Records Never Went. We Admit It: Impressive",
+  "An Orbit of {the_body} That Nobody in the Agency's Records Had Before",
+  "This Newsroom Uses the Word 'Historic' Without Irony",
+  "New World in PATO LIVE's Chronicle; KerbalLeaks Says Agency Can't Pronounce It",
+]
+
+# ---------- leads ----------
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["orbit"]
+texts = [
+  "{ship} has entered orbit around {body}, confirmed at an altitude of {alt_km} km. The PATO Press Office reports that the vessel is now circling {the_body} with total commitment.",
+  "The chronicle has recorded {ship} in orbit of {the_body}, with {pilot} at the controls. The agency notes that the altitude of {alt_km} km was reached in full accordance with altitude.",
+  "PATO is pleased to confirm that {ship} is in orbit of {the_body}. Telemetry reported an orbital state, and {inst:press} reported a success. The two statements agree, which the agency counts as a further achievement.",
+  "At {alt_km} km, {ship} stopped climbing and started circling. In agency language this marks the transition from the aspiration phase to the delivery phase.",
+  "{pilot} is flying {ship} in orbit of {the_body}. The agency reminds readers that orbit is a state of falling constantly and missing constantly, which is precisely what is expected of a modern programme.",
+  "A new orbit of {the_body} has been entered in the flight chronicle. According to {inst:retro}, a suitable plan exists and will be shared as soon as it has been written.",
+  "{ship} is circling {the_body}. The agency assesses the orbit as stable, to the extent that press releases are able to determine.",
+  { text = "A new PATO object has appeared above Kerbin. {ship} entered orbit at {alt_km} km, and registration by {inst:oversight} began without delay.", when = ["kerbin"] },
+]
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["orbit_first"]
+texts = [
+  "From tonight, {pilot} has an orbit of {the_body} in the chronicle. {ship} entered it at {alt_km} km. The agency stresses that the success is the result of a long-term strategy adopted this morning.",
+  "It is the first orbit of {the_body} on {pilot}'s PATO LIVE record, flown in {ship}. Management received the news with the calm of people who always knew.",
+  "PATO LIVE's chronicle has logged an orbital debut: {pilot}, {ship}, orbit of {the_body}, {alt_km} km. The agency accepts congratulations on everyone's behalf, its own included.",
+  { text = "PATO now has its first orbit of {the_body} on record. {ship} has gone where the agency's records had never reached. The Press Office describes it as an expansion of market presence to a new celestial body.", when = ["first_agency_body", "other_body"] },
+  "A new line in the logbook: orbit of {the_body}, {pilot} at the controls. The agency announces that the programme has moved from the ambition phase to the evidence phase.",
+]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["orbit"]
+texts = [
+  "The flight record shows {ship} entering orbit of {the_body} at {alt_km} km. We checked it twice. The agency took less time than that to declare it a strategic triumph.",
+  "{ship} is circling {the_body}. That much is confirmed by telemetry. Everything PATO said afterwards is not.",
+  "{pilot} at the controls of {ship}; the chronicle confirms orbit of {the_body}. The press office confirms the orbit was planned. We asked for the plan. We received a promise of a plan.",
+  "Orbit of {the_body}, {alt_km} km. That is what telemetry tells us. The press release adds that it is a 'milestone', though nobody could say where the milestone was standing.",
+  "PATO announced the {ship} orbit before this paper had a chance to ask about it. That is new. Usually it announces things before they happen.",
+  "{ship} is in orbit of {the_body}. Meanwhile a memo is circulating at headquarters stating that orbit was always the objective. The memo is dated today.",
+  "Telemetry reported {ship} in an orbital state. The spokesperson reported to the microphone. The earlier report was shorter and more precise.",
+  { text = "A PATO object has joined the traffic above Kerbin: {ship}, orbit confirmed at {alt_km} km. The Orbital Oversight Authority has no objections. It has forms.", when = ["kerbin"] },
+]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["orbit_first"]
+texts = [
+  "This newspaper spent all evening looking for the catch. We went through the {ship} flight record one sample at a time. The orbit of {the_body} is real, confirmed at {alt_km} km, and the first on {pilot}'s record.",
+  "The first orbit of {the_body} on {pilot}'s PATO LIVE record, and nobody can take it away. We congratulate the pilot without reservation. Our reservations are kept for the agency, which is already drafting a thank-you note to itself.",
+  "There is no scandal here. {ship} entered orbit of {the_body}, and {pilot} now has it in the chronicle. Our investigations desk took the news with dignity and asked for the afternoon off.",
+  { text = "PATO LIVE's chronicle held no orbit of {the_body} until tonight. Now it holds one: {ship}, at {alt_km} km. We say so without irony, which in this newsroom happens less often than orbits.", when = ["first_agency_body", "other_body"] },
+  "We checked whether the agency had twisted anything. It had not. {ship} is circling {the_body}, and {pilot} is at the controls.",
+]
+
+# ---------- bodies ----------
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["orbit"]
+texts = [
+  { text = "The vessel has been given a registration number by {inst:oversight}, which reminds operators that orbital parking is free until further notice. No further notice is planned. Planning, as ever, will take place after the fact.", motifs = ["paperwork"] },
+  { text = "Agency analysts point out that orbit is the most predictable form of flight. The vessel returns to the same place every lap, allowing management to announce every lap that everything is going to plan.", motifs = ["plan"] },
+  { text = "{inst:investors} is preparing a chart. The vertical axis will show {alt_km} km; the horizontal axis, board satisfaction. Both have been rising all evening.", motifs = ["kpi"] },
+  "The agency reminds readers that orbit is the product of years of investment in fuel, gravity and optimism. PATO does not buy gravity. It uses it on a partnership basis.",
+  "The altitude of {alt_km} km was recorded at the moment the orbit was confirmed. PATO reserves the right to describe it as 'safe', 'optimal' or 'ours', depending on the audience.",
+  "Under procedure, an orbit enters the chronicle only after several consistent readings. The agency is proud to report that on this occasion the readings were consistent both with each other and with the party line.",
+  { text = "According to {inst:retro}, the trajectory has been approved in full. Approval was granted as the vessel flew it, eliminating any risk of discrepancy.", motifs = ["plan"] },
+  { text = "{inst:fuel} sends its congratulations and reminds customers that every orbit starts with a full tank. Company representatives declined to discuss how it ends.", motifs = ["fuel"] },
+  "The vessel currently requires no decisions, which the agency regards as the highest form of management.",
+  "The Press Office stresses that an orbit is not a return to the starting point but a regular update of it.",
+  "Management says further laps will be reported in aggregate. Reporting them one by one would exhaust the paper supply; the aggregate fits on a single slide.",
+  "The strategy unit is already preparing an answer to the question of what comes next. The answer is: more of this, in the same direction, until further notice.",
+  { text = "A new celestial body brings new opportunities: a new folder, a new slide and a new line in the annual report. A file marked '{body}' has already been opened by {inst:oversight}.", when = ["first_agency_body", "other_body"], motifs = ["paperwork"] },
+]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["orbit"]
+texts = [
+  { text = "A source in the hangar has passed us the flight plan. The 'objective' field is filled in with a different pen from the rest of the document. PATO declined to comment on pens.", motifs = ["leak"] },
+  "We asked {inst:press} what it cost to put the vessel in orbit. The reply told us what the orbit would be worth in future. Questions about the past are accepted only in the future.",
+  { text = "Documents published by {inst:leaks} show three versions of tonight's statement: one for orbit, one for a suborbital flight and one for 'a reprioritisation'. The orbit version was used. The others wait their turn in a drawer.", motifs = ["leak"] },
+  "We found nothing in the flight record that contradicts the orbit. We found a great deal in the press release that contradicts modesty.",
+  { text = "The orbit was registered by {inst:oversight} before the vessel had completed a single lap. Asked for the legal basis, the Authority pointed at its stamp.", motifs = ["paperwork"] },
+  "PATO is boasting about an altitude of {alt_km} km. We checked: it is indeed an altitude. Nothing more can be said about it without straying into marketing.",
+  { text = "Our economics desk notes that orbit is the only PATO product that comes back to the customer by itself, once a lap, with no complaints.", motifs = ["money"] },
+  { text = "Congratulations from {inst:fuel} appeared before the agency's own statement. That tells you who in this programme actually reads the telemetry.", motifs = ["fuel"] },
+  "We asked what {ship} would be doing in orbit. The agency said 'circling'. It is the only PATO answer this year we cannot argue with.",
+  "The spokesperson called the orbit 'an end state'. We asked whether that meant the vessel would never come back. We were asked to rephrase the question to include the word 'success'.",
+  "We set the press release beside the chronicle. The vessel's name, the body and the altitude all match. The number of adjectives does not.",
+  "On this story every fact is on the agency's side, which our investigations desk finds deeply uncomfortable.",
+  { text = "Until recently {the_body} existed at PATO only in presentations. Now it exists in the chronicle. That is the most important difference in the programme's history, and we will not water it down with a joke. Almost.", when = ["first_agency_body", "other_body"] },
+]
+
+# ---------- quotes ----------
+
+[[group]]
+slot = "quote"
+voice = "official"
+cats = ["orbit"]
+texts = [
+  { inst = "press", text = "The orbit confirms what we have said from the start. Which start, we will establish at working level." },
+  { inst = "press", text = "This is not just any orbit. This is a PATO orbit." },
+  { inst = "retro", text = "The plan foresaw orbit. The plan is dated today, but it foresaw orbit several minutes in advance." },
+  { inst = "retro", text = "There are no unplanned flights, only flights whose plans have not yet been written." },
+  { inst = "oversight", text = "The orbit has been registered. Applications to register it may be submitted at the next window." },
+  { inst = "oversight", text = "The vessel is moving in orbit in accordance with the regulations. We will be drafting the regulations." },
+  { inst = "fuel", text = "Every lap is proof of the quality of our fuel. Please remember to collect your loyalty points." },
+  { inst = "fuel", text = "The fuel has done its job. Gravity is doing the rest, sadly without commission." },
+  { inst = "investors", text = "Orbital presence is growing. You can see that clearly on the chart, especially once we choose the right scale." },
+  { inst = "investors", text = "Orbit is the dream business model: recurring laps at zero marginal fuel cost." },
+]
+
+[[group]]
+slot = "quote"
+voice = "times"
+cats = ["orbit"]
+texts = [
+  { inst = "leaks", text = "An internal memo dated today states that orbit was the objective from the start. The memo was updated twice during the flight." },
+  { inst = "leaks", text = "We have the failure version of tonight's statement. The word 'success' appears in it just as often." },
+  { inst = "leaks", text = "In the agency's internal glossary, orbit means 'any state that can be turned into a slide'." },
+  { inst = "press", text = "We do not comment on speculation. The orbit is not speculation, so we are not commenting on it either." },
+  { inst = "press", text = "Please don't ask about costs. Ask about the view." },
+  { inst = "retro", text = "We have a plan for everything that has happened." },
+  { inst = "oversight", text = "Orbit is subject to regulations. The vessel is complying because it hasn't read them yet." },
+  { inst = "oversight", text = "Our inspection found that the vessel is circling. It did not find out why." },
+  { inst = "fuel", text = "We don't say how much fuel we sold for this orbit. We say it was a good investment. For us." },
+  { inst = "investors", text = "Investors don't ask about engineering. They ask whether the orbit is scalable. We tell them it's round." },
+]
+
+# ---------- editorial memory ----------
+
+[[group]]
+slot = "memory"
+voice = "official"
+cats = ["orbit"]
+when = ["callback"]
+texts = [
+  "Readers will remember {ship} from issue {prev_issue}. The agency is pleased to report that the vessel's story continues to develop consistently, in this case in a circle.",
+  "We last wrote about {ship} in issue {prev_issue}. The agency regards this as proof of programme continuity, and of the reliability of its own newspaper.",
+  "{ship} returns to these pages after issue {prev_issue}. The Press Office notes growing brand recognition.",
+  "For the record, earlier coverage of {ship} appears in issue {prev_issue}. The agency makes no corrections to it; corrections are for plans.",
+  "Since issue {prev_issue}, {ship} has come a long way. The agency did not measure the distance but considers it appropriate.",
+  "Continuity confirmed: {ship} featured in issue {prev_issue} and again today. No interruption to the vessel's media presence is foreseen.",
+]
+
+[[group]]
+slot = "memory"
+voice = "times"
+cats = ["orbit"]
+when = ["callback"]
+texts = [
+  "This newspaper has known {ship} since issue {prev_issue}. So has the agency, though tonight's statement introduces it like a new acquaintance.",
+  "A reminder: we wrote about {ship} in issue {prev_issue}. Our file on it is getting thick. The agency's file, we understand, does not exist.",
+  "Issue {prev_issue} already covered {ship}. The agency was pleased then, too. The agency is always pleased, which rather lowers the news value of its pleasure.",
+  "Readers following {ship} since issue {prev_issue} know this story has a sequel. The agency found out today.",
+  "We compared PATO's statement on {ship} with the one in issue {prev_issue}. They differ in the name of the flight phase and nothing else.",
+  "The {ship} file, opened in issue {prev_issue}, is back on the investigations desk. The rubber band was never taken off.",
+]
+
+# ---------- punchlines ----------
+
+[[group]]
+slot = "punch"
+voice = "official"
+cats = ["orbit"]
+texts = [
+  "Each further lap will be announced as a success automatically.",
+  "The agency thanks gravity for its cooperation and does not rule out further joint projects.",
+  "A plan for the next orbit will be presented immediately after it.",
+  "All laps will run to schedule, as the schedule is round.",
+  "Until further notice the vessel remains the most punctual element of the programme.",
+  "The Press Office confirms the orbit is safe for the brand.",
+  "Questions about the return should be addressed to the relevant department, once one is established.",
+  "The agency reminds readers: what goes round, counts.",
+  "This statement will be reissued every lap, should presentational need arise.",
+  "Congratulations to the pilot. And, on reflection, to management.",
+  "The orbit holds its altitude. So does the tone of this statement.",
+  "No further comment is planned, since the orbit speaks for itself, continuously.",
+  { text = "The agency reminds readers that the programme's limits are set by the chronicle alone. And the budget. But mainly the chronicle.", when = ["first_agency_body"] },
+]
+
+[[group]]
+slot = "punch"
+voice = "times"
+cats = ["orbit"]
+texts = [
+  "We reserve the right to revisit this story at landing.",
+  "The agency has promised further successes. We will be checking them one at a time.",
+  "By the time we went to print, the vessel had completed more laps than the spokesperson had given straight answers.",
+  "When the vessel returns, we have questions for it. PATO has been answering them for weeks, just not to us.",
+  "Telemetry does not give interviews, which may be why it is the most reliable source in this story.",
+  "We asked for a copy of the flight plan. PATO promised to send it as soon as the plan was finished. By the flight.",
+  "The investigation into the orbit is suspended for lack of irregularities.",
+  "The press release had more words than the orbit has laps. For now.",
+  "Next lap, we will check whether the agency has claimed credit for gravity as well.",
+  "This paper reserves the right to return to the subject in one lap's time.",
+  "To anticipate readers' questions: no, the orbit is not a trade secret. Yet.",
+  "The vessel is going round. So are the questions.",
+]
+
+# Leads that need no vessel name, so a nameless vessel still gets a column.
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["orbit"]
+texts = ["The chronicle confirms an orbit of {the_body} at {alt_km} km, with {pilot} at the controls. The PATO Press Office describes the result as “fully orbital across all key metrics”."]
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["orbit"]
+texts = ["PATO now owns slightly more of the sky above {the_body} than it did a moment ago. The Orbital Oversight Authority has been asked to update its map and has asked, in return, for a form."]
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["orbit"]
+unless = ["first_pilot_body"]
+texts = ["Another orbit of {the_body} enters the record, with {pilot} flying. The agency's statement arrived shortly afterwards, having been written shortly before."]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["orbit"]
+texts = ["Telemetry confirms an orbit of {the_body}, with {pilot} at the controls. We asked whether this was the plan. A spokesperson asked which plan we meant."]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["orbit"]
+texts = ["The chronicle records an orbit insertion around {body}. We checked it against the telemetry rather than the press release. The press release, as usual, got there first."]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["orbit"]
+texts = ["Orbit of {the_body} confirmed at {alt_km} km. PATO has called a press conference about a success it says it never doubted, and which nobody has yet asked it to doubt."]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["orbit"]
+unless = ["first_pilot_body"]
+texts = ["There is one more agency vessel circling {the_body}. Our investigations desk checked it was not simply the last one, filed twice. The chronicle says new entry, new orbit. We accept that, for now."]
+
+# ---------- Leads, tranche 3 ----------
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["orbit"]
+texts = [
+  "{ship} is circling {the_body} with {pilot} at the controls. Logistics notes that the vessel now travels without using any fuel, and asks why no other department at PATO can do the same.",
+  "Orbit of {the_body} at {alt_km} km is now a fact. Not long ago that altitude was a number in a planning document; tonight it is the home address of {ship}.",
+  "{ship} is in orbit of {the_body}, {pilot} at the controls. Management confirms that the vessel will not leave orbit without a written instruction, countersigned.",
+  "{ship} is circling {the_body}. The chronicle did not record its speed, so the agency is not quoting one. It is quoting the altitude, {alt_km} km, with the pride of someone who measured it personally.",
+  "{ship} has been added by {inst:oversight} to the list of objects circling {the_body}. The entry went through faster than usual: unlike most applicants, the vessel did not stand in the queue, it orbited it.",
+  "{ship} has entered orbit of {the_body} without calling a meeting beforehand, which at PATO happens less often than orbits. {pilot} is at the controls.",
+  "Kerbin Insurance Group has welcomed news that {ship} is circling {the_body}. In the insurer's view orbit is the ideal state: nothing touches anything.",
+  "At {alt_km} km above {the_body}, {ship} no longer needs its engine. Management sees a model for the whole agency: reach altitude, then coast.",
+  "{pilot} reports {ship} in orbit of {the_body}. The agency responds with a report of full readiness to celebrate, drafted before launch, just in case.",
+  "Minmus Petroleum has credited {ship}'s laps of {the_body} to PATO's loyalty account, although its terms award points only for burning fuel, and nobody in orbit is burning anything.",
+  "Orbit of {the_body} confirmed at {alt_km} km, {pilot} at the controls. HR observes that {ship} is the only member of staff working continuously tonight without asking for a break.",
+]
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["orbit"]
+when = ["kerbin"]
+texts = [
+  "Kerbin has one more PATO object overhead. {ship} is circling at {alt_km} km, and Residents' Liaison promises that every overflight takes place within quiet hours, which in orbit is all of them.",
+]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["orbit"]
+texts = [
+  "{pilot} at the controls of {ship}; telemetry confirms orbit of {the_body}. Two things are circling at PATO tonight: the vessel and the versions of events. The vessel is more stable.",
+  "Orbit of {the_body}, {alt_km} km. The chronicle entry is one line long. We read it three times anyway, because good news about PATO is double-checked in this newsroom.",
+  "{ship} has entered orbit of {the_body}. Physics did its part without a press conference or a thank-you note to the board. We recommend the arrangement to the agency.",
+  "{ship} is circling {the_body} at {alt_km} km, {pilot} at the controls. We checked the telemetry, not the agency's announcements. Telemetry uses no exclamation marks.",
+  "There is a PATO vessel in orbit of {the_body}. Our reporter asked in the hangar who was responsible, and was pointed to the pilot, {pilot}, then to six people hoping to sign alongside.",
+  "Minmus Petroleum has already invoiced the agency for the fuel that put {ship} into orbit of {the_body}. The invoice arrived faster than the vessel, despite flying lower.",
+  "Telemetry: {ship}, orbit of {the_body}, {alt_km} km. The insurer is relieved, because there is nothing to hit in orbit. The agency is relieved, because there are no reporters up there. Almost.",
+  "{ship} has done what PATO has promised for years: it went up and stayed there. {pilot} at the controls. Management has been working on the same trick for several terms.",
+  "The orbit of {the_body} is in the chronicle. Fair is fair: it takes someone who knows what they are doing. This time the controls were with {pilot}, not the board.",
+  "The chronicle has an orbit of {the_body}, {pilot} at the controls. KerbalLeaks has published a schedule listing this flight under the working title 'we'll see'. We saw. It works.",
+  "{ship} is circling {the_body} and, unlike the agency's timetables, keeping to a predictable path. {pilot} is at the controls.",
+]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["orbit"]
+when = ["kerbin"]
+texts = [
+  "{ship} is circling Kerbin, {alt_km} km above our heads. That is closer than PATO's sense of responsibility usually reaches, but still far enough for nobody to be held to it.",
+]
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["orbit_first"]
+texts = [
+  "A first orbit of {the_body} appears on {pilot}'s record, flown in {ship}. To mark the occasion, {inst:oversight} has opened a new file, currently one page thick.",
+  "First orbit of {the_body} on {pilot}'s PATO LIVE record: {ship}, {alt_km} km. The agency is framing the telemetry printout and hanging it where the plan used to be, unread.",
+  "The PATO LIVE chronicle logs {pilot}'s first orbit of {the_body}. Minmus Petroleum is marking the occasion with Orbital Customer status: full points, no discounts.",
+]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["orbit_first"]
+texts = [
+  "The first orbit of {the_body} on {pilot}'s record, and we have nothing to pick at. {ship}, {alt_km} km, clean telemetry. We are putting the magnifying glass away.",
+  "In PATO LIVE's chronicle, {pilot} now has a first orbit of {the_body}. {ship} did it properly, which we checked out of professional suspicion. Suspicion dismissed.",
+  "The first orbit of {the_body} on {pilot}'s PATO LIVE record. KerbalLeaks reports a dispute at the agency over which department made it possible. We know which one: the cockpit.",
+]

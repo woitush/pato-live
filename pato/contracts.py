@@ -104,6 +104,8 @@ class Facts(BaseModel):
     real_timestamp: AwareDatetime
     game_ut: float | None
     alt_m: float | None
+    lat_deg: float | None = None
+    lon_deg: float | None = None
 
 
 class Event(Facts):
@@ -119,21 +121,74 @@ class Event(Facts):
     reactions: dict[str, int]
     stage: int | None = None
     touchdown_m_s: float | None = None
+    has_photo: bool = False
+
+
+class Block(BaseModel):
+    """One paragraph of a column, with its part in the story. The same text as
+    the paragraph at the same place. A quote is always a fictional speaker."""
+
+    role: Literal["lead", "body", "quote", "memory", "punch"]
+    text: str
+    speaker: str | None = None
+
+
+class Extra(BaseModel):
+    """A notice or an advertisement printed with the column. Fiction, plain text."""
+
+    format: Literal["notice", "ad"]
+    title: str
+    text: str
 
 
 class Translation(BaseModel):
     satire: str
     paragraphs: list[str]
+    blocks: list[Block] = []
+    extras: list[Extra] = []
+
+
+class SummaryFacts(BaseModel):
+    """What an evening summary covers: real times and counts from the chronicle."""
+
+    id: str
+    type: Literal["summary"]
+    start: float
+    end: float
+    counts: dict[str, int]
+    players: list[str]
+
+
+Tier = Literal["brief", "news", "feature", "special", "summary"]
+Format = Literal[
+    "article", "breaking", "investigation", "press_conference", "report",
+    "notice", "ad", "interview", "flashback", "agency_review",
+]
 
 
 class Article(BaseModel):
-    event_id: str
+    """One paper's column, written once when its event was recorded.
+
+    satire and paragraphs are Polish, en is English. Both languages state the
+    same facts but tell different jokes. Old editions keep the text they were
+    printed with, whatever the library says today.
+    """
+
+    event_id: str | None
     editorial_voice: Literal["PATO Official", "The Kerbin Times"]
-    facts: Facts
+    facts: Facts | SummaryFacts
     satire: str
     paragraphs: list[str]
+    blocks: list[Block] = []
+    extras: list[Extra] = []
     en: Translation | None = None
-    status: Literal["template"]
+    issue: int | None = None
+    tier: Tier = "news"
+    category: str | None = None
+    format: Format = "article"
+    refs: list[int] = []
+    library: str | None = None
+    status: Literal["generated", "fallback", "legacy"]
 
 
 class Session(BaseModel):
@@ -154,15 +209,39 @@ class SessionCount(Count):
     sid: str
 
 
+class BodyCount(BaseModel):
+    body: str
+    kind: Kind
+    n: int
+    first_ts: float
+    first_player: Player
+    first_vessel: str | None
+
+
+class Place(BaseModel):
+    id: str
+    player_id: Player
+    type: Literal["landing", "splashdown"]
+    body: str | None
+    vessel_name: str | None
+    real_timestamp: AwareDatetime
+    lat_deg: float
+    lon_deg: float
+
+
 class Chronicle(BaseModel):
     events: list[Event]
     sessions: list[Session]
     vessels: list[Reading]
     records: list[SessionCount]
     totals: list[Count]
+    bodies: list[BodyCount] = []
+    places: list[Place] = []
     articles: list[Article]
+    summaries: list[Article] = []
 
 
 class Receipt(BaseModel):
     archived: bool
     interval_s: int
+    photo_event_id: str | None = None
