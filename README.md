@@ -14,6 +14,15 @@ Open [`docs/index.html`](docs/index.html) in a browser (a double click on the fi
 
 ## Run it yourself
 
+The host can start the shared Mun landing mission in **Misje**. Confirmed landings
+after the start count once per pilot. The live view links confirmed events for
+the followed vessel to their Chronicle replays.
+
+To add the Luna server's vessel list, set `PATO_LUNA_URL` in the server's
+`.env` to its status JSON URL and restart PATO. PATO reads one shared snapshot
+every 30 seconds. The collector still supplies the active flights. Keep the
+Luna status URL reachable from the PATO host on your private network.
+
 What runs where:
 
 | Where | What | Needs |
@@ -71,10 +80,14 @@ The answer has `"state":"online"` for that player and a `sample` whose `sequence
 
 MIT, see [LICENSE](LICENSE). [NOTICE.md](NOTICE.md) lists the bundled illustration and the third-party software. PATO LIVE is an unofficial fan project. It is not affiliated with or endorsed by the makers of Kerbal Space Program, Telemachus or Luna Multiplayer.
 
-## Credits
+## Credits & Acknowledgements
 
 - **Woitush** — project owner and maintainer.
 - **Claude (Anthropic)** — prepared the initial public release, including the English documentation and demo.
 - **Codex (OpenAI)** — contributed to the portal and release tooling, documented shared missions, and implemented a separate Windows launcher prototype.
 
-The launcher prototype uses [Magic Wormhole](https://github.com/magic-wormhole/magic-wormhole) for invite-code pairing and encrypted internet connections. The public release here uses the collector setup described above.
+Thanks to the maintainers of [Telemachus Reborn](https://github.com/TeaGuild/Telemachus-1)
+and [Luna Multiplayer](https://github.com/LunaMultiplayer/LunaMultiplayer).
+The launcher uses [Magic Wormhole](https://github.com/magic-wormhole/magic-wormhole)
+for invite-code pairing and encrypted internet connections. See [UPSTREAM.md](UPSTREAM.md)
+for the integration, inspiration and contribution register.

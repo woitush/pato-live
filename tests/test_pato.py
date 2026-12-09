@@ -158,7 +158,7 @@ class Flight(unittest.TestCase):
         self.s.db.execute("PRAGMA user_version=1")
         self.s.close()
         self.s = Store(self.path)
-        self.assertEqual(self.s.db.execute("PRAGMA user_version").fetchone()[0], 2)
+        self.assertEqual(self.s.db.execute("PRAGMA user_version").fetchone()[0], 3)
         self.assertEqual(len(self.s.history()["events"]), 3)
 
     def test_rotation(self):
@@ -200,6 +200,37 @@ class API(unittest.TestCase):
             json=body,
             headers={"Authorization": "Bearer " + self.k[p + "_ingest"]},
         )
+
+    def test_shared_mission_counts_only_new_mun_landings_once(self):
+        from contextlib import closing
+        import json
+        import sqlite3
+
+        path = "/api/v1/mission"
+        request = {"json": {"kind": "mun-landing"}, "headers": {"X-Pato-Intent": "mission"}}
+        guest = ("p2", self.k["p2_view"])
+        self.assertEqual(self.c.post(path, auth=guest, **request).status_code, 403)
+        first = self.c.post(path, auth=self.auth, **request).json()["mission"]
+        self.assertEqual(self.c.post(path, auth=self.auth, **request).json()["mission"]["id"], first["id"])
+        with closing(sqlite3.connect(Path(self.tmp.name) / "x.db")) as db, db:
+            for ident, player, offset, body in (
+                ("old", "p2", -1, "Mun"),
+                ("wrong-body", "p2", 1, "Minmus"),
+                ("first", "p1", 1, "Mun"),
+                ("duplicate", "p1", 2, "Mun"),
+            ):
+                event = json.dumps(dict(id=ident, type="landing", body=body))
+                db.execute("INSERT INTO events VALUES(?,?,?,?,?,?)",
+                           (ident, player, "s", first["started"] + offset, event, "[]"))
+        active = self.c.get(path, auth=guest).json()["mission"]
+        self.assertFalse(active["complete"])
+        self.assertEqual(active["landings"]["p1"]["id"], "first")
+        self.assertIsNone(active["landings"]["p2"])
+        with closing(sqlite3.connect(Path(self.tmp.name) / "x.db")) as db, db:
+            db.execute("INSERT INTO events VALUES(?,?,?,?,?,?)", (
+                "second", "p2", "s", first["started"] + 3,
+                json.dumps(dict(id="second", type="landing", body="Mun")), "[]"))
+        self.assertTrue(self.c.get(path, auth=guest).json()["mission"]["complete"])
 
     def test_access_identity_and_openapi(self):
         self.assertEqual(self.c.get("/api/v1/live").status_code, 401)

@@ -52,7 +52,7 @@ class Store:
             self.db = sqlite3.connect(self.path, timeout=0.15)
             self.db.row_factory = sqlite3.Row
             version = self.db.execute("PRAGMA user_version").fetchone()[0]
-            if version not in (0, 1, 2):
+            if version not in (0, 1, 2, 3):
                 raise RuntimeError("Nieobsługiwana wersja schematu")
             self.db.execute("PRAGMA journal_mode=WAL")
             if version == 0:
@@ -68,6 +68,10 @@ class Store:
                     .with_name("migrations")
                     .joinpath("002.sql")
                     .read_text()
+                )
+            if version < 3:
+                self.db.executescript(
+                    Path(__file__).with_name("migrations").joinpath("003.sql").read_text()
                 )
             self.problem = None
         except (sqlite3.Error, OSError):
@@ -293,6 +297,31 @@ class Store:
             source=self.source,
             problem=self.problem or (None if self.reserve else "low_disk"),
         )
+
+    def mission(self):
+        rows = self.select("SELECT id,started,kind FROM missions ORDER BY id DESC LIMIT 1")
+        if not rows:
+            return None
+        mission = dict(rows[0])
+        landings = {}
+        for player in PLAYERS:
+            hits = self.select(
+                """SELECT data FROM events WHERE player=? AND ts>=?
+                   AND json_extract(data,'$.type')='landing'
+                   AND json_extract(data,'$.body')='Mun'
+                   ORDER BY ts,id LIMIT 1""",
+                (player, mission["started"]),
+            )
+            landings[player] = json.loads(hits[0][0]) if hits else None
+        return {**mission, "landings": landings, "complete": all(landings.values())}
+
+    def start_mission(self, kind, now):
+        current = self.mission()
+        if current and not current["complete"]:
+            return current
+        with self.db:
+            self.db.execute("INSERT INTO missions(started,kind) VALUES (?,?)", (now, kind))
+        return self.mission()
 
     def history(self, page=0, player="", kind="", vessel=""):
         filters = [

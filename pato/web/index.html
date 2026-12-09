@@ -44,6 +44,7 @@
       </div>
       <nav class="tabs" aria-label="Widoki">
         <button data-tab="live" aria-current="page">Live</button
+        ><button data-tab="missions">Misje</button
         ><button data-tab="history">Kronika</button
         ><button data-tab="news">Gazeta</button>
       </nav>
@@ -102,6 +103,7 @@
             </div>
           </article>
         </div>
+        <nav id="flight-timeline" class="flight-timeline" aria-label="Oś zdarzeń śledzonego lotu" hidden></nav>
         <div class="below">
           <section class="logbook">
             <div class="sechead">
@@ -113,8 +115,24 @@
           <section class="fleetbox">
             <div class="sechead"><h2>Obserwowane pojazdy</h2></div>
             <div id="fleet"></div>
+            <section id="luna-fleet" hidden>
+              <h3>Flota serwera Luna</h3>
+              <p id="luna-status" role="status"></p>
+              <div id="luna-vessels"></div>
+            </section>
           </section>
         </div>
+      </section>
+
+      <section id="missions" hidden>
+        <header class="viewhead"><h2 class="viewtitle">Misje agencji</h2></header>
+        <article class="entry agency-mission">
+          <h3>Lądowanie na Munie</h3>
+          <p>Każdy pilot musi raz wylądować na Munie od rozpoczęcia misji.</p>
+          <p id="mission-status" role="status">Odczyt misji…</p>
+          <div id="mission-pilots"></div>
+          <button id="mission-start" hidden>Rozpocznij misję</button>
+        </article>
       </section>
 
       <section id="history" hidden>

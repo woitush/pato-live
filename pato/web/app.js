@@ -77,6 +77,7 @@ const medals = {
 const labels = { online: "Online", stale: "Nieaktualne", offline: "Offline" };
 const title = {
   live: "Sytuacja lotnicza",
+  missions: "Misje agencji",
   history: "Kronika lotów",
   news: "Gazeta",
 };
@@ -329,6 +330,7 @@ function switchTab(id) {
   scrollTo(0, 0);
   paint();
   loadHistory();
+  if (id === "missions") loadMission();
 }
 for (const b of document.querySelectorAll(".tabs button"))
   b.onclick = () => switchTab(b.dataset.tab);
@@ -1011,6 +1013,7 @@ function drawLive() {
       items.push(el("li", "Jeszcze bez zdarzeń w tym locie.", "quiet"));
     $("ticker").replaceChildren(...items);
   }
+  drawFlightTimeline(s);
   drawMap();
   const [first, second] = (charts[phase] || ["alt", "vs"]).map((key) => plots[key]);
   put($("trend-cap"), first.name + " · ostatnie 120 s");
@@ -1481,6 +1484,97 @@ function renderPress() {
   );
 }
 
+function showFlightReplay(event) {
+  for (const id of ["who", "kind", "ship"]) $(id).value = "";
+  switchTab("history");
+  openReplay(event);
+}
+
+function drawFlightTimeline(sample) {
+  const events = feed.filter((event) =>
+    event.player_id === followed && event.session_id === sample.session_id &&
+    (event.vessel_id || event.vessel_name) === (sample.vessel_id || sample.vessel_name)
+  ).slice(0, 6).reverse();
+  if (!changed("flight-timeline", events.map((e) => e.id))) return;
+  const timeline = $("flight-timeline");
+  timeline.hidden = !events.length;
+  timeline.replaceChildren(...events.map((event) =>
+    btn(kinds[event.type] + " · " + clock(event.real_timestamp),
+        () => showFlightReplay(event))));
+}
+
+let demoMission = false;
+function renderMission({mission, can_start}) {
+  $("mission-start").hidden = !can_start || (!!mission && !mission.complete);
+  $("mission-start").textContent = packet ? "Pokaż przykładową misję" :
+    mission?.complete ? "Rozpocznij kolejną misję" : "Rozpocznij misję";
+  put($("mission-status"), packet ? (mission ? "Przykładowy przebieg" : "Podgląd misji w demie") :
+    mission?.complete ? "Misja zakończona" :
+    mission ? "Misja w toku" : can_start ? "Gotowa do rozpoczęcia" : "Czekamy na gospodarza");
+  $("mission-pilots").replaceChildren(...Object.keys(names).map((id) => {
+    const landing = mission?.landings[id];
+    const row = el("p", names[id] + " · " + (landing ? "Lądowanie potwierdzone" : "Oczekuje na lądowanie"));
+    if (landing) row.append(" ", btn("Powtórka", () => showFlightReplay(landing)));
+    return row;
+  }));
+}
+
+async function loadMission() {
+  if (packet) {
+    const landings = Object.fromEntries(Object.keys(names).map((id) => [
+      id, archive?.events.find((e) => e.player_id === id && e.type === "landing" && e.body === "Mun")
+    ]));
+    renderMission({can_start: true, mission: demoMission ? {landings, complete: false} : null});
+    return;
+  }
+  try {
+    renderMission(await get("/api/v1/mission"));
+  } catch {
+    put($("mission-status"), "Misje chwilowo niedostępne.");
+  }
+}
+
+$("mission-start").onclick = async () => {
+  if (packet) {
+    demoMission = true;
+    return loadMission();
+  }
+  $("mission-start").disabled = true;
+  try {
+    const response = await fetch("/api/v1/mission", {method: "POST",
+      headers: {"Content-Type": "application/json", "X-Pato-Intent": "mission"},
+      body: JSON.stringify({kind: "mun-landing"})});
+    if (!response.ok) throw Error();
+    renderMission(await response.json());
+  } catch {
+    put($("mission-status"), "Nie udało się rozpocząć misji.");
+  } finally {
+    $("mission-start").disabled = false;
+  }
+};
+
+async function loadLunaFleet() {
+  try {
+    const snapshot = await get("/api/v1/fleet");
+    $("luna-fleet").hidden = snapshot.status === "disabled";
+    put($("luna-status"), (snapshot.status === "online" ? "Ostatni odczyt" :
+      snapshot.status === "connecting" ? "Oczekiwanie na odczyt" : "Nie można odświeżyć floty") +
+      (snapshot.observed_at ? " · " + clock(snapshot.observed_at) : "") +
+      (snapshot.truncated ? " · pierwsze 500 pojazdów" : ""));
+    if (changed("luna-vessels", snapshot.vessels)) list("luna-vessels", snapshot.vessels.map((v) => {
+      const box = el("details", null, "entry");
+      const pos = v.lat == null || v.lon == null ? "Brak współrzędnych" :
+        "Szerokość / długość: " + fmt(v.lat) + "° / " + fmt(v.lon) + "°";
+      box.append(el("summary", v.name || "Pojazd " + v.id),
+        el("p", (v.type || "Pojazd") + " · " + (v.alt == null ? "brak wysokości" : words(dist(v.alt)))),
+        el("p", pos), el("small", "ID " + v.id));
+      return box;
+    }), "Brak pojazdów z Luny.");
+  } catch {
+    if (!$("luna-fleet").hidden) put($("luna-status"), "Flota chwilowo niedostępna.");
+  }
+}
+
 function paint() {
   if (tab === "live") drawLive();
   drawArchive();
@@ -1574,6 +1668,7 @@ function start() {
     return;
   }
   loadHistory();
+  loadLunaFleet();
   stream = new EventSource("/api/v1/stream");
   stream.onmessage = (e) => accept(JSON.parse(e.data));
   stream.onerror = () => {
@@ -1602,7 +1697,11 @@ setInterval(() => {
 }, 2000);
 setInterval(() => {
   if (!packet && !document.hidden) loadHistory();
+  if (tab === "missions" && !document.hidden) loadMission();
 }, 6000);
+setInterval(() => {
+  if (!packet && !document.hidden && tab === "live") loadLunaFleet();
+}, 15000);
 const themes = { retro: "Retro", webcast: "Transmisja" };
 function setTheme(name, keep) {
   if (!themes[name]) name = "retro";

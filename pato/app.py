@@ -21,6 +21,7 @@ from . import __version__, demo
 from .contracts import Chronicle, Live, Reading, Receipt
 from .model import Sample
 from .store import Ignored, PLAYERS, Store
+from .luna import poll_fleet
 
 WEB = Path(__file__).with_name("web")
 basic = HTTPBasic(auto_error=False)
@@ -29,6 +30,10 @@ bearer = HTTPBearer(auto_error=False)
 
 class Reaction(BaseModel):
     emoji: Literal["👏", "😂", "💀", "🫡"]
+
+
+class MissionChoice(BaseModel):
+    kind: Literal["mun-landing"]
 
 
 class BodyLimit:
@@ -74,7 +79,7 @@ def display_names(given=None):
     return result
 
 
-def make_app(*, demo_mode=False, db_path=None, secrets=None, stock=False, names=None):
+def make_app(*, demo_mode=False, db_path=None, secrets=None, stock=False, names=None, luna_url=None):
     names = display_names(demo.NAMES if demo_mode else names)
     if not demo_mode:
         secrets = secrets or {
@@ -104,6 +109,12 @@ def make_app(*, demo_mode=False, db_path=None, secrets=None, stock=False, names=
             )
             app.state.store = store
             job = None
+            fleet_url = "" if demo_mode else (
+                luna_url if luna_url is not None else os.getenv("PATO_LUNA_URL", "")
+            ).strip()
+            app.state.fleet = dict(status="connecting" if fleet_url else "disabled",
+                                   observed_at=None, vessels=[], truncated=False)
+            fleet_job = asyncio.create_task(poll_fleet(fleet_url, app.state.fleet)) if fleet_url else None
             if demo_mode:
                 epoch = int(time.time()) - demo.WARMUP
                 for tick in range(demo.WARMUP + 1):
@@ -120,6 +131,10 @@ def make_app(*, demo_mode=False, db_path=None, secrets=None, stock=False, names=
             try:
                 yield
             finally:
+                if fleet_job:
+                    fleet_job.cancel()
+                    with suppress(asyncio.CancelledError):
+                        await fleet_job
                 if job:
                     job.cancel()
                     with suppress(asyncio.CancelledError):
@@ -243,6 +258,23 @@ def make_app(*, demo_mode=False, db_path=None, secrets=None, stock=False, names=
         vessel: str = Query("", max_length=120),
     ):
         return app.state.store.history(page, player, kind, vessel)
+
+    @app.get("/api/v1/fleet", dependencies=[Depends(viewer)])
+    async def fleet():
+        return app.state.fleet
+
+    @app.get("/api/v1/mission")
+    async def mission(player=Depends(viewer)):
+        return {"mission": app.state.store.mission(), "can_start": player == "p1"}
+
+    @app.post("/api/v1/mission")
+    async def choose_mission(request: Request, choice: MissionChoice, player=Depends(viewer)):
+        if player != "p1" or request.headers.get("X-Pato-Intent") != "mission":
+            raise HTTPException(403)
+        store = app.state.store
+        if not store.db or not store.reserve:
+            raise HTTPException(503)
+        return {"mission": store.start_mission(choice.kind, time.time()), "can_start": True}
 
     @app.post("/api/v1/events/{eid}/reaction")
     async def reaction(
