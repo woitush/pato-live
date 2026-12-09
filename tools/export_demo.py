@@ -12,12 +12,18 @@ from html import escape
 from pato.demo import LOOP, NAMES, WARMUP, frame
 from pato.press import QUIET_S
 from pato.store import Store
+from pato.media import MediaPacks, check_public_web
+from pato.press import Press
 
 
 def build(out):
     web = ROOT / "pato/web"
+    check_public_web(web)
+    media = MediaPacks(web=web)
     with tempfile.TemporaryDirectory() as tmp:
-        store = Store(Path(tmp) / "fiction.db", "demo", True, names=NAMES)
+        store = Store(
+            Path(tmp) / "fiction.db", "demo", True, names=NAMES, press=Press(NAMES, media=media)
+        )
         frames = []
         archives = []
         series = {}
@@ -89,8 +95,19 @@ def build(out):
         ),
         parse_float=lambda text: round(float(text), 3),
     )
+    used = {
+        article["media_id"]
+        for archive in archives for article in archive["articles"] + archive["summaries"]
+        if article.get("media_id")
+    }
+    artwork = {}
+    for key in sorted(used):
+        asset = media.assets[key]
+        contents = asset.bytes()
+        if contents:
+            artwork[key] = "data:" + asset.mime + ";base64," + base64.b64encode(contents).decode("ascii")
     data = json.dumps(
-        dict(slim, illustration="data:image/jpeg;base64," + illustration),
+        dict(slim, artwork=artwork, illustration="data:image/jpeg;base64," + illustration),
         separators=(",", ":"),
     ).replace("<", "\\u003c")
     script = (

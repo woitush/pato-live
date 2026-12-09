@@ -17,6 +17,8 @@ The page is in Polish and English, newspapers included, with a switch in the top
 
 Open [`docs/index.html`](docs/index.html) in a browser (a double click on the file is enough). It is one self-contained file with two invented players and a looping two-minute scene. It needs no KSP, no account and no installation, and it makes no network requests.
 
+The private server can use [PATO Media Packs](guides/MEDIA-PACKS.md) to illustrate newspaper editions.
+
 ## Two ways to run it
 
 Both use the same server code, the same page and the same collector. They differ in where the server lives.

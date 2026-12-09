@@ -12,6 +12,7 @@ One process listens on `127.0.0.1:8790`. Viewers use HTTP Basic with the user na
 | GET /api/v1/stream | Viewer. Server-sent events, the same JSON as `live` every 2 s. At most 8 open streams, the ninth gets 429. |
 | GET /api/v1/events | Viewer. `page` from 0, 50 events a page, newest first. Filters `player`, `kind`, `vessel` (part of the name). Returns events, sessions, vessels, records, totals, articles, the 20 latest evening summaries, and atlas summaries `bodies` and `places`. |
 | GET /api/v1/press/summaries | Viewer. Evening summaries, newest first. `before` (edition number) and `limit` (1–50, default 20) page through older ones. |
+| GET /api/v1/press/media/{id}/{digest} | Viewer. Local editorial artwork referenced by a published article, or 404 when missing or changed. |
 | GET /api/v1/events/{id}/replay | Viewer. The readings of the stretch that ended with the event, up to 120 s. |
 | PUT /api/v1/events/{id}/photo | Owner's collector token. Recent launch, orbit or landing only. JPEG up to 300,000 bytes. Returns 204. Enabled by `PATO_PHOTO_DIR`. |
 | GET /api/v1/events/{id}/photo | Viewer. The private JPEG, or 404 if missing or evicted. |
@@ -86,6 +87,7 @@ Each article is written once, when its event is recorded, and stored in the `edi
 | `blocks` | The paragraphs again, in the same order and text, each with its `role`: `lead`, `body`, `quote`, `memory`, `punch`. A `quote` has a `speaker`: a fictional spokesperson of a fictional institution, never a player. |
 | `extras` | Notices and advertisements, `{format, title, text}`. Fiction, plain text. |
 | `refs` | Numbers of earlier editions the text points to ("see no. 12"). |
+| `media_id`, `media_digest` | Optional permanent pack asset ID and SHA-256 at publication. The browser falls back to bundled artwork when the file is unavailable. |
 | `library`, `status` | Version of the fragment library; `generated`, `fallback` (only safe texts fitted) or `legacy` (written before the archive existed). |
 
 An evening summary has `event_id` null, `tier` `summary` and `facts` `{id, type: "summary", start, end, counts, players}`. It is written once both collectors have sent nothing for 10 minutes, covers at most the last 12 hours, and needs at least 3 events. Summaries come only in the `summaries` list of `GET /api/v1/events` and from `GET /api/v1/press/summaries`, never in `articles`. The Kerbin Times' summary opens its `extras` with a factual `notice` titled "Z kroniki wieczoru" / "Also in the Chronicle" that counts the folded events. Crashes, deorbits, docking, running out of fuel and rescues have texts ready but are not published: the collector does not detect them reliably yet.

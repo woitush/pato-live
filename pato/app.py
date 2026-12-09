@@ -22,6 +22,8 @@ from .contracts import Article, Chronicle, Live, Reading, Receipt
 from .model import Sample
 from .store import Ignored, PLAYERS, Store
 from .luna import poll_fleet
+from .media import MediaPacks, external_directory
+from .press import Press
 from .photos import PHOTO_BYTES, PHOTO_KINDS, Photos, clean_jpeg
 
 WEB = Path(__file__).with_name("web")
@@ -82,7 +84,7 @@ def display_names(given=None):
     return result
 
 
-def make_app(*, demo_mode=False, db_path=None, secrets=None, stock=False, names=None, luna_url=None, photo_dir=None):
+def make_app(*, demo_mode=False, db_path=None, secrets=None, stock=False, names=None, luna_url=None, photo_dir=None, media_dir=None):
     names = display_names(demo.NAMES if demo_mode else names)
     if not demo_mode:
         secrets = secrets or {
@@ -103,6 +105,10 @@ def make_app(*, demo_mode=False, db_path=None, secrets=None, stock=False, names=
     @asynccontextmanager
     async def life(app):
         with tempfile.TemporaryDirectory() as tmp:
+            media = MediaPacks(
+                None if demo_mode else media_dir or os.getenv("PATO_MEDIA_DIR"), web=WEB
+            )
+            app.state.media = media
             store = Store(
                 Path(tmp) / "fiction.db"
                 if demo_mode
@@ -110,10 +116,11 @@ def make_app(*, demo_mode=False, db_path=None, secrets=None, stock=False, names=
                 source="demo" if demo_mode else "telemachus",
                 stock=demo_mode or stock,
                 names=names,
+                press=Press(names, media=media),
             )
             app.state.store = store
             directory = photo_dir or os.getenv("PATO_PHOTO_DIR")
-            app.state.photos = Photos(directory) if directory and not demo_mode else None
+            app.state.photos = Photos(external_directory(directory)) if directory and not demo_mode else None
             job = None
 
             async def press_desk():
@@ -412,6 +419,16 @@ def make_app(*, demo_mode=False, db_path=None, secrets=None, stock=False, names=
             media_type="text/event-stream",
             headers={"X-Accel-Buffering": "no"},
         )
+
+    @app.get("/api/v1/press/media/{id}/{digest}", response_class=Response)
+    def press_media(id: str, digest: str, _=Depends(viewer)):
+        asset = app.state.media.assets.get(id)
+        if not asset or asset.kind == "screenshot" or digest != asset.digest:
+            raise HTTPException(404)
+        image = asset.bytes()
+        if image is None:
+            raise HTTPException(404)
+        return Response(image, media_type=asset.mime)
 
     app.mount("/assets", StaticFiles(directory=WEB), name="assets")
     return app

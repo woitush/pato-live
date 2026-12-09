@@ -13,7 +13,7 @@ has switched vessel, body or game time in the meantime, the add-on skips it.
    for a normal PATO update. Update the server to the version that provides
    the photo API and install its requirements.
 2. Set `PATO_PHOTO_DIR` in the server configuration to a dedicated private
-   directory writable by PATO, for example `/var/lib/pato/photos`. Restart PATO.
+   directory outside Git and writable by PATO, for example `/var/lib/pato/photos`. Restart PATO.
    The proxy example permits 300,000-byte photo requests. If an existing
    proxy caps uploads at 4 KiB, update its PATO configuration and reload after
    validating it. Keep the existing private HTTPS endpoint.

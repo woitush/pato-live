@@ -10,6 +10,8 @@ if ((Get-FileHash -LiteralPath $ModZip).Hash -ne '5a4a3809d2e95eda2407b1cc77ecde
 }
 $repo = Split-Path $PSScriptRoot
 $dist = Join-Path $BuildDir 'dist'
+& $Python -I (Join-Path $repo 'tools/check_public_media.py') (Join-Path $repo 'pato/web')
+if ($LASTEXITCODE) { throw 'Public media check failed' }
 New-Item $BuildDir -ItemType Directory -Force | Out-Null
 $nvx = & $Python -c "from pathlib import Path; import autobahn; print(Path(autobahn.__file__).parent / 'nvx')"
 if ($LASTEXITCODE) { throw 'Autobahn package missing' }
@@ -32,5 +34,7 @@ if ($LASTEXITCODE) { throw 'License inventory failed' }
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $temporary = "$Zip.$([guid]::NewGuid()).tmp"
 [IO.Compression.ZipFile]::CreateFromDirectory($bundle, $temporary)
+& $Python -I (Join-Path $repo 'tools/check_public_media.py') $temporary --zip
+if ($LASTEXITCODE) { throw 'Release media check failed' }
 Move-Item -LiteralPath $temporary -Destination $Zip -Force
 

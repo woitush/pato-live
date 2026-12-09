@@ -204,7 +204,8 @@ def number(x, lang, digits=1):
 
 
 class Press:
-    def __init__(self, names, library=None, experimental=False):
+    def __init__(self, names, library=None, experimental=False, media=None):
+        self.media = media
         self.names = names
         self.lib = library or Library()
         self.failed = set()
@@ -764,6 +765,8 @@ class Press:
         )
         if tier != "folded":
             used, motifs = self.recent(db)
+            media = self.media.choose(db, ctx["category"], facts) if self.media else None
+            media_fields = dict(media_id=media.id, media_digest=media.digest) if media else {}
             voices = (self.brief_voice(db),) if tier == "brief" else tuple(VOICES)
             layout = LAYOUT["summary" if ctx["category"] == "summary" else tier]
             all_used, all_motifs = [], {lang: [] for lang in LANGS}
@@ -790,6 +793,7 @@ class Press:
                 refs = sorted(pl["refs"] | en["refs"])
                 data["articles"].append(
                     dict(
+                        **media_fields,
                         event_id=event_id,
                         editorial_voice=VOICES[voice],
                         facts=facts,

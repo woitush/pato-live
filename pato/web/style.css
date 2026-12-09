@@ -2708,3 +2708,5 @@ details.obj small {
     display: none;
   }
 }
+
+.press-figure .pack-image { display: block; width: 100%; height: auto; }

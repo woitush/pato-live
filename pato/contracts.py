@@ -189,6 +189,8 @@ class Article(BaseModel):
     refs: list[int] = []
     library: str | None = None
     status: Literal["generated", "fallback", "legacy"]
+    media_id: str | None = None
+    media_digest: str | None = None
 
 
 class Session(BaseModel):

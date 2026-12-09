@@ -1788,8 +1788,14 @@ function paper(article, event, figure) {
 }
 function spread(event) {
   known.set(event.id, event);
-  const figure = h`<figure class="press-figure">${crop(event.type, t("cap." + event.type))}<figcaption>${t("illustration")}</figcaption></figure>`;
   const cols = archive.articles.filter((a) => a.event_id === event.id);
+  const media = cols.find((a) => a.media_id && a.media_digest);
+  const src = media && (packet
+    ? packet.artwork?.[media.media_id]
+    : `/api/v1/press/media/${encodeURIComponent(media.media_id)}/${encodeURIComponent(media.media_digest)}`);
+  const image = src ? h`<img class="pack-image" alt="${t("illustration")}" loading="lazy" src="${src}">` : "";
+  const fallback = h`<div class="pack-fallback" ${src ? new Raw("hidden") : ""}>${crop(event.type, t("cap." + event.type))}</div>`;
+  const figure = h`<figure class="press-figure">${image}${fallback}<figcaption>${t("illustration")}</figcaption></figure>`;
   const hasTimes = cols.some((a) => a.editorial_voice !== "PATO Official");
   const facts = [
     [t("fPilot"), pname(event.player_id)],
@@ -1805,11 +1811,16 @@ function spread(event) {
     <button type="button" class="link" data-act="replay" data-id="${event.id}" data-fk="${"p" + event.id}">${t("toRecord")}</button></div>${hasTimes ? "" : figure}</header>
     <div class="press-columns">${cols.map((a) => paper(a, event, figure))}</div></article>`;
 }
+$("press").addEventListener("error", ({ target }) => {
+  if (!(target instanceof HTMLImageElement) || !target.classList.contains("pack-image")) return;
+  target.nextElementSibling.hidden = false;
+  target.remove();
+}, true);
 function drawNews() {
   if (!archive) return;
   // A stage separation is a chronicle entry without an edition of its own.
   const printed = archive.events.filter((e) => archive.articles.some((a) => a.event_id === e.id));
-  if (!changed("press", [lang, printed.map((e) => e.id)])) return;
+  if (!changed("press", [lang, printed.map((e) => e.id), archive.articles.map((a) => a.media_digest)])) return;
   setHTML($("press"), printed.length ? h`${printed.map(spread)}` : h`<p class="subtle">${t("firstEdition")}</p>`);
   setHTML(
     $("pressindex"),
