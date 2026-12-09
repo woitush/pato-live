@@ -255,9 +255,28 @@ label {
 }
 
 .agency-mission {
-  display: block;
   max-width: 46rem;
   padding: 1.25rem;
+  border: 1px solid var(--rule);
+  overflow-wrap: anywhere;
+}
+
+.agency-mission h3 {
+  margin: 0;
+  font: 700 1.5rem/1.2 var(--display);
+}
+
+#mission-pilots {
+  border-block: 1px solid var(--rule);
+  margin-block: 1rem;
+}
+
+#mission-pilots p {
+  margin-block: .75rem;
+}
+
+#mission-pilots button {
+  margin-inline-start: .5em;
 }
 
 #luna-fleet {

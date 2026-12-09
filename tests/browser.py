@@ -49,6 +49,16 @@ def run(args):
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
             if args.preview and width == 1440:
                 page.screenshot(path=str(args.preview))
+            page.get_by_role("button", name="Misje", exact=True).click()
+            mission = page.locator(".agency-mission")
+            for preview in (False, True):
+                if preview:
+                    mission.locator("#mission-start").click()
+                pilots = mission.locator("#mission-pilots")
+                assert pilots.locator("p").count() == 2
+                assert pilots.bounding_box()["width"] > mission.bounding_box()["width"] / 2
+                assert mission.bounding_box()["height"] < 500
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
             page.get_by_role("button", name="Kronika", exact=True).click()
             page.locator("#who").select_option("p1")
             page.locator("#timeline button").first.click()
