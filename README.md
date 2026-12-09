@@ -70,3 +70,11 @@ The answer has `"state":"online"` for that player and a `sample` whose `sequence
 ## License
 
 MIT, see [LICENSE](LICENSE). [NOTICE.md](NOTICE.md) lists the bundled illustration and the third-party software. PATO LIVE is an unofficial fan project. It is not affiliated with or endorsed by the makers of Kerbal Space Program, Telemachus or Luna Multiplayer.
+
+## Credits
+
+- **Woitush** — project owner and maintainer.
+- **Claude (Anthropic)** — prepared the initial public release, including the English documentation and demo.
+- **Codex (OpenAI)** — contributed to the portal and release tooling, documented shared missions, and implemented a separate Windows launcher prototype.
+
+The launcher prototype uses [Magic Wormhole](https://github.com/magic-wormhole/magic-wormhole) for invite-code pairing and encrypted internet connections. The public release here uses the collector setup described above.
