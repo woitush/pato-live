@@ -10,6 +10,7 @@ from logging.handlers import RotatingFileHandler
 from pathlib import Path
 import random
 import time
+from urllib.error import HTTPError
 from urllib.parse import urlsplit
 from urllib.request import Request
 from uuid import uuid4
@@ -25,7 +26,13 @@ from mod import (
 )
 
 
-def run(address, backend, token, stop_file):
+def run(address, backend, token, stop_file, *, transport=None, report=None):
+    """Read the game and post to the server until stop_file appears.
+
+    transport: an opener to reach the server with instead of the default one;
+    the launcher passes one that trusts only its paired host. report: where
+    status lines go instead of the console.
+    """
     mod_address(address)
     u = urlsplit(backend)
     # Plain HTTP is accepted only for a server on this very computer.
@@ -81,7 +88,7 @@ def run(address, backend, token, stop_file):
                     "Authorization": "Bearer " + token,
                 },
             )
-            with http.open(req, timeout=3) as resp:
+            with (transport or http).open(req, timeout=3) as resp:
                 response = json.loads(resp.read(2048))
             failures = 0
             status = "oczekiwanie na lot" if idle else "telemetria podlaczona"
@@ -93,8 +100,14 @@ def run(address, backend, token, stop_file):
             check_after = 0
             delay = min(60, 2**failures) + random.random()
             status = "brak polaczenia: " + type(error).__name__
+            if isinstance(error, HTTPError):
+                # The server answered: say with what (401 token, 409 order, 429 rate).
+                status += " " + str(error.code)
         if last_status != status:
-            print(status, flush=True)
+            if report:
+                report(status)
+            else:
+                print(status, flush=True)
             logging.info(status)
             last_status = status
         while time.monotonic() < started + delay and not stop_file.exists():

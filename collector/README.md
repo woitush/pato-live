@@ -19,7 +19,7 @@ It runs on Windows: before reading, it asks PowerShell which process owns the Te
 |---|---|
 | `telemetria podlaczona` | Readings from the game reach the server. |
 | `oczekiwanie na lot` | Connected, but the game is paused or not in a flight scene. Checked every 10 s. |
-| `brak polaczenia: <error>` | The mod or the server did not answer. It retries, waiting up to a minute. |
+| `brak polaczenia: <error>` | The mod or the server did not answer, or the server refused the reading (`HTTPError` with the status code). It retries, waiting up to a minute. |
 
 The log is `config.log` next to the config, three files of 64 KiB at most.
 

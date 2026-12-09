@@ -1,0 +1,38 @@
+PATO LIVE · launcher dla Windows x64
+
+Rozpakuj cały ZIP do stałego folderu. Otwórz PATO.exe.
+Wymagana jest własna instalacja Kerbal Space Program 1 dla Windows (testowany profil: KSP 1.12.5).
+Jeśli gra nie została wykryta w Steam, wskaż folder zawierający KSP_x64.exe.
+Przy pierwszym uruchomieniu zaakceptuj dodanie Telemachusa do tej instalacji.
+Jeśli Windows chroni ten folder przed zapisem, wybierz zapisywalną kopię KSP.
+
+Internet: gospodarz wybiera „Tylko ten komputer”, klika „Uruchom u mnie”, a potem
+„Zaproś przez internet”. Wyślij skopiowany kod PATO-NET prywatnie drugiej osobie.
+Gość klika „Dołącz do znajomego” i wkleja kod. Jeśli pojawi się pytanie o wcześniejszego
+gospodarza LAN, wybierz nowy kod. Oba launchery muszą pozostać otwarte.
+Kod jest jednorazowy i ważny 10 minut. Po zakończeniu sesji internetowej wygeneruj nowy.
+Magic Wormhole zestawia szyfrowane połączenie bezpośrednio lub przez publiczny przekaźnik.
+Obie strony potrzebują dostępu do publicznej usługi; administrator sieci może blokować jej porty.
+
+LAN/VPN: gospodarz wybiera adres wspólnej sieci, „Uruchom u mnie”, potem „Zaproś w LAN”.
+Gość wkleja kod w „Dołącz do znajomego”. Kolejne połączenia LAN mogą użyć zapamiętanego profilu.
+Sparowanie nowego gościa zastąpi poprzednie zapamiętane połączenie gościa.
+Nie potrzebujesz konta, Pythona ani osobnego komputera. Gospodarz musi pozostać online.
+W trybie LAN zapora gospodarza
+musi dopuszczać PATO na wybranym prywatnym interfejsie (TCP 18940). PATO nie zmienia zapory.
+PATO obsługuje gospodarza i jednego gościa. Nie uruchamia serwera multiplayer KSP.
+Gospodarz może nadać obu graczom własne nazwy przed rozpoczęciem sesji.
+Opcjonalnie gospodarz może wpisać w launcherze adres statusu JSON serwera Luna.
+Flota z Luny pojawi się pod obserwowanymi pojazdami. Puste pole wyłącza odczyt.
+
+„Skrót na pulpicie” tworzy „Graj z PATO”. Po pierwszym udanym połączeniu skrót
+wznawia ostatni tryb i uruchamia wybraną kopię gry. Pozostaw folder ZIP-a rozpakowany
+w tym samym miejscu. Zatrzymanie lub zamknięcie PATO nie zamyka gry.
+Jeżeli KSP już działa, launcher podpina się do działającej gry zamiast otwierać drugą.
+
+Telemetria: dołączony, niezmodyfikowany pakiet Telemachus Reborn v1.12.0
+https://github.com/TeaGuild/Telemachus-1/releases/tag/v1.12.0
+PATO instaluje mod po potwierdzeniu i ustawia jego nasłuch lokalny. Licencje moda są w jego ZIP-ie.
+Profil użytkownika i historia gospodarza są w %LOCALAPPDATA%\PATO Live Community.
+Dane logowania są szyfrowane mechanizmem DPAPI bieżącego konta Windows.
+

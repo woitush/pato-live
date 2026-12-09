@@ -85,6 +85,8 @@ def listener_check(address):
         check=True,
         timeout=12,
         capture_output=True,
+        # No console window flashing over the game when a windowed app calls this.
+        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
     )
 
 

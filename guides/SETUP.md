@@ -11,7 +11,7 @@
 | `PATO_P1_INGEST`, `PATO_P2_INGEST` | Tokens of the two collectors. The token decides which player a reading belongs to. |
 | `PATO_PORT` | Port on `127.0.0.1`, 8790 by default. `run.py --port` overrides it. |
 | `PATO_DB` | SQLite file, `pato.db` by default. |
-| `PATO_STOCK_KERBIN` | `1` counts an orbit when periapsis stays above 70 km on Kerbin. `0` turns orbit events off, for games where Kerbin is not stock. |
+| `PATO_STOCK_KERBIN` | `1` counts an orbit of Kerbin when periapsis stays above 70 km. `0` turns orbit events off at Kerbin, for games where Kerbin is not stock. Orbits of other bodies are recorded either way. |
 
 The four secrets must be different ASCII strings of at least 32 characters, or the server does not start. `python ops.py rotate .env PATO_P1_VIEW` replaces one of them; restart the server afterwards.
 
@@ -32,7 +32,7 @@ The page is protected by HTTP Basic passwords and the API accepts at most 4096 b
 
 ## Clocks
 
-A reading is accepted when its timestamp is at most 20 s behind and 3 s ahead of the server's clock. Keep the clocks of the players' PCs and of the server synchronised (Windows time sync is enough). A collector whose readings are refused prints `brak polaczenia: HTTPError`.
+The server's clock decides when a reading happened. If a player's PC clock differs from it by more than 20 s behind or 3 s ahead, the server shifts that collector's timestamps by the difference for the rest of the session, so a wrong PC clock costs nothing. Only the server's own clock has to be right for the dates in the chronicle.
 
 ## Backups
 
@@ -50,10 +50,10 @@ makes a consistent copy of the database while the server runs and checks its int
 | The page asks for a password again and again | User name must be `p1` or `p2`, the password the matching `PATO_…_VIEW` value. |
 | Collector: `brak polaczenia: CalledProcessError` | The Telemachus port is not open, is not owned by `KSP_x64`, or listens on more than the loopback address. Set `IPADDRESS` to `127.0.0.1` in Telemachus's `config.xml`, check the port in `config.json`, start the game first. |
 | Collector exits at once with a line about the address (`Adres serwera…` or `Adres moda…`) | `backend` is not `https://…` and not `http://127.0.0.1:PORT`, or `mod` is not `http://127.0.0.1:PORT`. |
-| Collector: `brak polaczenia: HTTPError` | Wrong token (401), clock difference or a second collector with the same token (409), too many requests (429). |
+| Collector: `brak polaczenia: HTTPError 401` (or 409, 429) | The number is the server's answer: 401 wrong token, 409 a second collector running with the same token, 429 too many requests. |
 | Collector: `brak polaczenia: URLError` | The server is not reachable at `backend`. |
 | Card says "Nieaktualne" or "Offline" | No reading for 15 s or 45 s. The collector stopped or lost the connection. |
-| No "orbit" event | `PATO_STOCK_KERBIN` is not `1`, or the orbit is not around Kerbin. |
+| No "orbit" event at Kerbin | `PATO_STOCK_KERBIN` is not `1`, or periapsis is below 70 km. |
 | No fuel percentage | The vessel has none of that resource, or the collector is older than the server and sends no capacities. |
 
 ## Tests

@@ -1,0 +1,7 @@
+-r ../requirements.txt
+cryptography==51.0.1
+httpx==0.29.0
+pywin32==312
+pyinstaller==6.22.3
+magic-wormhole[dilate]==0.25.0
+

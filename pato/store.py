@@ -5,7 +5,7 @@ from pathlib import Path
 import shutil
 import sqlite3
 import time
-from .model import connected, event_type, staging, stamp
+from .model import Detector, connected, orbit, staging, stamp
 from .phase import Tracker
 from .press import articles
 
@@ -39,6 +39,8 @@ class Store:
         self.latest = {}
         self.samples = {p: deque(maxlen=245) for p in PLAYERS}
         self.track = {p: Tracker() for p in PLAYERS}
+        self.detect = {p: Detector() for p in PLAYERS}
+        self.clock = {}
         self.tanks = {}
         self.next_history = {}
         self.next_cleanup = 0
@@ -90,10 +92,9 @@ class Store:
 
     def ingest(self, player, sample, now):
         data = sample.model_dump(mode="json", exclude_none=True)
-        ts = stamp(data["observed_at_utc"])
         sid, seq = data["session_id"], data["sequence"]
-        if not now - 20 <= ts <= now + 3:
-            raise Ignored("Pomiar poza oknem czasu")
+        ts = self.server_time(player, sid, stamp(data["observed_at_utc"]), now)
+        data["observed_at_utc"] = iso(ts)
         prev = self.latest.get(player)
         if prev and (
             ts < stamp(prev["observed_at_utc"])
@@ -134,16 +135,9 @@ class Store:
         self.track[player].feed(data, ts)
         if any(k + "_u" in data for k in TANKS):
             self.tanks[player] = data
-        kind = event_type(list(buf)[-3:])
-        if self.stock and len(buf) >= 3:
-            a, b, c = list(buf)[-3:]
-            if (
-                a.get("situation") in ("FLYING", "SUB_ORBITAL")
-                and b.get("situation") == c.get("situation") == "ORBITING"
-                and c.get("body") == "Kerbin"
-                and all(r.get("pe_m", -1) > 70000 for r in (b, c))
-            ):
-                kind = "orbit"
+        kind = self.detect[player].feed(data, len(buf) > 1)
+        if not kind and orbit(list(buf)[-3:], self.stock):
+            kind = "orbit"
         kind = kind or staging(list(buf)[-2:])
         if self.db:
             try:
@@ -157,6 +151,22 @@ class Store:
             "archived": self.db is not None,
             "interval_s": 1 if self.reserve and self.db else 5,
         }
+
+    def server_time(self, player, sid, ts, now):
+        """Moment of a reading on the server's clock.
+
+        The player's PC stamps each reading, and its clock may be wrong by
+        seconds or hours. The first reading of a session that does not fit the
+        server's clock sets a correction, and the rest of the session keeps it,
+        so the spacing between readings stays the player's own.
+        """
+        known, offset = self.clock.get(player, (None, 0.0))
+        if known != sid:
+            offset = 0.0
+        if not now - 20 <= ts + offset <= now + 3:
+            offset = now - ts
+        self.clock[player] = (sid, offset)
+        return ts + offset
 
     def persist(self, player, d, ts, now, kind):
         if now >= self.next_cleanup:

@@ -12,7 +12,35 @@ The interface and the newspapers are in Polish. PATO only reads telemetry: it do
 
 Open [`docs/index.html`](docs/index.html) in a browser (a double click on the file is enough). It is one self-contained file with two invented players and a looping two-minute scene. It needs no KSP, no account and no installation, and it makes no network requests.
 
-## Run it yourself
+## Two ways to run it
+
+Both use the same server code, the same page and the same collector. They differ in where the server lives.
+
+| | Permanent server | Windows launcher |
+|---|---|---|
+| For whom | A group with a machine that is always on (a home server, a mini PC, a VPS on a private network) | Two players with no server of their own |
+| Server | `run.py` on that machine | Inside `PATO.exe` on the host player's PC, only while the host has it open |
+| Chronicle | One SQLite file on the server, there whether or not anyone is playing | On the host's PC, in `%LOCALAPPDATA%\PATO Live Community` |
+| Connection | Your own private network and a TLS reverse proxy ([guides/SETUP.md](guides/SETUP.md)) | A one-time invite code: over LAN/VPN directly, or over the internet through [Magic Wormhole](https://github.com/magic-wormhole/magic-wormhole) and its public relay |
+| Player's PC | Python 3 and `collector/` | Nothing but the unpacked ZIP |
+| Players | Two | Host and one guest |
+| Source | `pato/`, `collector/`, `deploy/` | `launcher/`, built with `launcher/build.ps1` |
+
+Pick the permanent server when you have the machine: the chronicle is the agency's history, and it is worth more when it does not depend on one player being online. Pick the launcher to try PATO with a friend in an evening.
+
+### Windows launcher
+
+The launcher is a prototype. It is one window that finds KSP, offers to add Telemachus Reborn v1.12.0 to `GameData` (it asks first, verifies the archive's SHA-256 and sets the mod to listen on `127.0.0.1` only), starts the server or joins the host's, runs the collector and opens the page.
+
+- **Host:** choose "Tylko ten komputer" or a LAN/VPN address, press "Uruchom u mnie", then "Zaproś w LAN" or "Zaproś przez internet" and send the code to the other player privately. A code works once and for ten minutes.
+- **Guest:** press "Dołącz do znajomego" and paste the code.
+- The code carries the fingerprint of the host's self-signed certificate, so the guest's launcher talks only to that host. The passwords and tokens never appear on screen; they are stored encrypted for the current Windows account (DPAPI).
+- In LAN/VPN mode the host's firewall must allow TCP 18940 on that network. The launcher does not change the firewall. Internet mode needs outbound access to the public Magic Wormhole servers on both sides.
+- `PATO.exe` is not code-signed, so Windows SmartScreen warns on first start.
+
+`launcher/START.txt` is the note shipped in the ZIP. To build the ZIP: install `launcher/requirements-build.txt` into a Python 3.13 environment, download the Telemachus v1.12.0 release archive, and run `launcher/build.ps1 -Python <python.exe> -ModZip <Telemachus zip> -BuildDir <folder> -Zip <output.zip>`. The script refuses any other Telemachus archive.
+
+### Permanent server
 
 The host can start the shared Mun landing mission in **Misje**. Confirmed landings
 after the start count once per pilot. The live view links confirmed events for
@@ -58,13 +86,16 @@ To look at the same page with fictional data instead, run `.venv\Scripts\python 
 curl.exe -u p1:YOUR_P1_VIEW_SECRET http://127.0.0.1:8790/api/v1/live
 ```
 
-The answer has `"state":"online"` for that player and a `sample` whose `sequence` grows. If the collector prints `oczekiwanie na lot` it is connected but the game is paused or not in a flight scene; `brak polaczenia: …` names the error ([troubleshooting](guides/SETUP.md#troubleshooting)).
+The answer has `"state":"online"` for that player and a `sample` whose `sequence` grows. If the collector prints `oczekiwanie na lot` it is connected but the game is paused or not in a flight scene; `brak polaczenia: …` names the error and, when the server refused the reading, its status code ([troubleshooting](guides/SETUP.md#troubleshooting)).
 
 ## What was tried, and on what
 
 - Windows 10 22H2. Server on Python 3.13.17 with the pinned packages in `requirements.txt`; collector on Python 3.15.2.
 - KSP 1.12.5 with Telemachus Reborn v1.12.0, stock parts, one vessel on the launch pad: the collector read the game and the server showed it. See [guides/TELEMACHUS.md](guides/TELEMACHUS.md) for the exact fields and for what has not been tried in the game yet (real ascents and landings, Luna Multiplayer sessions, time warp).
 - The flight phases, events and both newspapers are covered by the unit tests and by the demo scene, which runs through the same server code as real telemetry.
+- The chronicle's rules for slow lift-offs, physics warp, planes, take-offs from other bodies, hops after a landing and a wrong PC clock are covered by unit tests with synthetic readings. None of them has been flown in the game yet.
+- Known limitation: after "Revert to Launch" or a quickload the chronicle records the repeated flight's events again, for example two launches of one rocket ([guides/API.md](guides/API.md#events)).
+- The launcher is a prototype. Its collector hooks are covered by a unit test; the ZIP was not rebuilt or run for this revision.
 - The server has not been run on Linux. `deploy/` holds an nginx and a systemd example that were not exercised.
 
 ## More
@@ -84,7 +115,7 @@ MIT, see [LICENSE](LICENSE). [NOTICE.md](NOTICE.md) lists the bundled illustrati
 
 - **Woitush** — project owner and maintainer.
 - **Claude (Anthropic)** — prepared the initial public release, including the English documentation and demo.
-- **Codex (OpenAI)** — contributed to the portal and release tooling, documented shared missions, and implemented a separate Windows launcher prototype.
+- **Codex (OpenAI)** — contributed to the portal and release tooling, documented shared missions, and implemented the Windows launcher prototype in `launcher/`.
 
 Thanks to the maintainers of [Telemachus Reborn](https://github.com/TeaGuild/Telemachus-1)
 and [Luna Multiplayer](https://github.com/LunaMultiplayer/LunaMultiplayer).
