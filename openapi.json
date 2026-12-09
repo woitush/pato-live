@@ -194,6 +194,87 @@
         }
       }
     },
+    "/api/v1/fleet": {
+      "get": {
+        "summary": "Fleet",
+        "operationId": "fleet_api_v1_fleet_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBasic": []
+          }
+        ]
+      }
+    },
+    "/api/v1/mission": {
+      "get": {
+        "summary": "Mission",
+        "operationId": "mission_api_v1_mission_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBasic": []
+          }
+        ]
+      },
+      "post": {
+        "summary": "Choose Mission",
+        "operationId": "choose_mission_api_v1_mission_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MissionChoice"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBasic": []
+          }
+        ]
+      }
+    },
     "/api/v1/events/{eid}/reaction": {
       "post": {
         "summary": "Reaction",
@@ -858,6 +939,20 @@
         ],
         "title": "Live"
       },
+      "MissionChoice": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "mun-landing",
+            "title": "Kind"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind"
+        ],
+        "title": "MissionChoice"
+      },
       "Note": {
         "properties": {
           "code": {
@@ -913,10 +1008,10 @@
           "emoji": {
             "type": "string",
             "enum": [
-              "\ud83d\udc4f",
-              "\ud83d\ude02",
-              "\ud83d\udc80",
-              "\ud83e\udee1"
+              "👏",
+              "😂",
+              "💀",
+              "🫡"
             ],
             "title": "Emoji"
           }

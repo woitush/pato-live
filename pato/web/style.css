@@ -247,6 +247,28 @@ label {
   text-transform: uppercase;
   color: var(--muted);
 }
+.flight-timeline:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .55rem;
+  margin: 1rem 0;
+}
+
+.agency-mission {
+  display: block;
+  max-width: 46rem;
+  padding: 1.25rem;
+}
+
+#luna-fleet {
+  margin-top: 1.25rem;
+}
+
+#luna-vessels details {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
 .tabs {
   display: flex;
   gap: 6px;
