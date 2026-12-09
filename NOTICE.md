@@ -14,7 +14,7 @@ No font files are included. The page uses fonts installed on the viewer's system
 
 ## Third-party software
 
-Nothing third-party is bundled. `requirements.txt` installs these packages from PyPI under their own licenses: FastAPI, Starlette, Pydantic, Uvicorn and their dependencies. `requirements-test.txt` adds Playwright, psutil and httpx for the tests.
+Nothing third-party is bundled in this repository. The launcher ZIP that `launcher/build.ps1` produces is different: it contains the unmodified Telemachus Reborn v1.12.0 release archive with its own notices, and the Python packages from `launcher/requirements-build.txt` (among them Magic Wormhole, Twisted, cryptography and pywin32) with their licenses collected in its `licenses/` folder. `requirements.txt` installs these packages from PyPI under their own licenses: FastAPI, Starlette, Pydantic, Uvicorn and their dependencies. `requirements-test.txt` adds Playwright, psutil and httpx for the tests.
 
 The collector reads data from Telemachus Reborn, a mod you install yourself from <https://github.com/TeaGuild/Telemachus-1>. It is not part of this repository.
 
