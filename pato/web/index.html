@@ -4,11 +4,11 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="color-scheme" content="dark" />
-    <title>PATO LIVE · Centrum lotów</title>
+    <title>PATO LIVE</title>
     <link rel="icon" href="/assets/duck.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/assets/style.css" />
   </head>
-  <body data-tab="live">
+  <body data-view="overview">
     <svg class="defs" aria-hidden="true" width="0" height="0" focusable="false">
       <defs>
         <symbol id="duck" viewBox="0 0 64 64">
@@ -19,220 +19,195 @@
           <circle class="d-eye" cx="44" cy="21.500" r="2" />
           <path class="d-wing" d="M22 41q9 9 18 0" />
         </symbol>
-        <path
-          id="sealring"
-          d="M60 60m-45 0a45 45 0 1 1 90 0a45 45 0 1 1-90 0"
-        />
+        <path id="sealring" d="M60 60m-45 0a45 45 0 1 1 90 0a45 45 0 1 1-90 0" />
+        <symbol id="i-overview" viewBox="0 0 24 24"><path d="M4 10.500 12 4l8 6.500V20h-5v-6H9v6H4z" /></symbol>
+        <symbol id="i-tracker" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" /><ellipse cx="12" cy="12" rx="9.500" ry="5" transform="rotate(-25 12 12)" /><circle cx="19.500" cy="8" r="1.300" /></symbol>
+        <symbol id="i-broadcast" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2" /><path d="M10 9v4l3.500-2z" /><path d="M8 20h8" /></symbol>
+        <symbol id="i-missions" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500" /><circle cx="12" cy="12" r="4.500" /><circle cx="12" cy="12" r="1" /></symbol>
+        <symbol id="i-history" viewBox="0 0 24 24"><circle cx="12" cy="9" r="5" /><path d="M9 13.500 7.500 21l4.500-2.500 4.500 2.500L15 13.500" /></symbol>
+        <symbol id="i-news" viewBox="0 0 24 24"><path d="M5 5h12v14H6a1 1 0 0 1-1-1z" /><path d="M17 9h2v9a1 1 0 0 1-2 0M8 9h6M8 12h6M8 15h4" /></symbol>
+        <symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" /></symbol>
+        <symbol id="i-theme" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" /><path d="M12 4a8 8 0 0 1 0 16z" /></symbol>
       </defs>
     </svg>
     <header class="top">
-      <div class="brand">
+      <a class="brand" href="#overview" data-view-link="overview">
         <svg class="patch" aria-hidden="true" viewBox="0 0 64 64">
           <circle class="p-bg" cx="32" cy="32" r="30" />
           <circle class="p-stitch" cx="32" cy="32" r="25.500" />
-          <ellipse
-            class="p-orbit"
-            cx="32"
-            cy="33"
-            rx="27"
-            ry="9"
-            transform="rotate(-22 32 32)"
-          />
+          <ellipse class="p-orbit" cx="32" cy="33" rx="27" ry="9" transform="rotate(-22 32 32)" />
           <use href="#duck" x="13" y="12" width="38" height="38" />
         </svg>
-        <strong>PATO <span>Space Agency</span></strong>
-      </div>
-      <nav class="tabs" aria-label="Widoki">
-        <button data-tab="live" aria-current="page">Live</button
-        ><button data-tab="missions">Misje</button
-        ><button data-tab="history">Kronika</button
-        ><button data-tab="news">Gazeta</button>
-      </nav>
-      <span id="mode" class="mode">Łączenie…</span>
-      <button id="theme" class="themebtn" type="button">
-        <span aria-hidden="true">◐</span><b>Retro</b>
-      </button>
-    </header>
-    <main>
-      <h1 id="title" class="sr">Sytuacja lotnicza</h1>
-      <p id="notice" role="status" hidden></p>
-
-      <section id="live">
-        <div id="cards" class="stage" data-follow="p1">
-          <figure class="orbitmap" id="orbitmap">
-            <h3 class="overline">
-              Pozycja nad powierzchnią · <span id="map-body">—</span>
-            </h3>
-            <svg
-              id="globe"
-              viewBox="0 0 340 340"
-              role="img"
-              aria-label="Schemat położenia obu statków nad powierzchnią"
-            ></svg>
-            <figcaption id="mapnote" class="caption"></figcaption>
-          </figure>
-          <article class="flight" id="flight">
-            <header class="flighthead">
-              <div class="flightname">
-                <h2 id="flight-title">Telemetria</h2>
-                <span id="flight-phase" class="phasechip"></span>
-              </div>
-              <label class="auto"
-                ><input id="auto" type="checkbox" /> Autośledzenie
-                <small>przełącza na gracza z najnowszym zdarzeniem</small></label
-              >
-            </header>
-            <div id="metrics" class="metrics"></div>
-            <div class="supply">
-              <h3 class="overline">Zasoby i przepustnica</h3>
-              <div id="tanks" class="bars"></div>
-              <h3 class="overline">Przebieg lotu</h3>
-              <ol id="ticker" class="ticker"></ol>
-            </div>
-            <div class="profiles">
-              <figure class="profile">
-                <figcaption id="trend-cap" class="overline">Wysokość</figcaption>
-                <canvas id="trend" width="300" height="110"></canvas>
-              </figure>
-              <figure class="profile">
-                <figcaption id="trend2-cap" class="overline">
-                  Prędkość pionowa
-                </figcaption>
-                <canvas id="trend2" width="300" height="110"></canvas>
-              </figure>
-            </div>
-          </article>
+        <span><b>PATO</b><small>Space Agency</small></span>
+      </a>
+      <nav class="nav" id="nav" data-i18n-aria="views"></nav>
+      <div class="world">
+        <span id="mode" class="mode" data-i18n="connecting"></span>
+        <div class="clock" id="clock" hidden>
+          <b id="clock-day" class="mono"></b><small id="clock-ut"></small>
         </div>
-        <nav id="flight-timeline" class="flight-timeline" aria-label="Oś zdarzeń śledzonego lotu" hidden></nav>
-        <div class="below">
-          <section class="logbook">
-            <div class="sechead">
-              <h2>Dziennik lotów</h2>
-              <button id="tohistory" class="link">Cała kronika</button>
-            </div>
-            <div id="log"></div>
+        <div class="crew" id="crew"></div>
+        <button id="theme" class="iconbtn" type="button"><svg class="i" aria-hidden="true"><use href="#i-theme" /></svg><span class="sr" id="theme-name"></span></button>
+        <div class="lang" role="group" data-i18n-aria="language">
+          <button type="button" data-lang="pl">PL</button><button type="button" data-lang="en">EN</button>
+        </div>
+      </div>
+    </header>
+    <p id="notice" role="status" hidden></p>
+    <main>
+      <h1 id="title" class="sr"></h1>
+
+      <section id="view-overview" class="view">
+        <section id="away" class="away" hidden></section>
+        <div class="ov">
+          <section class="panel now">
+            <div class="ph"><h2 data-i18n="nowInAgency"></h2><span class="more" id="ov-count"></span></div>
+            <div id="ov-crew"></div>
+            <div id="ov-mission" class="mission-card"></div>
           </section>
-          <section class="fleetbox">
-            <div class="sechead"><h2>Obserwowane pojazdy</h2></div>
-            <div id="fleet"></div>
-            <section id="luna-fleet" hidden>
-              <h3>Flota serwera Luna</h3>
-              <p id="luna-status" role="status"></p>
-              <div id="luna-vessels"></div>
-            </section>
+          <section class="panel op" id="ov-op"></section>
+          <section class="panel worldbox">
+            <div class="ph"><h2 data-i18n="sharedWorld"></h2><button class="more link" type="button" data-go="tracker" data-i18n="toTracker"></button></div>
+            <div class="map world-map" id="ov-map"></div>
+            <div class="legend" id="ov-legend"></div>
           </section>
+          <div class="low">
+            <section class="panel"><div class="ph"><h2 data-i18n="recentEvents"></h2><button class="more link" type="button" data-go="history" data-i18n="toHistory"></button></div><div id="ov-events"></div></section>
+            <section class="panel"><div class="ph"><h2 data-i18n="fromPress"></h2><button class="more link" type="button" data-go="news" data-i18n="toNews"></button></div><div id="ov-press"></div></section>
+            <section class="panel"><div class="ph"><h2 data-i18n="agencyRecord"></h2><button class="more link" type="button" data-go="history" data-i18n="toPatches"></button></div><div id="ov-record"></div></section>
+          </div>
         </div>
       </section>
 
-      <section id="missions" hidden>
-        <header class="viewhead"><h2 class="viewtitle">Misje agencji</h2></header>
-        <article class="agency-mission">
-          <h3>Lądowanie na Munie</h3>
-          <p>Każdy pilot musi raz wylądować na Munie od rozpoczęcia misji.</p>
-          <p id="mission-status" role="status">Odczyt misji…</p>
+      <section id="view-tracker" class="view" hidden>
+        <div class="tr" id="tr">
+          <aside class="side" id="tr-side">
+            <div class="ph"><h2 data-i18n="objects"></h2></div>
+            <div id="tr-list"></div>
+            <section id="luna-fleet" hidden>
+              <h3 data-i18n="lunaFleet"></h3>
+              <p id="luna-status" role="status" class="subtle"></p>
+              <div id="luna-vessels"></div>
+            </section>
+          </aside>
+          <div class="map trmap">
+            <div class="crumbs" id="tr-crumbs"></div>
+            <div class="zoom" id="tr-zoom" role="group" data-i18n-aria="zoomLevel"></div>
+            <div class="plot" id="tr-plot"></div>
+            <div class="maplegend legend" id="tr-legend"></div>
+            <button type="button" class="sheetbtn" id="tr-list-btn" data-i18n="objects"></button>
+          </div>
+          <aside class="ctx" id="tr-ctx"></aside>
+          <div class="strip" id="tr-strip"></div>
+        </div>
+      </section>
+
+      <section id="view-broadcast" class="view" hidden>
+        <div class="bc" id="bc">
+          <header class="bchead">
+            <div class="bctitle">
+              <span class="lbl" id="bc-kicker"></span>
+              <h2 id="bc-title"></h2>
+              <div class="steps" id="bc-steps"></div>
+            </div>
+            <div class="bcside">
+              <div class="bcwho" id="bc-who" role="group" data-i18n-aria="followPilot"></div>
+              <label class="auto"><input id="auto" type="checkbox" /> <span data-i18n="autoFollow"></span></label>
+              <button type="button" class="iconbtn" id="bc-full" data-i18n-title="fullscreen"><svg class="i" aria-hidden="true"><use href="#i-full" /></svg><span class="sr" data-i18n="fullscreen"></span></button>
+            </div>
+            <div class="met"><span class="lbl" data-i18n="missionTime"></span><b class="num" id="bc-met"></b><span id="bc-fresh"></span></div>
+          </header>
+          <div class="stage">
+            <div class="stagehead"><span class="lbl" id="bc-chart-name"></span><span id="bc-chart-tag"></span></div>
+            <div class="chart" id="bc-chart"></div>
+          </div>
+          <aside class="log">
+            <h2 data-i18n="missionLog"></h2>
+            <ol id="bc-log" class="flightlog"></ol>
+            <p id="bc-meanwhile" class="meanwhile"></p>
+          </aside>
+          <div class="gauges" id="bc-gauges"></div>
+        </div>
+      </section>
+
+      <section id="view-missions" class="view" hidden>
+        <header class="viewhead"><h2 class="viewtitle" data-i18n="missionsTitle"></h2><p class="lede" data-i18n="missionsLede"></p></header>
+        <article class="agency-mission panel">
+          <h3 data-i18n="munMission"></h3>
+          <p data-i18n="munMissionRule"></p>
+          <p id="mission-status" role="status"></p>
           <div id="mission-pilots"></div>
-          <button id="mission-start" hidden>Rozpocznij misję</button>
+          <button id="mission-start" type="button" class="btn" hidden></button>
         </article>
       </section>
 
-      <section id="history" hidden>
+      <section id="view-history" class="view" hidden>
         <header class="viewhead">
-          <h2 class="viewtitle">Kronika lotów</h2>
-          <p class="lede">
-            Potwierdzone zdarzenia obu graczy, najnowsze na górze. Przy każdym
-            czeka zapis czarnej skrzynki.
-          </p>
+          <h2 class="viewtitle" data-i18n="historyTitle"></h2>
+          <p class="lede" data-i18n="historyLede"></p>
         </header>
         <div class="chron">
           <div class="chron-main">
             <div class="filters">
-              <label
-                >Gracz<select id="who">
-                  <option value="">Obaj gracze</option>
-                  <option value="p1">Gracz 1</option>
-                  <option value="p2">Gracz 2</option>
-                </select></label
-              ><label class="kindsel"
-                >Rodzaj<select id="kind">
-                  <option value="">Wszystkie</option>
-                  <option value="launch">Start</option>
-                  <option value="landing">Lądowanie</option>
-                  <option value="splashdown">Wodowanie</option>
-                  <option value="orbit">Wejście na orbitę</option>
-                  <option value="staging">Oddzielenie stopnia</option>
-                </select></label
-              ><label class="grow"
-                >Statek<input id="ship" type="search" placeholder="Nazwa pojazdu"
-              /></label>
+              <label><span data-i18n="pilot"></span><select id="who">
+                  <option value="" data-i18n="bothPilots"></option>
+                  <option value="p1"></option>
+                  <option value="p2"></option>
+                </select></label><label><span data-i18n="kind"></span><select id="kind">
+                  <option value="" data-i18n="allKinds"></option>
+                  <option value="launch" data-i18n="k.launch"></option>
+                  <option value="landing" data-i18n="k.landing"></option>
+                  <option value="splashdown" data-i18n="k.splashdown"></option>
+                  <option value="orbit" data-i18n="k.orbit"></option>
+                  <option value="staging" data-i18n="k.staging"></option>
+                </select></label><label class="grow"><span data-i18n="vessel"></span><input id="ship" type="search" data-i18n-placeholder="vesselName" /></label>
             </div>
-            <div id="legend" class="legend" aria-label="Szybki filtr rodzaju"></div>
+            <div id="legend" class="legend kinds" data-i18n-aria="quickKind"></div>
             <div id="timeline" class="timeline"></div>
             <div class="pager">
-              <button id="prev">Nowsze</button><button id="next">Starsze</button>
+              <button id="prev" type="button" data-i18n="newer"></button><button id="next" type="button" data-i18n="older"></button>
             </div>
           </div>
           <aside class="chron-side">
             <article id="blackbox" class="blackbox">
               <header>
-                <h3>Czarna skrzynka</h3>
-                <button id="closebox" class="link" hidden>Zamknij</button>
+                <h3 data-i18n="blackBox"></h3>
+                <button id="closebox" class="link" type="button" data-i18n="close" hidden></button>
               </header>
-              <p id="replayinfo">Wybierz zapis przy zdarzeniu.</p>
-              <canvas
-                id="replayplot"
-                width="500"
-                height="120"
-                aria-label="Zapis wysokości"
-              ></canvas>
+              <p id="replayinfo"></p>
+              <canvas id="replayplot" width="500" height="120" data-i18n-aria="altitudeRecord"></canvas>
               <div class="transport">
-                <button id="play" hidden>Odtwórz</button
-                ><input
-                  id="scrub"
-                  type="range"
-                  min="0"
-                  max="0"
-                  value="0"
-                  aria-label="Próbka powtórki"
-                  hidden
-                />
+                <button id="play" type="button" hidden></button><input id="scrub" type="range" min="0" max="0" value="0" data-i18n-aria="replaySample" hidden />
               </div>
               <dl id="replaydata" class="replaydata"></dl>
-              <small class="aside"
-                >Pomarańczowa, jak każda porządna czarna skrzynka.</small
-              >
+              <small class="aside" data-i18n="blackBoxJoke"></small>
             </article>
             <article class="sidebox">
-              <h3>Naszywki</h3>
+              <h3 data-i18n="patches"></h3>
               <div id="patches"></div>
             </article>
             <article class="sidebox">
-              <h3>Bilans sesji</h3>
+              <h3 data-i18n="sessions"></h3>
               <div id="sessions"></div>
             </article>
           </aside>
         </div>
       </section>
 
-      <section id="news" hidden>
+      <section id="view-news" class="view" hidden>
         <header class="viewhead">
-          <h2 class="viewtitle">Gazeta</h2>
-          <p class="lede">
-            Jedno zdarzenie, dwie redakcje. Depesza podaje to, co zapisała
-            telemetria. Felietony to już sprawa redakcji.
-          </p>
+          <h2 class="viewtitle" data-i18n="newsTitle"></h2>
+          <p class="lede" data-i18n="newsLede"></p>
           <ul class="keys">
-            <li class="key-fact">Fakty z telemetrii</li>
-            <li class="key-satire">Satyra redakcji</li>
+            <li class="key-fact" data-i18n="keyFact"></li>
+            <li class="key-satire" data-i18n="keySatire"></li>
           </ul>
         </header>
         <div id="pressindex" class="pressindex"></div>
         <div id="press"></div>
       </section>
     </main>
-    <footer>
-      <span>PATO LIVE · dwóch graczy, jedna kaczka</span
-      ><span id="footer">Oczekiwanie na telemetrię</span>
-    </footer>
+    <nav class="tabbar" id="tabbar" data-i18n-aria="views"></nav>
     <script src="/assets/app.js" defer></script>
   </body>
 </html>

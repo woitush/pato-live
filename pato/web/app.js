@@ -1,130 +1,364 @@
 "use strict";
 const $ = (id) => document.getElementById(id);
 const SVG = "http://www.w3.org/2000/svg";
-// The server writes the players' names into attributes of the root element.
-const names = { p1: "Gracz 1", p2: "Gracz 2" };
-for (const id of Object.keys(names)) {
-  const given = document.documentElement.dataset[id];
-  if (given) names[id] = given;
-  document.querySelector('#who option[value="' + id + '"]').textContent = names[id];
+
+/* ---------- language ---------- */
+// Every visible string lives here in both languages. A function takes the values it needs.
+const L = {
+  views: ["Widoki", "Views"],
+  language: ["Język", "Language"],
+  connecting: ["Łączenie…", "Connecting…"],
+  demoBadge: ["DEMO · dane fikcyjne", "DEMO · fictional data"],
+  privateBadge: ["Kanał prywatny", "Private channel"],
+  "v.overview": ["Przegląd", "Overview"],
+  "v.tracker": ["Śledzenie", "Tracking"],
+  "v.broadcast": ["Transmisja", "Broadcast"],
+  "v.missions": ["Misje", "Missions"],
+  "v.history": ["Kronika", "Chronicle"],
+  "v.news": ["Gazeta", "Newspapers"],
+  "tab.tracker": ["Mapa", "Map"],
+  "tab.broadcast": ["Na żywo", "Live"],
+  "tab.news": ["Gazeta", "News"],
+  clockDay: [(y, d, t) => `Rok ${y} · Dzień ${d} · ${t}`, (y, d, t) => `Year ${y} · Day ${d} · ${t}`],
+  clockUt: [(n, ut) => `czas gry: ${n} · UT ${ut}`, (n, ut) => `game time: ${n} · UT ${ut}`],
+  themeTitle: [(n) => `Motyw: ${n}. Kliknij, aby zmienić.`, (n) => `Theme: ${n}. Click to switch.`],
+  lowDisk: ["Mało miejsca · zapis okresowy wstrzymany", "Low disk space · periodic saving paused"],
+  chronicleDown: ["Kronika niedostępna · telemetria w pamięci", "Chronicle unavailable · telemetry kept in memory"],
+  connLost: ["Przerwa w połączeniu · oczekiwanie na wznowienie", "Connection lost · waiting to resume"],
+  chronicleUnavailable: ["Kronika chwilowo niedostępna.", "Chronicle unavailable right now."],
+  // states and phases
+  "s.online": ["na żywo", "live"],
+  "s.stale": ["nieaktualne", "stale"],
+  "s.offline": ["offline", "offline"],
+  ago: [(x) => `${x} temu`, (x) => `${x} ago`],
+  now: ["teraz", "now"],
+  noSignal: ["brak sygnału", "no signal"],
+  "p.idle": ["Brak aktywnej telemetrii", "No active telemetry"],
+  "p.pad": ["Na wyrzutni", "On the pad"],
+  "p.ascent": ["Wznoszenie", "Ascent"],
+  "p.coast": ["Lot balistyczny", "Coasting"],
+  "p.insertion": ["Wejście na orbitę", "Orbit insertion"],
+  "p.orbit": ["Na orbicie", "In orbit"],
+  "p.landing": ["Lądowanie", "Landing"],
+  "p.touchdown": ["Wylądował", "Touchdown"],
+  "p.surface": ["Na powierzchni", "On the surface"],
+  "sit.PRELAUNCH": ["Na wyrzutni", "On the pad"],
+  "sit.FLYING": ["W locie", "Flying"],
+  "sit.ORBITING": ["Na orbicie", "In orbit"],
+  "sit.LANDED": ["Na powierzchni", "Landed"],
+  "sit.SPLASHED": ["Na wodzie", "Splashed down"],
+  "sit.SUB_ORBITAL": ["Lot suborbitalny", "Sub-orbital"],
+  "sit.ESCAPING": ["Trajektoria ucieczki", "Escape trajectory"],
+  "sit.DOCKED": ["Zadokowany", "Docked"],
+  splashed: ["Wodowanie", "Splashdown"],
+  waitingReading: ["Oczekiwanie na pomiar", "Waiting for a reading"],
+  noVessel: ["Brak aktywnego pojazdu", "No active vessel"],
+  vesselFallback: ["Pojazd", "Vessel"],
+  "c.liftoff": ["Start", "Liftoff"],
+  "c.stage": [(n) => `Aktywacja stopnia ${n.stage}`, (n) => `Stage ${n.stage} activated`],
+  "c.separation": ["Oddzielenie stopnia", "Stage separation"],
+  "c.orbit": ["Orbita osiągnięta", "Orbit reached"],
+  "c.deorbit": ["Zejście z orbity", "Deorbit"],
+  "c.approach": ["Początek podejścia", "Approach begins"],
+  "c.contact": ["Kontakt z powierzchnią", "Surface contact"],
+  "c.splash": ["Wodowanie", "Splashdown"],
+  "c.soi": [(n) => `Strefa wpływu: ${n.body || "nowe ciało"}`, (n) => `Sphere of influence: ${n.body || "new body"}`],
+  "k.launch": ["Start", "Launch"],
+  "k.landing": ["Lądowanie", "Landing"],
+  "k.splashdown": ["Wodowanie", "Splashdown"],
+  "k.orbit": ["Wejście na orbitę", "Orbit insertion"],
+  "k.staging": ["Oddzielenie stopnia", "Stage separation"],
+  "b.orbit": ["Orbita", "Orbit"],
+  "m.launch": ["Pierwszy start", "First launch"],
+  "m.orbit": ["Pierwsza orbita", "First orbit"],
+  "m.landing": ["Pierwsze lądowanie", "First landing"],
+  "m.splashdown": ["Pierwsze wodowanie", "First splashdown"],
+  // readings
+  speed: ["Prędkość", "Speed"],
+  altitude: ["Wysokość", "Altitude"],
+  seaLevel: ["Wysokość n.p.m.", "Altitude above sea level"],
+  apoapsis: ["Apoapsyda", "Apoapsis"],
+  periapsis: ["Peryapsyda", "Periapsis"],
+  orbitalSpeed: ["Prędkość orbitalna", "Orbital speed"],
+  vspeed: ["Prędkość pionowa", "Vertical speed"],
+  climbing: ["Wznosi się", "Climbing"],
+  descending: ["Opada", "Descending"],
+  aboveTerrain: ["Nad terenem", "Above terrain"],
+  stage: ["Stopień", "Stage"],
+  throttle: ["Przepustnica", "Throttle"],
+  mass: ["Masa", "Mass"],
+  toAp: ["Do apoapsydy", "To apoapsis"],
+  toPe: ["Do peryapsydy", "To periapsis"],
+  location: ["Miejsce", "Location"],
+  beforeContact: ["Opadał przed kontaktem", "Descent before contact"],
+  notRecorded: ["nie zarejestrowano", "not recorded"],
+  sinceContact: ["Od kontaktu", "Since contact"],
+  missionTime: ["Czas misji", "Mission time"],
+  fuel: ["Paliwo", "Fuel"],
+  oxidizer: ["Utleniacz", "Oxidizer"],
+  charge: ["Energia", "Charge"],
+  noReading: ["brak odczytu", "no reading"],
+  noReadingShip: ["brak odczytu z tego statku", "no reading from this vessel"],
+  readingAt: [(x) => `odczyt: ${x}`, (x) => `read at ${x}`],
+  rising: [(x) => `▲ rośnie ${x}`, (x) => `▲ rising ${x}`],
+  falling: [(x) => `▼ maleje ${x}`, (x) => `▼ falling ${x}`],
+  units: ["j.", "u"],
+  stageMass: [(s, m) => `stopień ${s} · ${m}`, (s, m) => `stage ${s} · ${m}`],
+  sameTime: ["ten sam czas gry", "same game time"],
+  later: [(x) => `${x} później`, (x) => `${x} later`],
+  earlier: [(x) => `${x} wcześniej`, (x) => `${x} earlier`],
+  // overview
+  nowInAgency: ["Teraz w agencji", "Now at the agency"],
+  inFlight: [(n, all) => `${n} z ${all} w locie`, (n, all) => `${n} of ${all} flying`],
+  sharedWorld: ["Wspólny świat", "Shared world"],
+  toTracker: ["Śledzenie →", "Tracking →"],
+  recentEvents: ["Ostatnie wydarzenia", "Recent events"],
+  toHistory: ["Kronika →", "Chronicle →"],
+  fromPress: ["Z prasy", "From the press"],
+  toNews: ["Gazeta →", "Newspapers →"],
+  agencyRecord: ["Dorobek agencji", "Agency record"],
+  toPatches: ["Naszywki →", "Patches →"],
+  topOperation: ["Najważniejsza operacja", "Top operation"],
+  watch: ["Oglądaj transmisję", "Watch the broadcast"],
+  showOnMap: ["Pokaż na mapie", "Show on the map"],
+  pilotLine: [(n) => `pilot ${n}`, (n) => `pilot ${n}`],
+  phaseFor: [(x) => `faza od ${x}`, (x) => `this phase for ${x}`],
+  nobodyFlying: ["Nikt teraz nie leci", "Nobody is flying right now"],
+  lastFlight: ["Ostatni lot w kronice", "Last flight in the chronicle"],
+  noFlightsYet: ["Kronika jest jeszcze pusta. Pierwszy potwierdzony start pojawi się tutaj.", "The chronicle is still empty. The first confirmed launch will appear here."],
+  replay: ["Powtórka", "Replay"],
+  away: ["Podczas Twojej nieobecności", "While you were away"],
+  awayFirst: ["Ostatnio w agencji", "Lately at the agency"],
+  awaySince: [(d) => `od ${d}`, (d) => `since ${d}`],
+  awayNone: ["Od Twojej ostatniej wizyty w kronice nie przybyło żadnych zdarzeń.", "No new chronicle events since your last visit."],
+  awayCount: [
+    (n) => n === 1 ? "1 nowe zdarzenie" : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? `${n} nowe zdarzenia` : `${n} nowych zdarzeń`,
+    (n) => n === 1 ? "1 new event" : `${n} new events`,
+  ],
+  bothOffline: ["Obaj piloci są offline. Telemetria pojawi się tu, gdy ktoś uruchomi grę.", "Both pilots are offline. Telemetry will show up here when someone starts the game."],
+  lastSeenAt: ["Ostatnio widziani", "Last seen"],
+  noObservation: ["Brak obserwacji", "No observations yet"],
+  missionsLink: ["Misje", "Missions"],
+  historyLink: ["Kronika i powtórki", "Chronicle and replays"],
+  newsLink: ["Gazeta", "Newspapers"],
+  launches: ["Starty", "Launches"],
+  orbits: ["Orbity", "Orbits"],
+  landings: ["Lądowania", "Landings"],
+  splashdowns: ["Wodowania", "Splashdowns"],
+  bodiesVisited: ["Ciała w kronice", "Bodies in the chronicle"],
+  softest: ["Najmiękkie lądowanie", "Softest landing"],
+  recentEntries: ["z wpisów na tej stronie kroniki", "from entries on this chronicle page"],
+  allTime: ["od początku kroniki", "since the chronicle began"],
+  noRecords: ["Pierwsze naszywki czekają na pierwszy start.", "The first patches are waiting for the first launch."],
+  // missions
+  missionsTitle: ["Misje agencji", "Agency missions"],
+  missionsLede: ["Wspólne cele obu pilotów. Zaliczają je tylko potwierdzone zdarzenia z kroniki.", "Shared goals for both pilots. Only confirmed chronicle events count."],
+  munMission: ["Lądowanie na Munie", "Land on the Mun"],
+  munMissionRule: ["Każdy pilot musi raz wylądować na Munie od rozpoczęcia misji.", "Each pilot has to land on the Mun once after the mission starts."],
+  missionLabel: ["Misja", "Mission"],
+  mInProgress: ["Misja w toku", "Mission in progress"],
+  mComplete: ["Misja zakończona", "Mission complete"],
+  mReady: ["Gotowa do rozpoczęcia", "Ready to start"],
+  mWaitHost: ["Czekamy na gospodarza", "Waiting for the host"],
+  mSample: ["Przykładowy przebieg", "Sample run"],
+  mPreview: ["Podgląd misji w demie", "Mission preview in the demo"],
+  mLanded: ["Lądowanie potwierdzone", "Landing confirmed"],
+  mWaiting: ["Oczekuje na lądowanie", "Awaiting a landing"],
+  mStart: ["Rozpocznij misję", "Start the mission"],
+  mStartAgain: ["Rozpocznij kolejną misję", "Start another mission"],
+  mShowSample: ["Pokaż przykładową misję", "Show a sample mission"],
+  mUnavailable: ["Misje chwilowo niedostępne.", "Missions unavailable right now."],
+  mFailed: ["Nie udało się rozpocząć misji.", "Could not start the mission."],
+  mReading: ["Odczyt misji…", "Reading the mission…"],
+  mOpen: ["Otwórz misje", "Open missions"],
+  mNone: ["Brak aktywnej misji", "No active mission"],
+  // tracker
+  objects: ["Obiekty", "Objects"],
+  lunaFleet: ["Flota serwera Luna", "Luna server fleet"],
+  zoomLevel: ["Poziom mapy", "Map level"],
+  "z.system": ["Układ", "System"],
+  "z.orbit": ["Orbita", "Orbit"],
+  "z.surface": ["Powierzchnia", "Surface"],
+  tagLive: ["na żywo", "live"],
+  tagStale: ["nieaktualne", "stale"],
+  tagLastSeen: ["ostatnio widziany", "last seen"],
+  tagApprox: ["kierunek orbity przybliżony", "orbit direction approximate"],
+  tagTrueScale: ["skala rzeczywista", "true scale"],
+  tagSchematic: ["schemat, nie skala", "schematic, not to scale"],
+  tagGrid: ["siatka szer./dł.", "lat/lon grid"],
+  peBelow: ["pod powierzchnią", "below the surface"],
+  atmosphere: [(x) => `atmosfera ${x}`, (x) => `atmosphere ${x}`],
+  unknownBody: [(b) => `Brak promienia ciała ${b}, więc tu mapa nie ma skali.`, (b) => `No radius is known for ${b}, so the map has no scale here.`],
+  noPosition: ["Pozycja oczekuje na dane.", "Waiting for a position."],
+  elsewhere: [(n, b) => `${n}: ${b}`, (n, b) => `${n}: ${b}`],
+  escaping: ["trajektoria wychodzi poza kadr", "trajectory leaves the frame"],
+  vesselHistory: ["Historia pojazdu", "Vessel history"],
+  activeTelemetry: ["Aktywna telemetria", "Active telemetry"],
+  lastObservation: ["Ostatnia obserwacja", "Last observation"],
+  observedVessels: ["Obserwowane pojazdy", "Observed vessels"],
+  position: ["Pozycja", "Position"],
+  gameTime: ["Czas gry", "Game time"],
+  source: ["źródło", "source"],
+  resources: ["Zasoby", "Resources"],
+  details: ["Szczegóły", "Details"],
+  lunaLast: ["Ostatni odczyt", "Last reading"],
+  lunaWait: ["Oczekiwanie na odczyt", "Waiting for a reading"],
+  lunaFail: ["Nie można odświeżyć floty", "Cannot refresh the fleet"],
+  lunaTrunc: ["pierwsze 500 pojazdów", "first 500 vessels"],
+  lunaNoPos: ["Brak współrzędnych", "No coordinates"],
+  lunaNone: ["Brak pojazdów z Luny.", "No vessels from Luna."],
+  lunaDown: ["Flota chwilowo niedostępna.", "Fleet unavailable right now."],
+  noAltitude: ["brak wysokości", "no altitude"],
+  latLon: [(a, b) => `Szerokość / długość: ${a}° / ${b}°`, (a, b) => `Latitude / longitude: ${a}° / ${b}°`],
+  // broadcast
+  broadcastOf: [(n) => `Transmisja · ${n}`, (n) => `Broadcast · ${n}`],
+  missionLog: ["Dziennik misji", "Mission log"],
+  noNotes: ["Jeszcze bez zdarzeń w tym locie.", "No events in this flight yet."],
+  meanwhile: ["W tym czasie: ", "Meanwhile: "],
+  autoFollow: ["Autośledzenie", "Auto-follow"],
+  followPilot: ["Śledzony pilot", "Followed pilot"],
+  fullscreen: ["Pełny ekran", "Full screen"],
+  last120: [(x) => `${x} · ostatnie 120 s`, (x) => `${x} · last 120 s`],
+  fromTelemetry: ["schemat z telemetrii, bez obrazu z gry", "drawn from telemetry, no game video"],
+  noFlight: ["Brak lotu", "No flight"],
+  idleText: ["Pilot nie ma teraz aktywnego lotu.", "The pilot has no active flight right now."],
+  atmLine: [(x) => `granica atmosfery ${x}`, (x) => `edge of the atmosphere ${x}`],
+  surfaceLine: ["powierzchnia", "surface"],
+  noMeasurements: ["Brak pomiarów", "No measurements"],
+  nextPoint: ["Następny punkt", "Next apsis"],
+  // chronicle
+  historyTitle: ["Kronika lotów", "Flight chronicle"],
+  historyLede: ["Potwierdzone zdarzenia obu pilotów, najnowsze na górze. Przy każdym czeka zapis czarnej skrzynki.", "Confirmed events of both pilots, newest first. Each comes with its black-box recording."],
+  pilot: ["Pilot", "Pilot"],
+  bothPilots: ["Obaj piloci", "Both pilots"],
+  kind: ["Rodzaj", "Kind"],
+  allKinds: ["Wszystkie", "All"],
+  vessel: ["Statek", "Vessel"],
+  vesselName: ["Nazwa pojazdu", "Vessel name"],
+  quickKind: ["Szybki filtr rodzaju", "Quick filter by kind"],
+  newer: ["Nowsze", "Newer"],
+  older: ["Starsze", "Older"],
+  blackBox: ["Czarna skrzynka", "Black box"],
+  close: ["Zamknij", "Close"],
+  chooseRecord: ["Wybierz zapis przy zdarzeniu.", "Pick a recording next to an event."],
+  play: ["Odtwórz", "Play"],
+  pause: ["Pauza", "Pause"],
+  blackBoxJoke: ["Pomarańczowa, jak każda porządna czarna skrzynka.", "Orange, like every proper black box."],
+  altitudeRecord: ["Zapis wysokości", "Altitude record"],
+  replaySample: ["Próbka powtórki", "Replay sample"],
+  patches: ["Naszywki", "Patches"],
+  sessions: ["Bilans sesji", "Session tally"],
+  noSessions: ["Brak sesji.", "No sessions."],
+  noConfirmed: ["Brak potwierdzonych zdarzeń", "No confirmed events"],
+  noConfirmedDot: ["Brak potwierdzonych zdarzeń.", "No confirmed events."],
+  notYet: ["jeszcze nie", "not yet"],
+  achievements: [(n) => `${n} · osiągnięcia`, (n) => `${n} · achievements`],
+  noMatch: ["Brak pasujących zdarzeń na tej stronie.", "No matching events on this page."],
+  phaseShort: ["Faza", "Phase"],
+  toEvent: ["Do zdarzenia", "To the event"],
+  altWord: [(x) => `wysokość ${x}`, (x) => `altitude ${x}`],
+  activeStage: [(n) => `aktywny stopień ${n}`, (n) => `active stage ${n}`],
+  fellBefore: [(x) => `opadał ${x} przed kontaktem`, (x) => `descending at ${x} before contact`],
+  reaction: [(e) => `Reakcja ${e}`, (e) => `Reaction ${e}`],
+  replayUnavailable: ["Zapis jest niedostępny.", "Recording unavailable."],
+  reactionFail: ["Nie udało się zapisać reakcji.", "Could not save the reaction."],
+  // press
+  newsTitle: ["Gazeta", "Newspapers"],
+  newsLede: ["Jedno zdarzenie, dwie redakcje. Depesza podaje to, co zapisała telemetria. Felietony to już sprawa redakcji.", "One event, two newsrooms. The dispatch states what the telemetry recorded. The columns are the editors' business."],
+  keyFact: ["Fakty z telemetrii", "Telemetry facts"],
+  keySatire: ["Satyra redakcji", "Editorial satire"],
+  dispatch: ["Fakty z telemetrii · depesza z dziennika lotów", "Telemetry facts · dispatch from the flight log"],
+  fPilot: ["Pilot", "Pilot"],
+  fPlace: ["Miejsce", "Location"],
+  fTime: ["Czas", "Time"],
+  fGame: ["Czas gry", "Game time"],
+  fAlt: ["Wysokość przy potwierdzeniu", "Altitude at confirmation"],
+  fFall: ["Opadanie przed kontaktem", "Descent before contact"],
+  toRecord: ["Zapis lotu w Kronice", "Flight record in the chronicle"],
+  illustration: ["Ilustracja redakcyjna", "Editorial illustration"],
+  firstEdition: ["Pierwsze wydanie ukaże się po potwierdzonym zdarzeniu.", "The first edition comes out after a confirmed event."],
+  undated: ["bez daty", "undated"],
+  seal: ["PATO SPACE AGENCY ★ BIURO PRASOWE ★", "PATO SPACE AGENCY ★ PRESS OFFICE ★"],
+  "cap.launch": ["Rakieta wznosi się nad wyrzutnią.", "A rocket climbs above the launch pad."],
+  "cap.orbit": ["Statek z panelami słonecznymi okrąża planetę.", "A spacecraft with solar panels circles the planet."],
+  "cap.landing": ["Lądownik stoi na powierzchni.", "A lander stands on the surface."],
+  "cap.splashdown": ["Kapsuła kołysze się na wodzie obok kaczki.", "A capsule bobs on the water next to a duck."],
+  "o.tagline": ["Biuletyn uroczysty Biura Prasowego", "The Press Office's ceremonial bulletin"],
+  "o.satire": ["Satyra · felieton urzędowy", "Satire · official column"],
+  "o.launch": ["Komunikat uroczysty w sprawie startu", "Ceremonial statement on the launch"],
+  "o.orbit": ["Komunikat uroczysty w sprawie orbity", "Ceremonial statement on the orbit"],
+  "o.landing": ["Komunikat uroczysty w sprawie lądowania", "Ceremonial statement on the landing"],
+  "o.splashdown": ["Komunikat uroczysty w sprawie wodowania", "Ceremonial statement on the splashdown"],
+  "o.foot": ["Z wyrazami uroczystego szacunku, Biuro Prasowe PATO", "With ceremonial respect, the PATO Press Office"],
+  "t.tagline": ["Pierwsi na miejscu. Czasem przed zdarzeniem.", "First on the scene. Sometimes before the event."],
+  "t.satire": ["Satyra", "Satire"],
+  "t.launch": ["Zniknął z wyrzutni!", "Gone from the pad!"],
+  "t.orbit": ["Krąży nad nami!", "Circling above us!"],
+  "t.landing": ["Stoi i milczy!", "Standing in silence!"],
+  "t.splashdown": ["Afera ręcznikowa!", "Towel scandal!"],
+  "t.foot": ["Redakcja czuwa. Ręcznik w pogotowiu.", "The newsroom is on watch. Towel at the ready."],
+};
+let lang = "pl";
+const t = (key, ...a) => {
+  const pair = L[key];
+  if (!pair) return key;
+  const v = pair[lang === "en" ? 1 : 0];
+  return typeof v === "function" ? v(...a) : v;
+};
+const loc = () => (lang === "en" ? "en-GB" : "pl-PL");
+
+/* ---------- safe markup ---------- */
+// Names of players and vessels come from outside. Everything interpolated is escaped.
+class Raw {
+  constructor(s) {
+    this.s = s;
+  }
 }
-const phases = {
-  PRELAUNCH: "Na wyrzutni",
-  FLYING: "W locie",
-  ORBITING: "Na orbicie",
-  LANDED: "Na powierzchni",
-  SPLASHED: "Na wodzie",
-  SUB_ORBITAL: "Lot suborbitalny",
-  ESCAPING: "Trajektoria ucieczki",
-  DOCKED: "Zadokowany",
+const esc = (s) =>
+  String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const part = (v) =>
+  v instanceof Raw ? v.s : Array.isArray(v) ? v.map(part).join("") : v == null || v === false ? "" : esc(v);
+function h(strings, ...vals) {
+  let out = strings[0];
+  for (let i = 0; i < vals.length; i++) out += part(vals[i]) + strings[i + 1];
+  return new Raw(out);
+}
+// Replaces markup only when it changed, and keeps keyboard focus on the same control.
+function setHTML(node, markup) {
+  const s = markup instanceof Raw ? markup.s : esc(markup);
+  if (node.__h === s) return;
+  const active = document.activeElement,
+    focus = node.contains(active) && active.dataset.fk;
+  node.innerHTML = s;
+  node.__h = s;
+  // The server forbids inline style attributes, so bar lengths are set through the DOM.
+  for (const bar of node.querySelectorAll("[data-w]")) bar.style.width = bar.dataset.w + "%";
+  if (focus)
+    for (const b of node.querySelectorAll("[data-fk]"))
+      if (b.dataset.fk === focus) {
+        b.focus({ preventScroll: true });
+        break;
+      }
+}
+function put(node, txt) {
+  if (node.textContent !== txt) node.textContent = txt;
+}
+const icon = (name, cls = "i") => h`<svg class="${cls}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+const KIND_ICONS = {
+  launch: '<path d="M12 1.500c3.300 2.800 5 6.500 5 10.800V16H7v-3.700C7 8 8.700 4.300 12 1.500Z"/><path d="M7 12.500 3.800 18H7ZM17 12.500l3.200 5.500H17ZM9.800 17.500h4.400L12 22.500Z"/><circle class="hole" cx="12" cy="9" r="1.900"/>',
+  orbit: '<circle cx="12" cy="12" r="4.600"/><ellipse class="line" cx="12" cy="12" rx="10.300" ry="4.300" transform="rotate(-28 12 12)"/><circle cx="20.600" cy="7.400" r="2"/>',
+  landing: '<path d="M8.300 3.500h7.400L18.500 11h-13Z"/><path class="line" d="M7.500 11 4.500 19.500M16.500 11l3 8.500M2 20h5M17 20h5M12 11v3.500"/><path d="M9.500 14h5v2.500h-5Z"/>',
+  splashdown: '<path d="M5.300 13.500a6.700 6.700 0 0 1 13.400 0Z"/><path class="line" d="M1.500 17.500q2.600-2.500 5.200 0t5.300 0 5.200 0 5.300 0M4 21.500q2.600-2.500 5.300 0t5.200 0 5.300 0"/>',
+  staging: '<path d="M12 1.500c2.600 2.200 4 5 4 8.300V11H8V9.800c0-3.300 1.400-6.100 4-8.300Z"/><path d="M8.500 14.500h7V21l-3.500-2.200L8.500 21Z"/><path class="line" d="M4.500 12.800h3M16.500 12.800h3"/>',
 };
-// Which quarter of the press illustration stands for a flight phase.
-const scenes = {
-  PRELAUNCH: "launch",
-  FLYING: "launch",
-  SUB_ORBITAL: "launch",
-  ORBITING: "orbit",
-  ESCAPING: "orbit",
-  DOCKED: "orbit",
-  LANDED: "landing",
-  SPLASHED: "splashdown",
-};
-const airborne = new Set(["FLYING", "SUB_ORBITAL", "ORBITING", "ESCAPING"]);
-// The server works the flight phase out of the telemetry. This is what the panel calls it.
-const stages = {
-  idle: "Brak aktywnej telemetrii",
-  pad: "Na wyrzutni",
-  ascent: "Wznoszenie",
-  coast: "Lot balistyczny",
-  insertion: "Wejście na orbitę",
-  orbit: "Na orbicie",
-  landing: "Lądowanie",
-  touchdown: "Wylądował",
-  surface: "Na powierzchni",
-};
-// Short lines about things that really happened, as the telemetry showed them.
-const calls = {
-  liftoff: () => "Start",
-  stage: (n) => "Aktywacja stopnia " + n.stage,
-  separation: () => "Oddzielenie stopnia",
-  orbit: () => "Orbita osiągnięta",
-  deorbit: () => "Zejście z orbity",
-  approach: () => "Początek podejścia",
-  contact: () => "Kontakt z powierzchnią",
-  splash: () => "Wodowanie",
-  soi: (n) => "Strefa wpływu: " + (n.body || "nowe ciało"),
-};
-const kinds = {
-  launch: "Start",
-  landing: "Lądowanie",
-  splashdown: "Wodowanie",
-  orbit: "Wejście na orbitę",
-  staging: "Oddzielenie stopnia",
-};
-const brief = {
-  launch: "Start",
-  landing: "Lądowanie",
-  splashdown: "Wodowanie",
-  orbit: "Orbita",
-  staging: "Oddzielenie stopnia",
-};
-const medals = {
-  launch: "Pierwszy start",
-  orbit: "Pierwsza orbita",
-  landing: "Pierwsze lądowanie",
-  splashdown: "Pierwsze wodowanie",
-};
-const labels = { online: "Online", stale: "Nieaktualne", offline: "Offline" };
-const title = {
-  live: "Sytuacja lotnicza",
-  missions: "Misje agencji",
-  history: "Kronika lotów",
-  news: "Gazeta",
-};
+const kindIcon = (kind) => h`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${new Raw(KIND_ICONS[kind] || "")}</svg>`;
+const node = (kind) => h`<span class="tl-node">${kindIcon(kind)}</span>`;
+const SEAL = (text) =>
+  `<circle class="s-line" cx="60" cy="60" r="56"/><circle class="s-line thin" cx="60" cy="60" r="52"/><circle class="s-line thin" cx="60" cy="60" r="35"/><text class="s-text"><textPath href="#sealring" textLength="274" lengthAdjust="spacing">${esc(text)}</textPath></text><use href="#duck" x="37" y="35" width="46" height="46"/>`;
 const EMOJI = ["👏", "😂", "💀", "🫡"];
-const ICONS = {
-  launch:
-    '<path d="M12 1.500c3.300 2.800 5 6.500 5 10.800V16H7v-3.700C7 8 8.700 4.300 12 1.500Z"/><path d="M7 12.500 3.800 18H7ZM17 12.500l3.200 5.500H17ZM9.800 17.500h4.400L12 22.500Z"/><circle class="hole" cx="12" cy="9" r="1.900"/>',
-  orbit:
-    '<circle cx="12" cy="12" r="4.600"/><ellipse class="line" cx="12" cy="12" rx="10.300" ry="4.300" transform="rotate(-28 12 12)"/><circle cx="20.600" cy="7.400" r="2"/>',
-  landing:
-    '<path d="M8.300 3.500h7.400L18.500 11h-13Z"/><path class="line" d="M7.500 11 4.500 19.500M16.500 11l3 8.500M2 20h5M17 20h5M12 11v3.500"/><path d="M9.500 14h5v2.500h-5Z"/>',
-  splashdown:
-    '<path d="M5.300 13.500a6.700 6.700 0 0 1 13.400 0Z"/><path class="line" d="M1.500 17.500q2.600-2.500 5.200 0t5.300 0 5.200 0 5.300 0M4 21.500q2.600-2.500 5.300 0t5.200 0 5.300 0"/>',
-  staging:
-    '<path d="M12 1.500c2.600 2.200 4 5 4 8.300V11H8V9.800c0-3.300 1.400-6.100 4-8.300Z"/><path d="M8.500 14.500h7V21l-3.500-2.200L8.500 21Z"/><path class="line" d="M4.500 12.800h3M16.500 12.800h3"/>',
-};
-const SEAL =
-  '<circle class="s-line" cx="60" cy="60" r="56"/><circle class="s-line thin" cx="60" cy="60" r="52"/><circle class="s-line thin" cx="60" cy="60" r="35"/><text class="s-text"><textPath href="#sealring" textLength="274" lengthAdjust="spacing">PATO SPACE AGENCY ★ BIURO PRASOWE ★</textPath></text><use href="#duck" x="37" y="35" width="46" height="46"/>';
-const voices = {
-  official: {
-    tagline: "Biuletyn uroczysty Biura Prasowego",
-    satire: "Satyra · felieton urzędowy",
-    kicker: {
-      launch: "Komunikat uroczysty w sprawie startu",
-      orbit: "Komunikat uroczysty w sprawie orbity",
-      landing: "Komunikat uroczysty w sprawie lądowania",
-      splashdown: "Komunikat uroczysty w sprawie wodowania",
-    },
-    foot: "Z wyrazami uroczystego szacunku, Biuro Prasowe PATO",
-  },
-  times: {
-    tagline: "Pierwsi na miejscu. Czasem przed zdarzeniem.",
-    satire: "Satyra",
-    kicker: {
-      launch: "Zniknął z wyrzutni!",
-      orbit: "Krąży nad nami!",
-      landing: "Stoi i milczy!",
-      splashdown: "Afera ręcznikowa!",
-    },
-    foot: "Redakcja czuwa. Ręcznik w pogotowiu.",
-  },
-};
 // Windows 10 has no glyph for the salute. The classic "o7" stands in for it.
 const glyph = (() => {
-  const g = document.createElement("canvas").getContext("2d", {
-    willReadFrequently: true,
-  });
+  const g = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
   g.font = "20px sans-serif";
   g.textBaseline = "top";
   const ink = (text) => {
@@ -135,72 +369,94 @@ const glyph = (() => {
   const blank = ink(String.fromCodePoint(0x1fffe));
   return (emoji) => (emoji === "🫡" && ink(emoji) === blank ? "o7" : emoji);
 })();
+
+/* ---------- state ---------- */
+const names = { p1: "Gracz 1", p2: "Gracz 2" };
+for (const id of Object.keys(names)) {
+  const given = document.documentElement.dataset[id];
+  if (given) names[id] = given;
+}
+const PLAYERS = Object.keys(names);
 const packet = window.PATO_FIXTURE;
 // The demo file stores each player's trace once. A frame only says which part it shows.
 for (const frame of packet?.frames || [])
-  for (const [id, row] of Object.entries(frame.live.players))
-    row.trace = packet.series[id].slice(...row.trace);
-const css = getComputedStyle(document.documentElement);
-const tint = (id) => css.getPropertyValue("--" + id).trim() || "#f6eedb";
-let followed = "p1",
-  tab = "live",
+  for (const [id, row] of Object.entries(frame.live.players)) row.trace = packet.series[id].slice(...row.trace);
+const VIEWS = ["overview", "tracker", "broadcast", "missions", "history", "news"];
+const TABS = ["overview", "tracker", "broadcast", "history", "news"];
+let view = "overview",
+  followed = "p1",
+  chosen = false,
   nowData = null,
   archive = null,
   feed = [],
+  mission = null,
   stream = null,
-  lastReceive = 0;
-let page = 0,
+  lastReceive = 0,
+  connected = false,
+  page = 0,
   replay = [],
   replayEvent = null,
   playTimer = null,
   lastEvent = null,
   historyRequest = 0,
-  connected = false,
   lastNotify = 0,
-  tick = 0;
-const seen = new Map(),
-  mine = {},
+  tick = 0,
+  zoom = null,
+  demoMission = false,
+  luna = null;
+const mine = {},
   spreads = new Map(),
-  ui = {},
-  map = { marks: {} };
-const utc = { timeZone: "UTC", hour12: false };
-const fmt = (x, unit = "") =>
-  Number.isFinite(x)
-    ? Math.round(x).toLocaleString("pl-PL") + (unit ? " " + unit : "")
-    : "—";
-const when = (x) =>
-  x ? new Date(x).toLocaleString("pl-PL", utc) + " UTC" : "—";
-const clock = (x) => (x ? new Date(x).toLocaleTimeString("pl-PL", utc) : "—");
+  keys = new Map(),
+  known = new Map();
+// The last visit is remembered so the overview can say what happened since then.
+let since = null;
+try {
+  since = Number(localStorage.getItem("pato-seen")) || null;
+} catch {}
+function remember() {
+  try {
+    localStorage.setItem("pato-seen", String(Date.now()));
+  } catch {}
+}
+function changed(name, value) {
+  const key = typeof value === "string" ? value : JSON.stringify(value);
+  if (keys.get(name) === key) return false;
+  keys.set(name, key);
+  return true;
+}
+
+/* ---------- formatting ---------- */
+const nf = (x, digits = 0) =>
+  x.toLocaleString(loc(), { minimumFractionDigits: digits, maximumFractionDigits: digits });
+const fmt = (x, unit = "") => (Number.isFinite(x) ? nf(Math.round(x)) + (unit ? " " + unit : "") : "—");
+const when = (x) => (x ? new Date(x).toLocaleString(loc(), { timeZone: "UTC", hour12: false }) + " UTC" : "—");
+const clock = (x) => (x ? new Date(x).toLocaleTimeString(loc(), { timeZone: "UTC", hour12: false }) : "—");
 const day = (x, weekday) =>
-  new Date(x).toLocaleDateString("pl-PL", {
+  new Date(x).toLocaleDateString(loc(), {
     timeZone: "UTC",
     day: "numeric",
     month: "long",
     year: "numeric",
     ...(weekday ? { weekday: "long" } : {}),
   });
-const degrees = (x, plus, minus) =>
-  Math.abs(x).toFixed(1).replace(".", ",") + "° " + (x >= 0 ? plus : minus);
+const two = (n) => String(n).padStart(2, "0");
+const degrees = (x, plus, minus) => nf(Math.abs(x), 1) + "° " + (x >= 0 ? plus : minus);
+const latlon = (s) =>
+  [s.lat_deg, s.lon_deg].every(Number.isFinite) ? degrees(s.lat_deg, "N", "S") + " · " + degrees(s.lon_deg, "E", "W") : "";
 function met(s) {
   if (!Number.isFinite(s)) return "—";
   s = Math.max(0, Math.floor(s));
-  const two = (n) => String(n).padStart(2, "0"),
-    d = Math.floor(s / 86400);
-  return (
-    "T+ " +
-    (d ? d + " d " : "") +
-    two(Math.floor((s % 86400) / 3600)) +
-    ":" +
-    two(Math.floor((s % 3600) / 60)) +
-    ":" +
-    two(s % 60)
-  );
+  const d = Math.floor(s / 86400);
+  return "T+ " + (d ? d + " d " : "") + two(Math.floor((s % 86400) / 3600)) + ":" + two(Math.floor((s % 3600) / 60)) + ":" + two(s % 60);
 }
-const nf = (x, digits = 0) =>
-  x.toLocaleString("pl-PL", {
-    minimumFractionDigits: digits,
-    maximumFractionDigits: digits,
-  });
+// Kerbin keeps a six-hour day and a 426-day year. The game counts from year 1, day 1.
+function kerbinDate(ut) {
+  if (!Number.isFinite(ut)) return null;
+  const s = Math.max(0, Math.floor(ut)),
+    d = Math.floor(s / 21600),
+    r = s % 21600;
+  return t("clockDay", Math.floor(d / 426) + 1, (d % 426) + 1, two(Math.floor(r / 3600)) + ":" + two(Math.floor((r % 3600) / 60)) + ":" + two(r % 60));
+}
 // A reading is a number and its unit, kept apart so the unit can be set smaller.
 function dist(m) {
   if (!Number.isFinite(m)) return { value: "—", unit: "" };
@@ -212,67 +468,587 @@ function dist(m) {
 }
 function velo(v) {
   if (!Number.isFinite(v)) return { value: "—", unit: "" };
-  // A value that rounds to nothing is shown without a minus sign.
   if (Math.abs(v) < 0.05) v = 0;
-  return {
-    value: Math.abs(v) < 100 ? nf(v, 1) : nf(Math.round(v)),
-    unit: "m/s",
-  };
+  return { value: Math.abs(v) < 100 ? nf(v, 1) : nf(Math.round(v)), unit: "m/s" };
 }
 const words = (o) => o.value + (o.unit ? " " + o.unit : "");
 function span(s) {
   if (!Number.isFinite(s) || s < 0) return "—";
   s = Math.round(s);
-  const two = (n) => String(n).padStart(2, "0");
   if (s < 60) return s + " s";
   if (s < 3600) return Math.floor(s / 60) + " min " + two(s % 60) + " s";
-  return Math.floor(s / 3600) + " h " + two(Math.floor((s % 3600) / 60)) + " min";
+  if (s < 172800) return Math.floor(s / 3600) + " h " + two(Math.floor((s % 3600) / 60)) + " min";
+  return Math.floor(s / 86400) + " d";
 }
-// Vertical speed always says in words which way the vessel is going.
+const agoText = (ms) => t("ago", span((Date.now() - ms) / 1000));
 function vertical(vs) {
-  if (!Number.isFinite(vs)) return { label: "Prędkość pionowa", value: "—", unit: "" };
-  return {
-    label: Math.abs(vs) < 0.05 ? "Prędkość pionowa" : vs > 0 ? "Wznosi się" : "Opada",
-    ...velo(Math.abs(vs)),
-  };
+  if (!Number.isFinite(vs)) return { label: t("vspeed"), value: "—", unit: "" };
+  return { label: Math.abs(vs) < 0.05 ? t("vspeed") : vs > 0 ? t("climbing") : t("descending"), ...velo(Math.abs(vs)) };
 }
 function trend(rate) {
   if (!Number.isFinite(rate) || Math.abs(rate) < 1) return "";
   const a = Math.abs(rate),
     pace = a < 1000 ? nf(Math.round(a)) + " m/s" : nf(a / 1000, 1) + " km/s";
-  return (rate > 0 ? "▲ rośnie " : "▼ maleje ") + pace;
+  return rate > 0 ? t("rising", pace) : t("falling", pace);
 }
-function el(tag, txt, cls) {
-  const node = document.createElement(tag);
-  if (txt != null) node.textContent = txt;
-  if (cls) node.className = cls;
-  return node;
+const kindName = (k) => (L["k." + k] ? t("k." + k) : k);
+const briefName = (k) => (k === "orbit" ? t("b.orbit") : kindName(k));
+const sitName = (s) => (L["sit." + s] ? t("sit." + s) : s || "—");
+const pname = (id) => names[id] || id;
+const ship = (s) => s?.vessel_name || t("vesselFallback");
+
+/* ---------- reading the telemetry ---------- */
+function age(row) {
+  return row.age_s == null ? null : row.age_s + (performance.now() - lastReceive) / 1000;
 }
-function put(node, txt) {
-  if (node.textContent !== txt) node.textContent = txt;
+function stateOf(row) {
+  const a = age(row);
+  if (a == null) return "offline";
+  return a >= 45 ? "offline" : a >= 15 || !connected ? "stale" : "online";
 }
-function btn(text, fn, cls) {
-  const b = el("button", text, cls);
-  b.type = "button";
-  b.onclick = fn;
-  return b;
+function phaseOf(row) {
+  const s = row.sample || {};
+  if (s.quality === "idle" || !s.situation) return "idle";
+  return row.flight?.phase || "idle";
 }
-function draw(tag, attrs, parent) {
-  const node = document.createElementNS(SVG, tag);
-  for (const key in attrs) node.setAttribute(key, attrs[key]);
-  if (parent) parent.append(node);
-  return node;
+// The drawing for a flight follows its phase, so a descent to the Mun is not shown as a launch.
+function sceneOf(row, phase) {
+  const sit = row.sample?.situation;
+  if (["landing", "touchdown", "surface"].includes(phase))
+    return sit === "SPLASHED" || row.flight?.touchdown?.kind === "splashed" ? "splashdown" : "landing";
+  if (["coast", "insertion", "orbit"].includes(phase)) return "orbit";
+  return { ORBITING: "orbit", ESCAPING: "orbit", DOCKED: "orbit", LANDED: "landing", SPLASHED: "splashdown" }[sit] || "launch";
 }
-function icon(kind) {
-  const node = draw("svg", { viewBox: "0 0 24 24", "aria-hidden": "true" });
-  node.classList.add("ico");
-  node.innerHTML = ICONS[kind] || "";
-  return node;
+function phaseLabel(row, phase) {
+  const s = row.sample || {};
+  if (!s.situation) return t("waitingReading");
+  if (phase === "touchdown" && row.flight?.touchdown?.kind === "splashed") return t("splashed");
+  if (phase === "surface" || (phase === "orbit" && s.situation !== "ORBITING")) return sitName(s.situation);
+  return t("p." + phase);
 }
-function badge(kind) {
-  const node = el("span", null, "tl-node");
-  node.append(icon(kind));
-  return node;
+function nextPoint(s) {
+  const points = [
+    [t("toAp"), s.time_to_ap_s, s.ap_m],
+    [t("toPe"), s.time_to_pe_s, s.pe_m],
+  ].filter(([, tt, height]) => Number.isFinite(tt) && tt >= 0 && height > 0);
+  if (!points.length) return null;
+  const [label, tt] = points.sort((a, b) => a[1] - b[1])[0];
+  return { label, value: span(tt), unit: "" };
+}
+function parts(row) {
+  const s = row.sample || {},
+    f = row.flight || {},
+    low = Number.isFinite(s.agl_m),
+    speed = { label: t("speed"), ...velo(s.speed_m_s) };
+  return {
+    s,
+    f,
+    speed,
+    alt: { label: t("altitude"), ...dist(s.alt_m) },
+    sea: { label: t("seaLevel"), ...dist(s.alt_m) },
+    ap: { label: t("apoapsis"), ...dist(s.ap_m) },
+    pe: { label: t("periapsis"), ...dist(s.pe_m), sub: trend(f.pe_rate_m_s), up: f.pe_rate_m_s > 0 },
+    orbital: Number.isFinite(s.orbit_speed_m_s) ? { label: t("orbitalSpeed"), ...velo(s.orbit_speed_m_s) } : speed,
+    climb: vertical(f.vspeed_m_s),
+    ground: { label: low ? t("aboveTerrain") : t("altitude"), ...dist(low ? s.agl_m : s.alt_m) },
+    stage: Number.isInteger(s.stage)
+      ? { label: t("stage"), value: String(s.stage), unit: "", sub: Number.isFinite(s.mass_t) ? nf(s.mass_t, 1) + " t" : "" }
+      : null,
+    throttle: Number.isFinite(s.throttle)
+      ? {
+          label: t("throttle"),
+          value: nf(s.throttle * 100),
+          unit: "%",
+          sub: Number.isInteger(s.stage) && Number.isFinite(s.mass_t) ? t("stageMass", s.stage, nf(s.mass_t, 1) + " t") : "",
+        }
+      : null,
+    fuel: (() => {
+      const pct = row.resources?.fuel_pct;
+      return pct == null ? null : { label: t("fuel"), value: nf(pct), unit: "%", warn: pct < 15 };
+    })(),
+    toAp: { label: t("toAp"), value: s.ap_m > 0 && Number.isFinite(s.time_to_ap_s) ? span(s.time_to_ap_s) : "—", unit: "" },
+    next: nextPoint(s),
+    place: { label: t("location"), value: f.touchdown?.body || s.body || "—", unit: "", sub: latlon(s) },
+    before: {
+      label: t("beforeContact"),
+      ...velo(f.touchdown?.speed_m_s),
+      sub: Number.isFinite(f.touchdown?.speed_m_s) ? "" : t("notRecorded"),
+    },
+    since: { label: t("sinceContact"), value: span(s.game_ut - f.touchdown?.game_ut), unit: "" },
+  };
+}
+// The two or three readings that matter right now.
+function hero(row, phase) {
+  const p = parts(row);
+  const set = {
+    pad: [p.stage, p.alt, p.throttle],
+    ascent: [p.climb, p.alt, p.speed],
+    coast: [p.ap, p.next || p.toAp, p.alt],
+    insertion: [p.pe, p.toAp, p.orbital],
+    orbit: [p.ap, p.pe, p.next || p.orbital],
+    landing: [p.ground, p.climb, p.fuel || p.speed],
+    touchdown: [p.place, p.before, p.since],
+    surface: [p.place, p.sea],
+  };
+  return (set[phase] || []).filter(Boolean).slice(0, 3);
+}
+// The five readings across the bottom of the broadcast, chosen by phase.
+function gaugesFor(row, phase) {
+  const p = parts(row);
+  const set = {
+    pad: [p.alt, p.speed, p.climb, p.throttle, p.stage],
+    ascent: [p.alt, p.speed, p.climb, p.throttle, p.ap],
+    coast: [p.ap, p.next || p.toAp, p.alt, p.speed, p.throttle],
+    insertion: [p.pe, p.toAp, p.alt, p.orbital, p.throttle],
+    orbit: [p.ap, p.pe, p.next || p.toAp, p.orbital, p.alt],
+    landing: [p.ground, p.climb, p.fuel, p.speed, p.throttle],
+    touchdown: [p.place, p.before, p.since, p.sea],
+    surface: [p.place, p.sea, p.speed],
+  };
+  return (set[phase] || []).filter(Boolean);
+}
+// The fuller list for the followed player on the map.
+function details(row, phase) {
+  const p = parts(row),
+    toPe = { label: t("toPe"), value: p.s.pe_m > 0 && Number.isFinite(p.s.time_to_pe_s) ? span(p.s.time_to_pe_s) : "—", unit: "" },
+    climbing = [p.alt, p.climb, p.speed, p.ap, p.toAp, p.stage],
+    circling = [p.orbital, p.ap, p.pe, p.toAp, toPe, p.alt];
+  const set = {
+    pad: climbing,
+    ascent: climbing,
+    coast: circling,
+    insertion: circling,
+    orbit: circling,
+    landing: [p.ground, p.climb, p.speed, p.sea, p.stage],
+    touchdown: [p.place, p.before, p.since, p.sea],
+    surface: [p.place, p.sea, p.speed],
+  };
+  return (set[phase] || []).filter(Boolean).concat({ label: t("missionTime"), value: met(p.s.met_s), unit: "" });
+}
+function tanks(row) {
+  const s = row.sample || {},
+    r = row.resources || {};
+  const tank = (label, key, name) => {
+    const amount = r[key + "_u"],
+      capacity = r[key + "_max_u"],
+      pct = r[key + "_pct"],
+      units = Number.isFinite(amount) ? fmt(amount) + (Number.isFinite(capacity) ? " / " + fmt(capacity) : "") + " " + t("units") : "";
+    return {
+      label,
+      pct,
+      low: pct != null && pct < 15,
+      // Without the tank capacity there is an amount, but no honest percentage.
+      text: pct != null ? nf(pct) + "%" : units || "—",
+      title: name + " · " + (units ? t("readingAt", when(r.observed_at_utc)) : t("noReadingShip")),
+    };
+  };
+  const open = Number.isFinite(s.throttle) ? s.throttle * 100 : null;
+  return [
+    { label: t("throttle"), pct: open, text: open == null ? "—" : nf(open) + "%", title: t("throttle") },
+    tank(t("fuel"), "fuel", "LiquidFuel"),
+    tank(t("oxidizer"), "ox", "Oxidizer"),
+    tank(t("charge"), "energy", "ElectricCharge"),
+  ];
+}
+function lag(from, to) {
+  const d = to - from,
+    n = Math.abs(d);
+  if (!Number.isFinite(d)) return "";
+  if (n < 1) return t("sameTime");
+  const x = n < 120 ? fmt(n, "s") : n < 7200 ? fmt(n / 60, "min") : fmt(n / 3600, "h");
+  return d > 0 ? t("later", x) : t("earlier", x);
+}
+const RANK = { landing: 9, insertion: 8, ascent: 7, touchdown: 6, coast: 5, pad: 4, orbit: 3, surface: 2 };
+// The flight worth watching: live telemetry only, the most delicate phase first.
+function operation() {
+  if (!nowData) return null;
+  let best = null;
+  for (const [id, row] of Object.entries(nowData.players)) {
+    const phase = phaseOf(row);
+    if (phase === "idle" || stateOf(row) !== "online") continue;
+    const rank = RANK[phase] || 1;
+    if (!best || rank > best.rank) best = { id, row, phase, rank };
+  }
+  return best;
+}
+const flying = () => (nowData ? Object.values(nowData.players).filter((r) => phaseOf(r) !== "idle" && stateOf(r) !== "offline").length : 0);
+const allOffline = () => !nowData || Object.values(nowData.players).every((r) => stateOf(r) === "offline");
+
+/* ---------- bodies ---------- */
+// Stock radius and atmosphere height in kilometres, and what each body circles.
+const BODIES = {
+  Kerbol: [261600, 600, null, "#f2c14e"],
+  Moho: [250, 0, "Kerbol", "#a3826b"],
+  Eve: [700, 90, "Kerbol", "#8a5fb0"],
+  Gilly: [13, 0, "Eve", "#a08f82"],
+  Kerbin: [600, 70, "Kerbol", "#2f8c8c"],
+  Mun: [200, 0, "Kerbin", "#9a9ca3"],
+  Minmus: [60, 0, "Kerbin", "#9fd0bb"],
+  Duna: [320, 50, "Kerbol", "#b3563a"],
+  Ike: [130, 0, "Duna", "#8a8a8a"],
+  Dres: [138, 0, "Kerbol", "#a59b8f"],
+  Jool: [6000, 200, "Kerbol", "#6fa34a"],
+  Laythe: [500, 50, "Jool", "#3d6fa3"],
+  Vall: [300, 0, "Jool", "#a7b7c4"],
+  Tylo: [600, 0, "Jool", "#c9b9a6"],
+  Bop: [65, 0, "Jool", "#8b7560"],
+  Pol: [44, 0, "Jool", "#d6c98a"],
+  Eeloo: [210, 0, "Kerbol", "#d9dde0"],
+};
+
+/* ---------- drawings ---------- */
+// Labels are placed one after another and nudged until they no longer overlap.
+function labeller(W, H) {
+  const boxes = [],
+    out = [];
+  const add = (x, y, text, o = {}) => {
+    const size = o.size || 12,
+      w = String(text).length * size * 0.56 + 4,
+      anchor = o.anchor || "start";
+    let left = anchor === "end" ? x - w : anchor === "middle" ? x - w / 2 : x;
+    if (left < 2) {
+      x += 2 - left;
+      left = 2;
+    }
+    if (left + w > W - 2) {
+      x -= left + w - (W - 2);
+      left = W - 2 - w;
+    }
+    let yy = y;
+    const hit = (yv) => boxes.some((b) => left < b.r && left + w > b.l && yv - size < b.b && yv + 3 > b.t);
+    for (let k = 1; k < 9 && hit(yy); k++) yy = y + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * (size + 3);
+    if (hit(yy) || yy < size || yy > H - 2) return;
+    boxes.push({ l: left, r: left + w, t: yy - size, b: yy + 3 });
+    out.push(h`<text x="${x.toFixed(1)}" y="${yy.toFixed(1)}" text-anchor="${anchor}" class="${(o.cls || "") + (o.who ? " tint " + o.who : "")}">${text}</text>`);
+  };
+  return { add, reserve: (l, t2, r, b) => boxes.push({ l, t: t2, r, b }), html: () => out };
+}
+const series = (rows, pick) => {
+  if (!rows.length) return [];
+  const end = Date.parse(rows[rows.length - 1].observed_at_utc);
+  return rows.map((r, i) => ({ t: (Date.parse(r.observed_at_utc) - end) / 1000, v: pick(r, i, rows) }));
+};
+const sinking = (r, i, rows) => {
+  if (Number.isFinite(r.vspeed_m_s)) return r.vspeed_m_s;
+  const b = rows[i - 1];
+  return b && r.game_ut > b.game_ut ? (r.alt_m - b.alt_m) / (r.game_ut - b.game_ut) : NaN;
+};
+// Which line a flight phase is drawn with, and the reference it is measured against.
+function chartSpec(row, phase) {
+  const body = row.sample?.body,
+    atm = BODIES[body]?.[1];
+  if (["insertion", "orbit"].includes(phase))
+    return {
+      name: t("periapsis"),
+      pick: (r) => r.pe_m,
+      ref: atm ? { v: atm * 1000, label: t("atmLine", atm + " km"), cls: "ok" } : { v: 0, label: t("surfaceLine") },
+    };
+  if (["landing", "touchdown", "surface"].includes(phase))
+    return { name: t("aboveTerrain"), pick: (r) => (Number.isFinite(r.agl_m) ? r.agl_m : r.alt_m), area: true, ground: true };
+  return {
+    name: t("altitude"),
+    pick: (r) => r.alt_m,
+    area: true,
+    ref: atm ? { v: atm * 1000, label: t("atmLine", atm + " km"), cls: "ok" } : null,
+  };
+}
+const niceStep = (span2) => {
+  const raw = span2 / 3,
+    p = Math.pow(10, Math.floor(Math.log10(raw || 1))),
+    n = raw / p;
+  return (n < 1.5 ? 1 : n < 3.5 ? 2 : n < 7.5 ? 5 : 10) * p;
+};
+function chartSVG(W, H, rows, spec, who, big) {
+  if (W < 80 || H < 60) return h``;
+  const pts = series(rows, spec.pick).filter((p) => p.t >= -125),
+    vals = pts.map((p) => p.v).filter(Number.isFinite);
+  const lab = labeller(W, H);
+  if (!vals.length)
+    return h`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${spec.name}"><text x="${W / 2}" y="${H / 2}" text-anchor="middle">${t("noMeasurements")}</text></svg>`;
+  let lo = Math.min(...vals),
+    hi = Math.max(...vals);
+  if (spec.ground || spec.area) lo = Math.min(lo, 0);
+  if (spec.ref && Number.isFinite(spec.ref.v) && spec.ref.v < hi + (hi - lo) * 2 + 1000) {
+    lo = Math.min(lo, spec.ref.v);
+    hi = Math.max(hi, spec.ref.v);
+  }
+  if (hi - lo < 1) {
+    hi += 1;
+    lo -= 1;
+  }
+  const step = niceStep(hi - lo);
+  lo = Math.floor(lo / step) * step;
+  hi = Math.ceil(hi / step) * step;
+  const ticks = [];
+  for (let v = lo; v <= hi + step / 2; v += step) ticks.push(v);
+  const tickText = ticks.map((v) => words(dist(v)));
+  const ml = Math.max(...tickText.map((s) => s.length)) * 6.6 + 14,
+    mr = 12,
+    mt = 12,
+    mb = 26,
+    w = W - ml - mr,
+    hh = H - mt - mb;
+  const X = (tt) => ml + ((tt + 120) / 120) * w,
+    Y = (v) => mt + hh - ((v - lo) / (hi - lo)) * hh;
+  const grid = ticks.map(
+    (v, i) => h`<line class="grid" x1="${ml}" x2="${W - mr}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}"/>`,
+  );
+  ticks.forEach((v, i) => lab.add(ml - 8, Y(v) + 4, tickText[i], { anchor: "end" }));
+  for (const [tt, text] of [[-120, "−120 s"], [-60, "−60 s"], [0, t("now")]])
+    lab.add(X(tt), H - 7, text, { anchor: tt === 0 ? "end" : tt === -120 ? "start" : "middle" });
+  // Missing samples break the line instead of being bridged.
+  const runs = [];
+  let run = null;
+  for (const p of pts) {
+    if (!Number.isFinite(p.v)) {
+      run = null;
+      continue;
+    }
+    if (!run) runs.push((run = []));
+    run.push([X(p.t), Y(p.v)]);
+  }
+  const lines = runs.map((r) => {
+    const d = r.map(([x, y], i) => (i ? "L" : "M") + x.toFixed(1) + " " + y.toFixed(1)).join("");
+    const base = Y(Math.max(lo, 0)).toFixed(1);
+    return h`${spec.area ? h`<path class="area ${who}" d="${d}L${r[r.length - 1][0].toFixed(1)} ${base}L${r[0][0].toFixed(1)} ${base}Z"/>` : ""}<path class="trace ${who}${big ? " big" : ""}" d="${d}"/>`;
+  });
+  let ref = "";
+  if (spec.ref && spec.ref.v >= lo && spec.ref.v <= hi) {
+    ref = h`<line class="ref ${spec.ref.cls || ""}" x1="${ml}" x2="${W - mr}" y1="${Y(spec.ref.v).toFixed(1)}" y2="${Y(spec.ref.v).toFixed(1)}"/>`;
+    if (w > 200) lab.add(W - mr - 4, Y(spec.ref.v) - 7, spec.ref.label, { anchor: "end", cls: "ref-label " + (spec.ref.cls || "") });
+  }
+  const ground = spec.ground && lo <= 0 ? h`<line class="groundline" x1="${ml}" x2="${W - mr}" y1="${Y(0).toFixed(1)}" y2="${Y(0).toFixed(1)}"/>` : "";
+  const last = [...pts].reverse().find((p) => Number.isFinite(p.v));
+  const dot = last ? h`<circle cx="${X(last.t).toFixed(1)}" cy="${Y(last.v).toFixed(1)}" r="${big ? 7 : 5}" class="now ${who}"/>` : "";
+  return h`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${spec.name}">${grid}${ref}${ground}${lines}${dot}${lab.html()}</svg>`;
+}
+// Each drawing remembers how to redraw itself, so a resize only repaints.
+const sized = new Map();
+const resizer = new ResizeObserver((entries) => {
+  for (const e of entries) sized.get(e.target)?.();
+});
+function fit(host, draw) {
+  if (!sized.has(host)) resizer.observe(host);
+  const paint = () => setHTML(host, draw(Math.round(host.clientWidth), Math.round(host.clientHeight)));
+  sized.set(host, paint);
+  paint();
+}
+function unfit(host) {
+  resizer.unobserve(host);
+  sized.delete(host);
+}
+
+// The orbit view: the body at true scale, the orbit worked out from apoapsis and periapsis.
+// Telemetry gives no orbital plane, so the direction of the orbit comes from longitude
+// and from whether the vessel is climbing. The legend says so.
+function mapSVG(W, H, focus, mode, compact) {
+  if (W < 120 || H < 120 || !nowData) return h``;
+  const main = nowData.players[focus]?.sample || {},
+    body = main.body,
+    lab = labeller(W, H);
+  const players = Object.entries(nowData.players).map(([id, row]) => ({ id, row, s: row.sample || {}, state: stateOf(row) }));
+  if (mode === "system" || !body) return systemSVG(W, H, focus, players, lab, compact);
+  const info = BODIES[body];
+  if (!info)
+    return h`<svg viewBox="0 0 ${W} ${H}"><text x="${W / 2}" y="${H / 2}" text-anchor="middle">${t("unknownBody", body)}</text></svg>`;
+  if (mode === "surface") return surfaceSVG(W, H, body, players, lab);
+  const R = info[0] * 1000,
+    atm = info[1] * 1000,
+    here = players.filter((p) => p.s.body === body && [p.s.alt_m, p.s.lon_deg].every(Number.isFinite));
+  let reach = R + Math.max(atm, 0) + R * 0.15;
+  for (const p of here) {
+    reach = Math.max(reach, R + p.s.alt_m);
+    if (p.s.ap_m > 0 && p.s.ap_m < R * 6) reach = Math.max(reach, R + p.s.ap_m);
+  }
+  const cx = W / 2,
+    cy = H / 2,
+    k = (Math.min(W, H) / 2 - (compact ? 18 : 40)) / reach,
+    P = (r, deg) => [cx + Math.cos((deg * Math.PI) / 180) * r * k, cy - Math.sin((deg * Math.PI) / 180) * r * k];
+  const rings = [];
+  const ringStep = niceStep(reach / 1.5);
+  for (let r = ringStep; r < reach * 1.4; r += ringStep) {
+    rings.push(h`<circle class="grid" cx="${cx}" cy="${cy}" r="${(r * k).toFixed(1)}"/>`);
+    if (!compact && r > R * 1.05) lab.add(cx + 6, cy - r * k - 4, fmt(r / 1000 - info[0], "km"), { cls: "faint" });
+  }
+  lab.reserve(cx - R * k * 0.7, cy - 12, cx + R * k * 0.7, cy + 12);
+  const shapes = [];
+  if (atm) shapes.push(h`<circle class="atm" cx="${cx}" cy="${cy}" r="${((R + atm) * k).toFixed(1)}"/>`);
+  shapes.push(h`<circle class="body" cx="${cx}" cy="${cy}" r="${(R * k).toFixed(1)}" fill="${info[3]}"/>`);
+  shapes.push(h`<circle class="shade" cx="${cx}" cy="${cy}" r="${(R * k).toFixed(1)}"/>`);
+  lab.add(cx, cy + 5, body.toUpperCase(), { anchor: "middle", cls: "bodyname", size: 14 });
+  let approx = false;
+  for (const p of here) {
+    const s = p.s,
+      r = R + s.alt_m,
+      th = s.lon_deg,
+      onGround = ["LANDED", "SPLASHED", "PRELAUNCH"].includes(s.situation);
+    if (!onGround && s.ap_m > 0 && Number.isFinite(s.pe_m)) {
+      const ra = R + s.ap_m,
+        rp = Math.max(R * 0.02, R + s.pe_m),
+        a = (ra + rp) / 2,
+        e = (ra - rp) / (ra + rp);
+      if (e < 0.999 && ra < R * 8) {
+        approx = true;
+        let cosv = e > 1e-6 ? ((a * (1 - e * e)) / r - 1) / e : 1;
+        cosv = Math.max(-1, Math.min(1, cosv));
+        const nu = (Math.acos(cosv) * 180) / Math.PI * ((p.row.flight?.vspeed_m_s ?? s.vspeed_m_s ?? 1) >= 0 ? 1 : -1),
+          peDir = th - nu;
+        let d = "";
+        for (let i = 0; i <= 120; i++) {
+          const v = (i / 120) * 360,
+            rr = (a * (1 - e * e)) / (1 + e * Math.cos((v * Math.PI) / 180)),
+            [x, y] = P(rr, peDir + v);
+          d += (i ? "L" : "M") + x.toFixed(1) + " " + y.toFixed(1);
+        }
+        shapes.push(h`<path class="orbit ${p.id} is-${p.state}" d="${d}Z"/>`);
+        const [ax, ay] = P(ra, peDir + 180);
+        shapes.push(h`<circle class="apsis ${p.id}" cx="${ax.toFixed(1)}" cy="${ay.toFixed(1)}" r="4.5"/>`);
+        if (!compact) lab.add(ax + 9, ay - 8, "Ap " + words(dist(s.ap_m)), { cls: "lab" });
+        if (s.pe_m > -R) {
+          const [qx, qy] = P(R + s.pe_m, peDir);
+          shapes.push(h`<circle class="apsis pe" cx="${qx.toFixed(1)}" cy="${qy.toFixed(1)}" r="4"/>`);
+          if (!compact) lab.add(qx + 9, qy + 16, "Pe " + words(dist(s.pe_m)) + (s.pe_m < 0 ? " · " + t("peBelow") : ""));
+        }
+      } else if (!compact) lab.add(12, H - 30, pname(p.id) + ": " + t("escaping"));
+    }
+    const [x, y] = P(Math.max(r, R), th);
+    shapes.push(h`<g class="mark ${p.id} is-${p.state}${p.id === focus ? " focus" : ""}"><circle class="halo" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="13"/><circle class="dot" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6.5"/></g>`);
+    lab.reserve(x - 7, y - 7, x + 7, y + 7);
+    const right = x < W - 140;
+    lab.add(x + (right ? 13 : -13), y - 10, ship(s), { anchor: right ? "start" : "end", cls: "lab", who: p.id });
+    if (!compact) lab.add(x + (right ? 13 : -13), y + 22, words(dist(s.alt_m)) + " · " + words(velo(s.orbit_speed_m_s ?? s.speed_m_s)), { anchor: right ? "start" : "end" });
+  }
+  if (atm && !compact) lab.add(cx + (R + atm) * k * 0.72, cy + (R + atm) * k * 0.72 + 14, t("atmosphere", fmt(atm / 1000, "km")), { cls: "ok" });
+  const away = players.filter((p) => p.s.body && p.s.body !== body);
+  away.forEach((p, i) => lab.add(12, 22 + i * 18, t("elsewhere", pname(p.id), p.s.body), { who: p.id }));
+  mapNotes.approx = approx;
+  return h`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${body}">${rings}${shapes}${lab.html()}</svg>`;
+}
+const mapNotes = { approx: false };
+function surfaceSVG(W, H, body, players, lab) {
+  const pad = 34,
+    mw = Math.min(W - pad * 2, (H - pad * 2) * 2),
+    mh = mw / 2,
+    ox = (W - mw) / 2,
+    oy = (H - mh) / 2;
+  const X = (lon) => ox + ((lon + 180) / 360) * mw,
+    Y = (lat) => oy + ((90 - lat) / 180) * mh;
+  const grid = [];
+  for (let lon = -180; lon <= 180; lon += 30) {
+    grid.push(h`<line class="grid${lon === 0 ? " zero" : ""}" x1="${X(lon)}" x2="${X(lon)}" y1="${oy}" y2="${oy + mh}"/>`);
+    if (lon % 60 === 0 && lon > -180 && lon < 180) lab.add(X(lon), oy + mh + 16, (lon === 0 ? "0°" : Math.abs(lon) + "° " + (lon > 0 ? "E" : "W")), { anchor: "middle", cls: "faint" });
+  }
+  for (let lat = -90; lat <= 90; lat += 30) {
+    grid.push(h`<line class="grid${lat === 0 ? " zero" : ""}" x1="${ox}" x2="${ox + mw}" y1="${Y(lat)}" y2="${Y(lat)}"/>`);
+    if (Math.abs(lat) < 90) lab.add(ox - 6, Y(lat) + 4, lat === 0 ? "0°" : Math.abs(lat) + "° " + (lat > 0 ? "N" : "S"), { anchor: "end", cls: "faint" });
+  }
+  lab.add(ox + 8, oy - 10, body.toUpperCase(), { cls: "bodyname" });
+  const marks = [];
+  const seen = new Set();
+  for (const p of players) {
+    const s = p.s;
+    if (s.body !== body || ![s.lat_deg, s.lon_deg].every(Number.isFinite)) continue;
+    seen.add(s.vessel_id || s.vessel_name);
+    const x = X(s.lon_deg),
+      y = Y(s.lat_deg);
+    marks.push(h`<g class="mark ${p.id} is-${p.state}"><circle class="halo" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="13"/><circle class="dot" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6.5"/></g>`);
+    lab.reserve(x - 7, y - 7, x + 7, y + 7);
+    const right = x < W - 160;
+    lab.add(x + (right ? 13 : -13), y - 8, ship(s), { anchor: right ? "start" : "end", cls: "lab", who: p.id });
+    lab.add(x + (right ? 13 : -13), y + 22, latlon(s) + (Number.isFinite(s.agl_m) && !["LANDED", "SPLASHED"].includes(s.situation) ? " · " + words(dist(s.agl_m)) : ""), { anchor: right ? "start" : "end" });
+  }
+  // Vessels seen earlier on this body stay as dashed rings: the last place they were known.
+  for (const v of archive?.vessels || []) {
+    const id = v.vessel_id || v.vessel_name;
+    if (v.body !== body || seen.has(id) || ![v.lat_deg, v.lon_deg].every(Number.isFinite)) continue;
+    seen.add(id);
+    const x = X(v.lon_deg),
+      y = Y(v.lat_deg);
+    marks.push(h`<circle class="ghost ${v.player_id}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5"/>`);
+    lab.add(x + 9, y + 4, v.vessel_name || "", { cls: "faint" });
+  }
+  return h`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${body}"><rect class="sea" x="${ox}" y="${oy}" width="${mw}" height="${mh}"/>${grid}${marks}${lab.html()}</svg>`;
+}
+function systemSVG(W, H, focus, players, lab, compact) {
+  const fb = players.find((p) => p.id === focus)?.s.body || players.find((p) => p.s.body)?.s.body || "Kerbin";
+  const info = BODIES[fb];
+  const planet = !info ? fb : info[2] === "Kerbol" || info[2] == null ? fb : info[2];
+  const moons = Object.keys(BODIES).filter((b) => BODIES[b][2] === planet);
+  const cx = W * (compact ? 0.5 : 0.46),
+    cy = H * 0.52,
+    sc = Math.min(W, H * 1.4),
+    pr = Math.max(14, sc * 0.07),
+    flat = 0.62;
+  const out = [];
+  const spot = {};
+  spot[planet] = [cx, cy, pr];
+  moons.forEach((m, i) => {
+    const rx = sc * (0.2 + i * (0.26 / Math.max(1, moons.length - 1 || 1))),
+      ang = -0.55 + i * 2.6;
+    out.push(h`<ellipse class="track" cx="${cx}" cy="${cy}" rx="${rx.toFixed(1)}" ry="${(rx * flat).toFixed(1)}"/>`);
+    const x = cx + Math.cos(ang) * rx,
+      y = cy - Math.sin(ang) * rx * flat,
+      r = Math.max(5, pr * Math.sqrt(BODIES[m][0] / BODIES[planet]?.[0] || 0.1) * 1.2);
+    spot[m] = [x, y, r];
+  });
+  const color = (b) => BODIES[b]?.[3] || "#888";
+  out.push(h`<circle class="body" cx="${cx}" cy="${cy}" r="${pr.toFixed(1)}" fill="${color(planet)}"/><circle class="shade" cx="${cx}" cy="${cy}" r="${pr.toFixed(1)}"/>`);
+  lab.reserve(cx - pr, cy - pr, cx + pr, cy + pr);
+  lab.add(cx, cy - pr - 9, planet, { anchor: "middle", cls: "lab" });
+  for (const m of moons) {
+    const [x, y, r] = spot[m];
+    out.push(h`<circle class="body" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="${color(m)}"/>`);
+    lab.reserve(x - r, y - r, x + r, y + r);
+  }
+  for (const m of moons) {
+    const [x, y, r] = spot[m];
+    lab.add(x, y - r - 8, m, { anchor: "middle", cls: "lab" });
+  }
+  const crowd = {};
+  for (const p of players) {
+    const b = p.s.body;
+    if (!b || !spot[b]) continue;
+    const [x0, y0, r0] = spot[b],
+      n = (crowd[b] = (crowd[b] || 0) + 1),
+      onGround = ["LANDED", "SPLASHED", "PRELAUNCH"].includes(p.s.situation),
+      ang = ((Number.isFinite(p.s.lon_deg) ? p.s.lon_deg : 0) * Math.PI) / 180,
+      rr = onGround ? r0 : r0 + 9 + n * 5;
+    if (!onGround && b === planet)
+      out.push(h`<circle class="orbit ${p.id} is-${p.state}" cx="${x0}" cy="${y0}" r="${rr.toFixed(1)}"/>`);
+    const x = x0 + Math.cos(ang) * rr,
+      y = y0 - Math.sin(ang) * rr;
+    out.push(h`<g class="mark ${p.id} is-${p.state}"><circle class="dot" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5.5"/></g>`);
+    lab.reserve(x - 6, y - 6, x + 6, y + 6);
+    const right = x >= x0;
+    lab.add(x + (right ? 10 : -10), y + 18, ship(p.s), { anchor: right ? "start" : "end", cls: "lab", who: p.id });
+  }
+  players
+    .filter((p) => p.s.body && !spot[p.s.body])
+    .forEach((p, i) => lab.add(10, H - 12 - i * 18, t("elsewhere", pname(p.id), p.s.body), { who: p.id }));
+  return h`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${planet}">${out}${lab.html()}</svg>`;
+}
+
+/* ---------- small pieces ---------- */
+const tag = (kind, text) => h`<span class="tag ${kind}">${text}</span>`;
+function fresh(row) {
+  const st = stateOf(row),
+    a = age(row);
+  return tag(st === "online" ? "live" : st, a == null ? t("noSignal") : st === "online" ? t("s.online") + " · " + fmt(a, "s") : t("s." + st) + " · " + t("ago", span(a)));
+}
+const reading = (r, o = {}) =>
+  r
+    ? h`<div class="m ${o.size || ""}${r.warn ? " warn" : ""}"><span class="lbl">${r.label}</span><span class="v num${o.accent ? " pc" : ""}">${r.value}${r.unit && r.value !== "—" ? h`<span class="u">${r.unit}</span>` : ""}</span>${r.sub ? h`<span class="d${r.up ? " up" : ""}${r.warn ? " warn" : ""}">${r.sub}</span>` : ""}</div>`
+    : "";
+const crop = (kind, alt, cls = "", lazy = true) =>
+  h`<div class="press-crop art-${kind} ${cls}"><img src="${art}" alt="${alt}" ${lazy ? new Raw('loading="lazy"') : ""}></div>`;
+const bars = (row) =>
+  h`<div class="res">${tanks(row).map(
+    (g) => h`<span class="lbl" title="${g.title}">${g.label}</span><span class="bar${g.pct == null ? " none" : ""}${g.low ? " low" : ""}"><i data-w="${(g.pct ?? 0).toFixed(1)}"></i></span><span class="num">${g.text}</span>`,
+  )}</div>`;
+const replayBtn = (e) => h`<button type="button" class="btn small ghost" data-act="replay" data-id="${e.id}" data-fk="${"r" + e.id}">${t("replay")}</button>`;
+function eventRow(e, withReplay = true) {
+  known.set(e.id, e);
+  return h`<div class="ev ${e.player_id}"><span class="t mono">${clock(e.real_timestamp)}</span><span class="ic">${kindIcon(e.type)}</span><span><b>${kindName(e.type)}</b><small>${[ship(e), pname(e.player_id), e.body].filter(Boolean).join(" · ")}</small></span>${withReplay ? replayBtn(e) : ""}</div>`;
 }
 // The demo carries the drawing inline. One blob serves every frame that shows it.
 const art = (() => {
@@ -282,144 +1058,422 @@ const art = (() => {
   for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
   return URL.createObjectURL(new Blob([bytes], { type: "image/jpeg" }));
 })();
-function crop(kind, alt, lazy) {
-  const frame = el("div", null, "press-crop art-" + kind),
-    picture = el("img");
-  if (lazy) picture.loading = "lazy";
-  picture.alt = alt;
-  picture.src = art;
-  frame.append(picture);
-  return frame;
-}
-function changed(name, value) {
-  const key = typeof value === "string" ? value : JSON.stringify(value);
-  if (seen.get(name) === key) return false;
-  seen.set(name, key);
-  return true;
-}
-// Replaces a list while keeping keyboard focus on the same control.
-function list(id, nodes, message) {
-  const host = $(id),
-    active = document.activeElement,
-    focus = host.contains(active) && active.dataset.fk;
-  host.replaceChildren(
-    ...(nodes.length ? nodes : [el("p", message, "subtle")]),
-  );
-  if (focus)
-    for (const b of host.querySelectorAll("[data-fk]"))
-      if (b.dataset.fk === focus) {
-        b.focus({ preventScroll: true });
-        break;
-      }
-}
 function notice(msg, tone = "warn") {
   $("notice").textContent = msg;
   $("notice").className = tone;
   $("notice").hidden = !msg;
 }
-function switchTab(id) {
-  tab = id;
-  for (const key of Object.keys(title)) $(key).hidden = key !== id;
-  for (const b of document.querySelectorAll(".tabs button")) {
-    if (b.dataset.tab === id) b.setAttribute("aria-current", "page");
-    else b.removeAttribute("aria-current");
-  }
-  document.body.dataset.tab = id;
-  $("title").textContent = title[id];
-  page = 0;
-  scrollTo(0, 0);
-  paint();
-  loadHistory();
-  if (id === "missions") loadMission();
-}
-for (const b of document.querySelectorAll(".tabs button"))
-  b.onclick = () => switchTab(b.dataset.tab);
-$("tohistory").onclick = () => switchTab("history");
+const articleText = (a) => (lang === "en" && a.en ? a.en : a);
 
-/* ---------- wykresy ---------- */
+/* ---------- top bar ---------- */
+function drawTop() {
+  const demo = nowData?.source === "demo" || !!packet;
+  put($("mode"), nowData ? (demo ? t("demoBadge") : t("privateBadge")) : t("connecting"));
+  $("mode").className = "mode" + (nowData ? (demo ? " demo" : " private") : "");
+  // The world clock follows the freshest game clock. Each player keeps an own one.
+  let best = null;
+  for (const [id, row] of Object.entries(nowData?.players || {})) {
+    const ut = row.sample?.game_ut;
+    if (Number.isFinite(ut) && (!best || (age(row) ?? 1e9) < (age(best.row) ?? 1e9))) best = { id, row, ut };
+  }
+  $("clock").hidden = !best;
+  if (best) {
+    put($("clock-day"), kerbinDate(best.ut));
+    put($("clock-ut"), t("clockUt", pname(best.id), fmt(best.ut)));
+  }
+  setHTML(
+    $("crew"),
+    h`${PLAYERS.map((id) => {
+      const row = nowData?.players[id];
+      const st = row ? stateOf(row) : "offline";
+      return h`<span class="chip ${id} is-${st}" title="${t("s." + st)}"><i></i>${pname(id)}</span>`;
+    })}`,
+  );
+}
+
+/* ---------- overview ---------- */
+function drawOverview() {
+  const op = operation(),
+    away = allOffline();
+  drawAway(away);
+  // Pilots
+  setHTML(
+    $("ov-crew"),
+    h`${PLAYERS.map((id) => {
+      const row = nowData?.players[id];
+      if (!row) return "";
+      const phase = phaseOf(row),
+        s = row.sample || {},
+        idle = phase === "idle";
+      const vessel = archive?.vessels.find((v) => v.player_id === id);
+      return h`<div class="who ${id}${idle ? " idle" : ""}">
+        ${crop(idle ? "launch" : sceneOf(row, phase), "", "thumb")}
+        <div><div class="name"><b class="pc">${pname(id)}</b> ${fresh(row)}</div>
+        <div class="vs">${idle ? "" : h`<span class="phase">${phaseLabel(row, phase)}</span> `}<b>${idle ? (vessel ? vessel.vessel_name : t("noVessel")) : ship(s)}</b>${idle ? (vessel ? " · " + agoText(Date.parse(vessel.observed_at_utc)) : "") : " · " + (s.body || "—")}</div>
+        <div class="kv">${hero(row, phase).slice(0, 2).map((r) => reading(r))}</div></div></div>`;
+    })}`,
+  );
+  put($("ov-count"), nowData ? t("inFlight", flying(), PLAYERS.length) : "");
+  drawMissionCard();
+  // Top operation, or the last flight when nobody is flying
+  const op$ = $("ov-op");
+  if (op) {
+    const { id, row, phase } = op,
+      s = row.sample || {},
+      held = s.game_ut - row.flight?.since_ut;
+    op$.className = "panel op " + id;
+    // The frame stays put. Only its contents change, so the chart is not rebuilt every second.
+    if (!$("ov-fig"))
+      setHTML(
+        op$,
+        h`<div class="ophead" id="op-head"></div><h1 id="op-title"></h1><div class="sub" id="op-sub"></div><div class="row" id="op-row"></div><div class="figcap lbl" id="op-cap"></div><div class="fig" id="ov-fig"></div><div class="act" id="op-act"></div>`,
+      );
+    setHTML($("op-head"), h`<span class="lbl">${t("topOperation")}</span>${fresh(row)}`);
+    put($("op-title"), ship(s));
+    setHTML($("op-sub"), h`<span class="phase">${phaseLabel(row, phase)}</span> ${[s.body, t("pilotLine", pname(id)), held >= 1 ? t("phaseFor", span(held)) : "", met(s.met_s)].filter(Boolean).join(" · ")}`);
+    setHTML($("op-row"), h`${hero(row, phase).map((r, i) => reading(r, { size: "big", accent: i === 0 }))}`);
+    put($("op-cap"), t("last120", chartSpec(row, phase).name));
+    setHTML(
+      $("op-act"),
+      h`<button type="button" class="btn" data-act="watch" data-p="${id}" data-fk="watch">${icon("broadcast")} ${t("watch")}</button><button type="button" class="btn ghost" data-act="mapof" data-p="${id}" data-fk="mapof">${t("showOnMap")}</button>`,
+    );
+    fit($("ov-fig"), (W, H) => chartSVG(W, H, nowData.players[id].trace || [], chartSpec(nowData.players[id], phaseOf(nowData.players[id])), id));
+  } else {
+    if ($("ov-fig")) unfit($("ov-fig"));
+    const last = feed.find((e) => e.type !== "staging");
+    op$.className = "panel op quiet" + (last ? " " + last.player_id : "");
+    setHTML(
+      op$,
+      h`<div class="ophead"><span class="lbl">${away ? t("lastFlight") : t("nobodyFlying")}</span></div>
+      ${
+        last
+          ? h`<h1>${ship(last)}</h1><div class="sub">${[kindName(last.type), last.body, t("pilotLine", pname(last.player_id)), when(last.real_timestamp)].filter(Boolean).join(" · ")}</div>
+            <div class="lastflight">${crop(last.type, t("cap." + last.type))}<div class="row">${[
+              Number.isFinite(last.alt_m) ? reading({ label: t("fAlt"), ...dist(last.alt_m) }, { size: "big" }) : "",
+              Number.isFinite(last.touchdown_m_s) ? reading({ label: t("fFall"), ...velo(last.touchdown_m_s) }, { size: "big" }) : "",
+              Number.isFinite(last.game_ut) ? reading({ label: t("fGame"), value: "UT " + fmt(last.game_ut), unit: "", sub: kerbinDate(last.game_ut) }) : "",
+            ]}</div></div>
+            <div class="act">${replayBtn(last)}<button type="button" class="btn ghost" data-go="history">${t("historyLink")}</button></div>`
+          : h`<p class="empty">${t("noFlightsYet")}</p>`
+      }`,
+    );
+  }
+  fit($("ov-map"), (W, H) => mapSVG(W, H, op?.id || followed, "system", true));
+  setHTML($("ov-legend"), h`${tag("live", t("tagLive"))}${tag("stale", t("tagStale"))}${tag("schem", t("tagSchematic"))}`);
+  setHTML($("ov-events"), feed.length ? h`${feed.slice(0, 5).map((e) => eventRow(e))}` : h`<p class="empty">${t("noConfirmedDot")}</p>`);
+  drawClip();
+  drawRecord();
+}
+function drawAway(away) {
+  const box = $("away");
+  box.hidden = !away || !archive;
+  if (box.hidden) return;
+  const fresh2 = since ? feed.filter((e) => Date.parse(e.real_timestamp) > since) : feed.slice(0, 5);
+  const latest = {};
+  for (const v of archive.vessels) if (!latest[v.player_id]) latest[v.player_id] = v;
+  setHTML(
+    box,
+    h`<div class="awayhead"><h2>${since ? t("away") : t("awayFirst")}</h2>${since ? h`<span class="lbl">${t("awaySince", when(since))}</span>` : ""}<span class="awaycount">${since ? t("awayCount", fresh2.length) : ""}</span></div>
+    <p class="subtle">${t("bothOffline")}</p>
+    <div class="awaygrid">
+      <div class="awayevents">${fresh2.length ? fresh2.slice(0, 6).map((e) => eventRow(e)) : h`<p class="empty">${t("awayNone")}</p>`}</div>
+      <div class="awayside">
+        <h3 class="lbl">${t("lastSeenAt")}</h3>
+        ${PLAYERS.map((id) => {
+          const v = latest[id];
+          return h`<div class="seen ${id}"><b class="pc">${pname(id)}</b><span>${v ? [v.vessel_name, v.body, sitName(v.situation), agoText(Date.parse(v.observed_at_utc))].filter(Boolean).join(" · ") : t("noObservation")}</span></div>`;
+        })}
+        <div class="act"><button type="button" class="btn" data-go="missions">${icon("missions")} ${t("missionsLink")}</button><button type="button" class="btn ghost" data-go="history">${t("historyLink")}</button><button type="button" class="btn ghost" data-go="news">${t("newsLink")}</button></div>
+      </div>
+    </div>`,
+  );
+}
+function drawMissionCard() {
+  const m = mission?.mission,
+    done = m ? PLAYERS.filter((id) => m.landings?.[id]).length : 0,
+    total = PLAYERS.length,
+    frac = m ? done / total : 0,
+    C = 2 * Math.PI * 22;
+  const status = !mission
+    ? t("mReading")
+    : packet
+      ? m
+        ? t("mSample")
+        : t("mPreview")
+      : m?.complete
+        ? t("mComplete")
+        : m
+          ? t("mInProgress")
+          : mission.can_start
+            ? t("mReady")
+            : t("mWaitHost");
+  setHTML(
+    $("ov-mission"),
+    h`<svg class="ring" viewBox="0 0 54 54" aria-hidden="true"><circle cx="27" cy="27" r="22" class="ringbg"/><circle cx="27" cy="27" r="22" class="ringfg" stroke-dasharray="${(C * frac).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 27 27)"/><text x="27" y="32" text-anchor="middle">${done}/${total}</text></svg>
+    <div><b>${t("missionLabel")}: ${t("munMission")}</b><span class="subtle">${status}${m ? " · " + PLAYERS.map((id) => pname(id) + (m.landings?.[id] ? " ✓" : " …")).join(", ") : ""}</span></div>
+    <button type="button" class="btn small ghost" data-go="missions" data-fk="mopen">${t("mOpen")}</button>`,
+  );
+}
+function drawClip() {
+  const a = archive?.articles.find((x) => x.editorial_voice === "The Kerbin Times") || archive?.articles[0];
+  if (!a) return setHTML($("ov-press"), h`<p class="empty">${t("firstEdition")}</p>`);
+  const e = archive.events.find((x) => x.id === a.event_id) || a.facts,
+    text = articleText(a);
+  setHTML(
+    $("ov-press"),
+    h`<article class="clip" data-act="press" data-id="${a.event_id}"><div><div class="mast">${a.editorial_voice}<small>${t("t.satire")}</small></div><h3>${text.satire}</h3><p>${text.paragraphs[0]}</p></div>${crop(e.type, t("cap." + e.type), "clippic")}</article>`,
+  );
+}
+function drawRecord() {
+  if (!archive) return;
+  const total = (kind) => (archive.totals || []).filter((r) => r.kind === kind).reduce((n, r) => n + r.n, 0);
+  const bodies = [...new Set(archive.events.map((e) => e.body).filter(Boolean))];
+  const soft = archive.events.filter((e) => e.type === "landing" && Number.isFinite(e.touchdown_m_s)).sort((a, b) => a.touchdown_m_s - b.touchdown_m_s)[0];
+  const any = (archive.totals || []).length;
+  setHTML(
+    $("ov-record"),
+    any
+      ? h`<div class="ach">${[
+          reading({ label: t("launches"), value: String(total("launch")), unit: "", sub: t("allTime") }),
+          reading({ label: t("orbits"), value: String(total("orbit")), unit: "" }),
+          reading({ label: t("landings"), value: String(total("landing")), unit: "" }),
+          reading({ label: t("splashdowns"), value: String(total("splashdown")), unit: "" }),
+          soft ? reading({ label: t("softest"), ...velo(soft.touchdown_m_s), sub: pname(soft.player_id) + " · " + ship(soft) }) : "",
+        ]}</div>
+        <div class="stamp"><span class="lbl">${t("bodiesVisited")}</span>${bodies.map((b) => h`<span class="got">${b}</span>`)}</div>`
+      : h`<p class="empty">${t("noRecords")}</p>`,
+  );
+}
+
+/* ---------- tracker ---------- */
+function autoZoom(row) {
+  const phase = phaseOf(row);
+  return ["landing", "touchdown", "surface", "pad"].includes(phase) ? "surface" : "orbit";
+}
+function drawTracker() {
+  if (!nowData) return;
+  const row = nowData.players[followed],
+    s = row.sample || {},
+    phase = phaseOf(row),
+    mode = zoom || autoZoom(row);
+  // Objects: the pilots' live vessels, then vessels seen earlier, then Luna's fleet.
+  const live = PLAYERS.map((id) => {
+    const r = nowData.players[id],
+      sm = r.sample || {},
+      st = stateOf(r);
+    return h`<button type="button" class="obj ${id}${id === followed ? " sel" : ""}" data-act="follow" data-p="${id}" data-fk="${"f" + id}" aria-pressed="${id === followed}"><span class="dot is-${st}"></span><b>${sm.vessel_name || pname(id)}</b><span class="num">${phaseOf(r) === "idle" ? "" : words(dist(sm.alt_m))}</span><small>${pname(id)} · ${sm.body || "—"} · ${phaseLabel(r, phaseOf(r))}</small></button>`;
+  });
+  const active = new Set(PLAYERS.map((id) => nowData.players[id].sample?.vessel_id || nowData.players[id].sample?.vessel_name));
+  const older = (archive?.vessels || [])
+    .filter((v) => !active.has(v.vessel_id || v.vessel_name))
+    .slice(0, 12)
+    .map(
+      (v) =>
+        h`<div class="obj old ${v.player_id}"><span class="dot arch"></span><b>${v.vessel_name || v.vessel_id}</b><button type="button" class="link small" data-act="vessel" data-p="${v.player_id}" data-name="${v.vessel_name || ""}" data-fk="${"v" + (v.vessel_id || v.vessel_name)}">${t("vesselHistory")}</button><small>${t("lastObservation")} · ${pname(v.player_id)} · ${v.body || "—"} · ${sitName(v.situation)} · ${agoText(Date.parse(v.observed_at_utc))}</small></div>`,
+    );
+  setHTML($("tr-list"), h`${live}${older.length ? h`<h3 class="lbl sub">${t("observedVessels")}</h3>${older}` : ""}`);
+  // Crumbs and zoom
+  const info = BODIES[s.body],
+    chain = [];
+  if (s.body) {
+    let b = s.body;
+    while (b) {
+      chain.unshift(b);
+      b = BODIES[b]?.[2];
+    }
+  }
+  setHTML($("tr-crumbs"), h`${chain.map((b, i) => h`${i ? " › " : ""}<span>${b}</span>`)}${mode !== "system" ? h` › <span>${t("z." + mode)}</span>` : ""}${s.vessel_name ? h` › <b>${s.vessel_name}</b>` : ""}`);
+  setHTML(
+    $("tr-zoom"),
+    h`${["system", "orbit", "surface"].map((z) => h`<button type="button" data-act="zoom" data-z="${z}" data-fk="${"z" + z}" aria-pressed="${z === mode}">${t("z." + z)}</button>`)}`,
+  );
+  fit($("tr-plot"), (W, H) => mapSVG(W, H, followed, mode, false));
+  setHTML(
+    $("tr-legend"),
+    h`${tag("live", t("tagLive"))}${tag("stale", t("tagStale"))}${mode === "orbit" && info ? tag("", t("tagTrueScale")) : ""}${mode === "orbit" && mapNotes.approx ? tag("pred", t("tagApprox")) : ""}${mode === "surface" ? tag("", t("tagGrid")) : ""}${mode === "surface" ? tag("ghost", t("tagLastSeen")) : ""}${mode === "system" ? tag("schem", t("tagSchematic")) : ""}`,
+  );
+  // Context
+  const list = details(row, phase);
+  setHTML(
+    $("tr-ctx"),
+    h`<button type="button" class="ctxhead ${followed}" data-act="sheet" aria-expanded="${$("tr").classList.contains("open")}"><span><b class="pc">${pname(followed)}</b> ${fresh(row)}</span><span class="phase ${followed}">${phaseLabel(row, phase)}</span></button>
+    <h2 class="ctxship">${s.vessel_name || t("noVessel")}</h2>
+    <div class="subtle">${[s.body, latlon(s)].filter(Boolean).join(" · ")}</div>
+    <div class="kv2">${phase === "idle" ? "" : list.map((r) => reading(r))}</div>
+    <h3 class="lbl">${t("resources")}</h3>${bars(row)}
+    <dl class="facts2"><div><dt>${t("gameTime")}</dt><dd>${Number.isFinite(s.game_ut) ? kerbinDate(s.game_ut) : "—"}</dd></div><div><dt>${t("source")}</dt><dd>${s.source || "—"} · ${when(s.observed_at_utc)}</dd></div></dl>
+    <div class="act"><button type="button" class="btn small" data-act="watch" data-p="${followed}" data-fk="cwatch">${icon("broadcast")} ${t("v.broadcast")}</button><button type="button" class="btn small ghost" data-act="vessel" data-p="${followed}" data-name="${s.vessel_name || ""}" data-fk="chist">${t("vesselHistory")}</button></div>`,
+  );
+  setHTML($("tr-strip"), h`${feed.slice(0, 6).map((e) => {
+    known.set(e.id, e);
+    return h`<button type="button" class="ev2 ${e.player_id}" data-act="replay" data-id="${e.id}" data-fk="${"s" + e.id}">${kindIcon(e.type)}<span class="mono">${clock(e.real_timestamp)}</span><b>${kindName(e.type)}</b> ${ship(e)}</button>`;
+  })}`);
+}
+
+/* ---------- broadcast ---------- */
+const ASCENT = ["pad", "ascent", "coast", "insertion", "orbit"],
+  DESCENT = ["orbit", "landing", "touchdown", "surface"];
+function drawBroadcast() {
+  if (!nowData) return;
+  const id = followed,
+    row = nowData.players[id],
+    s = row.sample || {},
+    f = row.flight || {},
+    phase = phaseOf(row),
+    idle = phase === "idle";
+  $("bc").className = "bc " + id + (idle ? " idle" : "");
+  put($("bc-kicker"), t("broadcastOf", pname(id)));
+  put($("bc-title"), idle ? t("noFlight") : ship(s) + " · " + phaseLabel(row, phase));
+  const notesCodes = (f.notes || []).map((n) => n.code);
+  const chain = ["landing", "touchdown", "surface"].includes(phase) || (phase === "orbit" && notesCodes.includes("deorbit")) ? DESCENT : ASCENT;
+  const at = chain.indexOf(phase);
+  setHTML($("bc-steps"), idle ? h`` : h`${chain.map((p, i) => h`<span class="${i < at ? "done" : i === at ? "cur" : ""}">${t("p." + p)}</span>`)}`);
+  put($("bc-met"), idle ? "—" : met(s.met_s));
+  setHTML($("bc-fresh"), fresh(row));
+  setHTML(
+    $("bc-who"),
+    h`${PLAYERS.map((p) => h`<button type="button" class="${p}" data-act="follow" data-p="${p}" data-fk="${"b" + p}" aria-pressed="${p === id}">${pname(p)}</button>`)}`,
+  );
+  const spec = chartSpec(row, phase);
+  put($("bc-chart-name"), idle ? "" : t("last120", spec.name));
+  setHTML($("bc-chart-tag"), idle ? h`` : tag("schem", t("fromTelemetry")));
+  if (idle) {
+    const last = feed.find((e) => e.player_id === id);
+    unfit($("bc-chart"));
+    setHTML($("bc-chart"), h`<div class="idlebox"><p>${t("idleText")}</p>${last ? eventRow(last) : ""}</div>`);
+  } else fit($("bc-chart"), (W, H) => chartSVG(W, H, nowData.players[id].trace || [], chartSpec(nowData.players[id], phaseOf(nowData.players[id])), id, true));
+  // Mission log: what happened in this flight, timed against the mission clock.
+  const notes = (f.notes || []).filter((n) => L["c." + n.code]).slice(-7).reverse();
+  setHTML(
+    $("bc-log"),
+    notes.length && !idle
+      ? h`${notes.map((n) => h`<li><time class="mono">${met(s.met_s - (s.game_ut - n.game_ut))}</time><b>${t("c." + n.code, n)}</b></li>`)}`
+      : h`<li class="quiet">${t("noNotes")}</li>`,
+  );
+  const other = PLAYERS.find((p) => p !== id),
+    orow = other && nowData.players[other],
+    ophase = orow && phaseOf(orow);
+  setHTML(
+    $("bc-meanwhile"),
+    orow && ophase !== "idle" && stateOf(orow) !== "offline"
+      ? h`${t("meanwhile")}<b class="${other} pc">${pname(other)}</b> · ${phaseLabel(orow, ophase)} · ${ship(orow.sample)} · ${orow.sample?.body || ""}${hero(orow, ophase)[0] ? " · " + hero(orow, ophase)[0].label.toLowerCase() + " " + words(hero(orow, ophase)[0]) : ""}`
+      : h``,
+  );
+  setHTML($("bc-gauges"), h`${gaugesFor(row, phase).map((r, i) => reading(r, { size: i < 2 ? "huge" : "big", accent: i === 0 }))}`);
+}
+
+/* ---------- missions ---------- */
+function drawMissions() {
+  if (!mission) return;
+  const { mission: m, can_start } = mission;
+  $("mission-start").hidden = !can_start || (!!m && !m.complete);
+  put($("mission-start"), packet ? t("mShowSample") : m?.complete ? t("mStartAgain") : t("mStart"));
+  put($("mission-status"), packet ? (m ? t("mSample") : t("mPreview")) : m?.complete ? t("mComplete") : m ? t("mInProgress") : can_start ? t("mReady") : t("mWaitHost"));
+  setHTML(
+    $("mission-pilots"),
+    h`${PLAYERS.map((id) => {
+      const landing = m?.landings?.[id];
+      if (landing) known.set(landing.id, landing);
+      return h`<p class="${id}"><b class="pc">${pname(id)}</b> · ${landing ? t("mLanded") : t("mWaiting")} ${landing ? replayBtn(landing) : ""}</p>`;
+    })}`,
+  );
+}
+async function loadMission() {
+  if (packet) {
+    const landings = Object.fromEntries(
+      PLAYERS.map((id) => [id, archive?.events.find((e) => e.player_id === id && e.type === "landing" && e.body === "Mun")]),
+    );
+    mission = { can_start: true, mission: demoMission ? { landings, complete: false } : null };
+  } else
+    try {
+      mission = await get("/api/v1/mission");
+    } catch {
+      put($("mission-status"), t("mUnavailable"));
+      return;
+    }
+  drawMissions();
+  if (view === "overview") drawMissionCard();
+}
+$("mission-start").onclick = async () => {
+  if (packet) {
+    demoMission = true;
+    return loadMission();
+  }
+  $("mission-start").disabled = true;
+  try {
+    const response = await fetch("/api/v1/mission", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Pato-Intent": "mission" },
+      body: JSON.stringify({ kind: "mun-landing" }),
+    });
+    if (!response.ok) throw Error();
+    mission = await response.json();
+    drawMissions();
+  } catch {
+    put($("mission-status"), t("mFailed"));
+  } finally {
+    $("mission-start").disabled = false;
+  }
+};
+
+/* ---------- chronicle ---------- */
+const tint = (id) => getComputedStyle(document.documentElement).getPropertyValue("--" + id).trim() || "#f6eedb";
 function graph(canvas, rows, opt = {}) {
-  const {
-    pick = (r) => r.alt_m,
-    show = (v) => words(dist(v)),
-    selected = null,
-    who = followed,
-    none = "Brak pomiarów wysokości",
-  } = opt;
+  const { pick = (r) => r.alt_m, show = (v) => words(dist(v)), selected = null, who = followed } = opt;
   const box = canvas.getBoundingClientRect();
   if (!box.width) return;
   const ratio = window.devicePixelRatio || 1,
     w = Math.round(box.width),
-    h = Math.round(box.height);
+    hh = Math.round(box.height);
   if (canvas.width !== Math.round(w * ratio)) canvas.width = w * ratio;
-  if (canvas.height !== Math.round(h * ratio)) canvas.height = h * ratio;
+  if (canvas.height !== Math.round(hh * ratio)) canvas.height = hh * ratio;
   const g = canvas.getContext("2d");
   g.setTransform(ratio, 0, 0, ratio, 0, 0);
-  g.clearRect(0, 0, w, h);
+  g.clearRect(0, 0, w, hh);
   const color = tint(who),
     values = rows.map((r, i) => pick(r, i, rows)),
     valid = values.filter(Number.isFinite),
     top = 22,
-    base = h - 5;
-  g.font = '600 12px Bahnschrift, "Segoe UI", sans-serif';
-  g.fillStyle = "#a8b5c6";
-  g.strokeStyle = "rgba(246,238,219,.28)";
+    base = hh - 5;
+  g.font = "600 12px " + getComputedStyle(document.body).fontFamily;
+  g.fillStyle = tint("dim");
+  g.strokeStyle = tint("line");
   g.lineWidth = 1;
   g.beginPath();
   g.moveTo(0, base + 0.5);
   g.lineTo(w, base + 0.5);
   g.stroke();
-  if (!valid.length) {
-    g.fillText(none, 4, 14);
-    return;
-  }
+  if (!valid.length) return g.fillText(t("noMeasurements"), 4, 14);
   const min = Math.min(...valid),
     max = Math.max(...valid);
   const x = (i) => 6 + ((w - 12) * i) / Math.max(1, rows.length - 1);
   const y = (v) => base - ((base - top) * (v - min)) / Math.max(1, max - min);
-  g.fillText("maks. " + show(max), 4, 13);
+  g.fillText("max " + show(max), 4, 13);
   g.textAlign = "right";
-  g.fillText("min. " + show(min), w - 4, 13);
+  g.fillText("min " + show(min), w - 4, 13);
   g.textAlign = "left";
-  // Missing samples break the line instead of being bridged.
-  const runs = [];
-  let run = null;
+  g.beginPath();
+  let pen = false;
   values.forEach((v, i) => {
-    if (!Number.isFinite(v)) return (run = null);
-    if (!run) runs.push((run = []));
-    run.push([x(i), y(v)]);
+    if (!Number.isFinite(v)) return (pen = false);
+    pen ? g.lineTo(x(i), y(v)) : g.moveTo(x(i), y(v));
+    pen = true;
   });
-  const shade = g.createLinearGradient(0, top, 0, base);
-  shade.addColorStop(0, color + "66");
-  shade.addColorStop(1, color + "05");
-  for (const points of runs) {
+  g.strokeStyle = color;
+  g.lineWidth = 2.5;
+  g.lineJoin = "round";
+  g.stroke();
+  const mark = selected ?? values.length - 1;
+  if (Number.isFinite(values[mark])) {
+    g.strokeStyle = tint("dim");
+    g.lineWidth = 1;
+    g.setLineDash([3, 3]);
     g.beginPath();
-    points.forEach(([px, py], i) => (i ? g.lineTo(px, py) : g.moveTo(px, py)));
-    g.strokeStyle = color;
-    g.lineWidth = 2.5;
-    g.lineJoin = "round";
+    g.moveTo(x(mark), top - 4);
+    g.lineTo(x(mark), base);
     g.stroke();
-    g.lineTo(points[points.length - 1][0], base);
-    g.lineTo(points[0][0], base);
-    g.closePath();
-    g.fillStyle = shade;
-    g.fill();
-  }
-  let mark = selected;
-  if (mark === null)
-    for (let i = values.length - 1; i >= 0 && mark === null; i--)
-      if (Number.isFinite(values[i])) mark = i;
-  if (mark !== null && Number.isFinite(values[mark])) {
-    if (selected !== null) {
-      g.strokeStyle = "rgba(246,238,219,.55)";
-      g.lineWidth = 1;
-      g.setLineDash([3, 3]);
-      g.beginPath();
-      g.moveTo(x(mark), top - 4);
-      g.lineTo(x(mark), base);
-      g.stroke();
-      g.setLineDash([]);
-    }
-    g.fillStyle = "#f6eedb";
+    g.setLineDash([]);
+    g.fillStyle = tint("ink");
     g.strokeStyle = color;
     g.lineWidth = 2.5;
     g.beginPath();
@@ -428,633 +1482,29 @@ function graph(canvas, rows, opt = {}) {
     g.stroke();
   }
 }
-
-/* ---------- Live ---------- */
-const radius = (alt) =>
-  Math.min(156, 62 + 24 * Math.log10(1 + Math.max(0, alt) / 1000));
-function buildMap() {
-  const root = $("globe"),
-    shade = draw("radialGradient", { id: "planetshade", cx: 0.34, cy: 0.3, r: 0.9 }, draw("defs", {}, root));
-  draw("stop", { offset: 0, "stop-color": "#fff", "stop-opacity": 0.28 }, shade);
-  draw("stop", { offset: 0.55, "stop-color": "#fff", "stop-opacity": 0 }, shade);
-  draw("stop", { offset: 1, "stop-color": "#000", "stop-opacity": 0.38 }, shade);
-  draw("circle", { cx: 170, cy: 170, r: 164, class: "m-rim" }, root);
-  for (let a = 0; a < 360; a += 15) {
-    const c = Math.cos((a * Math.PI) / 180),
-      s = Math.sin((a * Math.PI) / 180),
-      r = a % 90 ? 159 : 153;
-    draw("line", { x1: 170 + r * c, y1: 170 - r * s, x2: 170 + 164 * c, y2: 170 - 164 * s, class: "m-tick" }, root);
-  }
-  for (const km of [10, 100, 1000]) {
-    const r = radius(km * 1000);
-    draw("circle", { cx: 170, cy: 170, r, class: "m-scale" }, root);
-    draw("text", { x: 170 - r * 0.707, y: 170 + r * 0.707 + 4, class: "m-scaletext" }, root).textContent = fmt(km) + " km";
-  }
-  for (const [text, x, y] of [["0°", 142, 174], ["180°", 30, 174], ["90° E", 170, 34], ["90° W", 170, 314]])
-    draw("text", { x, y, class: "m-compass" }, root).textContent = text;
-  map.planet = draw("circle", { cx: 170, cy: 170, r: 62, class: "planet" }, root);
-  draw("circle", { cx: 170, cy: 170, r: 62, fill: "url(#planetshade)" }, root);
-  map.name = draw("text", { x: 170, y: 176, class: "m-name" }, root);
-  for (const id of Object.keys(names)) {
-    const g = draw("g", { class: "m-mark " + id }, root),
-      ring = draw("circle", { cx: 170, cy: 170, r: 0, class: "m-orbit" }, g),
-      stem = draw("line", { class: "m-stem" }, g),
-      dot = draw("g", {}, g);
-    draw("circle", { r: 16, class: "m-halo" }, dot);
-    draw("circle", { r: 11, class: "m-dot" }, dot);
-    draw("text", { y: 4.5, class: "m-letter" }, dot).textContent = Array.from(names[id])[0];
-    map.marks[id] = { g, ring, stem, dot, note: draw("text", { class: "m-note" }, g) };
-  }
-}
-function slot(host) {
-  const box = el("div", null, "reading"),
-    name = el("span"),
-    value = el("b"),
-    text = document.createTextNode(""),
-    unit = el("small"),
-    sub = el("i");
-  value.append(text, unit);
-  box.append(name, value, sub);
-  host.append(box);
-  return { box, name, text, unit, sub };
-}
-function show(slot, r) {
-  slot.box.hidden = !r;
-  if (!r) return;
-  put(slot.name, r.label);
-  put(slot.text, r.value);
-  put(slot.unit, r.unit ? " " + r.unit : "");
-  put(slot.sub, r.sub || "");
-  slot.box.classList.toggle("lead", !!r.lead);
-  slot.box.classList.toggle("words", !r.unit && r.value.length > 6);
-  slot.box.dataset.scale = r.scale || "";
-  slot.box.style.setProperty(
-    "--fill",
-    Number.isFinite(r.fill) ? Math.min(1, Math.max(0, r.fill)).toFixed(3) : "0",
-  );
-  // A stage change flashes at the moment it shows up in the telemetry.
-  const mark = r.watch ? r.label + r.value : "";
-  if (mark && slot.mark && slot.mark !== mark) {
-    slot.box.classList.remove("flash");
-    void slot.box.offsetWidth;
-    slot.box.classList.add("flash");
-  }
-  slot.mark = mark;
-}
-function bar(host) {
-  const box = el("div", null, "bar"),
-    name = el("span"),
-    track = el("div", null, "track"),
-    value = el("b");
-  track.append(el("div"));
-  box.append(name, track, value);
-  host.append(box);
-  return { box, name, value };
-}
-function level(b, g, long) {
-  put(b.name, g.label);
-  put(b.value, long ? g.long : g.text);
-  b.box.style.setProperty("--p", (g.pct ?? 0).toFixed(1) + "%");
-  b.box.classList.toggle("none", g.pct == null);
-  b.box.classList.toggle("low", !!g.low);
-  b.box.title = g.title;
-}
-function buildLive() {
-  for (const id of Object.keys(names)) {
-    const card = el("article", null, "player " + id),
-      poster = crop("launch", ""),
-      body = el("div", null, "who"),
-      head = el("div", null, "playerhead"),
-      signal = el("span", null, "signal"),
-      status = el("div", null, "status"),
-      phase = el("div", null, "phase"),
-      clock = el("div", null, "clock"),
-      craft = el("div", null, "craft"),
-      meta = el("div", null, "meta"),
-      readings = el("div", null, "readings"),
-      bars = el("div", null, "bars"),
-      last = el("div", null, "last"),
-      follow = btn("", () => {
-        followed = id;
-        drawLive();
-      }, "follow");
-    poster.classList.add("poster");
-    clock.title = "Czas misji";
-    head.append(el("h2", names[id]), signal);
-    status.append(phase, clock);
-    body.append(head, status, craft, meta, readings, bars, follow, last);
-    card.append(poster, body);
-    $("cards").insertBefore(card, $("orbitmap"));
-    ui[id] = {
-      card,
-      poster,
-      signal,
-      phase,
-      clock,
-      craft,
-      meta,
-      last,
-      follow,
-      slots: [0, 1, 2].map(() => slot(readings)),
-      bars: [0, 1, 2].map(() => bar(bars)),
-    };
-  }
-  ui.tanks = [0, 1, 2, 3].map(() => bar($("tanks")));
-  buildMap();
-}
-function stateOf(row) {
-  if (row.age_s == null) return "offline";
-  const age = row.age_s + (performance.now() - lastReceive) / 1000;
-  return age >= 45 ? "offline" : age >= 15 || !connected ? "stale" : "online";
-}
-// Each player has an own game clock. Says how far another clock is from the followed one.
-function lag(from, to) {
-  const d = to - from,
-    n = Math.abs(d);
-  if (!Number.isFinite(d)) return "";
-  if (n < 1) return "ten sam czas gry";
-  return (
-    (n < 120
-      ? fmt(n, "s")
-      : n < 7200
-        ? fmt(n / 60, "min")
-        : fmt(n / 3600, "h")) + (d > 0 ? " później" : " wcześniej")
-  );
-}
-function drawMap() {
-  const main = nowData.players[followed]?.sample || {},
-    away = [],
-    clocks = [];
-  put($("map-body"), main.body || "—");
-  put(map.name, main.body || "");
-  map.planet.setAttribute(
-    "class",
-    "planet b-" + (main.body || "").toLowerCase().replace(/[^a-z]/g, ""),
-  );
-  for (const [id, row] of Object.entries(nowData.players)) {
-    const s = row.sample || {},
-      m = map.marks[id];
-    if (!m) continue;
-    const here =
-      !!main.body &&
-      s.body === main.body &&
-      [s.lon_deg, s.alt_m].every(Number.isFinite);
-    const gap = id === followed ? "" : lag(main.game_ut, s.game_ut);
-    m.g.setAttribute("display", here ? "inline" : "none");
-    if (!here) {
-      if (s.body && main.body && s.body !== main.body)
-        away.push(
-          names[id] + " jest przy: " + s.body + (gap ? ", " + gap : "") + ".",
-        );
-      continue;
-    }
-    if (gap)
-      clocks.push(names[id] + ": UT " + fmt(s.game_ut, "s") + ", " + gap + ".");
-    const r = radius(s.alt_m),
-      a = (s.lon_deg * Math.PI) / 180,
-      cx = Math.cos(a),
-      cy = -Math.sin(a);
-    m.g.setAttribute(
-      "class",
-      "m-mark " + id + " is-" + stateOf(row) + (id === followed ? " followed" : ""),
-    );
-    m.ring.setAttribute("r", s.situation === "ORBITING" ? r : 0);
-    m.stem.setAttribute("x1", 170 + 62 * cx);
-    m.stem.setAttribute("y1", 170 + 62 * cy);
-    m.stem.setAttribute("x2", 170 + r * cx);
-    m.stem.setAttribute("y2", 170 + r * cy);
-    m.dot.setAttribute(
-      "transform",
-      "translate(" + (170 + r * cx).toFixed(1) + " " + (170 + r * cy).toFixed(1) + ")",
-    );
-    // The label sits on the outer side of the marker and flips inward at the rim.
-    put(m.note, gap ? names[id] + " · " + gap : "");
-    const half = (m.note.getComputedTextLength() || m.note.textContent.length * 6.4) / 2,
-      y = 170 + r * cy,
-      out = cy < 0 ? y - 19 : y + 27,
-      inward = cy < 0 ? y + 27 : y - 19;
-    m.note.setAttribute(
-      "x",
-      Math.min(336 - half, Math.max(4 + half, 170 + r * cx)).toFixed(1),
-    );
-    m.note.setAttribute("y", (out < 12 || out > 334 ? inward : out).toFixed(1));
-  }
-  const row = nowData.players[followed];
-  const fix =
-    [main.lat_deg, main.lon_deg, main.game_ut].every(Number.isFinite) &&
-    main.body;
-  put(
-    $("mapnote"),
-    (fix
-      ? names[followed] +
-        ": " +
-        degrees(main.lat_deg, "N", "S") +
-        ", " +
-        degrees(main.lon_deg, "E", "W") +
-        " · UT " +
-        fmt(main.game_ut, "s") +
-        " · źródło: " +
-        main.source +
-        " · " +
-        labels[stateOf(row)] +
-        " · " +
-        when(main.observed_at_utc) +
-        ". "
-      : "Pozycja oczekuje na dane. ") +
-      clocks.concat(away).join(" ") +
-      (clocks.length + away.length ? " " : "") +
-      "Schemat: widok od bieguna, kąt to długość geograficzna, wysokość w skali logarytmicznej.",
-  );
-}
-/* ---------- odczyty zależne od fazy lotu ---------- */
-function phaseOf(row) {
-  const s = row.sample || {};
-  if (s.quality === "idle" || !s.situation) return "idle";
-  return row.flight?.phase || "idle";
-}
-// The drawing on the card follows the phase, so a descent to the Mun is not shown as a launch.
-function sceneOf(row, phase) {
-  if (["landing", "touchdown", "surface"].includes(phase))
-    return row.sample?.situation === "SPLASHED" ||
-      row.flight?.touchdown?.kind === "splashed"
-      ? "splashdown"
-      : "landing";
-  if (["coast", "insertion", "orbit"].includes(phase)) return "orbit";
-  return scenes[row.sample?.situation] || "launch";
-}
-function phaseLabel(row, phase) {
-  const s = row.sample || {};
-  if (!s.situation) return "Oczekiwanie na pomiar";
-  if (phase === "touchdown" && row.flight?.touchdown?.kind === "splashed")
-    return "Wodowanie";
-  if (
-    phase === "surface" ||
-    (phase === "orbit" && s.situation !== "ORBITING")
-  )
-    return phases[s.situation] || stages[phase];
-  return stages[phase];
-}
-// The nearest orbit point worth waiting for: an apsis that lies above the surface.
-function nextPoint(s) {
-  const points = [
-    ["Do apoapsydy", s.time_to_ap_s, s.ap_m],
-    ["Do peryapsydy", s.time_to_pe_s, s.pe_m],
-  ].filter(([, t, height]) => Number.isFinite(t) && t >= 0 && height > 0);
-  if (!points.length) return null;
-  const [label, t] = points.sort((a, b) => a[1] - b[1])[0];
-  return { label, value: span(t), unit: "" };
-}
-function parts(row) {
-  const s = row.sample || {},
-    f = row.flight || {},
-    log = (m, decades) => Math.log10(1 + Math.max(0, m) / 1000) / decades,
-    wide = "log · do 1000 km",
-    fast = "do 3000 m/s",
-    speed = { label: "Prędkość", ...velo(s.speed_m_s), fill: s.speed_m_s / 3000, scale: fast },
-    low = Number.isFinite(s.agl_m);
-  return {
-    s,
-    f,
-    speed,
-    alt: { label: "Wysokość", ...dist(s.alt_m), fill: log(s.alt_m, 3), scale: wide },
-    ap: { label: "Apoapsyda", ...dist(s.ap_m), fill: log(s.ap_m, 3), scale: wide },
-    pe: {
-      label: "Peryapsyda",
-      ...dist(s.pe_m),
-      sub: trend(f.pe_rate_m_s),
-      fill: log(s.pe_m, 3),
-      scale: wide,
-    },
-    orbital: Number.isFinite(s.orbit_speed_m_s)
-      ? {
-          label: "Prędkość orbitalna",
-          ...velo(s.orbit_speed_m_s),
-          fill: s.orbit_speed_m_s / 3000,
-          scale: fast,
-        }
-      : speed,
-    climb: {
-      ...vertical(f.vspeed_m_s),
-      fill: Math.abs(f.vspeed_m_s) / 1000,
-      scale: "do 1000 m/s",
-    },
-    sink: {
-      ...vertical(f.vspeed_m_s),
-      fill: Math.abs(f.vspeed_m_s) / 200,
-      scale: "do 200 m/s",
-    },
-    ground: {
-      label: low ? "Nad terenem" : "Wysokość",
-      ...dist(low ? s.agl_m : s.alt_m),
-      fill: Math.log10(1 + Math.max(0, low ? s.agl_m : s.alt_m)) / 5,
-      scale: "log · do 100 km",
-    },
-    stage: Number.isInteger(s.stage)
-      ? { label: "Stopień", value: String(s.stage), unit: "", watch: true }
-      : null,
-    throttle: Number.isFinite(s.throttle)
-      ? { label: "Przepustnica", value: nf(s.throttle * 100), unit: "%" }
-      : null,
-    next: nextPoint(s),
-    place: {
-      label: "Miejsce",
-      value: f.touchdown?.body || s.body || "—",
-      unit: "",
-      sub: [s.lat_deg, s.lon_deg].every(Number.isFinite)
-        ? degrees(s.lat_deg, "N", "S") + " · " + degrees(s.lon_deg, "E", "W")
-        : "",
-    },
-    before: {
-      label: "Opadał przed kontaktem",
-      ...velo(f.touchdown?.speed_m_s),
-      sub: Number.isFinite(f.touchdown?.speed_m_s) ? "" : "nie zarejestrowano",
-    },
-    since: {
-      label: "Od kontaktu",
-      value: span(s.game_ut - f.touchdown?.game_ut),
-      unit: "",
-    },
-  };
-}
-// The two or three readings that matter right now, for a player's card.
-function hero(row, phase) {
-  const p = parts(row),
-    lead = (r) => ({ ...r, lead: true });
-  const set = {
-    idle: [],
-    pad: [p.stage, p.alt, p.speed],
-    ascent: [lead(p.climb), p.alt, p.stage || p.speed],
-    coast: [lead(p.ap), p.next || p.speed, p.climb],
-    insertion: [lead(p.pe), p.ap, p.orbital],
-    orbit: [p.ap, p.pe, p.next || p.orbital],
-    landing: [lead(p.ground), lead(p.sink), p.speed],
-    touchdown: [p.place, p.before, p.since],
-    surface: [{ ...p.alt, label: "Wysokość n.p.m." }, p.speed],
-  };
-  return (set[phase] || []).filter(Boolean).slice(0, 3);
-}
-// The fuller list under the cards, for the followed player.
-function details(row, phase) {
-  const p = parts(row),
-    s = p.s,
-    pause = (label, t) => ({ label, value: span(t), unit: "" }),
-    sea = { ...p.alt, label: "Wysokość n.p.m." },
-    reach =
-      Number.isFinite(s.agl_m) && p.f.vspeed_m_s < -0.5
-        ? { ...pause("Do powierzchni", s.agl_m / -p.f.vspeed_m_s), sub: "przy obecnym opadaniu" }
-        : pause("Do powierzchni", NaN),
-    toAp = pause("Do apoapsydy", s.ap_m > 0 ? s.time_to_ap_s : NaN),
-    toPe = pause("Do peryapsydy", s.pe_m > 0 ? s.time_to_pe_s : NaN),
-    climbing = [p.alt, p.climb, p.speed, p.ap, toAp, p.stage],
-    circling = [p.orbital, p.ap, p.pe, toAp, toPe, p.alt];
-  const set = {
-    idle: [],
-    pad: climbing,
-    ascent: climbing,
-    coast: circling,
-    insertion: circling,
-    orbit: circling,
-    landing: [p.ground, p.sink, p.speed, reach, sea, p.stage],
-    touchdown: [p.place, p.before, p.since, sea],
-    surface: [p.place, sea, p.speed],
-  };
-  return (set[phase] || [])
-    .filter(Boolean)
-    .concat({ label: "Czas misji", value: met(s.met_s), unit: "" });
-}
-function gauges(row) {
-  const s = row.sample || {},
-    r = row.resources || {};
-  const tank = (label, key, name) => {
-    const amount = r[key + "_u"],
-      capacity = r[key + "_max_u"],
-      pct = r[key + "_pct"],
-      units = Number.isFinite(amount)
-        ? fmt(amount) + (Number.isFinite(capacity) ? " / " + fmt(capacity) : "") + " j."
-        : "";
-    return {
-      label,
-      pct,
-      low: pct != null && pct < 15,
-      // Without the tank capacity there is an amount, but no honest percentage.
-      text: pct != null ? nf(pct) + "%" : units || "—",
-      long: units ? units + (pct != null ? " · " + nf(pct) + "%" : "") : "brak odczytu",
-      title:
-        name +
-        (units ? " · odczyt: " + when(r.observed_at_utc) : " · brak odczytu z tego statku"),
-    };
-  };
-  const open = Number.isFinite(s.throttle) ? s.throttle * 100 : null,
-    text = open == null ? "—" : nf(open) + "%";
-  return [
-    { label: "Przepustnica", pct: open, text, long: open == null ? "brak odczytu" : text, title: "Ustawienie przepustnicy" },
-    tank("Paliwo", "fuel", "LiquidFuel"),
-    tank("Utleniacz", "ox", "Oxidizer"),
-    tank("Energia", "energy", "ElectricCharge"),
-  ];
-}
-// Notes carry game time, so a callout ages with the flight and not with the wall clock.
-function callout(row) {
-  const ut = row.sample?.game_ut,
-    notes = row.flight?.notes || [];
-  for (let i = notes.length - 1; i >= 0; i--) {
-    const age = ut - notes[i].game_ut;
-    if (age >= 0 && age <= 60 && calls[notes[i].code])
-      return { text: calls[notes[i].code](notes[i]), age, key: notes[i].code + notes[i].game_ut };
-  }
-  return null;
-}
-const sinking = (r, i, rows) => {
-  if (Number.isFinite(r.vspeed_m_s)) return r.vspeed_m_s;
-  const b = rows[i - 1];
-  // An older collector sends no vertical speed. Two heights and two times give it.
-  return b && r.game_ut > b.game_ut ? (r.alt_m - b.alt_m) / (r.game_ut - b.game_ut) : NaN;
-};
-const plots = {
-  alt: { name: "Wysokość", pick: (r) => r.alt_m, none: "Brak pomiarów wysokości" },
-  agl: {
-    name: "Wysokość nad terenem",
-    pick: (r) => (Number.isFinite(r.agl_m) ? r.agl_m : r.alt_m),
-    none: "Brak pomiarów wysokości",
-  },
-  pe: { name: "Peryapsyda", pick: (r) => r.pe_m, none: "Brak pomiarów peryapsydy" },
-  vs: {
-    name: "Prędkość pionowa",
-    pick: sinking,
-    show: (v) => words(velo(v)),
-    none: "Brak pomiarów prędkości pionowej",
-  },
-  sink: {
-    name: "Prędkość opadania",
-    pick: (r, i, rows) => -sinking(r, i, rows),
-    show: (v) => words(velo(v)),
-    none: "Brak pomiarów prędkości pionowej",
-  },
-};
-const charts = {
-  coast: ["pe", "alt"],
-  insertion: ["pe", "alt"],
-  orbit: ["pe", "alt"],
-  landing: ["agl", "sink"],
-  touchdown: ["agl", "sink"],
-};
-function drawLive() {
-  if (!nowData) return;
-  if (!nowData.players[followed]) followed = Object.keys(nowData.players)[0];
-  $("cards").dataset.follow = followed;
-  for (const [id, row] of Object.entries(nowData.players)) {
-    const u = ui[id];
-    if (!u) continue;
-    const s = row.sample || {},
-      status = stateOf(row),
-      chosen = id === followed,
-      phase = phaseOf(row);
-    u.card.className =
-      "player " + id + " is-" + status + (chosen ? " selected" : "");
-    u.card.dataset.state = labels[status];
-    u.card.dataset.phase = phase;
-    u.poster.className = "press-crop poster art-" + sceneOf(row, phase);
-    put(
-      u.signal,
-      labels[status] +
-        " · " +
-        (row.age_s == null
-          ? "brak sygnału"
-          : fmt(
-              row.age_s + (performance.now() - lastReceive) / 1000,
-              "s temu",
-            )),
-    );
-    put(u.phase, phaseLabel(row, phase));
-    u.phase.dataset.kind =
-      phase === "idle"
-        ? "none"
-        : ["pad", "touchdown", "surface"].includes(phase)
-          ? "rest"
-          : "air";
-    put(u.clock, phase === "idle" ? "" : met(s.met_s));
-    put(u.craft, s.vessel_name || "Brak aktywnego pojazdu");
-    u.craft.classList.toggle("empty", !s.vessel_name);
-    put(
-      u.meta,
-      [s.body, s.quality === "idle" ? "Brak aktywnej telemetrii" : null]
-        .filter(Boolean)
-        .join(" · "),
-    );
-    const list = hero(row, phase);
-    u.slots.forEach((slot, i) => show(slot, list[i]));
-    const levels = gauges(row);
-    u.bars.forEach((b, i) => level(b, levels[i]));
-    u.card.classList.toggle("bare", phase === "idle");
-    put(u.follow, (chosen ? "Śledzisz: " : "Śledź: ") + names[id]);
-    u.follow.setAttribute("aria-pressed", chosen);
-    const call = phase === "idle" ? null : callout(row),
-      event = feed.find((e) => e.player_id === id);
-    if (call) {
-      // Rebuilt only for a new callout, so its highlight plays once.
-      if (changed("last-" + id, "call " + call.key)) {
-        u.last.className = "last call";
-        u.last.replaceChildren(el("b", call.text), el("span"));
-      }
-      put(
-        u.last.lastElementChild,
-        call.age < 1 ? "teraz" : span(call.age) + " temu",
-      );
-    } else if (changed("last-" + id, event ? event.id : "")) {
-      u.last.className = "last";
-      u.last.replaceChildren();
-      if (event)
-        u.last.append(
-          icon(event.type),
-          el(
-            "span",
-            "Ostatnio: " +
-              (brief[event.type] || event.type) +
-              " · " +
-              clock(event.real_timestamp) +
-              " UTC",
-          ),
-        );
-    }
-  }
-  const row = nowData.players[followed],
-    s = row.sample || {},
-    f = row.flight || {},
-    phase = phaseOf(row),
-    held = s.game_ut - f.since_ut;
-  put($("flight-title"), "Telemetria · " + names[followed]);
-  put(
-    $("flight-phase"),
-    phaseLabel(row, phase) +
-      (phase !== "idle" && held >= 1 ? " · od " + span(held) : ""),
-  );
-  $("metrics").replaceChildren();
-  for (const r of details(row, phase)) {
-    const m = el("div", null, "metric"),
-      b = el("b", r.value);
-    if (r.unit && r.value !== "—") b.append(el("small", " " + r.unit));
-    m.append(el("span", r.label), b);
-    if (r.sub) m.append(el("i", r.sub));
-    $("metrics").append(m);
-  }
-  const levels = gauges(row);
-  ui.tanks.forEach((b, i) => level(b, levels[i], true));
-  const notes = (f.notes || []).filter((n) => calls[n.code]).slice(-4).reverse();
-  if (changed("ticker", [followed, notes.map((n) => [n.code, n.game_ut])])) {
-    const items = notes.map((n) => {
-      const item = el("li");
-      item.append(
-        el("time", met(s.met_s - (s.game_ut - n.game_ut))),
-        el("span", calls[n.code](n)),
-      );
-      return item;
-    });
-    if (!items.length)
-      items.push(el("li", "Jeszcze bez zdarzeń w tym locie.", "quiet"));
-    $("ticker").replaceChildren(...items);
-  }
-  drawFlightTimeline(s);
-  drawMap();
-  const [first, second] = (charts[phase] || ["alt", "vs"]).map((key) => plots[key]);
-  put($("trend-cap"), first.name + " · ostatnie 120 s");
-  put($("trend2-cap"), second.name + " · ostatnie 120 s");
-  graph($("trend"), row.trace || [], first);
-  graph($("trend2"), row.trace || [], second);
-}
-
-/* ---------- zdarzenia ---------- */
 const reactive = () => !!packet || nowData?.source === "telemachus";
-const votes = (e, emoji) =>
-  (e.reactions?.[emoji] || 0) + (mine[e.id] === emoji ? 1 : 0);
+const votes = (e, emoji) => (e.reactions?.[emoji] || 0) + (mine[e.id] === emoji ? 1 : 0);
 async function react(e, emoji) {
   if (packet) {
     // The demo has no server, so the reaction lives only in this tab.
     mine[e.id] = mine[e.id] === emoji ? null : emoji;
-    return drawArchive();
+    return drawHistory();
   }
   try {
-    const r = await fetch(
-      "/api/v1/events/" + encodeURIComponent(e.id) + "/reaction",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "X-Pato-Intent": "react",
-        },
-        body: JSON.stringify({ emoji }),
-      },
-    );
+    const r = await fetch("/api/v1/events/" + encodeURIComponent(e.id) + "/reaction", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Pato-Intent": "react" },
+      body: JSON.stringify({ emoji }),
+    });
     if (!r.ok) throw Error();
     await loadHistory();
   } catch {
-    notice("Nie udało się zapisać reakcji.");
+    notice(t("reactionFail"));
   }
 }
 async function openReplay(e) {
   try {
-    const rows = packet
-      ? packet.replays[e.id]
-      : await get("/api/v1/events/" + encodeURIComponent(e.id) + "/replay");
+    const rows = packet ? packet.replays[e.id] : await get("/api/v1/events/" + encodeURIComponent(e.id) + "/replay");
     if (!rows?.length) throw Error();
     stopPlay();
     replay = rows;
@@ -1065,10 +1515,10 @@ async function openReplay(e) {
     $("scrub").max = Math.max(0, replay.length - 1);
     $("scrub").value = $("scrub").max;
     scrub();
-    drawArchive();
+    drawHistory();
     $("blackbox").scrollIntoView({ block: "nearest" });
   } catch {
-    notice("Zapis jest niedostępny.");
+    notice(t("replayUnavailable"));
   }
 }
 function scrub() {
@@ -1076,44 +1526,27 @@ function scrub() {
     s = replay[i];
   if (!s) return;
   const end = replay[replay.length - 1];
-  $("replayinfo").textContent =
-    (s.vessel_name || "Pojazd") +
-    " · " +
-    when(s.observed_at_utc) +
-    " · UT " +
-    fmt(s.game_ut, "s") +
-    " · " +
-    fmt(s.alt_m, "m");
-  $("replaydata").replaceChildren();
-  for (const [label, value] of [
-    ["Wysokość", fmt(s.alt_m, "m")],
-    ["Prędkość", fmt(s.speed_m_s, "m/s")],
-    Number.isFinite(s.agl_m) ? ["Nad terenem", words(dist(s.agl_m))] : null,
-    Number.isFinite(s.vspeed_m_s)
-      ? [vertical(s.vspeed_m_s).label, words(velo(Math.abs(s.vspeed_m_s)))]
-      : null,
-    ["Faza", phases[s.situation] || s.situation || "—"],
-    [
-      "Do zdarzenia",
-      Number.isFinite(end.game_ut - s.game_ut)
-        ? fmt(end.game_ut - s.game_ut, "s")
-        : "—",
-    ],
-  ].filter(Boolean)) {
-    const box = el("div");
-    box.append(el("dt", label), el("dd", value));
-    $("replaydata").append(box);
-  }
+  put($("replayinfo"), ship(s) + " · " + when(s.observed_at_utc) + " · UT " + fmt(s.game_ut, "s"));
+  setHTML(
+    $("replaydata"),
+    h`${[
+      [t("altitude"), words(dist(s.alt_m))],
+      [t("speed"), words(velo(s.speed_m_s))],
+      Number.isFinite(s.agl_m) ? [t("aboveTerrain"), words(dist(s.agl_m))] : null,
+      Number.isFinite(s.vspeed_m_s) ? [vertical(s.vspeed_m_s).label, words(velo(Math.abs(s.vspeed_m_s)))] : null,
+      [t("phaseShort"), sitName(s.situation)],
+      [t("toEvent"), Number.isFinite(end.game_ut - s.game_ut) ? fmt(end.game_ut - s.game_ut, "s") : "—"],
+    ]
+      .filter(Boolean)
+      .map(([a, b]) => h`<div><dt>${a}</dt><dd>${b}</dd></div>`)}`,
+  );
   $("blackbox").dataset.player = replayEvent?.player_id || "";
-  graph($("replayplot"), replay, {
-    selected: i,
-    who: replayEvent?.player_id || followed,
-  });
+  graph($("replayplot"), replay, { selected: i, who: replayEvent?.player_id || followed });
 }
 function stopPlay() {
   clearInterval(playTimer);
   playTimer = null;
-  $("play").textContent = "Odtwórz";
+  put($("play"), t("play"));
 }
 $("scrub").oninput = () => {
   stopPlay();
@@ -1123,7 +1556,7 @@ $("play").onclick = () => {
   if (playTimer) return stopPlay();
   const bar = $("scrub");
   if (Number(bar.value) >= Number(bar.max)) bar.value = 0;
-  $("play").textContent = "Pauza";
+  put($("play"), t("pause"));
   playTimer = setInterval(() => {
     if (Number(bar.value) >= Number(bar.max)) return stopPlay();
     bar.value = Number(bar.value) + 1;
@@ -1135,504 +1568,230 @@ $("closebox").onclick = () => {
   replayEvent = null;
   $("blackbox").classList.remove("open");
   document.body.classList.remove("boxopen");
-  drawArchive();
+  for (const id of ["scrub", "play", "closebox"]) $(id).hidden = true;
+  put($("replayinfo"), t("chooseRecord"));
+  drawHistory();
 };
-function person(id) {
-  return el("span", names[id] || id, "chip " + id);
-}
 function eventCard(e) {
-  const row = el(
-      "article",
-      null,
-      "event " + e.player_id + (e.id === replayEvent?.id ? " playing" : ""),
-    ),
-    time = el("time", null, "tl-time"),
-    card = el("div", null, "tl-card"),
-    meta = el("div", null, "meta"),
-    actions = el("div", null, "tl-actions"),
-    play = btn("Powtórka", () => openReplay(e), "replaybtn");
-  time.dateTime = e.real_timestamp || "";
-  time.append(el("b", clock(e.real_timestamp)), el("small", "UTC"));
-  meta.append(
-    person(e.player_id),
-    el(
-      "span",
-      [
-        e.body,
-        "UT " + fmt(e.game_ut, "s"),
-        Number.isFinite(e.alt_m) ? "wysokość " + fmt(e.alt_m, "m") : null,
-        Number.isInteger(e.stage) ? "aktywny stopień " + e.stage : null,
-        Number.isFinite(e.touchdown_m_s)
-          ? "opadał " + words(velo(e.touchdown_m_s)) + " przed kontaktem"
-          : null,
-      ]
-        .filter(Boolean)
-        .join(" · "),
-    ),
-  );
-  play.dataset.fk = e.id;
-  actions.append(play);
-  if (reactive()) {
-    const bar = el("span", null, "reactions");
-    for (const emoji of EMOJI) {
-      const b = btn(glyph(emoji) + " " + votes(e, emoji), () =>
-        react(e, emoji),
-      );
-      b.title = "Reakcja " + emoji;
-      b.dataset.fk = e.id + emoji;
-      if (mine[e.id] === emoji) b.setAttribute("aria-pressed", "true");
-      bar.append(b);
-    }
-    actions.append(bar);
-  }
-  card.append(
-    el("strong", kinds[e.type] || e.type, "tl-kind"),
-    el("div", e.vessel_name || "Pojazd", "tl-ship"),
-    meta,
-    actions,
-  );
-  row.append(time, badge(e.type), card);
-  return row;
+  known.set(e.id, e);
+  return h`<article class="event ${e.player_id}${e.id === replayEvent?.id ? " playing" : ""}">
+    <time class="tl-time" datetime="${e.real_timestamp || ""}"><b>${clock(e.real_timestamp)}</b><small>UTC</small></time>${node(e.type)}
+    <div class="tl-card"><strong class="tl-kind">${kindName(e.type)}</strong><div class="tl-ship">${ship(e)}</div>
+    <div class="meta"><span class="chip ${e.player_id}"><i></i>${pname(e.player_id)}</span><span>${[
+      e.body,
+      "UT " + fmt(e.game_ut, "s"),
+      Number.isFinite(e.game_ut) ? kerbinDate(e.game_ut) : null,
+      Number.isFinite(e.alt_m) ? t("altWord", fmt(e.alt_m, "m")) : null,
+      Number.isInteger(e.stage) ? t("activeStage", e.stage) : null,
+      Number.isFinite(e.touchdown_m_s) ? t("fellBefore", words(velo(e.touchdown_m_s))) : null,
+    ]
+      .filter(Boolean)
+      .join(" · ")}</span></div>
+    <div class="tl-actions"><button type="button" class="replaybtn" data-act="replay" data-id="${e.id}" data-fk="${e.id}">${t("replay")}</button>${
+      reactive()
+        ? h`<span class="reactions">${EMOJI.map(
+            (emoji) =>
+              h`<button type="button" title="${t("reaction", emoji)}" data-act="react" data-id="${e.id}" data-emoji="${emoji}" data-fk="${e.id + emoji}" ${mine[e.id] === emoji ? new Raw('aria-pressed="true"') : ""}>${glyph(emoji)} ${votes(e, emoji)}</button>`,
+          )}</span>`
+        : ""
+    }</div></div></article>`;
 }
-function briefRow(e) {
-  const row = el("div", null, "entry " + e.player_id),
-    text = el("div");
-  text.append(
-    el("strong", (kinds[e.type] || e.type) + " · " + (e.vessel_name || "Pojazd")),
-    el(
-      "div",
-      names[e.player_id] +
-        " · " +
-        when(e.real_timestamp) +
-        " · UT " +
-        fmt(e.game_ut, "s"),
-      "meta",
-    ),
-  );
-  row.append(badge(e.type), text);
-  return row;
-}
-function buildLegend() {
-  for (const kind of ["launch", "staging", "orbit", "landing", "splashdown"]) {
-    const b = btn("", () => {
-      $("kind").value = $("kind").value === kind ? "" : kind;
-      page = 0;
-      loadHistory();
-    });
-    b.dataset.kind = kind;
-    b.title = kinds[kind];
-    b.append(icon(kind), el("span", brief[kind]));
-    $("legend").append(b);
-  }
-}
-function drawArchive() {
+function drawHistory() {
   if (!archive) return;
-  if (changed("log", feed.slice(0, 4).map((e) => e.id)))
-    list("log", feed.slice(0, 4).map(briefRow), "Brak potwierdzonych zdarzeń.");
-  const fleet = archive.vessels.map((v) => {
-    const curr = nowData?.players[v.player_id];
-    const active =
-      curr &&
-      stateOf(curr) === "online" &&
-      curr.sample?.quality === "flight" &&
-      (curr.sample?.vessel_id || curr.sample?.vessel_name) ===
-        (v.vessel_id || v.vessel_name);
-    return [v, !!active];
-  });
-  if (
-    changed(
-      "fleet",
-      fleet.map(([v, a]) => [v.vessel_id, v.vessel_name, v.observed_at_utc, v.situation, a]),
-    )
-  )
-    list(
-      "fleet",
-      fleet.map(([v, active]) => {
-        const box = el("div", null, "entry " + v.player_id + (active ? " active" : "")),
-          text = el("div"),
-          history = btn("Historia pojazdu", () => {
-            $("who").value = v.player_id;
-            $("kind").value = "";
-            $("ship").value = v.vessel_name || "";
-            switchTab("history");
-          });
-        history.dataset.fk = "fleet" + (v.vessel_id || v.vessel_name);
-        text.append(
-          el("strong", v.vessel_name || v.vessel_id),
-          el(
-            "div",
-            (active ? "Aktywna telemetria" : "Ostatnia obserwacja") +
-              " · " +
-              names[v.player_id] +
-              " · " +
-              (v.body || "—") +
-              " · " +
-              (phases[v.situation] || v.situation || "—") +
-              " · " +
-              when(v.observed_at_utc),
-            "meta",
-          ),
-        );
-        box.append(badge(scenes[v.situation] || "launch"), text, history);
-        return box;
-      }),
-      "Brak obserwacji.",
-    );
   const match = (e) =>
     (!$("who").value || $("who").value === e.player_id) &&
     (!$("kind").value || $("kind").value === e.type) &&
     (e.vessel_name || "").toLowerCase().includes($("ship").value.toLowerCase());
   const rows = archive.events.filter(match);
-  for (const b of $("legend").children)
-    b.setAttribute("aria-pressed", $("kind").value === b.dataset.kind);
-  if (
-    changed("timeline", [
-      rows.map((e) => [e.id, EMOJI.map((emoji) => votes(e, emoji))]),
-      replayEvent?.id,
-      reactive(),
-    ])
-  ) {
-    const nodes = [];
-    let heading = "";
-    for (const e of rows) {
-      const date = e.real_timestamp ? day(e.real_timestamp, true) : "";
-      if (date !== heading) nodes.push(el("h3", (heading = date), "tl-day"));
-      nodes.push(eventCard(e));
-    }
-    list("timeline", nodes, "Brak pasujących zdarzeń na tej stronie.");
+  setHTML(
+    $("legend"),
+    h`${["launch", "staging", "orbit", "landing", "splashdown"].map(
+      (k) => h`<button type="button" data-act="kind" data-kind="${k}" data-fk="${"k" + k}" title="${kindName(k)}" aria-pressed="${$("kind").value === k}">${kindIcon(k)}<span>${briefName(k)}</span></button>`,
+    )}`,
+  );
+  const nodes = [];
+  let heading = "";
+  for (const e of rows) {
+    const date = e.real_timestamp ? day(e.real_timestamp, true) : "";
+    if (date !== heading) nodes.push(h`<h3 class="tl-day">${(heading = date)}</h3>`);
+    nodes.push(eventCard(e));
   }
+  setHTML($("timeline"), nodes.length ? h`${nodes}` : h`<p class="subtle">${t("noMatch")}</p>`);
   $("prev").disabled = page === 0;
   $("next").disabled = archive.events.length < 50 || !!packet;
-  if (changed("sessions", [archive.sessions, archive.records]))
-    list(
-      "sessions",
-      archive.sessions.map((s) => {
-        const n = el("div", null, "session " + s.player),
-          stats = archive.records.filter(
-            (r) => r.player === s.player && r.sid === s.sid,
-          ),
-          head = el("strong");
-        head.append(person(s.player), el("span", when(s.first * 1000)));
-        n.append(
-          head,
-          el(
-            "span",
-            stats.map((r) => kinds[r.kind] + " ×" + r.n).join(" · ") ||
-              "Brak potwierdzonych zdarzeń",
-            "meta",
-          ),
-        );
-        return n;
-      }),
-      "Brak sesji.",
-    );
-  if (changed("patches", archive.totals || []))
-    list(
-      "patches",
-      Object.keys(names).map((p) => {
-        const group = el("div", null, "patchrow " + p),
-          set = el("div", null, "patchset");
-        for (const kind of Object.keys(medals)) {
-          const n =
-              (archive.totals || []).find(
-                (r) => r.player === p && r.kind === kind,
-              )?.n || 0,
-            medal = el("div", null, "medal" + (n ? " earned" : ""));
-          medal.append(
-            badge(kind),
-            el("span", medals[kind]),
-            el("small", n ? "×" + n : "jeszcze nie"),
-          );
-          set.append(medal);
-        }
-        group.append(el("strong", names[p] + " · osiągnięcia"), set);
-        return group;
-      }),
-      "",
-    );
-  renderPress();
+  setHTML(
+    $("sessions"),
+    archive.sessions.length
+      ? h`${archive.sessions.map((s) => {
+          const stats = archive.records.filter((r) => r.player === s.player && r.sid === s.sid);
+          return h`<div class="session ${s.player}"><strong><span class="chip ${s.player}"><i></i>${pname(s.player)}</span><span>${when(s.first * 1000)}</span></strong><span class="meta">${stats.map((r) => kindName(r.kind) + " ×" + r.n).join(" · ") || t("noConfirmed")}</span></div>`;
+        })}`
+      : h`<p class="subtle">${t("noSessions")}</p>`,
+  );
+  setHTML(
+    $("patches"),
+    h`${PLAYERS.map((p) => h`<div class="patchrow ${p}"><strong>${t("achievements", pname(p))}</strong><div class="patchset">${["launch", "orbit", "landing", "splashdown"].map((kind) => {
+      const n = (archive.totals || []).find((r) => r.player === p && r.kind === kind)?.n || 0;
+      return h`<div class="medal${n ? " earned" : ""}">${node(kind)}<span>${t("m." + kind)}</span><small>${n ? "×" + n : t("notYet")}</small></div>`;
+    })}</div></div>`)}`,
+  );
+}
+function showReplay(e) {
+  for (const id of ["who", "kind", "ship"]) $(id).value = "";
+  go("history");
+  openReplay(e);
 }
 
-/* ---------- Gazeta ---------- */
+/* ---------- newspapers ---------- */
 function paper(article, event, figure) {
   const official = article.editorial_voice === "PATO Official",
-    voice = voices[official ? "official" : "times"],
-    column = el("section", null, "press-column " + (official ? "official" : "times")),
-    mast = el("div", null, "mastblock"),
-    line = el("div", null, "dateline");
-  if (official) {
-    const crest = draw("svg", { viewBox: "0 0 64 64", "aria-hidden": "true", class: "crest" });
-    draw("use", { href: "#duck" }, crest);
-    mast.append(crest);
-  }
-  mast.append(
-    el("h2", article.editorial_voice, "masthead"),
-    el("div", voice.tagline, "tagline"),
-  );
-  line.append(
-    el("span", (event.body || "Kerbin") + ", " + (event.real_timestamp ? day(event.real_timestamp) : "bez daty")),
-    el("span", voice.satire, "tag-satire"),
-  );
-  column.append(
-    mast,
-    line,
-    el("div", voice.kicker[event.type] || "", "kicker"),
-    el("h3", article.satire),
-  );
-  if (!official && figure) column.append(figure);
-  for (const paragraph of article.paragraphs) column.append(el("p", paragraph));
-  const foot = el("div", voice.foot, "signoff");
-  if (official) {
-    const seal = draw("svg", { viewBox: "0 0 120 120", "aria-hidden": "true", class: "seal" });
-    seal.innerHTML = SEAL;
-    column.append(seal);
-  }
-  column.append(foot);
-  return column;
+    v = official ? "o." : "t.",
+    text = articleText(article);
+  return h`<section class="press-column ${official ? "official" : "times"}">
+    <div class="mastblock">${official ? h`<svg class="crest" viewBox="0 0 64 64" aria-hidden="true"><use href="#duck"/></svg>` : ""}<h2 class="masthead">${article.editorial_voice}</h2><div class="tagline">${t(v + "tagline")}</div></div>
+    <div class="dateline"><span>${(event.body || "Kerbin") + ", " + (event.real_timestamp ? day(event.real_timestamp) : t("undated"))}</span><span class="tag-satire">${t(v + "satire")}</span></div>
+    <div class="kicker">${L[v + event.type] ? t(v + event.type) : ""}</div>
+    <h3>${text.satire}</h3>${!official && figure ? figure : ""}${text.paragraphs.map((p) => h`<p>${p}</p>`)}
+    ${official ? h`<svg class="seal" viewBox="0 0 120 120" aria-hidden="true">${new Raw(SEAL(t("seal")))}</svg>` : ""}<div class="signoff">${t(v + "foot")}</div></section>`;
 }
 function spread(event) {
-  const captions = {
-    launch: "Rakieta wznosi się nad wyrzutnią.",
-    orbit: "Statek z panelami słonecznymi okrąża planetę.",
-    landing: "Lądownik stoi na powierzchni.",
-    splashdown: "Kapsuła kołysze się na wodzie obok kaczki.",
-  };
-  const ship = event.vessel_name || "Pojazd",
-    node = el("article", null, "press-spread " + event.player_id),
-    dispatch = el("header", null, "press-dispatch"),
-    heading = el("h2"),
-    facts = el("dl", null, "facts"),
-    figure = el("figure", null, "press-figure"),
-    columns = el("div", null, "press-columns");
-  heading.append(el("span", kinds[event.type] || event.type), " · " + ship);
-  for (const [label, value] of [
-    ["Gracz", names[event.player_id] || event.player_id],
-    ["Miejsce", event.body],
-    ["Czas", when(event.real_timestamp)],
-    ["Czas gry", Number.isFinite(event.game_ut) ? "UT " + fmt(event.game_ut, "s") : null],
-    ["Wysokość przy potwierdzeniu", Number.isFinite(event.alt_m) ? fmt(event.alt_m, "m") : null],
-    [
-      "Opadanie przed kontaktem",
-      Number.isFinite(event.touchdown_m_s) ? words(velo(event.touchdown_m_s)) : null,
-    ],
-  ]) {
-    if (!value) continue;
-    const box = el("div");
-    box.append(el("dt", label), el("dd", value));
-    facts.append(box);
-  }
-  const text = el("div", null, "dispatch-text");
-  text.append(
-    el("div", "Fakty z telemetrii · depesza z dziennika lotów", "tag-fact"),
-    heading,
-    facts,
-    btn("Zapis lotu w Kronice", () => {
-      $("who").value = event.player_id;
-      $("kind").value = event.type;
-      $("ship").value = "";
-      switchTab("history");
-      openReplay(event);
-    }, "link"),
-  );
-  dispatch.append(badge(event.type), text);
-  figure.append(
-    crop(event.type, captions[event.type] || "", true),
-    el("figcaption", "Ilustracja redakcyjna"),
-  );
-  let placed = false;
-  for (const article of archive.articles.filter((a) => a.event_id === event.id)) {
-    const column = paper(article, event, placed ? null : figure);
-    placed = placed || column.contains(figure);
-    columns.append(column);
-  }
-  if (!placed) dispatch.append(figure);
-  node.append(dispatch, columns);
-  return node;
+  known.set(event.id, event);
+  const figure = h`<figure class="press-figure">${crop(event.type, t("cap." + event.type))}<figcaption>${t("illustration")}</figcaption></figure>`;
+  const cols = archive.articles.filter((a) => a.event_id === event.id);
+  const hasTimes = cols.some((a) => a.editorial_voice !== "PATO Official");
+  const facts = [
+    [t("fPilot"), pname(event.player_id)],
+    [t("fPlace"), event.body],
+    [t("fTime"), when(event.real_timestamp)],
+    [t("fGame"), Number.isFinite(event.game_ut) ? "UT " + fmt(event.game_ut, "s") + " · " + kerbinDate(event.game_ut) : null],
+    [t("fAlt"), Number.isFinite(event.alt_m) ? fmt(event.alt_m, "m") : null],
+    [t("fFall"), Number.isFinite(event.touchdown_m_s) ? words(velo(event.touchdown_m_s)) : null],
+  ].filter(([, v]) => v);
+  return h`<article class="press-spread ${event.player_id}" id="${"ed-" + event.id}">
+    <header class="press-dispatch">${node(event.type)}<div class="dispatch-text"><div class="tag-fact">${t("dispatch")}</div><h2><span>${kindName(event.type)}</span> · ${ship(event)}</h2>
+    <dl class="facts">${facts.map(([a, b]) => h`<div><dt>${a}</dt><dd>${b}</dd></div>`)}</dl>
+    <button type="button" class="link" data-act="replay" data-id="${event.id}" data-fk="${"p" + event.id}">${t("toRecord")}</button></div>${hasTimes ? "" : figure}</header>
+    <div class="press-columns">${cols.map((a) => paper(a, event, figure))}</div></article>`;
 }
-function renderPress() {
-  if (tab !== "news") return;
+function drawNews() {
+  if (!archive) return;
   // A stage separation is a chronicle entry without an edition of its own.
-  const printed = archive.events.filter((e) =>
-    archive.articles.some((a) => a.event_id === e.id),
-  );
-  if (!changed("press", printed.map((e) => e.id))) return;
-  const live = new Set(printed.map((e) => e.id));
-  for (const id of spreads.keys()) if (!live.has(id)) spreads.delete(id);
-  for (const event of printed)
-    if (!spreads.has(event.id)) spreads.set(event.id, spread(event));
-  list(
-    "press",
-    printed.map((e) => spreads.get(e.id)),
-    "Pierwsze wydanie ukaże się po potwierdzonym zdarzeniu.",
-  );
-  list(
-    "pressindex",
-    printed.map((e) => {
-      const b = btn("", () =>
-        spreads.get(e.id)?.scrollIntoView({ behavior: "smooth", block: "start" }),
-      );
-      b.className = "indexchip " + e.player_id;
-      b.dataset.fk = "idx" + e.id;
-      b.append(
-        icon(e.type),
-        el("span", (kinds[e.type] || e.type) + " · " + (e.vessel_name || "Pojazd")),
-        el("small", clock(e.real_timestamp)),
-      );
-      return b;
-    }),
-    "",
+  const printed = archive.events.filter((e) => archive.articles.some((a) => a.event_id === e.id));
+  if (!changed("press", [lang, printed.map((e) => e.id)])) return;
+  setHTML($("press"), printed.length ? h`${printed.map(spread)}` : h`<p class="subtle">${t("firstEdition")}</p>`);
+  setHTML(
+    $("pressindex"),
+    h`${printed.map(
+      (e) => h`<button type="button" class="indexchip ${e.player_id}" data-act="edition" data-id="${e.id}" data-fk="${"i" + e.id}">${kindIcon(e.type)}<span>${kindName(e.type) + " · " + ship(e)}</span><small>${clock(e.real_timestamp)}</small></button>`,
+    )}`,
   );
 }
 
-function showFlightReplay(event) {
-  for (const id of ["who", "kind", "ship"]) $(id).value = "";
-  switchTab("history");
-  openReplay(event);
+/* ---------- views and input ---------- */
+function drawView() {
+  drawTop();
+  if (view === "overview") drawOverview();
+  else if (view === "tracker") drawTracker();
+  else if (view === "broadcast") drawBroadcast();
+  else if (view === "missions") drawMissions();
+  else if (view === "history") drawHistory();
+  else if (view === "news") drawNews();
 }
-
-function drawFlightTimeline(sample) {
-  const events = feed.filter((event) =>
-    event.player_id === followed && event.session_id === sample.session_id &&
-    (event.vessel_id || event.vessel_name) === (sample.vessel_id || sample.vessel_name)
-  ).slice(0, 6).reverse();
-  if (!changed("flight-timeline", events.map((e) => e.id))) return;
-  const timeline = $("flight-timeline");
-  timeline.hidden = !events.length;
-  timeline.replaceChildren(...events.map((event) =>
-    btn(kinds[event.type] + " · " + clock(event.real_timestamp),
-        () => showFlightReplay(event))));
+function show(id, scroll = true) {
+  if (!VIEWS.includes(id)) id = "overview";
+  view = id;
+  for (const key of VIEWS) $("view-" + key).hidden = key !== id;
+  for (const b of document.querySelectorAll("[data-nav]"))
+    if (b.dataset.nav === id) b.setAttribute("aria-current", "page");
+    else b.removeAttribute("aria-current");
+  document.body.dataset.view = id;
+  put($("title"), t("v." + id));
+  document.title = "PATO LIVE · " + t("v." + id);
+  page = 0;
+  // The address names a view, and each view has the same id, so the browser would scroll to it.
+  if (scroll) {
+    scrollTo(0, 0);
+    requestAnimationFrame(() => scrollTo(0, 0));
+  }
+  drawView();
+  loadHistory();
+  if (id === "missions" || id === "overview") loadMission();
 }
-
-let demoMission = false;
-function renderMission({mission, can_start}) {
-  $("mission-start").hidden = !can_start || (!!mission && !mission.complete);
-  $("mission-start").textContent = packet ? "Pokaż przykładową misję" :
-    mission?.complete ? "Rozpocznij kolejną misję" : "Rozpocznij misję";
-  put($("mission-status"), packet ? (mission ? "Przykładowy przebieg" : "Podgląd misji w demie") :
-    mission?.complete ? "Misja zakończona" :
-    mission ? "Misja w toku" : can_start ? "Gotowa do rozpoczęcia" : "Czekamy na gospodarza");
-  $("mission-pilots").replaceChildren(...Object.keys(names).map((id) => {
-    const landing = mission?.landings[id];
-    const row = el("p", names[id] + " · " + (landing ? "Lądowanie potwierdzone" : "Oczekuje na lądowanie"));
-    if (landing) row.append(" ", btn("Powtórka", () => showFlightReplay(landing)));
-    return row;
-  }));
+function go(id) {
+  if (location.hash !== "#" + id) history.pushState(null, "", "#" + id);
+  show(id);
 }
-
-async function loadMission() {
-  if (packet) {
-    const landings = Object.fromEntries(Object.keys(names).map((id) => [
-      id, archive?.events.find((e) => e.player_id === id && e.type === "landing" && e.body === "Mun")
-    ]));
-    renderMission({can_start: true, mission: demoMission ? {landings, complete: false} : null});
-    return;
-  }
-  try {
-    renderMission(await get("/api/v1/mission"));
-  } catch {
-    put($("mission-status"), "Misje chwilowo niedostępne.");
-  }
+addEventListener("popstate", () => show(location.hash.slice(1)));
+function buildNav() {
+  setHTML(
+    $("nav"),
+    h`${VIEWS.map((v) => h`<button type="button" data-nav="${v}" ${v === view ? new Raw('aria-current="page"') : ""}>${icon(v)}<span>${t("v." + v)}</span></button>`)}`,
+  );
+  setHTML(
+    $("tabbar"),
+    h`${TABS.map((v) => h`<button type="button" data-nav="${v}" ${v === view ? new Raw('aria-current="page"') : ""}>${icon(v)}<span>${L["tab." + v] ? t("tab." + v) : t("v." + v)}</span></button>`)}`,
+  );
 }
-
-$("mission-start").onclick = async () => {
-  if (packet) {
-    demoMission = true;
-    return loadMission();
+document.addEventListener("click", (ev) => {
+  const el = ev.target.closest("[data-nav],[data-go],[data-act],[data-lang],[data-view-link]");
+  if (!el) return;
+  if (el.dataset.viewLink) {
+    ev.preventDefault();
+    return go(el.dataset.viewLink);
   }
-  $("mission-start").disabled = true;
-  try {
-    const response = await fetch("/api/v1/mission", {method: "POST",
-      headers: {"Content-Type": "application/json", "X-Pato-Intent": "mission"},
-      body: JSON.stringify({kind: "mun-landing"})});
-    if (!response.ok) throw Error();
-    renderMission(await response.json());
-  } catch {
-    put($("mission-status"), "Nie udało się rozpocząć misji.");
-  } finally {
-    $("mission-start").disabled = false;
-  }
+  if (el.dataset.nav) return go(el.dataset.nav);
+  if (el.dataset.go) return go(el.dataset.go);
+  if (el.dataset.lang) return setLang(el.dataset.lang, true);
+  const act = el.dataset.act,
+    p = el.dataset.p;
+  if (act === "replay") {
+    const e = known.get(el.dataset.id);
+    if (e) view === "history" ? openReplay(e) : showReplay(e);
+  } else if (act === "react") {
+    const e = known.get(el.dataset.id);
+    if (e) react(e, el.dataset.emoji);
+  } else if (act === "follow") {
+    followed = p;
+    chosen = true;
+    zoom = null;
+    drawView();
+  } else if (act === "watch") {
+    followed = p;
+    chosen = true;
+    go("broadcast");
+  } else if (act === "mapof") {
+    followed = p;
+    chosen = true;
+    zoom = null;
+    go("tracker");
+  } else if (act === "zoom") {
+    zoom = el.dataset.z;
+    drawTracker();
+  } else if (act === "vessel") {
+    $("who").value = p;
+    $("kind").value = "";
+    $("ship").value = el.dataset.name || "";
+    go("history");
+  } else if (act === "kind") {
+    $("kind").value = $("kind").value === el.dataset.kind ? "" : el.dataset.kind;
+    page = 0;
+    loadHistory();
+  } else if (act === "sheet") {
+    $("tr").classList.toggle("open");
+    drawTracker();
+  } else if (act === "press") go("news");
+  else if (act === "edition") document.getElementById("ed-" + el.dataset.id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+});
+$("tr-list-btn").onclick = () => $("tr").classList.toggle("lists");
+$("bc-full").onclick = () => {
+  if (document.fullscreenElement) document.exitFullscreen();
+  else $("view-broadcast").requestFullscreen?.().catch(() => {});
 };
-
-async function loadLunaFleet() {
-  try {
-    const snapshot = await get("/api/v1/fleet");
-    $("luna-fleet").hidden = snapshot.status === "disabled";
-    put($("luna-status"), (snapshot.status === "online" ? "Ostatni odczyt" :
-      snapshot.status === "connecting" ? "Oczekiwanie na odczyt" : "Nie można odświeżyć floty") +
-      (snapshot.observed_at ? " · " + clock(snapshot.observed_at) : "") +
-      (snapshot.truncated ? " · pierwsze 500 pojazdów" : ""));
-    if (changed("luna-vessels", snapshot.vessels)) list("luna-vessels", snapshot.vessels.map((v) => {
-      const box = el("details", null, "entry");
-      const pos = v.lat == null || v.lon == null ? "Brak współrzędnych" :
-        "Szerokość / długość: " + fmt(v.lat) + "° / " + fmt(v.lon) + "°";
-      box.append(el("summary", v.name || "Pojazd " + v.id),
-        el("p", (v.type || "Pojazd") + " · " + (v.alt == null ? "brak wysokości" : words(dist(v.alt)))),
-        el("p", pos), el("small", "ID " + v.id));
-      return box;
-    }), "Brak pojazdów z Luny.");
-  } catch {
-    if (!$("luna-fleet").hidden) put($("luna-status"), "Flota chwilowo niedostępna.");
-  }
-}
-
-function paint() {
-  if (tab === "live") drawLive();
-  drawArchive();
-}
 for (const id of ["who", "kind", "ship"])
   $(id).oninput = () => {
     page = 0;
     loadHistory();
   };
-async function get(path) {
-  const r = await fetch(path, { cache: "no-store" });
-  if (!r.ok) throw Error(r.status);
-  return r.json();
-}
-async function loadHistory() {
-  const req = ++historyRequest;
-  const params = new URLSearchParams({ page: String(page) });
-  if (tab === "history") {
-    params.set("player", $("who").value);
-    params.set("kind", $("kind").value);
-    params.set("vessel", $("ship").value);
-  }
-  try {
-    const h = packet
-      ? {
-          ...packet.archives[packet.frames[tick].archive],
-          sessions: packet.frames[tick].sessions,
-          vessels: packet.frames[tick].vessels,
-        }
-      : await get("/api/v1/events?" + params);
-    if (req !== historyRequest) return;
-    archive = h;
-    if (packet || (tab === "live" && page === 0)) feed = h.events;
-    const top = h.events[0];
-    if (
-      tab === "live" &&
-      page === 0 &&
-      top &&
-      lastEvent &&
-      lastEvent !== top.id &&
-      Date.now() - lastNotify > 15000
-    ) {
-      lastNotify = Date.now();
-      if ($("auto").checked) followed = top.player_id;
-      notice(
-        kinds[top.type] +
-          " · " +
-          names[top.player_id] +
-          (top.vessel_name ? " · " + top.vessel_name : ""),
-        "event " + top.player_id,
-      );
-    }
-    if (page === 0 && tab === "live") lastEvent = top?.id;
-    paint();
-  } catch {
-    notice("Kronika chwilowo niedostępna.");
-  }
-}
 $("prev").onclick = () => {
   page = Math.max(0, page - 1);
   loadHistory();
@@ -1641,24 +1800,116 @@ $("next").onclick = () => {
   page++;
   loadHistory();
 };
+
+/* ---------- language and theme ---------- */
+function applyStatic() {
+  document.documentElement.lang = lang;
+  for (const el of document.querySelectorAll("[data-i18n]")) put(el, t(el.dataset.i18n));
+  for (const el of document.querySelectorAll("[data-i18n-aria]")) el.setAttribute("aria-label", t(el.dataset.i18nAria));
+  for (const el of document.querySelectorAll("[data-i18n-title]")) el.title = t(el.dataset.i18nTitle);
+  for (const el of document.querySelectorAll("[data-i18n-placeholder]")) el.placeholder = t(el.dataset.i18nPlaceholder);
+  for (const id of PLAYERS) document.querySelector('#who option[value="' + id + '"]').textContent = pname(id);
+  for (const b of document.querySelectorAll("[data-lang]")) b.setAttribute("aria-pressed", b.dataset.lang === lang);
+  if (!replayEvent) put($("replayinfo"), t("chooseRecord"));
+  put($("play"), playTimer ? t("pause") : t("play"));
+  buildNav();
+  setTheme(document.documentElement.dataset.theme);
+}
+function setLang(l, keep) {
+  lang = l === "en" ? "en" : "pl";
+  if (keep)
+    try {
+      localStorage.setItem("pato-lang", lang);
+    } catch {}
+  applyStatic();
+  put($("title"), t("v." + view));
+  document.title = "PATO LIVE · " + t("v." + view);
+  drawView();
+  if (replay.length) scrub();
+}
+const THEMES = { control: "Mission Control", retro: "Retro" };
+function setTheme(name, keep) {
+  // The earlier "Transmisja" theme became Mission Control.
+  if (name === "webcast" || !THEMES[name]) name = "control";
+  document.documentElement.dataset.theme = name;
+  $("theme").title = t("themeTitle", THEMES[name]);
+  put($("theme-name"), t("themeTitle", THEMES[name]));
+  if (keep)
+    try {
+      localStorage.setItem("pato-theme", name);
+    } catch {}
+}
+$("theme").onclick = () => {
+  setTheme(document.documentElement.dataset.theme === "retro" ? "control" : "retro", true);
+  drawView();
+  if (replay.length) scrub();
+};
+
+/* ---------- data ---------- */
+async function get(path) {
+  const r = await fetch(path, { cache: "no-store" });
+  if (!r.ok) throw Error(r.status);
+  return r.json();
+}
+async function loadHistory() {
+  const req = ++historyRequest;
+  const params = new URLSearchParams({ page: String(page) });
+  if (view === "history") {
+    params.set("player", $("who").value);
+    params.set("kind", $("kind").value);
+    params.set("vessel", $("ship").value);
+  }
+  try {
+    const hist = packet
+      ? { ...packet.archives[packet.frames[tick].archive], sessions: packet.frames[tick].sessions, vessels: packet.frames[tick].vessels }
+      : await get("/api/v1/events?" + params);
+    if (req !== historyRequest) return;
+    archive = hist;
+    const filtered = view === "history" && (page || $("who").value || $("kind").value || $("ship").value);
+    if (packet || !filtered) feed = hist.events;
+    for (const e of feed) known.set(e.id, e);
+    const top = feed[0];
+    if (top && lastEvent && lastEvent !== top.id && Date.now() - lastNotify > 15000) {
+      lastNotify = Date.now();
+      if ($("auto").checked) followed = top.player_id;
+      notice(kindName(top.type) + " · " + pname(top.player_id) + (top.vessel_name ? " · " + top.vessel_name : ""), "event " + top.player_id);
+    }
+    if (!filtered) lastEvent = top?.id;
+    drawView();
+  } catch {
+    notice(t("chronicleUnavailable"));
+  }
+}
+async function loadLunaFleet() {
+  try {
+    const snap = await get("/api/v1/fleet");
+    $("luna-fleet").hidden = snap.status === "disabled";
+    put(
+      $("luna-status"),
+      (snap.status === "online" ? t("lunaLast") : snap.status === "connecting" ? t("lunaWait") : t("lunaFail")) +
+        (snap.observed_at ? " · " + clock(snap.observed_at) : "") +
+        (snap.truncated ? " · " + t("lunaTrunc") : ""),
+    );
+    setHTML(
+      $("luna-vessels"),
+      snap.vessels.length
+        ? h`${snap.vessels.map(
+            (v) =>
+              h`<details class="obj"><summary>${v.name || t("vesselFallback") + " " + v.id}</summary><p>${(v.type || t("vesselFallback")) + " · " + (v.alt == null ? t("noAltitude") : words(dist(v.alt)))}</p><p>${v.lat == null || v.lon == null ? t("lunaNoPos") : t("latLon", fmt(v.lat), fmt(v.lon))}</p><small>ID ${v.id}</small></details>`,
+          )}`
+        : h`<p class="subtle">${t("lunaNone")}</p>`,
+    );
+  } catch {
+    if (!$("luna-fleet").hidden) put($("luna-status"), t("lunaDown"));
+  }
+}
 function accept(d) {
   nowData = d;
   lastReceive = performance.now();
   connected = true;
-  $("mode").textContent =
-    d.source === "demo" ? "DEMO · dane fikcyjne" : "Kanał prywatny";
-  $("mode").className = "mode " + (d.source === "demo" ? "demo" : "private");
-  $("footer").textContent =
-    d.source === "demo"
-      ? "Symulacja dwóch graczy"
-      : "Telemachus · odczyt klienta";
-  if (d.problem)
-    notice(
-      d.problem === "low_disk"
-        ? "Mało miejsca · zapis okresowy wstrzymany"
-        : "Kronika niedostępna · telemetria w pamięci",
-    );
-  if (tab === "live") drawLive();
+  if (!chosen) followed = operation()?.id || (nowData.players[followed] ? followed : PLAYERS[0]);
+  if (d.problem) notice(d.problem === "low_disk" ? t("lowDisk") : t("chronicleDown"));
+  drawView();
 }
 function start() {
   if (document.hidden) return;
@@ -1673,18 +1924,19 @@ function start() {
   stream.onmessage = (e) => accept(JSON.parse(e.data));
   stream.onerror = () => {
     connected = false;
-    notice("Przerwa w połączeniu · oczekiwanie na wznowienie");
-    if (tab === "live") drawLive();
+    notice(t("connLost"));
+    drawView();
   };
   stream.onopen = () => notice("");
 }
 document.addEventListener("visibilitychange", () => {
   stream?.close();
   stream = null;
-  if (!document.hidden) start();
+  if (document.hidden) remember();
+  else start();
 });
+addEventListener("pagehide", remember);
 addEventListener("resize", () => {
-  if (tab === "live") drawLive();
   if (replay.length) scrub();
 });
 setInterval(() => {
@@ -1693,38 +1945,28 @@ setInterval(() => {
     tick = (tick + 1) % packet.frames.length;
     accept(packet.frames[tick].live);
     loadHistory();
-  } else if (tab === "live") drawLive();
+  } else drawView();
 }, 2000);
 setInterval(() => {
   if (!packet && !document.hidden) loadHistory();
-  if (tab === "missions" && !document.hidden) loadMission();
+  if ((view === "missions" || view === "overview") && !document.hidden) loadMission();
 }, 6000);
 setInterval(() => {
-  if (!packet && !document.hidden && tab === "live") loadLunaFleet();
+  if (!packet && !document.hidden && view === "tracker") loadLunaFleet();
 }, 15000);
-const themes = { retro: "Retro", webcast: "Transmisja" };
-function setTheme(name, keep) {
-  if (!themes[name]) name = "retro";
-  document.documentElement.dataset.theme = name;
-  $("theme").lastElementChild.textContent = themes[name];
-  $("theme").title = "Motyw: " + themes[name] + ". Kliknij, aby zmienić.";
-  if (keep)
-    try {
-      localStorage.setItem("pato-theme", name);
-    } catch {}
-  paint();
-  if (replay.length) scrub();
-}
-$("theme").onclick = () =>
-  setTheme(
-    document.documentElement.dataset.theme === "webcast" ? "retro" : "webcast",
-    true,
-  );
-buildLive();
-buildLegend();
+setInterval(() => {
+  if (!document.hidden) remember();
+}, 60000);
+
+// The public demo opens in English. The players' own server opens in Polish.
+let stored = null;
 try {
+  stored = localStorage.getItem("pato-lang");
   setTheme(localStorage.getItem("pato-theme"));
 } catch {
-  setTheme("retro");
+  setTheme("control");
 }
+lang = stored === "en" || stored === "pl" ? stored : packet ? "en" : "pl";
+applyStatic();
+show(location.hash.slice(1) || "overview", false);
 start();

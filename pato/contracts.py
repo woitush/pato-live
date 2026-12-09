@@ -121,12 +121,18 @@ class Event(Facts):
     touchdown_m_s: float | None = None
 
 
+class Translation(BaseModel):
+    satire: str
+    paragraphs: list[str]
+
+
 class Article(BaseModel):
     event_id: str
     editorial_voice: Literal["PATO Official", "The Kerbin Times"]
     facts: Facts
     satire: str
     paragraphs: list[str]
+    en: Translation | None = None
     status: Literal["template"]
 
 

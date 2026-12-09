@@ -1,7 +1,14 @@
-"""Browser acceptance of the portable demo, plus authenticated live UI over loopback."""
+"""Browser acceptance of the portable demo and of the live server over loopback.
+
+The demo is checked in every view, at four widths, in both themes and both languages:
+no horizontal overflow, no overlapping text, no console errors and no network requests.
+Two live servers follow: one with fresh telemetry, one where both pilots went offline
+hours ago, so the overview has to open with what they missed.
+"""
 
 import argparse
 from base64 import b64encode
+from contextlib import contextmanager
 import json
 import os
 from pathlib import Path
@@ -18,12 +25,96 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from pato import demo
 from pato.demo import fixture
+from pato.store import Store
+
+VIEWS = ("overview", "tracker", "broadcast", "missions", "history", "news")
+HEIGHTS = {1920: 1080, 1440: 900, 1024: 768, 390: 844}
+
+# Every visible piece of text on screen, as boxes. Text hidden by an overflow clip,
+# covered by the top bar or the tab bar, or meant only for screen readers is left out.
+# Two boxes from different text overlapping by more than a third of a line is a collision.
+COLLISIONS = r"""
+() => {
+  const top = document.querySelector('.top').getBoundingClientRect().bottom;
+  const bar = document.querySelector('.tabbar');
+  const bottom = bar && getComputedStyle(bar).display !== 'none' ? bar.getBoundingClientRect().top : innerHeight;
+  const clipOf = (el, chrome) => {
+    let r = chrome ? { l: 0, t: 0, r: innerWidth, b: innerHeight } : { l: 0, t: top, r: innerWidth, b: bottom };
+    for (let p = el.parentElement; p; p = p.parentElement) {
+      const s = getComputedStyle(p);
+      if (s.overflowX !== 'visible' || s.overflowY !== 'visible' || s.clipPath !== 'none') {
+        if (p === document.body || p === document.documentElement) continue;
+        const b = p.getBoundingClientRect();
+        r = { l: Math.max(r.l, b.left), t: Math.max(r.t, b.top), r: Math.min(r.r, b.right), b: Math.min(r.b, b.bottom) };
+      }
+    }
+    return r;
+  };
+  const boxes = [];
+  const add = (el, rect, id, text) => {
+    const chrome = !!el.closest('.top, .tabbar');
+    const c = clipOf(el, chrome);
+    const l = Math.max(rect.left, c.l), t = Math.max(rect.top, c.t), r = Math.min(rect.right, c.r), b = Math.min(rect.bottom, c.b);
+    if (r - l > 2 && b - t > 2) boxes.push({ l, t, r, b, h: rect.height, id, text: text.trim().slice(0, 40) });
+  };
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  let n = 0;
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    const el = node.parentElement;
+    if (!node.textContent.trim() || !el || el.closest('script,style,select,option,.sr,.defs,svg,[hidden]')) continue;
+    const s = getComputedStyle(el);
+    if (s.visibility === 'hidden' || +s.opacity === 0) continue;
+    const range = document.createRange();
+    range.selectNodeContents(node);
+    n++;
+    for (const rect of range.getClientRects()) add(el, rect, n, node.textContent);
+  }
+  for (const text of document.querySelectorAll('svg text')) {
+    if (text.closest('[hidden],.defs') || !text.textContent.trim()) continue;
+    n++;
+    add(text, text.getBoundingClientRect(), n, text.textContent);
+  }
+  const hits = [];
+  for (let i = 0; i < boxes.length; i++)
+    for (let j = i + 1; j < boxes.length; j++) {
+      const a = boxes[i], b = boxes[j];
+      if (a.id === b.id) continue;
+      const w = Math.min(a.r, b.r) - Math.max(a.l, b.l), h = Math.min(a.b, b.b) - Math.max(a.t, b.t);
+      if (w > 4 && h > Math.min(a.h, b.h) * 0.34) hits.push(a.text + '  ×  ' + b.text);
+    }
+  return hits;
+}
+"""
+
+
+def visit(page, view):
+    page.evaluate(f"location.hash = '{view}'")
+    page.wait_for_function(f"!document.getElementById('view-{view}').hidden")
+    page.wait_for_timeout(450)
+
+
+def check_layout(page, label):
+    over = page.evaluate("document.documentElement.scrollWidth - innerWidth")
+    if over > 0:
+        wide = page.evaluate(
+            "[...document.querySelectorAll('body *')].filter(e => e.getBoundingClientRect().right > innerWidth + 1)"
+            ".slice(-4).map(e => e.tagName + '.' + e.className + ' ' + (e.textContent || '').trim().slice(0, 30))"
+        )
+        raise AssertionError(f"{label}: page wider than the screen by {over}px: {wide}")
+    hits = page.evaluate(COLLISIONS)
+    assert not hits, f"{label}: overlapping text: {hits[:6]}"
+    # The demo badge and the world clock share the top bar and must not touch.
+    badge = page.locator("#mode").bounding_box()
+    clock = page.locator("#clock")
+    if badge and clock.is_visible():
+        assert clock.bounding_box()["x"] - (badge["x"] + badge["width"]) >= 8, f"{label}: badge touches the clock"
 
 
 def check_newspaper(page):
     spread = page.locator(".press-spread").first
-    picture = spread.locator("img")
+    picture = spread.locator("img").first
     picture.scroll_into_view_if_needed()
     assert picture.evaluate("img => img.decode().then(() => img.naturalWidth > 0)")
     assert spread.locator(".press-column").count() == 2
@@ -33,132 +124,222 @@ def check_newspaper(page):
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
 
 
+def matrix(browser, demo_file):
+    """Every view at every width, both themes and both languages."""
+    checked = 0
+    for width in (1920, 1440, 1024, 390):
+        for theme in ("control", "retro"):
+            for lang in ("en", "pl"):
+                if width in (1920, 1024) and (theme, lang) != ("control", "en"):
+                    continue
+                ctx = browser.new_context(viewport={"width": width, "height": HEIGHTS[width]})
+                ctx.add_init_script(
+                    f"localStorage.setItem('pato-theme','{theme}');localStorage.setItem('pato-lang','{lang}')"
+                )
+                page = ctx.new_page()
+                errors, network = [], []
+                page.on("pageerror", lambda e: errors.append(str(e)))
+                page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
+                page.on("request", lambda r: network.append(r.url))
+                page.goto(demo_file.resolve().as_uri())
+                page.wait_for_selector("#ov-op h1")
+                for view in VIEWS:
+                    visit(page, view)
+                    check_layout(page, f"{width}px {theme} {lang} {view}")
+                    checked += 1
+                assert not errors, errors
+                assert not [r for r in network if r.startswith(("http:", "https:"))], network
+                ctx.close()
+    return checked
+
+
+def flows(browser, demo_file):
+    for width in (1440, 390):
+        page = browser.new_page(viewport={"width": width, "height": HEIGHTS[width]})
+        errors = []
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        page.goto(demo_file.resolve().as_uri())
+        # The public demo opens in English, as a fictional scene.
+        page.get_by_text("DEMO · fictional data", exact=True).wait_for()
+        assert page.evaluate("document.documentElement.lang") == "en"
+        # The overview leads with the most delicate live operation: Bocian landing on the Mun.
+        op = page.locator("#ov-op")
+        op.get_by_text("Top operation").wait_for()
+        assert op.locator(".phase").first.inner_text().strip().lower() == "landing"
+        # The mission card opens a working Missions panel.
+        page.locator("#ov-mission").get_by_role("button", name="Open missions").click()
+        page.wait_for_function("!document.getElementById('view-missions').hidden")
+        page.locator("#mission-start").click()
+        pilots = page.locator("#mission-pilots p")
+        assert pilots.count() == 2
+        assert pilots.nth(1).get_by_role("button", name="Replay").count() == 1
+        # Broadcast and map follow whoever is picked.
+        visit(page, "broadcast")
+        page.locator("#bc-who").get_by_role("button", name="Mewa").click()
+        page.locator("#bc-title").get_by_text("Kaczor I", exact=False).wait_for()
+        assert page.locator("#bc-gauges .m").count() >= 4
+        assert not page.get_by_text("To the surface").count()
+        visit(page, "tracker")
+        page.locator("#tr-zoom").get_by_role("button", name="Orbit").click()
+        page.locator("#tr-legend").get_by_text("true scale").wait_for()
+        # Chronicle: filter, replay, scrub.
+        visit(page, "history")
+        page.locator("#who").select_option("p1")
+        page.locator("#timeline").get_by_role("button", name="Replay").first.click()
+        assert page.locator("#scrub").is_visible()
+        page.locator("#scrub").fill("0")
+        # The newspapers print in English, and switch to Polish with the rest of the page.
+        visit(page, "news")
+        check_newspaper(page)
+        english = page.locator(".times h3").first.inner_text()
+        page.get_by_role("button", name="PL", exact=True).click()
+        page.get_by_text("DEMO · dane fikcyjne", exact=True).wait_for()
+        assert page.evaluate("document.documentElement.lang") == "pl"
+        assert page.locator(".times h3").first.inner_text() != english
+        assert page.locator("#nav").get_by_text("Przegląd").count() == 1
+        # The theme switch keeps every view working.
+        page.locator("#theme").click()
+        assert page.evaluate("document.documentElement.dataset.theme") == "retro"
+        assert not errors, errors
+        page.close()
+
+
+@contextmanager
+def server(db):
+    keys = {f"PATO_{p}_{r}": secrets.token_urlsafe(34) for p in ("P1", "P2") for r in ("VIEW", "INGEST")}
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1", 0))
+        port = sock.getsockname()[1]
+    url = f"http://127.0.0.1:{port}"
+    proc = subprocess.Popen(
+        [sys._base_executable, str(ROOT / "run.py"), "--port", str(port)],
+        cwd=ROOT,
+        env={**os.environ, **keys, "PYTHONPATH": sysconfig.get_path("purelib"), "PATO_DB": str(db)},
+    )
+    try:
+        for _ in range(80):
+            try:
+                with urlopen(url + "/readyz", timeout=1):
+                    break
+            except OSError:
+                time.sleep(0.1)
+        else:
+            raise RuntimeError("Backend unavailable")
+        yield url, keys
+    finally:
+        proc.terminate()
+        proc.wait(timeout=8)
+
+
+def live(browser, tmp):
+    with server(Path(tmp) / "live.db") as (url, keys):
+        marker = "<em data-pato-test>Pomiar</em>"
+        epoch = int(time.time()) - 10
+        for tick in (7, 8, 9):
+            s = fixture("p1", tick, epoch).model_dump(mode="json")
+            s["vessel_name"] = marker
+            req = Request(
+                url + "/api/v1/ingest",
+                json.dumps(s).encode(),
+                {"Authorization": "Bearer " + keys["PATO_P1_INGEST"], "Content-Type": "application/json"},
+            )
+            with urlopen(req, timeout=3):
+                pass
+        ctx = browser.new_context(http_credentials={"username": "p1", "password": keys["PATO_P1_VIEW"]})
+        page = ctx.new_page()
+        errors = []
+        page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
+        page.goto(url, wait_until="domcontentloaded")
+        # The players' own server opens in Polish, with the flight up front.
+        page.locator("#ov-op").get_by_text(marker, exact=True).wait_for()
+        assert page.evaluate("document.documentElement.lang") == "pl"
+        assert not page.locator("[data-pato-test]").count()
+        assert page.locator("#away").is_hidden()
+        visit(page, "history")
+        page.get_by_role("button", name="👏 0").click()
+        page.get_by_role("button", name="👏 1").wait_for()
+        visit(page, "news")
+        check_newspaper(page)
+        page.locator("#press").get_by_text(marker, exact=False).first.wait_for()
+        assert not page.locator("#press [data-pato-test]").count()
+        visit(page, "tracker")
+        visit(page, "broadcast")
+        page.wait_for_timeout(500)
+        assert not errors, errors
+        ctx.close()
+        auth = b64encode(("p1:" + keys["PATO_P1_VIEW"]).encode()).decode()
+        request = Request(url + "/api/v1/stream", headers={"Authorization": "Basic " + auth})
+        streams = []
+        try:
+            for _ in range(8):
+                streams.append(urlopen(request, timeout=4))
+            try:
+                with urlopen(request, timeout=4):
+                    raise AssertionError("Expected bounded SSE")
+            except HTTPError as e:
+                assert e.code == 429
+        finally:
+            for client in streams:
+                client.close()
+
+
+def away(browser, tmp):
+    """Both pilots flew three hours ago. The overview opens with what the visitor missed."""
+    db = Path(tmp) / "away.db"
+    store = Store(db, stock=True)
+    epoch = int(time.time()) - 3 * 3600
+    for tick in range(demo.WARMUP + 1):
+        demo.frame(store, tick, epoch)
+    store.close()
+    with server(db) as (url, keys):
+        for width in (1440, 390):
+            ctx = browser.new_context(
+                viewport={"width": width, "height": HEIGHTS[width]},
+                http_credentials={"username": "p2", "password": keys["PATO_P2_VIEW"]},
+            )
+            # The last visit was before the flights.
+            ctx.add_init_script(f"localStorage.setItem('pato-seen', '{(epoch - 600) * 1000}')")
+            page = ctx.new_page()
+            errors = []
+            page.on("pageerror", lambda e: errors.append(str(e)))
+            # The server's CSP refuses inline styles. A refusal shows up here as a console error.
+            page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
+            page.goto(url, wait_until="domcontentloaded")
+            band = page.locator("#away")
+            band.get_by_role("heading", name="Podczas Twojej nieobecności").wait_for()
+            # The band comes first on the page, above the operation panel.
+            assert band.bounding_box()["y"] < page.locator("#ov-op").bounding_box()["y"]
+            assert band.locator(".ev").count() >= 4
+            assert page.locator("#ov-op").get_by_text("Ostatni lot w kronice").count() == 1
+            check_layout(page, f"{width}px away")
+            band.get_by_role("button", name="Misje").click()
+            page.wait_for_function("!document.getElementById('view-missions').hidden")
+            page.locator("#mission-pilots p").first.wait_for()
+            visit(page, "overview")
+            band.get_by_role("button", name="Powtórka").first.click()
+            page.wait_for_function("!document.getElementById('view-history').hidden")
+            page.locator("#scrub").wait_for(state="visible")
+            visit(page, "overview")
+            band.get_by_role("button", name="Kronika i powtórki").click()
+            page.wait_for_function("!document.getElementById('view-history').hidden")
+            assert not errors, errors
+            ctx.close()
+
+
 def run(args):
     with sync_playwright() as pw:
         browser = pw.chromium.launch(channel=args.channel, headless=True)
-        for width in (1440, 390):
-            page = browser.new_page(viewport={"width": width, "height": 920})
-            errors = []
-            network = []
-            page.on("pageerror", lambda e: errors.append(str(e)))
-            page.on("request", lambda r: network.append(r.url))
-            page.goto(args.demo.resolve().as_uri())
-            page.get_by_text("DEMO · dane fikcyjne", exact=True).wait_for()
-            page.get_by_role("button", name="Śledź: Bocian").click()
-            page.get_by_role("heading", name="Telemetria · Bocian").wait_for()
-            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
-            if args.preview and width == 1440:
-                page.screenshot(path=str(args.preview))
-            page.get_by_role("button", name="Misje", exact=True).click()
-            mission = page.locator(".agency-mission")
-            for preview in (False, True):
-                if preview:
-                    mission.locator("#mission-start").click()
-                pilots = mission.locator("#mission-pilots")
-                assert pilots.locator("p").count() == 2
-                assert pilots.bounding_box()["width"] > mission.bounding_box()["width"] / 2
-                assert mission.bounding_box()["height"] < 500
-                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
-            page.get_by_role("button", name="Kronika", exact=True).click()
-            page.locator("#who").select_option("p1")
-            page.locator("#timeline button").first.click()
-            assert page.locator("#scrub").is_visible()
-            page.locator("#scrub").fill("0")
-            page.get_by_role("button", name="Gazeta").click()
-            check_newspaper(page)
-            assert page.get_by_role(
-                "heading", name="The Kerbin Times", exact=True
-            ).first.is_visible()
-            assert page.get_by_role(
-                "heading", name="PATO Official", exact=True
-            ).first.is_visible()
-            assert not errors, errors
-            assert not [r for r in network if r.startswith(("http:", "https:"))]
-            page.close()
+        checked = matrix(browser, args.demo)
+        flows(browser, args.demo)
         with tempfile.TemporaryDirectory() as tmp:
-            keys = {
-                f"PATO_{p}_{r}": secrets.token_urlsafe(34)
-                for p in ("P1", "P2")
-                for r in ("VIEW", "INGEST")
-            }
-            with socket.socket() as sock:
-                sock.bind(("127.0.0.1", 0))
-                port = sock.getsockname()[1]
-            url = f"http://127.0.0.1:{port}"
-            proc = subprocess.Popen(
-                [sys._base_executable, str(ROOT / "run.py"), "--port", str(port)],
-                cwd=ROOT,
-                env={
-                    **os.environ,
-                    **keys,
-                    "PYTHONPATH": sysconfig.get_path("purelib"),
-                    "PATO_DB": str(Path(tmp) / "test.db"),
-                },
-            )
-            try:
-                for _ in range(60):
-                    try:
-                        with urlopen(url + "/readyz", timeout=1):
-                            break
-                    except OSError:
-                        time.sleep(0.1)
-                else:
-                    raise RuntimeError("Backend unavailable")
-                marker = "<em data-pato-test>Pomiar</em>"
-                epoch = int(time.time()) - 10
-                for tick in (7, 8, 9):
-                    s = fixture("p1", tick, epoch).model_dump(mode="json")
-                    s["vessel_name"] = marker
-                    req = Request(
-                        url + "/api/v1/ingest",
-                        json.dumps(s).encode(),
-                        {
-                            "Authorization": "Bearer " + keys["PATO_P1_INGEST"],
-                            "Content-Type": "application/json",
-                        },
-                    )
-                    with urlopen(req, timeout=3):
-                        pass
-                ctx = browser.new_context(
-                    http_credentials={
-                        "username": "p1",
-                        "password": keys["PATO_P1_VIEW"],
-                    }
-                )
-                page = ctx.new_page()
-                page.goto(url, wait_until="domcontentloaded")
-                page.locator(".craft").get_by_text(marker, exact=True).wait_for()
-                assert not page.locator("[data-pato-test]").count()
-                page.get_by_role("button", name="Kronika", exact=True).click()
-                page.get_by_role("button", name="👏 0").click()
-                page.get_by_role("button", name="👏 1").wait_for()
-                page.get_by_role("button", name="Gazeta").click()
-                check_newspaper(page)
-                page.locator("#press").get_by_text(marker, exact=False).first.wait_for()
-                assert not page.locator("#press [data-pato-test]").count()
-                ctx.close()
-                auth = b64encode(("p1:" + keys["PATO_P1_VIEW"]).encode()).decode()
-                request = Request(
-                    url + "/api/v1/stream", headers={"Authorization": "Basic " + auth}
-                )
-                streams = []
-                try:
-                    for _ in range(8):
-                        streams.append(urlopen(request, timeout=4))
-                    try:
-                        with urlopen(request, timeout=4):
-                            raise AssertionError("Expected bounded SSE")
-                    except HTTPError as e:
-                        assert e.code == 429
-                finally:
-                    for client in streams:
-                        client.close()
-            finally:
-                proc.terminate()
-                proc.wait(timeout=8)
+            live(browser, tmp)
+            away(browser, tmp)
         browser.close()
     print(
-        "PASS: offline desktop/mobile, zero external requests, follow, filters, replay, press, authenticated SSE, reaction, HTML treated as text"
+        f"PASS: {checked} view checks (1920/1440/1024/390 px, both themes, EN/PL) without overflow or "
+        "overlapping text, zero external requests, English demo with PL/EN switch, mission card to Missions, "
+        "broadcast and map follow, replay, press in both languages, away band with Missions/Chronicle/replays, "
+        "authenticated SSE, reaction, HTML treated as text"
     )
 
 
@@ -166,5 +347,4 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("demo", type=Path)
     p.add_argument("--channel", default="msedge")
-    p.add_argument("--preview", type=Path)
     run(p.parse_args())

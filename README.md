@@ -1,10 +1,15 @@
 # PATO LIVE — a self-hosted multiplayer telemetry dashboard for Kerbal Space Program 1
 
-Two players each fly their own KSP 1 game with the [Telemachus Reborn](https://github.com/TeaGuild/Telemachus-1) mod. A small collector script on each player's PC reads that game's telemetry from Telemachus and sends it to one PATO server. Anyone you give a password to opens the server's page and watches both flights side by side: the flight phase, the mission clock, the readings that matter in that phase (climb rate and stage on ascent, periapsis while entering orbit, height above terrain and vertical speed on landing), fuel and throttle bars, a position map, a chronicle of confirmed events with a replayable "black box", and a satirical two-newspaper page written from those events.
+Two players each fly their own KSP 1 game with the [Telemachus Reborn](https://github.com/TeaGuild/Telemachus-1) mod. A small collector script on each player's PC reads that game's telemetry from Telemachus and sends it to one PATO server. Anyone you give a password to opens the server's page. It has six views:
 
-The interface and the newspapers are in Polish. PATO only reads telemetry: it does not control the game and does not synchronise the two games with each other.
+- **Overview** opens with the most delicate flight in progress (a landing before an orbit insertion before an ascent), both pilots, the shared mission and the latest events. When both pilots are offline it opens with what happened since your last visit instead, with links to Missions, the Chronicle and the replays.
+- **Tracking** shows the shared world: a schematic of the system, the body and the orbit at true scale (worked out from apoapsis and periapsis; the direction of the orbit is approximate and labelled so), or a latitude/longitude grid of the surface with the places vessels were last seen.
+- **Broadcast** is one flight at full size: the phase, the mission clock, a 120-second chart of the reading that matters in that phase (altitude on ascent, periapsis against the atmosphere while entering orbit, height above terrain on landing), the flight log and five instruments.
+- **Missions**, **Chronicle** (confirmed events with a replayable "black box", patches and sessions) and **Newspapers** (a satirical two-newspaper page written from those events).
 
-![Live view of the demo: one player entering Kerbin orbit while the other lands on the Mun](guides/live.png)
+The page is in Polish and English, newspapers included, with a switch in the top bar; the players' own server opens in Polish and the public demo in English. There are two themes: Mission Control (the default) and Retro. PATO only reads telemetry: it does not control the game, does not synchronise the two games with each other, and draws everything from telemetry rather than showing game video.
+
+![Overview of the demo: one player climbing to Kerbin orbit while the other lands on the Mun](guides/live.png)
 
 ## Try the demo
 

@@ -180,6 +180,28 @@ class Flight(unittest.TestCase):
                 [a["facts"]["id"] for a in articles], [articles[0]["event_id"]] * 2
             )
 
+    def test_press_in_english(self):
+        """Each edition carries an English version of the same column, never a different joke."""
+        from pato.press import EDITIONS, EDITIONS_EN
+
+        self.assertEqual(EDITIONS.keys(), EDITIONS_EN.keys())
+        for kind, editions in EDITIONS.items():
+            self.assertEqual(len(editions), len(EDITIONS_EN[kind]))
+            for pl, en in zip(editions, EDITIONS_EN[kind]):
+                self.assertEqual(len(pl), len(en))
+                for voice_pl, voice_en in zip(pl, en):
+                    self.assertEqual(len(voice_pl), 3)
+                    self.assertEqual(len(voice_en), 3)
+                    self.assertEqual("{ship}" in " ".join(voice_pl), "{ship}" in " ".join(voice_en))
+        with patch("socket.socket.connect", side_effect=OSError("offline")):
+            for i in range(12):
+                self.send(i)
+            for article in self.s.history()["articles"]:
+                self.assertTrue(article["en"]["satire"])
+                self.assertEqual(len(article["en"]["paragraphs"]), len(article["paragraphs"]))
+                self.assertNotIn("{ship}", " ".join(article["en"]["paragraphs"]))
+            Chronicle.model_validate(self.s.history())
+
 
 class Chronicle_(unittest.TestCase):
     """What a real flight looks like to the chronicle: slow rockets, physics
