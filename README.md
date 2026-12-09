@@ -8,6 +8,8 @@ The interface and the newspapers are in Polish. PATO only reads telemetry: it do
 
 ## Try the demo
 
+[Open the live demo on GitHub Pages](https://woitush.github.io/pato-live/).
+
 Open [`docs/index.html`](docs/index.html) in a browser (a double click on the file is enough). It is one self-contained file with two invented players and a looping two-minute scene. It needs no KSP, no account and no installation, and it makes no network requests.
 
 ## Run it yourself
