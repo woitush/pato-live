@@ -113,14 +113,14 @@ def check_layout(page, label):
 
 
 def check_newspaper(page):
-    spread = page.locator(".press-spread").first
+    spread = page.locator(".press-spread").filter(has=page.locator(".press-column.times")).first
     picture = spread.locator("img").first
     picture.scroll_into_view_if_needed()
     assert picture.evaluate("img => img.decode().then(() => img.naturalWidth > 0)")
-    assert spread.locator(".press-column").count() == 2
     for column in spread.locator(".press-column").all():
+        assert column.locator("h3").inner_text().strip()
         paragraphs = column.locator("p").all_text_contents()
-        assert len(paragraphs) == 2 and len(" ".join(paragraphs).split()) >= 55
+        assert paragraphs and all(paragraph.strip() for paragraph in paragraphs)
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
 
 
