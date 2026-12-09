@@ -3318,13 +3318,15 @@ const mine = {},
   keys = new Map(),
   known = new Map();
 // The last visit is remembered so the overview can say what happened since then.
-let since = null;
+let since = null,
+  lastVisibleAt = null;
 try {
   since = Number(localStorage.getItem("pato-seen")) || null;
 } catch {}
 function remember() {
+  lastVisibleAt = Date.now();
   try {
-    localStorage.setItem("pato-seen", String(Date.now()));
+    localStorage.setItem("pato-seen", String(lastVisibleAt));
   } catch {}
 }
 function changed(name, value) {
@@ -4842,9 +4844,14 @@ document.addEventListener("visibilitychange", () => {
   stream?.close();
   stream = null;
   if (document.hidden) remember();
-  else start();
+  else {
+    if (lastVisibleAt !== null) since = lastVisibleAt;
+    start();
+  }
 });
-addEventListener("pagehide", remember);
+addEventListener("pagehide", () => {
+  if (!document.hidden) remember();
+});
 addEventListener("resize", () => {
   if (replay.length) scrub();
 });

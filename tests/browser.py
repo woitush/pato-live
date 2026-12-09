@@ -130,8 +130,6 @@ def matrix(browser, demo_file):
     for width in (1920, 1440, 1024, 390):
         for theme in ("control", "retro"):
             for lang in ("en", "pl"):
-                if width in (1920, 1024) and (theme, lang) != ("control", "en"):
-                    continue
                 ctx = browser.new_context(viewport={"width": width, "height": HEIGHTS[width]})
                 ctx.add_init_script(
                     f"localStorage.setItem('pato-theme','{theme}');localStorage.setItem('pato-lang','{lang}')"
@@ -322,6 +320,15 @@ def away(browser, tmp):
             visit(page, "overview")
             band.get_by_role("button", name="Kronika i powtórki").click()
             page.wait_for_function("!document.getElementById('view-history').hidden")
+            visit(page, "overview")
+            page.evaluate("""() => {
+                for (const hidden of [true, false]) {
+                    Object.defineProperty(document, 'hidden', { value: hidden, configurable: true });
+                    document.dispatchEvent(new Event('visibilitychange'));
+                }
+                delete document.hidden;
+            }""")
+            band.get_by_text("Od Twojej ostatniej wizyty", exact=False).wait_for()
             assert not errors, errors
             ctx.close()
 
