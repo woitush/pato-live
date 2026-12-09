@@ -1,0 +1,316 @@
+import asyncio
+from collections import defaultdict, deque
+from contextlib import asynccontextmanager, suppress
+import hmac
+from html import escape
+import json
+import os
+from pathlib import Path
+import tempfile
+import time
+import sqlite3
+from typing import Literal
+from pydantic import BaseModel
+from fastapi import Depends, FastAPI, HTTPException, Query, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import HTMLResponse, JSONResponse, StreamingResponse
+from fastapi.security import HTTPBasic, HTTPBearer
+from fastapi.staticfiles import StaticFiles
+from starlette.middleware.trustedhost import TrustedHostMiddleware
+from . import __version__, demo
+from .contracts import Chronicle, Live, Reading, Receipt
+from .model import Sample
+from .store import Ignored, PLAYERS, Store
+
+WEB = Path(__file__).with_name("web")
+basic = HTTPBasic(auto_error=False)
+bearer = HTTPBearer(auto_error=False)
+
+
+class Reaction(BaseModel):
+    emoji: Literal["👏", "😂", "💀", "🫡"]
+
+
+class BodyLimit:
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] == "http" and scope["method"] == "POST":
+            body = bytearray()
+            while True:
+                message = await receive()
+                if message["type"] != "http.request":
+                    return
+                chunk = message.get("body", b"")
+                if len(body) + len(chunk) > 4096:
+                    await JSONResponse({"detail": "Limit 4096 B"}, 413)(
+                        scope, receive, send
+                    )
+                    return
+                body.extend(chunk)
+                if not message.get("more_body"):
+                    break
+            original = receive
+
+            async def buffered():
+                nonlocal body
+                if body is None:
+                    return await original()
+                value, body = bytes(body), None
+                return {"type": "http.request", "body": value, "more_body": False}
+
+            receive = buffered
+        await self.app(scope, receive, send)
+
+
+def display_names(given=None):
+    """Names shown for the two player slots. They come from PATO_P1_NAME and PATO_P2_NAME."""
+    result = {}
+    for slot, player in enumerate(PLAYERS, 1):
+        name = (given or {}).get(player) or os.getenv(f"PATO_{player.upper()}_NAME", "")
+        name = " ".join(name.split())[:24]
+        result[player] = name if name.isprintable() and name else f"Gracz {slot}"
+    return result
+
+
+def make_app(*, demo_mode=False, db_path=None, secrets=None, stock=False, names=None):
+    names = display_names(demo.NAMES if demo_mode else names)
+    if not demo_mode:
+        secrets = secrets or {
+            k: os.getenv("PATO_" + k.upper(), "")
+            for k in ("p1_view", "p2_view", "p1_ingest", "p2_ingest")
+        }
+        if len(set(secrets.values())) != 4 or any(
+            len(v) < 32 or not v.isascii() for v in secrets.values()
+        ):
+            raise RuntimeError(
+                "PATO_P1_VIEW, PATO_P2_VIEW, PATO_P1_INGEST and PATO_P2_INGEST must be "
+                "four different ASCII secrets of at least 32 characters. "
+                "Create them with: python ops.py init-env .env"
+            )
+    quota = defaultdict(deque)
+    viewers = 0
+
+    @asynccontextmanager
+    async def life(app):
+        with tempfile.TemporaryDirectory() as tmp:
+            store = Store(
+                Path(tmp) / "fiction.db"
+                if demo_mode
+                else db_path or os.getenv("PATO_DB") or "pato.db",
+                source="demo" if demo_mode else "telemachus",
+                stock=demo_mode or stock,
+            )
+            app.state.store = store
+            job = None
+            if demo_mode:
+                epoch = int(time.time()) - demo.WARMUP
+                for tick in range(demo.WARMUP + 1):
+                    demo.frame(store, tick, epoch)
+
+                async def advance():
+                    tick = demo.WARMUP
+                    while True:
+                        await asyncio.sleep(1)
+                        tick = max(tick + 1, int(time.time()) - epoch)
+                        demo.frame(store, tick, epoch)
+
+                job = asyncio.create_task(advance())
+            try:
+                yield
+            finally:
+                if job:
+                    job.cancel()
+                    with suppress(asyncio.CancelledError):
+                        await job
+                store.close()
+
+    app = FastAPI(
+        title="PATO LIVE",
+        version=__version__,
+        lifespan=life,
+        docs_url=None,
+        redoc_url=None,
+        openapi_url=None,
+    )
+    app.add_middleware(BodyLimit)
+
+    @app.exception_handler(RequestValidationError)
+    async def invalid_input(request, exc):
+        return JSONResponse(
+            {
+                "detail": [
+                    {"loc": e["loc"], "type": e["type"]} for e in exc.errors()[:12]
+                ]
+            },
+            422,
+        )
+
+    if demo_mode:
+        app.add_middleware(
+            TrustedHostMiddleware,
+            allowed_hosts=["127.0.0.1", "localhost", "testserver"],
+        )
+
+    @app.middleware("http")
+    async def headers(req, call_next):
+        resp = await call_next(req)
+        resp.headers["Cache-Control"] = "no-store"
+        resp.headers["X-Content-Type-Options"] = "nosniff"
+        resp.headers["Content-Security-Policy"] = (
+            "default-src 'self'; script-src 'self'; style-src 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'"
+        )
+        return resp
+
+    def viewer(auth=Depends(basic)):
+        if demo_mode:
+            return "demo"
+        if (
+            auth
+            and auth.username in PLAYERS
+            and hmac.compare_digest(
+                auth.password.encode(), secrets[auth.username + "_view"].encode()
+            )
+        ):
+            return auth.username
+        raise HTTPException(
+            401, headers={"WWW-Authenticate": 'Basic realm="PATO LIVE"'}
+        )
+
+    def collector(auth=Depends(bearer)):
+        if not demo_mode and auth:
+            for p in PLAYERS:
+                if hmac.compare_digest(
+                    auth.credentials.encode(), secrets[p + "_ingest"].encode()
+                ):
+                    return p
+        raise HTTPException(401)
+
+    @app.get("/healthz")
+    async def health():
+        return {"ok": True, "version": __version__}
+
+    @app.get("/readyz")
+    async def ready():
+        s = app.state.store
+        s.select("SELECT 1")
+        ok = s.db is not None and s.reserve
+        return JSONResponse({"ready": ok}, 200 if ok else 503)
+
+    @app.get("/", dependencies=[Depends(viewer)], include_in_schema=False)
+    async def index():
+        # The page learns the players' names from attributes of its root element.
+        attrs = " ".join(f'data-{p}="{escape(names[p], quote=True)}"' for p in PLAYERS)
+        page = (WEB / "index.html").read_text(encoding="utf-8")
+        return HTMLResponse(
+            page.replace('<html lang="pl">', f'<html lang="pl" {attrs}>', 1)
+        )
+
+    @app.get("/api/v1/schema", dependencies=[Depends(viewer)], include_in_schema=False)
+    async def schema():
+        return app.openapi()
+
+    @app.post("/api/v1/ingest", response_model=Receipt)
+    async def ingest(sample: Sample, player=Depends(collector)):
+        now = time.time()
+        q = quota[player]
+        while q and q[0] <= now - 2:
+            q.popleft()
+        if len(q) >= 5:
+            raise HTTPException(429)
+        q.append(now)
+        try:
+            return app.state.store.ingest(player, sample, now)
+        except Ignored as e:
+            raise HTTPException(409, str(e)) from e
+
+    @app.get(
+        "/api/v1/live", dependencies=[Depends(viewer)], responses={200: {"model": Live}}
+    )
+    async def live():
+        return app.state.store.live(time.time())
+
+    @app.get(
+        "/api/v1/events",
+        dependencies=[Depends(viewer)],
+        responses={200: {"model": Chronicle}},
+    )
+    async def history(
+        page: int = Query(0, ge=0, le=1000000),
+        player: Literal["", "p1", "p2"] = "",
+        kind: Literal["", "launch", "landing", "splashdown", "orbit", "staging"] = "",
+        vessel: str = Query("", max_length=120),
+    ):
+        return app.state.store.history(page, player, kind, vessel)
+
+    @app.post("/api/v1/events/{eid}/reaction")
+    async def reaction(
+        request: Request, eid: str, body: Reaction, player=Depends(viewer)
+    ):
+        if demo_mode or request.headers.get("X-Pato-Intent") != "react":
+            raise HTTPException(403)
+        s = app.state.store
+        if not s.db:
+            raise HTTPException(503)
+        try:
+            with s.db:
+                if not s.db.execute(
+                    "SELECT 1 FROM events WHERE id=?", (eid,)
+                ).fetchone():
+                    raise HTTPException(404)
+                s.db.execute(
+                    "INSERT OR REPLACE INTO reactions VALUES(?,?,?)",
+                    (eid, player, body.emoji),
+                )
+        except sqlite3.Error:
+            s.fail()
+            raise HTTPException(503)
+        return {"ok": True}
+
+    @app.get(
+        "/api/v1/events/{eid}/replay",
+        dependencies=[Depends(viewer)],
+        responses={200: {"model": list[Reading]}},
+    )
+    async def replay(eid: str):
+        rows = app.state.store.select("SELECT replay FROM events WHERE id=?", (eid,))
+        if not rows:
+            raise HTTPException(404)
+        return json.loads(rows[0][0])
+
+    @app.get(
+        "/api/v1/stream",
+        dependencies=[Depends(viewer)],
+        response_class=StreamingResponse,
+        responses={
+            200: {
+                "content": {"text/event-stream": {"schema": {"type": "string"}}},
+                "description": "SSE data frames containing Live",
+            }
+        },
+    )
+    async def stream(request: Request):
+        nonlocal viewers
+        if viewers >= 8:
+            raise HTTPException(429)
+        viewers += 1
+
+        async def generate():
+            nonlocal viewers
+            try:
+                while not await request.is_disconnected():
+                    data = app.state.store.live(time.time())
+                    yield "data: " + json.dumps(data, separators=(",", ":")) + "\n\n"
+                    await asyncio.sleep(2)
+            finally:
+                viewers -= 1
+
+        return StreamingResponse(
+            generate(),
+            media_type="text/event-stream",
+            headers={"X-Accel-Buffering": "no"},
+        )
+
+    app.mount("/assets", StaticFiles(directory=WEB), name="assets")
+    return app

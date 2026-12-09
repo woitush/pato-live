@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.venv/
+.ruff_cache/
+.env
+*.db
+*.db-*
+*.log
+*.log.*
+*.stop
+collector/config.json

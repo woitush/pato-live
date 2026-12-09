@@ -1,0 +1,73 @@
+# API v1
+
+One process listens on `127.0.0.1:8790`. Viewers use HTTP Basic with the user name `p1` or `p2`; collectors use a Bearer token that the server maps to a player. `openapi.json` is a copy of the schema the running server returns at `/api/v1/schema`.
+
+| Method and path | Access and result |
+|---|---|
+| GET /healthz | Liveness and version. |
+| GET /readyz | 200 when the database is available and the disk reserve is kept, 503 otherwise. |
+| GET /api/v1/schema | Viewer. OpenAPI 3.1 of the running build. |
+| POST /api/v1/ingest | Collector token, JSON up to 4096 bytes. 200 with `archived` and `interval_s`. |
+| GET /api/v1/live | Viewer. `players` with an entry per player: `state, age_s, sample, resources, flight, trace`; plus `source` and `problem`. |
+| GET /api/v1/stream | Viewer. Server-sent events, the same JSON as `live` every 2 s. At most 8 open streams, the ninth gets 429. |
+| GET /api/v1/events | Viewer. `page` from 0, 50 events a page, newest first. Filters `player`, `kind`, `vessel` (part of the name). Returns events, sessions, vessels, records, totals, articles. |
+| GET /api/v1/events/{id}/replay | Viewer. The readings of the stretch that ended with the event, up to 120 s. |
+| POST /api/v1/events/{id}/reaction | Viewer. JSON such as `{"emoji":"👏"}` and the header `X-Pato-Intent: react`. One reaction per viewer per event. Read-only in demo mode. |
+
+Errors: 401 without valid credentials, 409 for a duplicate, an old sequence number, a finished session or a timestamp outside the window, 413 over the size limit, 422 for unknown or invalid fields, 429 above five accepted readings in 2 s per token.
+
+## Telemetry sample
+
+Required: `schema_version: 1`, `session_id` (a UUID the collector makes at start), `sequence` (an integer rising from 1), `observed_at_utc` with an offset, `quality` (`flight` or `idle`). The timestamp may be 20 s behind and 3 s ahead of the server clock. Everything else is optional; a missing field or `null` means "no reading", while zero is a reading. `fixtures/sample.json` is a minimal example.
+
+| Field | Unit |
+|---|---|
+| game_ut, met_s | seconds of game time, seconds since launch |
+| warp | time-warp multiplier |
+| vessel_name, vessel_type, body, situation | text from the game |
+| alt_m, ap_m, pe_m | metres above the body's reference level, may be negative |
+| agl_m | metres above local terrain; over water, above the sea surface |
+| speed_m_s, orbit_speed_m_s | m/s, surface and orbital |
+| vspeed_m_s | m/s, positive upwards |
+| time_to_ap_s, time_to_pe_s | seconds of game time |
+| lat_deg, lon_deg | degrees, longitude normalised to [−180, 180) |
+| stage, throttle, mass_t | integer, 0 to 1, tonnes |
+| fuel_u, ox_u, energy_u | units of LiquidFuel, Oxidizer, ElectricCharge |
+| fuel_max_u, ox_max_u, energy_max_u | capacity of the same resource |
+
+## Resources and flight phase in `live`
+
+`resources` gives `*_u`, `*_max_u` and `*_pct` for fuel, oxidizer and energy. The percentage is amount divided by capacity from the same reading: `null` without a capacity, 0 for an empty tank. A resource reading is valid for 15 s and only for the same vessel and session.
+
+`flight` is computed by the server for each player from the vessel's situation and successive readings:
+
+| Field | Meaning |
+|---|---|
+| phase | idle, pad, ascent, coast, insertion, orbit, landing, touchdown, surface |
+| since_ut | game time at which the phase began |
+| vspeed_m_s | the game's vertical speed, or the difference of two heights at most 10 s of game time apart |
+| pe_rate_m_s | rate of change of periapsis over the last 10 s of game time |
+| touchdown | after contact: `kind` (landed or splashed), `body`, `game_ut` and `speed_m_s`, the last descent speed measured at most 3.5 s of game time before contact, otherwise null |
+| notes | up to six recent flight messages with game time: liftoff, stage, separation, orbit, deorbit, approach, contact, splash, soi |
+
+Rules. `PRELAUNCH` is `pad`; `LANDED` and `SPLASHED` are `touchdown` after an observed contact and `surface` otherwise. A landing begins when an airborne vessel descends faster than 1 m/s and is below 30 km above terrain or less than 180 s from it at the current rate, so the descending half of an orbit does not count. `insertion` is suborbital flight with periapsis rising faster than 20 m/s; after the game reports `ORBITING` it lasts while the engine burns or periapsis changes faster than 5 m/s. Phases the game itself reports take effect at once. The others must hold for three consecutive readings, and leaving a landing or an insertion for five, so a reading at a boundary does not flip the view. A change of vessel or a mission clock running backwards resets the state. A gap longer than 15 s or game time going backwards clears the history: after the signal returns the phase follows the current reading and no contact is invented. Rates use game time, so time warp does not inflate them. A change of body clears the height and periapsis history.
+
+`trace` holds `observed_at_utc, game_ut, alt_m, agl_m, vspeed_m_s, pe_m` for the last 120 s.
+
+## Events
+
+An event needs the same vessel, body and session, continuous game time, warp 1, readings at most 6 s apart with consecutive sequence numbers, one reading of the earlier state and two of the new one.
+
+| Type | Condition |
+|---|---|
+| launch | PRELAUNCH → FLYING and more than 3 m of climb. |
+| landing | FLYING or SUB_ORBITAL → LANDED. |
+| splashdown | FLYING or SUB_ORBITAL → SPLASHED. |
+| orbit | FLYING or SUB_ORBITAL → ORBITING, only with `PATO_STOCK_KERBIN=1`: two readings with periapsis above 70 000 m at Kerbin. |
+| staging | In flight, the stage number went down and the mass dropped by more than 5 % between two consecutive readings. Needs `stage` and `mass_t`. Igniting the next engine without dropping anything is only a `stage` note. |
+
+An event carries its id, type, vessel, body, UTC and game time, `evidence_refs` (the three readings that prove it), and, where measured, `stage` or `touchdown_m_s`. The first event of a type gives the player the matching achievement. Each event except `staging` gets two newspaper articles built from templates; `facts` are kept apart from the `satire`. There are no rules for crashes, docking or resource transfer.
+
+## Storage
+
+A new database runs the migrations in `pato/migrations/` in order. An unknown newer schema stops the start. While SQLite is failing the server keeps the live view in memory, answers `archived: false` and reports 503 on `/readyz`. Periodic readings expire after 30 days; events stay.

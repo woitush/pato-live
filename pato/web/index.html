@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>PATO LIVE · Centrum lotów</title>
+    <link rel="icon" href="/assets/duck.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/assets/style.css" />
+  </head>
+  <body data-tab="live">
+    <svg class="defs" aria-hidden="true" width="0" height="0" focusable="false">
+      <defs>
+        <symbol id="duck" viewBox="0 0 64 64">
+          <path class="d-body" d="M8 27 23 33 15 43Z" />
+          <ellipse class="d-body" cx="31" cy="42" rx="20" ry="12.500" />
+          <circle class="d-body" cx="41" cy="24" r="10.500" />
+          <path class="d-beak" d="M49.500 20.500 60 25l-10.500 4.500Z" />
+          <circle class="d-eye" cx="44" cy="21.500" r="2" />
+          <path class="d-wing" d="M22 41q9 9 18 0" />
+        </symbol>
+        <path
+          id="sealring"
+          d="M60 60m-45 0a45 45 0 1 1 90 0a45 45 0 1 1-90 0"
+        />
+      </defs>
+    </svg>
+    <header class="top">
+      <div class="brand">
+        <svg class="patch" aria-hidden="true" viewBox="0 0 64 64">
+          <circle class="p-bg" cx="32" cy="32" r="30" />
+          <circle class="p-stitch" cx="32" cy="32" r="25.500" />
+          <ellipse
+            class="p-orbit"
+            cx="32"
+            cy="33"
+            rx="27"
+            ry="9"
+            transform="rotate(-22 32 32)"
+          />
+          <use href="#duck" x="13" y="12" width="38" height="38" />
+        </svg>
+        <strong>PATO <span>Space Agency</span></strong>
+      </div>
+      <nav class="tabs" aria-label="Widoki">
+        <button data-tab="live" aria-current="page">Live</button
+        ><button data-tab="history">Kronika</button
+        ><button data-tab="news">Gazeta</button>
+      </nav>
+      <span id="mode" class="mode">Łączenie…</span>
+      <button id="theme" class="themebtn" type="button">
+        <span aria-hidden="true">◐</span><b>Retro</b>
+      </button>
+    </header>
+    <main>
+      <h1 id="title" class="sr">Sytuacja lotnicza</h1>
+      <p id="notice" role="status" hidden></p>
+
+      <section id="live">
+        <div id="cards" class="stage" data-follow="p1">
+          <figure class="orbitmap" id="orbitmap">
+            <h3 class="overline">
+              Pozycja nad powierzchnią · <span id="map-body">—</span>
+            </h3>
+            <svg
+              id="globe"
+              viewBox="0 0 340 340"
+              role="img"
+              aria-label="Schemat położenia obu statków nad powierzchnią"
+            ></svg>
+            <figcaption id="mapnote" class="caption"></figcaption>
+          </figure>
+          <article class="flight" id="flight">
+            <header class="flighthead">
+              <div class="flightname">
+                <h2 id="flight-title">Telemetria</h2>
+                <span id="flight-phase" class="phasechip"></span>
+              </div>
+              <label class="auto"
+                ><input id="auto" type="checkbox" /> Autośledzenie
+                <small>przełącza na gracza z najnowszym zdarzeniem</small></label
+              >
+            </header>
+            <div id="metrics" class="metrics"></div>
+            <div class="supply">
+              <h3 class="overline">Zasoby i przepustnica</h3>
+              <div id="tanks" class="bars"></div>
+              <h3 class="overline">Przebieg lotu</h3>
+              <ol id="ticker" class="ticker"></ol>
+            </div>
+            <div class="profiles">
+              <figure class="profile">
+                <figcaption id="trend-cap" class="overline">Wysokość</figcaption>
+                <canvas id="trend" width="300" height="110"></canvas>
+              </figure>
+              <figure class="profile">
+                <figcaption id="trend2-cap" class="overline">
+                  Prędkość pionowa
+                </figcaption>
+                <canvas id="trend2" width="300" height="110"></canvas>
+              </figure>
+            </div>
+          </article>
+        </div>
+        <div class="below">
+          <section class="logbook">
+            <div class="sechead">
+              <h2>Dziennik lotów</h2>
+              <button id="tohistory" class="link">Cała kronika</button>
+            </div>
+            <div id="log"></div>
+          </section>
+          <section class="fleetbox">
+            <div class="sechead"><h2>Obserwowane pojazdy</h2></div>
+            <div id="fleet"></div>
+          </section>
+        </div>
+      </section>
+
+      <section id="history" hidden>
+        <header class="viewhead">
+          <h2 class="viewtitle">Kronika lotów</h2>
+          <p class="lede">
+            Potwierdzone zdarzenia obu graczy, najnowsze na górze. Przy każdym
+            czeka zapis czarnej skrzynki.
+          </p>
+        </header>
+        <div class="chron">
+          <div class="chron-main">
+            <div class="filters">
+              <label
+                >Gracz<select id="who">
+                  <option value="">Obaj gracze</option>
+                  <option value="p1">Gracz 1</option>
+                  <option value="p2">Gracz 2</option>
+                </select></label
+              ><label class="kindsel"
+                >Rodzaj<select id="kind">
+                  <option value="">Wszystkie</option>
+                  <option value="launch">Start</option>
+                  <option value="landing">Lądowanie</option>
+                  <option value="splashdown">Wodowanie</option>
+                  <option value="orbit">Wejście na orbitę</option>
+                  <option value="staging">Oddzielenie stopnia</option>
+                </select></label
+              ><label class="grow"
+                >Statek<input id="ship" type="search" placeholder="Nazwa pojazdu"
+              /></label>
+            </div>
+            <div id="legend" class="legend" aria-label="Szybki filtr rodzaju"></div>
+            <div id="timeline" class="timeline"></div>
+            <div class="pager">
+              <button id="prev">Nowsze</button><button id="next">Starsze</button>
+            </div>
+          </div>
+          <aside class="chron-side">
+            <article id="blackbox" class="blackbox">
+              <header>
+                <h3>Czarna skrzynka</h3>
+                <button id="closebox" class="link" hidden>Zamknij</button>
+              </header>
+              <p id="replayinfo">Wybierz zapis przy zdarzeniu.</p>
+              <canvas
+                id="replayplot"
+                width="500"
+                height="120"
+                aria-label="Zapis wysokości"
+              ></canvas>
+              <div class="transport">
+                <button id="play" hidden>Odtwórz</button
+                ><input
+                  id="scrub"
+                  type="range"
+                  min="0"
+                  max="0"
+                  value="0"
+                  aria-label="Próbka powtórki"
+                  hidden
+                />
+              </div>
+              <dl id="replaydata" class="replaydata"></dl>
+              <small class="aside"
+                >Pomarańczowa, jak każda porządna czarna skrzynka.</small
+              >
+            </article>
+            <article class="sidebox">
+              <h3>Naszywki</h3>
+              <div id="patches"></div>
+            </article>
+            <article class="sidebox">
+              <h3>Bilans sesji</h3>
+              <div id="sessions"></div>
+            </article>
+          </aside>
+        </div>
+      </section>
+
+      <section id="news" hidden>
+        <header class="viewhead">
+          <h2 class="viewtitle">Gazeta</h2>
+          <p class="lede">
+            Jedno zdarzenie, dwie redakcje. Depesza podaje to, co zapisała
+            telemetria. Felietony to już sprawa redakcji.
+          </p>
+          <ul class="keys">
+            <li class="key-fact">Fakty z telemetrii</li>
+            <li class="key-satire">Satyra redakcji</li>
+          </ul>
+        </header>
+        <div id="pressindex" class="pressindex"></div>
+        <div id="press"></div>
+      </section>
+    </main>
+    <footer>
+      <span>PATO LIVE · dwóch graczy, jedna kaczka</span
+      ><span id="footer">Oczekiwanie na telemetrię</span>
+    </footer>
+    <script src="/assets/app.js" defer></script>
+  </body>
+</html>

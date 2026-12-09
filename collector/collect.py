@@ -1,0 +1,131 @@
+"""One foreground process, bounded reads, zero spool and no game controls."""
+
+import argparse
+from datetime import datetime, timezone
+from getpass import getpass
+import json
+import logging
+import os
+from logging.handlers import RotatingFileHandler
+from pathlib import Path
+import random
+import time
+from urllib.parse import urlsplit
+from urllib.request import Request
+from uuid import uuid4
+
+from mod import (
+    FIELDS,
+    RESOURCES,
+    batch,
+    http,
+    listener_check,
+    mod_address,
+    sample_fields,
+)
+
+
+def run(address, backend, token, stop_file):
+    mod_address(address)
+    u = urlsplit(backend)
+    # Plain HTTP is accepted only for a server on this very computer.
+    local = u.scheme == "http" and u.hostname in ("127.0.0.1", "localhost", "::1")
+    if (
+        not u.hostname
+        or not (u.scheme == "https" or local)
+        or u.username
+        or u.password
+        or u.path not in ("", "/")
+        or u.query
+        or u.fragment
+    ):
+        raise ValueError("Adres serwera: https://… albo http://127.0.0.1:PORT.")
+    session = str(uuid4())
+    seq = failures = 0
+    check_after = heavy_after = 0
+    idle = False
+    slow_reads = 0
+    last_status = None
+    while not stop_file.exists():
+        started = time.monotonic()
+        try:
+            if started >= check_after:
+                listener_check(address)
+                check_after = started + 30
+            fields = {"antenna": FIELDS["antenna"]} if idle else FIELDS.copy()
+            if not idle and started >= heavy_after:
+                fields.update(RESOURCES)
+                heavy_after = started + 3
+            read_start = time.monotonic()
+            raw = batch(address, fields)
+            if time.monotonic() - read_start > 0.25:
+                slow_reads = min(slow_reads + 1, 4)
+            else:
+                slow_reads = max(0, slow_reads - 1)
+            reading = sample_fields(raw)
+            idle = reading["quality"] == "idle"
+            if fields.keys() == {"antenna"} and not idle:
+                continue
+            seq += 1
+            reading.update(
+                schema_version=1,
+                session_id=session,
+                sequence=seq,
+                observed_at_utc=datetime.now(timezone.utc).isoformat(),
+            )
+            req = Request(
+                backend.rstrip("/") + "/api/v1/ingest",
+                json.dumps(reading).encode(),
+                {
+                    "Content-Type": "application/json",
+                    "Authorization": "Bearer " + token,
+                },
+            )
+            with http.open(req, timeout=3) as resp:
+                response = json.loads(resp.read(2048))
+            failures = 0
+            status = "oczekiwanie na lot" if idle else "telemetria podlaczona"
+            delay = 10 if idle else max(1, min(10, response.get("interval_s", 1)))
+            if slow_reads >= 2:
+                delay = max(delay, 5)
+        except Exception as error:
+            failures = min(failures + 1, 6)
+            check_after = 0
+            delay = min(60, 2**failures) + random.random()
+            status = "brak polaczenia: " + type(error).__name__
+        if last_status != status:
+            print(status, flush=True)
+            logging.info(status)
+            last_status = status
+        while time.monotonic() < started + delay and not stop_file.exists():
+            time.sleep(0.2)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("config", type=Path)
+    args = parser.parse_args()
+    cfg = json.loads(args.config.read_text(encoding="utf-8-sig"))
+    logging.basicConfig(
+        handlers=[
+            RotatingFileHandler(
+                args.config.with_suffix(".log"), maxBytes=65536, backupCount=2
+            )
+        ],
+        level=logging.INFO,
+    )
+    try:
+        stop_file = args.config.with_suffix(".stop")
+        stop_file.unlink(missing_ok=True)
+        run(
+            cfg["mod"],
+            cfg["backend"],
+            # PATO_TOKEN lets a script start the collector without the prompt.
+            os.environ.get("PATO_TOKEN") or getpass("Token collectora (ukryty): "),
+            stop_file,
+        )
+    except KeyboardInterrupt:
+        print("Zatrzymano collector.")
+    except ValueError as error:
+        # A wrong address in the config: say which, without a traceback.
+        raise SystemExit(str(error))

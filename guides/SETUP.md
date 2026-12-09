@@ -1,0 +1,74 @@
+# Setup
+
+## The two configuration files
+
+**Server: `.env`** in the repository folder. `run.py` reads it at start; real environment variables take precedence. Create it with `python ops.py init-env .env` (random secrets) or copy `.env.example` and fill it in.
+
+| Key | Meaning |
+|---|---|
+| `PATO_P1_NAME`, `PATO_P2_NAME` | Names shown for the blue and the amber player, up to 24 characters. |
+| `PATO_P1_VIEW`, `PATO_P2_VIEW` | Passwords for the page. The user name is `p1` or `p2`. |
+| `PATO_P1_INGEST`, `PATO_P2_INGEST` | Tokens of the two collectors. The token decides which player a reading belongs to. |
+| `PATO_PORT` | Port on `127.0.0.1`, 8790 by default. `run.py --port` overrides it. |
+| `PATO_DB` | SQLite file, `pato.db` by default. |
+| `PATO_STOCK_KERBIN` | `1` counts an orbit when periapsis stays above 70 km on Kerbin. `0` turns orbit events off, for games where Kerbin is not stock. |
+
+The four secrets must be different ASCII strings of at least 32 characters, or the server does not start. `python ops.py rotate .env PATO_P1_VIEW` replaces one of them; restart the server afterwards.
+
+The internal identifiers `p1` and `p2` are fixed: they are the sign-in names, the keys in the API and the two colours. There are exactly two player slots.
+
+**Player's PC: `collector/config.json`**, copied from `collector/config.example.json`: the address of Telemachus and the address of the server. See [collector/README.md](../collector/README.md).
+
+## Players on other computers
+
+The server binds to `127.0.0.1` and speaks plain HTTP. The collector sends its token only to an `https://` address, or to `http://127.0.0.1` on the same PC. So for a second computer you need something in front of the server that terminates TLS with a certificate the players' PCs trust, on a network both can reach (a LAN, a VPN, or the internet if you accept that exposure):
+
+- `deploy/nginx.conf.example` is a reverse-proxy block for this. Replace the upper-case placeholders. Server-sent events need `proxy_buffering off`, which the example sets.
+- `deploy/pato.service` is a systemd unit for the server.
+
+Both files are examples that were written for this project but never run on a real host. Treat them as a starting point.
+
+The page is protected by HTTP Basic passwords and the API accepts at most 4096 bytes per request and five readings per two seconds per token. There is no other hardening; do not put the server on the open internet without the proxy.
+
+## Clocks
+
+A reading is accepted when its timestamp is at most 20 s behind and 3 s ahead of the server's clock. Keep the clocks of the players' PCs and of the server synchronised (Windows time sync is enough). A collector whose readings are refused prints `brak polaczenia: HTTPError`.
+
+## Backups
+
+```powershell
+.venv\Scripts\python ops.py backup pato.db backups\pato-copy.db
+```
+
+makes a consistent copy of the database while the server runs and checks its integrity. `ops.py restore <copy> <new file>` does the same in the other direction; point `PATO_DB` at the new file.
+
+## Troubleshooting
+
+| Symptom | Cause |
+|---|---|
+| Server exits with "must be four different ASCII secrets" | `.env` is missing or still has placeholders. Run `python ops.py init-env .env`. |
+| The page asks for a password again and again | User name must be `p1` or `p2`, the password the matching `PATO_…_VIEW` value. |
+| Collector: `brak polaczenia: CalledProcessError` | The Telemachus port is not open, is not owned by `KSP_x64`, or listens on more than the loopback address. Set `IPADDRESS` to `127.0.0.1` in Telemachus's `config.xml`, check the port in `config.json`, start the game first. |
+| Collector exits at once with a line about the address (`Adres serwera…` or `Adres moda…`) | `backend` is not `https://…` and not `http://127.0.0.1:PORT`, or `mod` is not `http://127.0.0.1:PORT`. |
+| Collector: `brak polaczenia: HTTPError` | Wrong token (401), clock difference or a second collector with the same token (409), too many requests (429). |
+| Collector: `brak polaczenia: URLError` | The server is not reachable at `backend`. |
+| Card says "Nieaktualne" or "Offline" | No reading for 15 s or 45 s. The collector stopped or lost the connection. |
+| No "orbit" event | `PATO_STOCK_KERBIN` is not `1`, or the orbit is not around Kerbin. |
+| No fuel percentage | The vessel has none of that resource, or the collector is older than the server and sends no capacities. |
+
+## Tests
+
+```powershell
+.venv\Scripts\python -m pip install -r requirements-test.txt
+.venv\Scripts\python -m unittest discover -s tests
+.venv\Scripts\python tools\export_demo.py docs\index.html
+.venv\Scripts\python tests\browser.py docs\index.html
+```
+
+The unit tests need nothing but the packages. `tools/export_demo.py` rebuilds the demo file from the sources. `tests/browser.py` drives the demo and a real local server in Microsoft Edge through Playwright, at desktop and phone width, and fails on any network request made by the demo file.
+
+Two more scripts need a Windows PC and OpenSSL (the one shipped with Git for Windows works): `tests/load.py --seconds 65` measures the server under two simulated collectors and four viewers, and `tests/pc_loop.py --mod http://127.0.0.1:8085` runs the real collector against a running KSP and a temporary HTTPS server and checks that eight consecutive readings arrive.
+
+## GitHub Pages
+
+`docs/` contains only the demo (`index.html`, one self-contained file) and an empty `.nojekyll`. In the repository settings choose Pages, "Deploy from a branch", branch `main`, folder `/docs`. The file has no absolute paths, so it works under `https://<user>.github.io/<repository>/`.

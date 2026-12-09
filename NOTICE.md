@@ -1,0 +1,23 @@
+# Notices
+
+## PATO LIVE
+
+The source code, the page, the newspaper texts, the duck emblem (`pato/web/duck.svg` and the inline symbol in `pato/web/index.html`) and the event icons in `pato/web/app.js` were written for this project and are covered by the MIT license in [LICENSE](LICENSE).
+
+## Illustration
+
+`pato/web/press/kerbin.jpg` (four drawings on one sheet: launch, landing, splashdown, orbit) was generated for this project on 8 December 2026 with OpenAI's image generation in ChatGPT. The original file carried a C2PA manifest that says so (`digitalSourceType: trainedAlgorithmicMedia`); the JPEG in this repository is a re-encoded copy without that manifest. It was not made from Kerbal Space Program assets and shows no characters from the game. The same picture is embedded in `docs/index.html`. Whether a machine-generated picture is protected by copyright depends on the jurisdiction; the project claims no more than the MIT license above gives.
+
+## Fonts
+
+No font files are included. The page uses fonts installed on the viewer's system.
+
+## Third-party software
+
+Nothing third-party is bundled. `requirements.txt` installs these packages from PyPI under their own licenses: FastAPI, Starlette, Pydantic, Uvicorn and their dependencies. `requirements-test.txt` adds Playwright, psutil and httpx for the tests.
+
+The collector reads data from Telemachus Reborn, a mod you install yourself from <https://github.com/TeaGuild/Telemachus-1>. It is not part of this repository.
+
+## Trademarks
+
+Kerbal Space Program is a trademark of its owner. PATO LIVE is an unofficial fan project, not affiliated with or endorsed by the makers of Kerbal Space Program, Telemachus or Luna Multiplayer.

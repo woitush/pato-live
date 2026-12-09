@@ -1,0 +1,162 @@
+"""OpenAPI descriptions for the viewer's read models."""
+
+from typing import Literal
+from pydantic import AwareDatetime, BaseModel, ConfigDict
+from .model import Sample
+
+Player = Literal["p1", "p2"]
+Kind = Literal["launch", "landing", "splashdown", "orbit", "staging"]
+Phase = Literal[
+    "idle",
+    "pad",
+    "ascent",
+    "coast",
+    "insertion",
+    "orbit",
+    "landing",
+    "touchdown",
+    "surface",
+]
+
+
+class Reading(Sample):
+    player_id: Player
+    received_at: AwareDatetime
+    source: Literal["telemachus", "demo"]
+
+
+class Resources(BaseModel):
+    observed_at_utc: AwareDatetime | None
+    fuel_u: float | None
+    fuel_max_u: float | None
+    fuel_pct: float | None
+    ox_u: float | None
+    ox_max_u: float | None
+    ox_pct: float | None
+    energy_u: float | None
+    energy_max_u: float | None
+    energy_pct: float | None
+
+
+class TracePoint(BaseModel):
+    observed_at_utc: AwareDatetime
+    game_ut: float | None
+    alt_m: float | None
+    agl_m: float | None
+    vspeed_m_s: float | None
+    pe_m: float | None
+
+
+class Touchdown(BaseModel):
+    kind: Literal["landed", "splashed"]
+    speed_m_s: float | None
+    body: str | None
+    game_ut: float | None
+
+
+class Note(BaseModel):
+    model_config = ConfigDict(extra="allow")
+    code: Literal[
+        "liftoff",
+        "stage",
+        "separation",
+        "orbit",
+        "deorbit",
+        "approach",
+        "contact",
+        "splash",
+        "soi",
+    ]
+    game_ut: float | None
+    observed_at_utc: AwareDatetime | None
+
+
+class Flight(BaseModel):
+    phase: Phase
+    since_ut: float | None
+    vspeed_m_s: float | None
+    pe_rate_m_s: float | None
+    touchdown: Touchdown | None
+    notes: list[Note]
+
+
+class Status(BaseModel):
+    state: Literal["online", "stale", "offline"]
+    age_s: float | None
+    sample: Reading | None
+    resources: Resources
+    flight: Flight
+    trace: list[TracePoint]
+
+
+class Live(BaseModel):
+    players: dict[Player, Status]
+    source: Literal["telemachus", "demo"]
+    problem: Literal["low_disk", "chronicle_unavailable"] | None
+
+
+class Facts(BaseModel):
+    id: str
+    type: Kind
+    player_id: Player
+    vessel_name: str | None
+    body: str | None
+    real_timestamp: AwareDatetime
+    game_ut: float | None
+    alt_m: float | None
+
+
+class Event(Facts):
+    session_id: str
+    vessel_id: str | None
+    source: str
+    schema_version: Literal[1]
+    dedup_key: str
+    evidence_refs: list[int]
+    severity: Literal["info"]
+    confidence: Literal["high"]
+    confirmed: bool
+    reactions: dict[str, int]
+    stage: int | None = None
+    touchdown_m_s: float | None = None
+
+
+class Article(BaseModel):
+    event_id: str
+    editorial_voice: Literal["PATO Official", "The Kerbin Times"]
+    facts: Facts
+    satire: str
+    paragraphs: list[str]
+    status: Literal["template"]
+
+
+class Session(BaseModel):
+    player: Player
+    sid: str
+    first: float
+    last: float
+    seq: int
+
+
+class Count(BaseModel):
+    player: Player
+    kind: Kind
+    n: int
+
+
+class SessionCount(Count):
+    sid: str
+
+
+class Chronicle(BaseModel):
+    events: list[Event]
+    sessions: list[Session]
+    vessels: list[Reading]
+    records: list[SessionCount]
+    totals: list[Count]
+    articles: list[Article]
+
+
+class Receipt(BaseModel):
+    archived: bool
+    interval_s: int

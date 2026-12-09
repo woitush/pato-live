@@ -1,0 +1,35 @@
+# Example only, never run on a real host. It assumes the repository in
+# /opt/pato/current with a virtualenv in .venv, a user "pato", and the
+# settings from .env.example in /etc/pato/pato.env with
+# PATO_DB=/var/lib/pato/pato.db (the only writable place under this unit).
+[Unit]
+Description=PATO LIVE telemetry server
+After=network.target
+StartLimitIntervalSec=120
+StartLimitBurst=5
+
+[Service]
+User=pato
+Group=pato
+WorkingDirectory=/opt/pato/current
+EnvironmentFile=/etc/pato/pato.env
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/opt/pato/current/.venv/bin/python run.py
+Restart=on-failure
+RestartSec=5
+StateDirectory=pato
+StateDirectoryMode=0700
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+CPUQuota=50%
+CPUWeight=10
+IOWeight=10
+MemoryMax=1G
+TasksMax=48
+LogRateLimitIntervalSec=60s
+LogRateLimitBurst=20
+[Install]
+WantedBy=multi-user.target

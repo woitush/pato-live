@@ -1,0 +1,348 @@
+from collections import deque
+from datetime import datetime, timezone
+import json
+from pathlib import Path
+import shutil
+import sqlite3
+import time
+from .model import connected, event_type, staging, stamp
+from .phase import Tracker
+from .press import articles
+
+PLAYERS = ("p1", "p2")
+TANKS = {"fuel": "LiquidFuel", "ox": "Oxidizer", "energy": "ElectricCharge"}
+TRACE = ("observed_at_utc", "game_ut", "alt_m", "agl_m", "vspeed_m_s", "pe_m")
+
+
+def percent(amount, capacity):
+    """Share of a tank that is full. None when either reading is missing."""
+    if amount is None or not capacity:
+        return None
+    return max(0.0, min(100.0, 100 * amount / capacity))
+
+
+def iso(t):
+    return datetime.fromtimestamp(t, timezone.utc).isoformat()
+
+
+class Ignored(ValueError):
+    pass
+
+
+class Store:
+    def __init__(self, path, source="telemachus", stock=False):
+        self.path = Path(path)
+        self.source = source
+        self.stock = stock
+        self.db = None
+        self.problem = None
+        self.latest = {}
+        self.samples = {p: deque(maxlen=245) for p in PLAYERS}
+        self.track = {p: Tracker() for p in PLAYERS}
+        self.tanks = {}
+        self.next_history = {}
+        self.next_cleanup = 0
+        self.reserve = True
+        self.retry_at = 0
+        self.open()
+
+    def open(self):
+        try:
+            self.path.parent.mkdir(parents=True, exist_ok=True)
+            self.db = sqlite3.connect(self.path, timeout=0.15)
+            self.db.row_factory = sqlite3.Row
+            version = self.db.execute("PRAGMA user_version").fetchone()[0]
+            if version not in (0, 1, 2):
+                raise RuntimeError("Nieobsługiwana wersja schematu")
+            self.db.execute("PRAGMA journal_mode=WAL")
+            if version == 0:
+                self.db.executescript(
+                    Path(__file__)
+                    .with_name("migrations")
+                    .joinpath("001.sql")
+                    .read_text()
+                )
+            if version < 2:
+                self.db.executescript(
+                    Path(__file__)
+                    .with_name("migrations")
+                    .joinpath("002.sql")
+                    .read_text()
+                )
+            self.problem = None
+        except (sqlite3.Error, OSError):
+            self.fail()
+
+    def fail(self):
+        if self.db:
+            self.db.close()
+        self.db = None
+        self.problem = "chronicle_unavailable"
+        self.retry_at = time.monotonic() + 10
+
+    def close(self):
+        if self.db:
+            self.db.close()
+
+    def ingest(self, player, sample, now):
+        data = sample.model_dump(mode="json", exclude_none=True)
+        ts = stamp(data["observed_at_utc"])
+        sid, seq = data["session_id"], data["sequence"]
+        if not now - 20 <= ts <= now + 3:
+            raise Ignored("Pomiar poza oknem czasu")
+        prev = self.latest.get(player)
+        if prev and (
+            ts < stamp(prev["observed_at_utc"])
+            or (sid == prev["session_id"] and seq <= prev["sequence"])
+        ):
+            raise Ignored("Powtórka lub spóźniona próbka")
+        data.update(received_at=iso(now), player_id=player, source=self.source)
+        buf = self.samples[player]
+        if self.db is None and time.monotonic() >= self.retry_at:
+            self.open()
+            buf.clear()
+        if self.db:
+            try:
+                head = self.db.execute(
+                    "SELECT sid,seq,last FROM sessions WHERE player=? ORDER BY last DESC LIMIT 1",
+                    (player,),
+                ).fetchone()
+                if head and (
+                    head["last"] > ts or (head["sid"] == sid and seq <= head["seq"])
+                ):
+                    raise Ignored("Wcześniejszy stan sesji")
+                if (
+                    head
+                    and head["sid"] != sid
+                    and self.db.execute(
+                        "SELECT 1 FROM sessions WHERE player=? AND sid=?", (player, sid)
+                    ).fetchone()
+                ):
+                    raise Ignored("Zakończona sesja")
+            except sqlite3.Error:
+                self.fail()
+        if not connected(prev, data):
+            buf.clear()
+        buf.append(data)
+        while buf and now - stamp(buf[0]["received_at"]) > 120:
+            buf.popleft()
+        self.latest[player] = data
+        self.track[player].feed(data, ts)
+        if any(k + "_u" in data for k in TANKS):
+            self.tanks[player] = data
+        kind = event_type(list(buf)[-3:])
+        if self.stock and len(buf) >= 3:
+            a, b, c = list(buf)[-3:]
+            if (
+                a.get("situation") in ("FLYING", "SUB_ORBITAL")
+                and b.get("situation") == c.get("situation") == "ORBITING"
+                and c.get("body") == "Kerbin"
+                and all(r.get("pe_m", -1) > 70000 for r in (b, c))
+            ):
+                kind = "orbit"
+        kind = kind or staging(list(buf)[-2:])
+        if self.db:
+            try:
+                with self.db:
+                    self.persist(player, data, ts, now, kind)
+                self.problem = None
+            except (sqlite3.Error, OSError):
+                self.fail()
+                buf.clear()
+        return {
+            "archived": self.db is not None,
+            "interval_s": 1 if self.reserve and self.db else 5,
+        }
+
+    def persist(self, player, d, ts, now, kind):
+        if now >= self.next_cleanup:
+            self.reserve = shutil.disk_usage(self.path.parent).free > 128 * 1024**2
+            self.db.execute(
+                "DELETE FROM observations WHERE ts < ?", (now - 30 * 86400,)
+            )
+            self.next_cleanup = now + 60
+        sid, seq = d["session_id"], d["sequence"]
+        self.db.execute(
+            """INSERT INTO sessions VALUES(?,?,?,?,?)
+            ON CONFLICT(player,sid) DO UPDATE SET last=excluded.last,seq=excluded.seq""",
+            (player, sid, ts, ts, seq),
+        )
+        if self.reserve and (kind or now >= self.next_history.get(player, 0)):
+            self.db.execute(
+                "INSERT INTO observations VALUES(?,?,?,?,?)",
+                (player, sid, seq, ts, json.dumps(d)),
+            )
+            self.next_history[player] = now + 20
+        ident = d.get("vessel_id") or d.get("vessel_name")
+        if ident and (
+            kind
+            or seq == 1
+            or self.next_history.get(player) == now + 20
+            or len(self.samples[player]) == 1
+        ):
+            self.db.execute(
+                "INSERT OR REPLACE INTO vessels VALUES(?,?,?,?)",
+                (player, ident, ts, json.dumps(d)),
+            )
+        if not kind:
+            return
+        eid = f"{player}.{sid}.{seq}.{kind}"
+        event = {
+            k: d.get(k)
+            for k in (
+                "player_id",
+                "vessel_id",
+                "vessel_name",
+                "body",
+                "game_ut",
+                "alt_m",
+                "session_id",
+                "source",
+            )
+        }
+        event.update(
+            id=eid,
+            schema_version=1,
+            type=kind,
+            real_timestamp=d["observed_at_utc"],
+            dedup_key=eid,
+            **self.detail(player, d, kind),
+            evidence_refs=[x["sequence"] for x in list(self.samples[player])[-3:]],
+            severity="info",
+            confidence="high",
+            confirmed=True,
+        )
+        self.db.execute(
+            "INSERT INTO events VALUES(?,?,?,?,?,?)",
+            (
+                eid,
+                player,
+                sid,
+                ts,
+                json.dumps(event),
+                json.dumps(list(self.samples[player])),
+            ),
+        )
+
+    def detail(self, player, d, kind):
+        """Facts that only some kinds of event carry."""
+        if kind == "staging":
+            return {"stage": d.get("stage")}
+        touchdown = self.track[player].touchdown
+        if kind in ("landing", "splashdown") and touchdown:
+            return {"touchdown_m_s": touchdown["speed_m_s"]}
+        return {}
+
+    def tank(self, player, sample, now):
+        """Latest resource reading of the vessel now flown, with tank percentages."""
+        r = self.tanks.get(player)
+        same = ("session_id", "vessel_id", "vessel_name")
+        if (
+            not r
+            or not sample
+            or now - stamp(r["received_at"]) > 15
+            or any(r.get(k) != sample.get(k) for k in same)
+        ):
+            r = {}
+        out = {"observed_at_utc": r.get("observed_at_utc")}
+        for key in TANKS:
+            amount, capacity = r.get(key + "_u"), r.get(key + "_max_u")
+            out[key + "_u"] = amount
+            out[key + "_max_u"] = capacity
+            out[key + "_pct"] = percent(amount, capacity)
+        return out
+
+    def select(self, sql, args=()):
+        if self.db:
+            try:
+                return self.db.execute(sql, args).fetchall()
+            except sqlite3.Error:
+                self.fail()
+        return []
+
+    def live(self, now):
+        result = {}
+        for p in PLAYERS:
+            s = self.latest.get(p)
+            age = (
+                max(0, now - min(stamp(s["received_at"]), stamp(s["observed_at_utc"])))
+                if s
+                else None
+            )
+            state = (
+                "offline"
+                if age is None or age >= 45
+                else "stale"
+                if age >= 15
+                else "online"
+            )
+            result[p] = dict(
+                state=state,
+                age_s=age,
+                sample=s,
+                resources=self.tank(p, s, now),
+                flight=self.track[p].view(),
+                trace=[
+                    {k: r.get(k) for k in TRACE}
+                    for r in self.samples[p]
+                    if now - stamp(r["received_at"]) <= 120
+                ],
+            )
+        return dict(
+            players=result,
+            source=self.source,
+            problem=self.problem or (None if self.reserve else "low_disk"),
+        )
+
+    def history(self, page=0, player="", kind="", vessel=""):
+        filters = [
+            ("player=?", player),
+            ("json_extract(data,'$.type')=?", kind),
+            ("instr(lower(json_extract(data,'$.vessel_name')),lower(?))>0", vessel),
+        ]
+        where = " AND ".join(sql for sql, value in filters if value) or "1"
+        args = tuple(value for _, value in filters if value) + (page * 50,)
+        events = [
+            json.loads(r[0])
+            for r in self.select(
+                "SELECT data FROM events WHERE "
+                + where
+                + " ORDER BY ts DESC,id DESC LIMIT 50 OFFSET ?",
+                args,
+            )
+        ]
+        sessions = [
+            dict(r)
+            for r in self.select("SELECT * FROM sessions ORDER BY last DESC LIMIT 100")
+        ]
+        vessels = [
+            json.loads(r[0])
+            for r in self.select("SELECT data FROM vessels ORDER BY ts DESC LIMIT 100")
+        ]
+        stats = [
+            dict(r)
+            for r in self.select("""WITH recent AS (SELECT player,sid FROM sessions ORDER BY last DESC LIMIT 100)
+            SELECT e.player,e.sid,json_extract(e.data,'$.type') AS kind,count(*) AS n
+            FROM recent JOIN events e USING(player,sid) GROUP BY e.player,e.sid,kind""")
+        ]
+        for e in events:
+            e["reactions"] = {
+                r[0]: r[1]
+                for r in self.select(
+                    "SELECT emoji,count(*) FROM reactions WHERE eid=? GROUP BY emoji",
+                    (e["id"],),
+                )
+            }
+        totals = [
+            dict(r)
+            for r in self.select("""SELECT player,json_extract(data,'$.type') AS kind,
+            count(*) AS n FROM events GROUP BY player,kind""")
+        ]
+        return dict(
+            events=events,
+            sessions=sessions,
+            vessels=vessels,
+            records=stats,
+            totals=totals,
+            articles=[a for e in events for a in articles(e)],
+        )

@@ -1,0 +1,106 @@
+"""Build the portable, self-contained fictional demo via the production engine."""
+
+import base64
+import json
+from pathlib import Path
+import sys
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from html import escape
+from pato.demo import LOOP, NAMES, WARMUP, frame
+from pato.store import Store
+
+
+def build(out):
+    web = ROOT / "pato/web"
+    with tempfile.TemporaryDirectory() as tmp:
+        store = Store(Path(tmp) / "fiction.db", "demo", True)
+        frames = []
+        archives = []
+        series = {}
+        replays = {}
+        epoch = 1796745600
+        # One finished loop fills the chronicle. The next one is what the file plays.
+        for t in range(WARMUP + LOOP):
+            frame(store, t, epoch)
+            if t >= WARMUP and (t - WARMUP) % 2 == 0:
+                history = store.history()
+                # Sessions and vessels tick with every sample. The rest of the
+                # chronicle changes only with an event, so it is stored once.
+                moving = {k: history.pop(k) for k in ("sessions", "vessels")}
+                if not archives or archives[-1] != history:
+                    archives.append(history)
+                live = store.live(epoch + t)
+                for player, row in live["players"].items():
+                    # A trace is a window sliding over one series per player.
+                    points = series.setdefault(player, {})
+                    for point in row["trace"]:
+                        points.setdefault(point["observed_at_utc"], point)
+                    keys = list(points)
+                    row["trace"] = (
+                        [
+                            keys.index(row["trace"][0]["observed_at_utc"]),
+                            keys.index(row["trace"][-1]["observed_at_utc"]) + 1,
+                        ]
+                        if row["trace"]
+                        else [0, 0]
+                    )
+                frames.append(dict(live=live, archive=len(archives) - 1, **moving))
+                for e in history["events"]:
+                    if e["id"] not in replays:
+                        replays[e["id"]] = json.loads(
+                            store.select(
+                                "SELECT replay FROM events WHERE id=?", (e["id"],)
+                            )[0][0]
+                        )
+        store.close()
+    html = (
+        (web / "index.html")
+        .read_text(encoding="utf-8")
+        .replace(
+            '<link rel="stylesheet" href="/assets/style.css" />',
+            "<style>" + (web / "style.css").read_text(encoding="utf-8") + "</style>",
+        )
+    )
+    names = " ".join(f'data-{p}="{escape(n, quote=True)}"' for p, n in NAMES.items())
+    html = html.replace('<html lang="pl">', f'<html lang="pl" {names}>', 1)
+    icon = base64.b64encode((web / "duck.svg").read_bytes()).decode("ascii")
+    html = html.replace(
+        'href="/assets/duck.svg"', 'href="data:image/svg+xml;base64,' + icon + '"'
+    )
+    illustration = base64.b64encode((web / "press" / "kerbin.jpg").read_bytes()).decode(
+        "ascii"
+    )
+    # Three decimals are plenty for a picture of a flight and keep the file small.
+    slim = json.loads(
+        json.dumps(
+            dict(
+                frames=frames,
+                archives=archives,
+                series={p: list(points.values()) for p, points in series.items()},
+                replays=replays,
+            )
+        ),
+        parse_float=lambda text: round(float(text), 3),
+    )
+    data = json.dumps(
+        dict(slim, illustration="data:image/jpeg;base64," + illustration),
+        separators=(",", ":"),
+    ).replace("<", "\\u003c")
+    script = (
+        "<script>window.PATO_FIXTURE="
+        + data
+        + ";</script><script>"
+        + (web / "app.js").read_text(encoding="utf-8")
+        + "</script>"
+    )
+    html = html.replace('<script src="/assets/app.js" defer></script>', script)
+    if 'href="/assets/' in html or 'src="/assets/' in html:
+        raise ValueError("Demo wciąż odwołuje się do zewnętrznego pliku")
+    out.write_text(html, encoding="utf-8", newline="\n")
+
+
+if __name__ == "__main__":
+    build(Path(sys.argv[1]))

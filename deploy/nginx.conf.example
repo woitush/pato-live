@@ -1,0 +1,26 @@
+# Example only, never run on a real host. Goes into the http context of an nginx
+# on the same machine as the server. Replace the upper-case placeholders:
+# the address to listen on, the host name, the certificate files and the
+# network that may connect.
+limit_req_zone $binary_remote_addr zone=pato_rw:1m rate=10r/s;
+server {
+    listen LISTEN_IP:443 ssl;
+    server_name PATO_HOST_NAME;
+    ssl_certificate TLS_FULLCHAIN;
+    ssl_certificate_key TLS_PRIVATE_KEY;
+    allow ALLOWED_CIDR;
+    deny all;
+    client_max_body_size 4k;
+    client_body_timeout 5s;
+    access_log off;
+    location / {
+        limit_req zone=pato_rw burst=20 nodelay;
+        limit_req_status 429;
+        proxy_pass http://127.0.0.1:8790;
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
+        proxy_set_header Host $host;
+        proxy_buffering off;
+        proxy_read_timeout 30s;
+    }
+}
