@@ -58,6 +58,8 @@ The answer has `"state":"online"` for that player and a `sample` whose `sequence
 
 ## More
 
+- [Project ideas](guides/IDEAS.md): a shared mission picker proposal and screenshots of the current portal.
+
 - [guides/SETUP.md](guides/SETUP.md): configuration, two computers, HTTPS, backups, troubleshooting, tests.
 - [guides/API.md](guides/API.md): the HTTP API, the telemetry sample and the event rules.
 - [guides/TELEMACHUS.md](guides/TELEMACHUS.md): which Telemachus keys are read and what was verified in the game.
