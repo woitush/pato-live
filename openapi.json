@@ -456,6 +456,62 @@
         ],
         "title": "Article"
       },
+      "BodyCount": {
+        "properties": {
+          "body": {
+            "type": "string",
+            "title": "Body"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "launch",
+              "landing",
+              "splashdown",
+              "orbit",
+              "staging"
+            ],
+            "title": "Kind"
+          },
+          "n": {
+            "type": "integer",
+            "title": "N"
+          },
+          "first_ts": {
+            "type": "number",
+            "title": "First Ts"
+          },
+          "first_player": {
+            "type": "string",
+            "enum": [
+              "p1",
+              "p2"
+            ],
+            "title": "First Player"
+          },
+          "first_vessel": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Vessel"
+          }
+        },
+        "type": "object",
+        "required": [
+          "body",
+          "kind",
+          "n",
+          "first_ts",
+          "first_player",
+          "first_vessel"
+        ],
+        "title": "BodyCount"
+      },
       "Chronicle": {
         "properties": {
           "events": {
@@ -492,6 +548,22 @@
             },
             "type": "array",
             "title": "Totals"
+          },
+          "bodies": {
+            "items": {
+              "$ref": "#/components/schemas/BodyCount"
+            },
+            "type": "array",
+            "title": "Bodies",
+            "default": []
+          },
+          "places": {
+            "items": {
+              "$ref": "#/components/schemas/Place"
+            },
+            "type": "array",
+            "title": "Places",
+            "default": []
           },
           "articles": {
             "items": {
@@ -1056,6 +1128,77 @@
           "observed_at_utc"
         ],
         "title": "Note"
+      },
+      "Place": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "player_id": {
+            "type": "string",
+            "enum": [
+              "p1",
+              "p2"
+            ],
+            "title": "Player Id"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "landing",
+              "splashdown"
+            ],
+            "title": "Type"
+          },
+          "body": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Body"
+          },
+          "vessel_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vessel Name"
+          },
+          "real_timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Real Timestamp"
+          },
+          "lat_deg": {
+            "type": "number",
+            "title": "Lat Deg"
+          },
+          "lon_deg": {
+            "type": "number",
+            "title": "Lon Deg"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "player_id",
+          "type",
+          "body",
+          "vessel_name",
+          "real_timestamp",
+          "lat_deg",
+          "lon_deg"
+        ],
+        "title": "Place"
       },
       "Reaction": {
         "properties": {

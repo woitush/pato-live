@@ -379,11 +379,35 @@ class Store:
             for r in self.select("""SELECT player,json_extract(data,'$.type') AS kind,
             count(*) AS n FROM events GROUP BY player,kind""")
         ]
+        # The atlas: what happened on each body over the whole chronicle, with the first
+        # time (SQLite takes the bare columns from the row with the smallest ts), and
+        # where the most recent landings were.
+        bodies = [
+            dict(r)
+            for r in self.select("""SELECT json_extract(data,'$.body') AS body,
+            json_extract(data,'$.type') AS kind, count(*) AS n, min(ts) AS first_ts,
+            player AS first_player, json_extract(data,'$.vessel_name') AS first_vessel
+            FROM events WHERE json_extract(data,'$.body') IS NOT NULL GROUP BY body,kind""")
+        ]
+        places = [
+            dict(r)
+            for r in self.select("""SELECT id, player AS player_id,
+            json_extract(data,'$.type') AS type, json_extract(data,'$.body') AS body,
+            json_extract(data,'$.vessel_name') AS vessel_name,
+            json_extract(data,'$.real_timestamp') AS real_timestamp,
+            json_extract(data,'$.lat_deg') AS lat_deg, json_extract(data,'$.lon_deg') AS lon_deg
+            FROM events WHERE json_extract(data,'$.type') IN ('landing','splashdown')
+            AND json_extract(data,'$.lat_deg') IS NOT NULL
+            AND json_extract(data,'$.lon_deg') IS NOT NULL
+            ORDER BY ts DESC LIMIT 100""")
+        ]
         return dict(
             events=events,
             sessions=sessions,
             vessels=vessels,
             records=stats,
             totals=totals,
+            bodies=bodies,
+            places=places,
             articles=[a for e in events for a in articles(e)],
         )

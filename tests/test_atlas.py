@@ -11,7 +11,7 @@ from unittest.mock import patch
 
 from collector.mod import FIELDS, sample_fields
 from pato import luna
-from pato.contracts import Event
+from pato.contracts import Chronicle, Event
 from pato.demo import LOOP, RADIUS, fixture, scene
 from pato.model import Sample
 from pato.store import Store
@@ -60,6 +60,24 @@ class LandingSites(unittest.TestCase):
             Event.model_validate(dict(e, reactions={}))
             self.assertTrue(-90 <= e["lat_deg"] <= 90)
             self.assertTrue(-180 <= e["lon_deg"] < 180)
+
+    def test_the_chronicle_counts_each_body_and_lists_places(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            store = Store(Path(tmp) / "x.db", stock=True)
+            t = int(time.time())
+            for i in range(80):
+                store.ingest("p1", fixture("p1", i, t), t + i)
+            for i in range(80):
+                store.ingest("p2", fixture("p1", i, t + 1000), t + 1000 + i)
+            page = store.history()
+            store.close()
+        Chronicle.model_validate(dict(page, events=[dict(e, reactions={}) for e in page["events"]]))
+        counts = {(b["body"], b["kind"]): b for b in page["bodies"]}
+        landing = counts[(page["events"][0]["body"], "landing")]
+        # Both players landed; the first one is named, and the count covers the whole chronicle.
+        self.assertEqual((landing["n"], landing["first_player"]), (2, "p1"))
+        self.assertEqual([p["player_id"] for p in page["places"]], ["p2", "p1"])
+        self.assertTrue(all(p["type"] == "landing" for p in page["places"]))
 
     def test_old_events_without_a_place_still_read(self):
         old = dict(id="x", type="landing", player_id="p1", vessel_name=None, body="Mun",

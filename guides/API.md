@@ -10,7 +10,7 @@ One process listens on `127.0.0.1:8790`. Viewers use HTTP Basic with the user na
 | POST /api/v1/ingest | Collector token, JSON up to 4096 bytes. 200 with `archived` and `interval_s`. |
 | GET /api/v1/live | Viewer. `players` with an entry per player: `state, age_s, sample, resources, flight, trace`; plus `source` and `problem`. |
 | GET /api/v1/stream | Viewer. Server-sent events, the same JSON as `live` every 2 s. At most 8 open streams, the ninth gets 429. |
-| GET /api/v1/events | Viewer. `page` from 0, 50 events a page, newest first. Filters `player`, `kind`, `vessel` (part of the name). Returns events, sessions, vessels, records, totals, articles. |
+| GET /api/v1/events | Viewer. `page` from 0, 50 events a page, newest first. Filters `player`, `kind`, `vessel` (part of the name). Returns events, sessions, vessels, records, totals, articles, and for the map `bodies` and `places` (see [Events](#events)). |
 | GET /api/v1/events/{id}/replay | Viewer. The readings of the stretch that ended with the event, up to 120 s. |
 | POST /api/v1/events/{id}/reaction | Viewer. JSON such as `{"emoji":"👏"}` and the header `X-Pato-Intent: react`. One reaction per viewer per event. Read-only in demo mode. |
 | GET /api/v1/fleet | Viewer. The last Luna snapshot, read every 30 s when `PATO_LUNA_URL` is set: `status` (disabled, connecting, online, stale, offline), `observed_at`, `vessels`, `truncated`, `subspaces`. See [Luna fleet](#luna-fleet). |
@@ -76,11 +76,19 @@ An event needs the same vessel, body and session, continuous game time, no rails
 
 An event carries its id, type, vessel, body, UTC and game time, `lat_deg` and `lon_deg` from the reading that completed it (absent in events recorded before they were kept), `evidence_refs` (the three readings that prove it), and, where measured, `stage` or `touchdown_m_s`. The first event of a type gives the player the matching achievement. Each event except `staging` gets two newspaper articles built from templates; `facts` are kept apart from the `satire`. `satire` and `paragraphs` are in Polish; `en` holds the same column in English (`satire`, `paragraphs`). The field is optional, so a client that ignores it keeps working. There are no rules for crashes, docking or resource transfer.
 
+Every page of `/api/v1/events` also carries two summaries of the whole chronicle, whatever the filters, for the map's atlas pages: `bodies`, one row per body and event type with `n`, `first_ts` (Unix seconds of the first one), `first_player` and `first_vessel`; and `places`, the 100 most recent landings and splashdowns that have `lat_deg` and `lon_deg`, with `id`, `player_id`, `type`, `body`, `vessel_name` and `real_timestamp`.
+
 Known limitation: the chronicle does not know about reverts. After "Revert to Launch" or a quickload the same flight is flown again, so the chronicle shows a second `launch` (and a second `landing`, `orbit` and so on) for it, and a landing that was later reverted still counts for a shared mission.
 
 ## Luna fleet
 
 Each vessel has `id`, `name`, `type`, `situation`, `lat`, `lon`, `alt`, `referencebody` (Luna's body index, a number) and `orbit`. `orbit` holds `sma_m`, `ecc`, `inc_deg`, `lan_deg`, `argpe_deg`, `mean_anomaly_rad` (at the epoch) and `epoch_ut` (seconds of game time), or is `null` when the server does not report them (Luna before 0.28). `subspaces` lists `id` and `time_s`, the game time of each Luna subspace as the server reports it; players in different subspaces see different moments of the same world, so the map never shows their positions as simultaneous. These fields follow Luna's source code and have not been checked against a running server yet.
+
+## The map
+
+The Tracking view draws its map from what the page already has: the live stream, `/api/v1/events` and `/api/v1/fleet`. It sends no request of its own and draws a frame only when something changes. The code is in `pato/web/atlas/`: `catalog.js` (the stock system; a modded system would be another entry, and is not supported until tested), `kepler.js` (orbits), `textures.js` (the procedural textures), `map.js` (drawing and input). Every marker says what kind of position it is: live (the reading itself), computed (propagated from the orbit in an earlier reading or in Luna's snapshot), last known, or schematic (placed by longitude only). Bodies are placed for the followed player's game time; another player's or another Luna subspace's time is named on the map, not hidden. A browser without a 2D canvas gets the earlier SVG map.
+
+The textures are original procedural artwork, not surface maps, and the map says so. `tools/bake_textures.py` bakes them into `pato/web/atlas/tex/` (WebP at 128, 256, 512 and 1024 px, listed with sizes and hashes in `manifest.json`); without those files the page works them out itself. The public demo file does that, to stay one file.
 
 ## Storage
 

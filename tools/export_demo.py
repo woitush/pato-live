@@ -97,6 +97,19 @@ def build(out):
         + "</script>"
     )
     html = html.replace('<script src="/assets/app.js" defer></script>', script)
+    # The atlas goes in whole. Its textures are worked out in the browser from the same
+    # recipes the baked files come from, so the file stays one file.
+    atlas = web / "atlas"
+    html = html.replace(
+        '<link rel="stylesheet" href="/assets/atlas/atlas.css" />',
+        "<style>" + (atlas / "atlas.css").read_text(encoding="utf-8") + "</style>",
+    )
+    html = html.replace('<script src="/assets/atlas/tex/manifest.js" defer></script>', "")
+    for name in ("i18n.js", "catalog.js", "kepler.js", "textures.js", "map.js"):
+        html = html.replace(
+            f'<script src="/assets/atlas/{name}" defer></script>',
+            "<script>" + (atlas / name).read_text(encoding="utf-8") + "</script>",
+        )
     if 'href="/assets/' in html or 'src="/assets/' in html:
         raise ValueError("Demo wciąż odwołuje się do zewnętrznego pliku")
     out.write_text(html, encoding="utf-8", newline="\n")

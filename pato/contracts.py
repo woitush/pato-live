@@ -156,12 +156,34 @@ class SessionCount(Count):
     sid: str
 
 
+class BodyCount(BaseModel):
+    body: str
+    kind: Kind
+    n: int
+    first_ts: float
+    first_player: Player
+    first_vessel: str | None
+
+
+class Place(BaseModel):
+    id: str
+    player_id: Player
+    type: Literal["landing", "splashdown"]
+    body: str | None
+    vessel_name: str | None
+    real_timestamp: AwareDatetime
+    lat_deg: float
+    lon_deg: float
+
+
 class Chronicle(BaseModel):
     events: list[Event]
     sessions: list[Session]
     vessels: list[Reading]
     records: list[SessionCount]
     totals: list[Count]
+    bodies: list[BodyCount] = []
+    places: list[Place] = []
     articles: list[Article]
 
 
