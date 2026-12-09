@@ -429,6 +429,16 @@
             "type": "array",
             "title": "Paragraphs"
           },
+          "en": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Translation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "status": {
             "type": "string",
             "const": "template",
@@ -2292,6 +2302,27 @@
           "pe_m"
         ],
         "title": "TracePoint"
+      },
+      "Translation": {
+        "properties": {
+          "satire": {
+            "type": "string",
+            "title": "Satire"
+          },
+          "paragraphs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Paragraphs"
+          }
+        },
+        "type": "object",
+        "required": [
+          "satire",
+          "paragraphs"
+        ],
+        "title": "Translation"
       },
       "ValidationError": {
         "properties": {
