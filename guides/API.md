@@ -14,11 +14,11 @@ One process listens on `127.0.0.1:8790`. Viewers use HTTP Basic with the user na
 | GET /api/v1/events/{id}/replay | Viewer. The readings of the stretch that ended with the event, up to 120 s. |
 | POST /api/v1/events/{id}/reaction | Viewer. JSON such as `{"emoji":"👏"}` and the header `X-Pato-Intent: react`. One reaction per viewer per event. Read-only in demo mode. |
 
-Errors: 401 without valid credentials, 409 for a duplicate, an old sequence number, a finished session or a timestamp outside the window, 413 over the size limit, 422 for unknown or invalid fields, 429 above five accepted readings in 2 s per token.
+Errors: 401 without valid credentials, 409 for a duplicate, an old sequence number, or a finished session, 413 over the size limit, 422 for unknown or invalid fields, 429 above five accepted readings in 2 s per token.
 
 ## Telemetry sample
 
-Required: `schema_version: 1`, `session_id` (a UUID the collector makes at start), `sequence` (an integer rising from 1), `observed_at_utc` with an offset, `quality` (`flight` or `idle`). The timestamp may be 20 s behind and 3 s ahead of the server clock. Everything else is optional; a missing field or `null` means "no reading", while zero is a reading. `fixtures/sample.json` is a minimal example.
+Required: `schema_version: 1`, `session_id` (a UUID the collector makes at start), `sequence` (an integer rising from 1), `observed_at_utc` with an offset, `quality` (`flight` or `idle`). The server keeps its own time: when the first timestamp of a session is more than 20 s behind or 3 s ahead of the server clock, the server shifts every timestamp of that session by the difference, and `observed_at_utc` in its answers is the shifted value. Everything else is optional; a missing field or `null` means "no reading", while zero is a reading. `fixtures/sample.json` is a minimal example.
 
 | Field | Unit |
 |---|---|
@@ -56,17 +56,19 @@ Rules. `PRELAUNCH` is `pad`; `LANDED` and `SPLASHED` are `touchdown` after an ob
 
 ## Events
 
-An event needs the same vessel, body and session, continuous game time, warp 1, readings at most 6 s apart with consecutive sequence numbers, one reading of the earlier state and two of the new one.
+An event needs the same vessel, body and session, continuous game time, no rails warp (physics warp up to 4× counts as flight), readings at most 6 s apart with consecutive sequence numbers, one reading of the earlier state and two of the new one. A kerbal on EVA and a flag write no events.
 
 | Type | Condition |
 |---|---|
-| launch | PRELAUNCH → FLYING and more than 3 m of climb. |
-| landing | FLYING or SUB_ORBITAL → LANDED. |
+| launch | From `PRELAUNCH`, `LANDED` or `SPLASHED` into flight on any body, once the vessel is 15 m above where it rested. A slow rocket is recorded when it gets there; a hop that stays lower is not a launch. |
+| landing | From flight to `LANDED`, two readings. One per flight: after a landing the next one needs a launch first, so bounces and small hops add nothing. |
 | splashdown | FLYING or SUB_ORBITAL → SPLASHED. |
-| orbit | FLYING or SUB_ORBITAL → ORBITING, only with `PATO_STOCK_KERBIN=1`: two readings with periapsis above 70 000 m at Kerbin. |
+| orbit | FLYING, SUB_ORBITAL or ESCAPING → ORBITING, two readings. At Kerbin only with `PATO_STOCK_KERBIN=1` and periapsis above 70 000 m; at any other body with periapsis above the surface. |
 | staging | In flight, the stage number went down and the mass dropped by more than 5 % between two consecutive readings. Needs `stage` and `mass_t`. Igniting the next engine without dropping anything is only a `stage` note. |
 
 An event carries its id, type, vessel, body, UTC and game time, `evidence_refs` (the three readings that prove it), and, where measured, `stage` or `touchdown_m_s`. The first event of a type gives the player the matching achievement. Each event except `staging` gets two newspaper articles built from templates; `facts` are kept apart from the `satire`. There are no rules for crashes, docking or resource transfer.
+
+Known limitation: the chronicle does not know about reverts. After "Revert to Launch" or a quickload the same flight is flown again, so the chronicle shows a second `launch` (and a second `landing`, `orbit` and so on) for it, and a landing that was later reverted still counts for a shared mission.
 
 ## Storage
 

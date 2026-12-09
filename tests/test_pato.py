@@ -181,6 +181,175 @@ class Flight(unittest.TestCase):
             )
 
 
+class Chronicle_(unittest.TestCase):
+    """What a real flight looks like to the chronicle: slow rockets, physics
+    warp, planes, other bodies, hops, and a PC whose clock is wrong."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.s = Store(Path(self.tmp.name) / "pato.db")
+        self.t = int(time.time()) - 600
+        self.i = 0
+
+    def tearDown(self):
+        self.s.close()
+        self.tmp.cleanup()
+
+    def fly(self, rows, warp=1, skew=0, **common):
+        """One row is one real second: (situation, altitude) or a dict of edits."""
+        for row in rows:
+            edits = row if isinstance(row, dict) else dict(situation=row[0], alt_m=row[1])
+            i = self.i
+            base = fixture("p1", i, self.t + skew)
+            self.s.ingest(
+                "p1",
+                base.model_copy(
+                    update={
+                        "warp": warp,
+                        "game_ut": 918200 + i * warp,
+                        "pe_m": -1000,
+                        **common,
+                        **edits,
+                    }
+                ),
+                self.t + i,
+            )
+            self.i += 1
+
+    def kinds(self):
+        return [e["type"] for e in reversed(self.s.history()["events"])]
+
+    def test_heavy_rocket_leaves_the_pad_slowly(self):
+        self.fly([("PRELAUNCH", 72)] * 3)
+        self.fly([("FLYING", 72 + h) for h in (0.5, 2, 4, 8, 13)])
+        self.assertEqual(self.kinds(), [])
+        self.fly([("FLYING", 72 + h) for h in (19, 26, 60)])
+        self.assertEqual(self.kinds(), ["launch"])
+
+    def test_physics_warp_keeps_events_and_rails_warp_does_not(self):
+        for warp in (2, 4):
+            self.fly([("PRELAUNCH", 72)] * 3, warp)
+            self.fly([("FLYING", 72 + 40 * k) for k in range(1, 5)], warp)
+            self.fly([("FLYING", 200 - 40 * k) for k in range(4)], warp)
+            self.fly([("LANDED", 75)] * 3, warp)
+        self.assertEqual(self.kinds(), ["launch", "landing"] * 2)
+        self.fly([("PRELAUNCH", 72)] * 3, warp=5)
+        self.fly([("FLYING", 72 + 400 * k) for k in range(1, 5)], warp=5)
+        self.assertEqual(self.kinds(), ["launch", "landing"] * 2)
+
+    def test_plane_and_other_body(self):
+        self.fly([("PRELAUNCH", 70)] * 2 + [("LANDED", 70)] * 4)
+        self.fly([("FLYING", 70 + 6 * k) for k in range(1, 6)])
+        self.assertEqual(self.kinds(), ["launch"])
+        self.fly([("LANDED", 610)] * 3, body="Mun", vessel_name="Lander")
+        self.fly(
+            [("SUB_ORBITAL", 610 + 20 * k) for k in range(1, 5)],
+            body="Mun",
+            vessel_name="Lander",
+        )
+        self.assertEqual(self.kinds(), ["launch", "launch"])
+        self.assertEqual(self.s.history()["events"][0]["body"], "Mun")
+
+    def test_hops_after_a_landing_are_not_landings(self):
+        mun = dict(body="Mun")
+        self.fly([("SUB_ORBITAL", 900 - 60 * k) for k in range(5)], **mun)
+        self.fly([("LANDED", 610)] * 3, **mun)
+        for _ in range(6):
+            self.fly([("FLYING", 613)] * 2 + [("LANDED", 610)] * 3, **mun)
+        self.assertEqual(self.kinds(), ["landing"])
+        # A real hop to another spot is a flight of its own.
+        self.fly([("FLYING", 610 + 30 * k) for k in (1, 2, 1)] + [("LANDED", 612)] * 2, **mun)
+        self.assertEqual(self.kinds(), ["landing", "launch", "landing"])
+
+    def test_kerbal_on_eva_writes_nothing(self):
+        eva = dict(body="Mun", vessel_type="EVA", vessel_name="Jebediah Kerman")
+        self.fly([("LANDED", 610)] * 3, **eva)
+        for _ in range(3):
+            self.fly([("FLYING", 630)] * 3 + [("LANDED", 610)] * 3, **eva)
+        self.assertEqual(self.kinds(), [])
+
+    def test_orbit_of_another_body(self):
+        mun = dict(body="Mun")
+        self.fly([dict(situation="SUB_ORBITAL", alt_m=20000, pe_m=-500)] * 3, **mun)
+        self.fly([dict(situation="ORBITING", alt_m=20000, pe_m=-5)], **mun)
+        self.fly([dict(situation="ORBITING", alt_m=20000, pe_m=15000)] * 3, **mun)
+        self.assertEqual(self.kinds(), [])
+        self.fly([dict(situation="ESCAPING", alt_m=20000, pe_m=15000)] * 2, **mun)
+        self.fly([dict(situation="ORBITING", alt_m=20000, pe_m=15000)] * 2, **mun)
+        self.assertEqual(self.kinds(), ["orbit"])
+
+    def test_wrong_pc_clock_does_not_cut_the_player_off(self):
+        for skew in (60, -7200):
+            self.s.close()
+            self.s = Store(Path(self.tmp.name) / (uuid4().hex + ".db"))
+            self.i = 0
+            self.fly([("PRELAUNCH", 72)] * 3, skew=skew)
+            self.fly([("FLYING", 72 + 40 * k) for k in range(1, 4)], skew=skew)
+            now = self.t + self.i - 1
+            player = self.s.live(now)["players"]["p1"]
+            self.assertEqual(player["state"], "online", skew)
+            event = self.s.history()["events"][0]
+            self.assertEqual(event["type"], "launch", skew)
+            from pato.model import stamp
+
+            self.assertAlmostEqual(stamp(event["real_timestamp"]), now, delta=2)
+            # The spacing between readings is still the collector's own.
+            trace = [stamp(r["observed_at_utc"]) for r in player["trace"]]
+            self.assertEqual([round(b - a) for a, b in zip(trace, trace[1:])], [1] * 5)
+
+
+class Collector(unittest.TestCase):
+    def test_launcher_hooks(self):
+        """The launcher passes its own transport and takes the status lines."""
+        import sys
+
+        sys.path.insert(0, str(Path(__file__).parents[1] / "collector"))
+        try:
+            import collect
+        finally:
+            sys.path.pop(0)
+        sent, said = [], []
+
+        class Answer:
+            def __enter__(me):
+                return me
+
+            def __exit__(me, *args):
+                pass
+
+            def read(me, limit):
+                return b'{"archived": true, "interval_s": 1}'
+
+        class Transport:
+            def open(me, request, timeout):
+                sent.append(request)
+                return Answer()
+
+        with tempfile.TemporaryDirectory() as tmp:
+            stop = Path(tmp) / "stop"
+
+            def report(line):
+                said.append(line)
+                stop.touch()
+
+            reading = {"antenna": 0, "v.situation": "PRELAUNCH"}
+            with (
+                patch.object(collect, "listener_check"),
+                patch.object(collect, "batch", return_value=reading),
+            ):
+                collect.run(
+                    "http://127.0.0.1:8085",
+                    "https://10.0.0.5:18940",
+                    "token",
+                    stop,
+                    transport=Transport(),
+                    report=report,
+                )
+        self.assertEqual(said, ["telemetria podlaczona"])
+        self.assertEqual(sent[0].full_url, "https://10.0.0.5:18940/api/v1/ingest")
+        self.assertEqual(json.loads(sent[0].data)["sequence"], 1)
+
+
 class API(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()

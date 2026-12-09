@@ -69,7 +69,9 @@ def connected(a, b):
     elapsed = stamp(b["observed_at_utc"]) - stamp(a["observed_at_utc"])
     if not 0 < elapsed <= 6 or b["sequence"] != a["sequence"] + 1:
         return False
-    if a.get("warp") != 1 or b.get("warp") != 1:
+    # Physics warp (up to 4x) still simulates the flight. Rails warp does not.
+    rates = (a.get("warp"), b.get("warp"))
+    if any(type(r) not in (int, float) or not 0 < r <= PHYSICS_WARP for r in rates):
         return False
     if (
         a.get("met_s") is not None
@@ -80,30 +82,110 @@ def connected(a, b):
     return (
         a.get("game_ut") is not None
         and b.get("game_ut") is not None
-        and 0 < b["game_ut"] - a["game_ut"] <= elapsed * 2 + 1
+        and 0 < b["game_ut"] - a["game_ut"] <= elapsed * (max(rates) + 1) + 1
     )
 
 
-def event_type(rows):
-    if len(rows) < 3:
-        return None
-    before, first, last = rows[-3:]
-    old, new = before.get("situation"), last.get("situation")
-    if not old or new != first.get("situation") or old == new:
-        return None
-    if old == "PRELAUNCH" and new == "FLYING":
-        if (
-            before.get("alt_m") is not None
-            and last.get("alt_m") is not None
-            and last["alt_m"] > before["alt_m"] + 3
-        ):
-            return "launch"
-    if old in ("FLYING", "SUB_ORBITAL") and new in ("LANDED", "SPLASHED"):
-        return "landing" if new == "LANDED" else "splashdown"
-    return None
-
-
+GROUND = ("PRELAUNCH", "LANDED", "SPLASHED")
 AIRBORNE = ("FLYING", "SUB_ORBITAL", "ORBITING", "ESCAPING")
+# The game's fastest physics warp. Above it time runs on rails.
+PHYSICS_WARP = 4
+# Height a vessel must gain over its resting place before leaving it is a launch.
+# A kerbal's jump or a rover's bounce stays below it.
+LIFTOFF_CLIMB_M = 15
+# A kerbal on EVA and a planted flag are active "vessels" too. They do not fly missions.
+NOT_A_SHIP = ("eva", "flag")
+
+
+class Detector:
+    """Launches and landings of one player's vessel, each reported once.
+
+    It follows the vessel from the ground into the air and back. Leaving the
+    ground counts once the vessel has climbed LIFTOFF_CLIMB_M, however long
+    that takes. Coming back counts on the second reading on the ground. After
+    a landing the next one needs a launch first, so a hop on the legs, a
+    kerbal's jump or a rover's bounce adds nothing.
+    """
+
+    def __init__(self):
+        self.reset()
+
+    def reset(self):
+        self.state = None
+        self.base = None
+        self.pending = None
+
+    def feed(self, s, linked):
+        """Take one accepted sample. linked: it continues the previous one.
+
+        Returns "launch", "landing", "splashdown" or None.
+        """
+        sit, alt = s.get("situation"), s.get("alt_m")
+        if (
+            s.get("quality") != "flight"
+            or (sit not in GROUND and sit not in AIRBORNE)
+            or str(s.get("vessel_type", "")).lower() in NOT_A_SHIP
+        ):
+            self.reset()
+            return None
+        if not linked:
+            # What came before proves nothing about how the vessel got here.
+            self.reset()
+        down = sit in GROUND
+        if self.state is None:
+            self.state = "ground" if down else "air"
+            self.base = alt if down else None
+            return None
+        if self.state == "ground":
+            if down:
+                self.base = alt if alt is not None else self.base
+            else:
+                self.state = "leaving"
+            return None
+        if self.state == "leaving":
+            if down:
+                self.state, self.base = "ground", alt if alt is not None else self.base
+            elif alt is not None and self.base is not None and alt >= self.base + LIFTOFF_CLIMB_M:
+                self.state = "air"
+                return "launch"
+            return None
+        if self.state == "air":
+            if down:
+                self.state, self.pending = "arriving", sit
+            return None
+        # arriving: one reading on the ground so far
+        if not down:
+            # A bounce: still the same descent.
+            self.state = "air"
+            return None
+        if sit != self.pending:
+            self.pending = sit
+            return None
+        self.state, self.base = "ground", alt
+        return "landing" if sit == "LANDED" else "splashdown"
+
+
+def orbit(rows, stock):
+    """Did the last three samples show the vessel settling into an orbit?
+
+    Around Kerbin the periapsis must also clear the stock atmosphere, and only
+    when the server is told Kerbin is stock. Elsewhere the game's own word and
+    a periapsis above the surface are enough.
+    """
+    if len(rows) < 3:
+        return False
+    a, b, c = rows[-3:]
+    if a.get("situation") not in ("FLYING", "SUB_ORBITAL", "ESCAPING"):
+        return False
+    if b.get("situation") != "ORBITING" or c.get("situation") != "ORBITING":
+        return False
+    if not c.get("body") or b.get("body") != c.get("body"):
+        return False
+    if c["body"] == "Kerbin":
+        floor = 70000 if stock else None
+    else:
+        floor = 0
+    return floor is not None and all(r.get("pe_m", -1) > floor for r in (b, c))
 
 
 def separated(a, b):
