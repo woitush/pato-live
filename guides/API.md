@@ -43,6 +43,11 @@ Required: `schema_version: 1`, `session_id` (a UUID the collector makes at start
 | fuel_u, ox_u, energy_u | units of LiquidFuel, Oxidizer, ElectricCharge |
 | fuel_max_u, ox_max_u, energy_max_u | capacity of the same resource |
 
+Optional flight conditions in each sample are `external_temp_k`, `hot_part_temp_k`,
+`hot_part_ratio` (fraction of the thermal limit), `g_load`, `mach` and
+`dynamic_pressure_kpa`. The website displays temperatures in Celsius.
+Collectors omit unsupported readings.
+
 ## Resources and flight phase in `live`
 
 `resources` gives `*_u`, `*_max_u` and `*_pct` for fuel, oxidizer and energy. The percentage is amount divided by capacity from the same reading: `null` without a capacity, 0 for an empty tank. A resource reading is valid for 15 s and only for the same vessel and session.

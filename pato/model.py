@@ -30,6 +30,12 @@ class Sample(BaseModel):
     speed_m_s: Positive | None = None
     fuel_u: Positive | None = None
     energy_u: Positive | None = None
+    external_temp_k: Positive | None = None
+    hot_part_temp_k: Positive | None = None
+    hot_part_ratio: Positive | None = None
+    g_load: Positive | None = None
+    mach: Positive | None = None
+    dynamic_pressure_kpa: Positive | None = None
     # Flight-phase readings. Older collectors do not send them.
     vspeed_m_s: Number | None = None
     agl_m: Number | None = None

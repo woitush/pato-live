@@ -96,6 +96,13 @@ const L = {
   sinceContact: ["Od kontaktu", "Since contact"],
   missionTime: ["Czas misji", "Mission time"],
   fuel: ["Paliwo", "Fuel"],
+  flightEnvironment: ["Warunki lotu", "Flight conditions"],
+  externalTemp: ["Temperatura otoczenia", "External temperature"],
+  hotPart: ["Część najbliżej limitu", "Part closest to thermal limit"],
+  thermalLimit: ["% limitu", "% of limit"],
+  gLoad: ["Przeciążenie", "G-load"],
+  mach: ["Liczba Macha", "Mach number"],
+  pressure: ["Ciśnienie dynamiczne", "Dynamic pressure"],
   oxidizer: ["Utleniacz", "Oxidizer"],
   charge: ["Energia", "Charge"],
   noReading: ["brak odczytu", "no reading"],
@@ -628,6 +635,35 @@ function details(row, phase) {
   };
   return (set[phase] || []).filter(Boolean).concat({ label: t("missionTime"), value: met(p.s.met_s), unit: "" });
 }
+function environment(row) {
+  const s = row.sample || {};
+  if (s.quality !== "flight" || ["offline", "stale"].includes(stateOf(row))) return [];
+  const readings = [];
+  const add = (key, label, unit, digits, offset = 0, extras = {}) => {
+    if (Number.isFinite(s[key])) readings.push({ label: t(label), value: nf(s[key] + offset, digits), unit, ...extras });
+  };
+  if (s.external_temp_k > 0) add("external_temp_k", "externalTemp", "°C", 0, -273.15);
+  if (s.hot_part_temp_k > 0) {
+    const ratio = s.hot_part_ratio;
+    add("hot_part_temp_k", "hotPart", "°C", 0, -273.15, {
+      sub: Number.isFinite(ratio) ? nf(ratio * 100) + " " + t("thermalLimit") : "",
+      warn: ratio >= .85,
+    });
+  }
+  add("g_load", "gLoad", "g", 1);
+  if (s.dynamic_pressure_kpa > 0) add("mach", "mach", "", 2);
+  add("dynamic_pressure_kpa", "pressure", "kPa", 1);
+  return readings;
+}
+
+function environmentPanel(row) {
+  const current = environment(row);
+  return current.length ? h`<section class="flight-environment" aria-label="${t("flightEnvironment")}">
+    <h3 class="lbl">${t("flightEnvironment")}</h3>
+    <div class="flight-environment-readings">${current.map((r) => reading(r))}</div>
+  </section>` : "";
+}
+
 function tanks(row) {
   const s = row.sample || {},
     r = row.resources || {};
@@ -1430,6 +1466,7 @@ function drawTracker() {
     <h2 class="ctxship">${s.vessel_name || t("noVessel")}</h2>
     <div class="subtle">${[s.body, latlon(s)].filter(Boolean).join(" · ")}</div>
     <div class="kv2">${phase === "idle" ? "" : list.map((r) => reading(r))}</div>
+    ${environmentPanel(row)}
     <h3 class="lbl">${t("resources")}</h3>${bars(row)}
     <dl class="facts2"><div><dt>${t("gameTime")}</dt><dd>${Number.isFinite(s.game_ut) ? kerbinDate(s.game_ut) : "—"}</dd></div><div><dt>${t("source")}</dt><dd>${s.source || "—"} · ${when(s.observed_at_utc)}</dd></div></dl>
     <div class="act"><button type="button" class="btn small" data-act="watch" data-p="${followed}" data-fk="cwatch">${icon("broadcast")} ${t("v.broadcast")}</button><button type="button" class="btn small ghost" data-act="vessel" data-p="${followed}" data-name="${s.vessel_name || ""}" data-fk="chist">${t("vesselHistory")}</button></div>`,
@@ -1489,7 +1526,10 @@ function drawBroadcast() {
       ? h`${t("meanwhile")}<b class="${other} pc">${pname(other)}</b> · ${phaseLabel(orow, ophase)} · ${ship(orow.sample)} · ${orow.sample?.body || ""}${hero(orow, ophase)[0] ? " · " + hero(orow, ophase)[0].label.toLowerCase() + " " + words(hero(orow, ophase)[0]) : ""}`
       : h``,
   );
-  setHTML($("bc-gauges"), h`${gaugesFor(row, phase).map((r, i) => reading(r, { size: i < 2 ? "huge" : "big", accent: i === 0 }))}`);
+  setHTML(
+    $("bc-gauges"),
+    h`${gaugesFor(row, phase).map((r, i) => reading(r, { size: i < 2 ? "huge" : "big", accent: i === 0 }))}${idle ? "" : environmentPanel(row)}`,
+  );
 }
 
 /* ---------- missions ---------- */

@@ -2710,3 +2710,11 @@ details.obj small {
 }
 
 .press-figure .pack-image { display: block; width: 100%; height: auto; }
+
+.gauges > .flight-environment { grid-column: 1 / -1; }
+.flight-environment { margin-block: .7rem; }
+.flight-environment-readings {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  gap: .45rem .8rem;
+}

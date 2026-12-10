@@ -124,6 +124,12 @@ def kaczor(p):
     return dict(
         vessel_name="Kaczor I",
         body="Kerbin",
+        external_temp_k=ramp(alt, 100, 55000, 289, 220) if alt < 70000 else None,
+        hot_part_temp_k=ramp(p, 6, 50, 290, 760),
+        hot_part_ratio=ramp(p, 6, 50, .15, .41),
+        mach=(vs * vs + side * side) ** .5 / 330 if alt < 70000 else None,
+        g_load=1 if p < 6 else 2.8 if p < 50 else .1,
+        dynamic_pressure_kpa=37 * max(0, 1 - abs(p - 24) / 18),
         situation=state,
         met_s=GAME_S * max(0, p - 6),
         alt_m=alt,
