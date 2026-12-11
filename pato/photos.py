@@ -11,7 +11,7 @@ from PIL import Image
 
 PHOTO_BYTES = 300_000
 PHOTO_BUDGET = 600_000_000
-PHOTO_KINDS = frozenset(("launch", "orbit", "landing"))
+PHOTO_KINDS = frozenset(("launch", "orbit", "landing", "crash"))
 DISK_RESERVE = 128 * 1024**2
 PHOTO_NAME = re.compile(r"[0-9a-f]{64}\.jpg")
 

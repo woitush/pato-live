@@ -271,7 +271,9 @@ def make_app(*, demo_mode=False, db_path=None, secrets=None, stock=False, names=
         except Ignored as e:
             raise HTTPException(409, str(e)) from e
 
-    @app.post("/api/v1/crashes", status_code=204)
+    @app.post("/api/v1/crashes", status_code=204, responses={
+        204: {"headers": {"X-Pato-Event-Id": {"schema": {"type": "string"}}}}
+    })
     async def crash(incident: CrashReport, player=Depends(collector)):
         store = app.state.store
         if store.db is None:
@@ -279,7 +281,9 @@ def make_app(*, demo_mode=False, db_path=None, secrets=None, stock=False, names=
         age = time.time() - incident.at.timestamp()
         if not -60 <= age <= 86400:
             raise HTTPException(422, "Crash timestamp is outside the accepted window")
-        store.crash(player, incident)
+        eid = store.crash(player, incident)
+        headers = {"X-Pato-Event-Id": eid} if app.state.photos else None
+        return Response(status_code=204, headers=headers)
 
     @app.post("/api/v1/reverts/{attempt}", status_code=204)
     async def revert_attempt(attempt: UUID, player=Depends(collector)):

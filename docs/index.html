@@ -7388,7 +7388,8 @@ function paper(article, event, figure = "") {
     <h3>${text.satire}</h3>${figure}${text.paragraphs.map((p) => h`<p>${p}</p>`)}
     ${official ? h`<svg class="seal" viewBox="0 0 120 120" aria-hidden="true">${new Raw(SEAL(t("seal")))}</svg>` : ""}<div class="signoff">${t(v + "foot")}</div></section>`;
 }
-function pressImageChoices(issue, art, photo) {
+function pressImageChoices(issue, art, photo, crash) {
+  if (crash && photo) return [["flightPhoto", photo], ...(art ? [["illustration", art]] : [])];
   // Both papers use the same issue number, which stays fixed as the archive grows.
   if (!packet && issue % 3 === 0 && issue > 0) return [];
   const illustration = ["illustration", art];
@@ -7421,7 +7422,7 @@ function spread(event) {
   const art = media && (packet
     ? packet.artwork?.[media.media_id]
     : `/api/v1/press/media/${encodeURIComponent(media.media_id)}/${encodeURIComponent(media.media_digest)}`);
-  const [picture, fallback] = pressImageChoices(cols[0]?.issue, art, eventPhotoUrl(event));
+  const [picture, fallback] = pressImageChoices(cols[0]?.issue, art, eventPhotoUrl(event), event.type === "crash");
   const figure = picture
     ? h`<figure class="press-figure"><img class="pack-image" alt="${t(picture[0])}" loading="lazy"
         src="${picture[1]}" data-fallback-src="${fallback?.[1]}" data-fallback-caption="${fallback?.[0]}"><figcaption>${t(picture[0])}</figcaption></figure>`

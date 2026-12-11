@@ -8,7 +8,7 @@ One process listens on `127.0.0.1:8790`. Viewers use HTTP Basic with the user na
 | GET /readyz | 200 when the database is available and the disk reserve is kept, 503 otherwise. |
 | GET /api/v1/schema | Viewer. OpenAPI 3.1 of the running build. |
 | POST /api/v1/ingest | Collector token, JSON up to 4096 bytes. 200 with `archived` and `interval_s`. |
-| POST /api/v1/crashes | Collector token. Report confirmed destruction from the local KSP/Luna log. Final matching telemetry is retained for replay and analysis. Returns 204. |
+| POST /api/v1/crashes | Collector token. Report confirmed destruction from the local KSP/Luna log. Final matching telemetry is retained for replay and analysis. Returns 204 and `X-Pato-Event-Id` when photos are enabled. |
 | POST /api/v1/reverts/{attempt} | Collector token. Report a confirmed revert for that pilot's attempt UUID. Returns 204. |
 | GET /api/v1/live | Viewer. `players` with an entry per player: `state, age_s, sample, resources, flight, trace`; plus `source` and `problem`. |
 | GET /api/v1/stream | Viewer. Server-sent events, the same JSON as `live` every 2 s. At most 8 open streams, the ninth gets 429. |
@@ -19,7 +19,7 @@ One process listens on `127.0.0.1:8790`. Viewers use HTTP Basic with the user na
 | GET /api/v1/press/summaries | Viewer. Evening summaries, newest first. `before` (edition number) and `limit` (1–50, default 20) page through older ones. |
 | GET /api/v1/press/media/{id}/{digest} | Viewer. Local editorial artwork referenced by a published article, or 404 when missing or changed. |
 | GET /api/v1/events/{id}/replay | Viewer. The readings of the stretch that ended with the event, up to 120 s. |
-| PUT /api/v1/events/{id}/photo | Owner's collector token. Recent launch, orbit or landing only. JPEG up to 300,000 bytes. Returns 204. Enabled by `PATO_PHOTO_DIR`. |
+| PUT /api/v1/events/{id}/photo | Owner's collector token. Recent launch, orbit, landing or confirmed crash only. JPEG up to 300,000 bytes. Returns 204. Enabled by `PATO_PHOTO_DIR`. |
 | GET /api/v1/events/{id}/photo | Viewer. The private JPEG, or 404 if missing or evicted. |
 | POST /api/v1/events/{id}/reaction | Viewer. JSON such as `{"emoji":"👏"}` and the header `X-Pato-Intent: react`. One reaction per viewer per event. Read-only in demo mode. |
 

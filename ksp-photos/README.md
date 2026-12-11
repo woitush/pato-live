@@ -7,6 +7,15 @@ asks for a frame only after recording the event. The frame may therefore be
 a few seconds later than the initial liftoff or surface contact. If the player
 has switched vessel, body or game time in the meantime, the add-on skips it.
 
+For a crash, KSP captures at most one frame on the destruction event of the
+active vessel. A frame waits briefly in a private local directory. The
+collector uploads it only after confirming the same loss in the KSP/Luna log
+and matching the vessel ID and timestamp. There is no frame buffer. The
+Chronicle and newspaper use the same JPEG; the photo takes precedence over
+editorial art for that crash. A scene change can leave the event without a
+photo.
+
+
 ## Install for the permanent PATO server
 
 1. Stop PATO before updating it. Use the same backup and rollback procedure as
