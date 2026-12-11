@@ -123,6 +123,7 @@
             <div class="bctitle">
               <span class="lbl" id="bc-kicker"></span>
               <h2 id="bc-title"></h2>
+              <p id="bc-context" class="bc-context"></p>
               <div class="steps" id="bc-steps"></div>
             </div>
             <div class="bcside">
@@ -132,8 +133,16 @@
             </div>
             <div class="met"><span class="lbl" data-i18n="missionTime"></span><b class="num" id="bc-met"></b><span id="bc-fresh"></span></div>
           </header>
-          <div class="stage">
-            <div class="stagehead"><span class="lbl" id="bc-chart-name"></span><span id="bc-chart-tag"></span></div>
+          <div class="gauges" id="bc-gauges"></div>
+          <section class="stage bc-panel" aria-labelledby="bc-chart-name">
+            <div class="stagehead">
+              <h3 class="lbl" id="bc-chart-name"></h3>
+              <select id="bc-chart-mode" data-i18n-aria="chartMetric">
+                <option value="phase" data-i18n="phaseAuto"></option>
+                <option value="alt" data-i18n="altitude"></option>
+                <option value="speed" data-i18n="speed"></option>
+              </select>
+            </div>
             <div class="chart" id="bc-chart"></div>
             <aside id="bc-launch" class="launch-shot" hidden>
               <div class="launch-camera" aria-hidden="true">
@@ -153,13 +162,26 @@
               </div>
               <button type="button" class="btn small ghost launch-skip" id="bc-launch-skip" data-i18n="launchSkip"></button>
             </aside>
-          </div>
-          <aside class="log">
-            <h2 data-i18n="missionLog"></h2>
+          </section>
+          <section class="bc-map bc-panel" aria-labelledby="bc-map-title">
+            <div class="stagehead">
+              <h3 class="lbl" id="bc-map-title" data-i18n="flightMap"></h3>
+              <select id="bc-map-mode" data-i18n-aria="flightMap">
+                <option value="phase" data-i18n="phaseAuto"></option>
+                <option value="orbit" data-i18n="bcOrbit"></option>
+                <option value="surface" data-i18n="bcSurface"></option>
+                <option value="system" data-i18n="bcSystem"></option>
+              </select>
+            </div>
+            <div id="bc-map" class="bc-map-display"></div>
+            <p id="bc-map-note" class="bc-map-note"></p>
+          </section>
+          <div id="bc-instruments" class="bc-instruments"></div>
+          <aside class="log bc-panel" aria-labelledby="bc-log-title">
+            <h3 class="lbl" id="bc-log-title" data-i18n="missionLog"></h3>
             <ol id="bc-log" class="flightlog"></ol>
             <p id="bc-meanwhile" class="meanwhile"></p>
           </aside>
-          <div class="gauges" id="bc-gauges"></div>
         </div>
       </section>
 

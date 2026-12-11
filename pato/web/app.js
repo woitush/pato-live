@@ -270,15 +270,24 @@ const L = {
   noAltitude: ["brak wysokości", "no altitude"],
   latLon: [(a, b) => `Szerokość / długość: ${a}° / ${b}°`, (a, b) => `Latitude / longitude: ${a}° / ${b}°`],
   // broadcast
-  broadcastOf: [(n) => `Transmisja · ${n}`, (n) => `Broadcast · ${n}`],
+  broadcastOf: [(n) => `Kontrola lotów · ${n}`, (n) => `Mission control · ${n}`],
+  chartMetric: ["Dane na wykresie", "Chart metric"],
+  telemetryTrend: ["Trend telemetrii", "Telemetry trend"],
+  phaseAuto: ["Według fazy lotu", "By flight phase"],
+  flightMap: ["Minimapa", "Flight map"],
+  bcOrbit: ["Orbita", "Orbit"],
+  bcSurface: ["Powierzchnia", "Surface"],
+  bcSystem: ["Układ", "System"],
+  bcMotion: ["Ruch i pozycja", "Motion and position"],
+  bcVehicle: ["Pojazd i zasoby", "Vehicle and resources"],
+  bcSchematic: ["Schemat orbity", "Orbital schematic"],
+  bcUnavailable: ["Szczegóły pojawią się po odebraniu telemetrii lotu.", "Instruments will appear when flight telemetry arrives."],
   missionLog: ["Dziennik misji", "Mission log"],
   noNotes: ["Jeszcze bez zdarzeń w tym locie.", "No events in this flight yet."],
-  meanwhile: ["W tym czasie: ", "Meanwhile: "],
   autoFollow: ["Autośledzenie", "Auto-follow"],
   followPilot: ["Śledzony pilot", "Followed pilot"],
   fullscreen: ["Pełny ekran", "Full screen"],
   last120: [(x) => `${x} · ostatnie 120 s`, (x) => `${x} · last 120 s`],
-  fromTelemetry: ["schemat z telemetrii, bez obrazu z gry", "drawn from telemetry, no game video"],
   noFlight: ["Brak lotu", "No flight"],
   idleText: ["Pilot nie ma teraz aktywnego lotu.", "The pilot has no active flight right now."],
   atmLine: [(x) => `granica atmosfery ${x}`, (x) => `edge of the atmosphere ${x}`],
@@ -873,7 +882,7 @@ function chartSVG(W, H, rows, spec, who, big) {
   hi = Math.ceil(hi / step) * step;
   const ticks = [];
   for (let v = lo; v <= hi + step / 2; v += step) ticks.push(v);
-  const tickText = ticks.map((v) => words(dist(v)));
+  const tickText = ticks.map((v) => words((spec.format || dist)(v)));
   const ml = Math.max(...tickText.map((s) => s.length)) * 6.6 + 14,
     mr = 12,
     mt = 12,
@@ -1662,6 +1671,14 @@ function detectLaunchShots(events) {
   launchBaseline = true;
 }
 $("bc-launch-skip").onclick = clearLaunch;
+function broadcastChart(row, phase, mode) {
+  if (mode === "speed") return { name: t("speed"), pick: (s) => s.speed_m_s, format: velo };
+  if (mode === "alt") return { name: t("altitude"), pick: (s) => s.alt_m, area: true };
+  return chartSpec(row, phase);
+}
+$("bc-chart-mode").onchange = drawBroadcast;
+$("bc-map-mode").onchange = drawBroadcast;
+
 function drawBroadcast() {
   if (!nowData) return;
   const id = followed,
@@ -1669,10 +1686,11 @@ function drawBroadcast() {
     s = row.sample || {},
     f = row.flight || {},
     phase = phaseOf(row),
-    idle = phase === "idle";
+    idle = phase === "idle" || stateOf(row) === "offline";
   $("bc").className = "bc " + id + (idle ? " idle" : "");
   put($("bc-kicker"), t("broadcastOf", pname(id)));
-  put($("bc-title"), idle ? t("noFlight") : ship(s) + " · " + phaseLabel(row, phase));
+  put($("bc-title"), idle ? t("noFlight") : ship(s));
+  put($("bc-context"), idle ? "" : [phaseLabel(row, phase), s.body].filter(Boolean).join(" · "));
   const notesCodes = (f.notes || []).map((n) => n.code);
   const chain = ["landing", "touchdown", "surface"].includes(phase) || (phase === "orbit" && notesCodes.includes("deorbit")) ? DESCENT : ASCENT;
   const at = chain.indexOf(phase);
@@ -1683,14 +1701,22 @@ function drawBroadcast() {
     $("bc-who"),
     h`${PLAYERS.map((p) => h`<button type="button" class="${p}" data-act="follow" data-p="${p}" data-fk="${"b" + p}" aria-pressed="${p === id}">${pname(p)}</button>`)}`,
   );
-  const spec = chartSpec(row, phase);
-  put($("bc-chart-name"), idle ? "" : t("last120", spec.name));
-  setHTML($("bc-chart-tag"), idle ? h`` : tag("schem", t("fromTelemetry")));
+  const chartMode = $("bc-chart-mode");
+  chartMode.disabled = idle;
+  const spec = broadcastChart(row, phase, chartMode.value);
+  put($("bc-chart-name"), idle ? t("telemetryTrend") : t("last120", spec.name));
   if (idle) {
     const last = feed.find((e) => e.player_id === id);
     unfit($("bc-chart"));
     setHTML($("bc-chart"), h`<div class="idlebox"><p>${t("idleText")}</p>${last ? eventRow(last) : ""}</div>`);
-  } else fit($("bc-chart"), (W, H) => chartSVG(W, H, nowData.players[id].trace || [], chartSpec(nowData.players[id], phaseOf(nowData.players[id])), id, true));
+  } else {
+    fit($("bc-chart"), (W, H) => chartSVG(W, H, row.trace || [], spec, id, true));
+  }
+  const pickedMap = $("bc-map-mode").value,
+    automaticMap = idle || !s.body ? "system" : ["coast", "insertion", "orbit"].includes(phase) ? "orbit" : "surface",
+    mapMode = pickedMap === "phase" ? automaticMap : pickedMap;
+  fit($("bc-map"), (W, H) => mapSVG(W, H, id, mapMode, true));
+  put($("bc-map-note"), mapMode === "orbit" && s.body ? [s.body, t("bcSchematic")].join(" · ") : mapMode === "surface" && s.body ? [s.body, latlon(s)].filter(Boolean).join(" · ") : t("bcSystem"));
   // Mission log: what happened in this flight, timed against the mission clock.
   const notes = (f.notes || []).filter((n) => L["c." + n.code]).slice(-7).reverse();
   setHTML(
@@ -1702,16 +1728,35 @@ function drawBroadcast() {
   const other = PLAYERS.find((p) => p !== id),
     orow = other && nowData.players[other],
     ophase = orow && phaseOf(orow);
+  const otherActive = orow && ophase !== "idle" && stateOf(orow) !== "offline",
+    otherReading = otherActive && hero(orow, ophase)[0];
   setHTML(
     $("bc-meanwhile"),
-    orow && ophase !== "idle" && stateOf(orow) !== "offline"
-      ? h`${t("meanwhile")}<b class="${other} pc">${pname(other)}</b> · ${phaseLabel(orow, ophase)} · ${ship(orow.sample)} · ${orow.sample?.body || ""}${hero(orow, ophase)[0] ? " · " + hero(orow, ophase)[0].label.toLowerCase() + " " + words(hero(orow, ophase)[0]) : ""}`
-      : h``,
+    orow ? h`<b class="${other} pc">${pname(other)}</b> ${fresh(orow)}
+      ${otherActive ? h`<span>${[ship(orow.sample), phaseLabel(orow, ophase), orow.sample?.body, otherReading && words(otherReading)].filter(Boolean).join(" · ")}</span>` : ""}` : "",
   );
-  setHTML(
-    $("bc-gauges"),
-    h`${gaugesFor(row, phase).map((r, i) => reading(r, { size: i < 2 ? "huge" : "big", accent: i === 0 }))}${idle ? "" : environmentPanel(row)}`,
-  );
+  setHTML($("bc-gauges"), idle ? "" : h`${gaugesFor(row, phase).map((r, i) => reading(r, { accent: i === 0 }))}`);
+  const instruments = $("bc-instruments");
+  if (idle) {
+    setHTML(instruments, h`<p class="bc-panel quiet">${t("bcUnavailable")}</p>`);
+    return;
+  }
+  const p = parts(row),
+    toPe = { label: t("toPe"), value: s.pe_m > 0 && s.time_to_pe_s >= 0 ? span(s.time_to_pe_s) : "—" },
+    mass = { label: t("mass"), value: Number.isFinite(s.mass_t) ? nf(s.mass_t, 1) : "—", unit: "t" },
+    readings = (items) => h`<div class="bc-readings">${items.map((r) => reading(r))}</div>`;
+  setHTML(instruments, h`
+    <section class="bc-panel"><h3 class="lbl">${t("bcMotion")}</h3>
+      ${readings([p.alt, p.ground.label !== p.alt.label ? p.ground : null, p.speed, p.climb])}
+    </section>
+    <section class="bc-panel"><h3 class="lbl">${t("bcOrbit")}</h3>
+      ${readings([p.ap, p.pe, p.toAp, toPe, Number.isFinite(s.orbit_speed_m_s) ? p.orbital : null])}
+    </section>
+    <section class="bc-panel"><h3 class="lbl">${t("bcVehicle")}</h3>
+      ${readings([p.stage && { ...p.stage, sub: "" }, mass])}${bars(row)}
+    </section>
+    ${environment(row).length ? h`<section class="bc-panel bc-environment">${environmentPanel(row)}</section>` : ""}`);
+
 }
 
 /* ---------- missions ---------- */

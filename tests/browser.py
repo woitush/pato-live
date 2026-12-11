@@ -180,6 +180,14 @@ def flows(browser, demo_file):
         page.locator("#bc-who").get_by_role("button", name="Mewa").click()
         page.locator("#bc-title").get_by_text("Kaczor I", exact=False).wait_for()
         assert page.locator("#bc-gauges .m").count() >= 4
+        assert page.locator("#bc-instruments .m").count() >= 6
+        page.locator("#bc-chart-mode").select_option("speed")
+        assert "speed" in page.locator("#bc-chart-name").text_content().lower()
+        assert page.locator("#bc-chart svg").count() == 1
+        for mode, caption in (("orbit", "Orbital schematic"), ("surface", "Kerbin"), ("system", "System")):
+            page.locator("#bc-map-mode").select_option(mode)
+            assert caption in page.locator("#bc-map-note").inner_text()
+            assert page.locator("#bc-map svg").count() == 1
         assert not page.get_by_text("To the surface").count()
         visit(page, "tracker")
         page.locator("#tr-zoom").get_by_role("button", name="Orbit").click()
