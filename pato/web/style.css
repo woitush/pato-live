@@ -1359,7 +1359,7 @@ details.obj small {
   margin: 16px 0 6px;
   display: block;
 }
-#luna-fleet h3 {
+#tr-list h3 {
   margin: 18px 0 4px;
   font-size: 15px;
 }
@@ -2726,3 +2726,5 @@ details.obj small {
 .science-rows li { display: flex; justify-content: space-between; gap: 12px; padding: .5rem 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
 .science-rows small { display: block; opacity: .8; }
 .science-result { text-align: right; }
+
+#tr-pilots { flex-wrap: wrap; }

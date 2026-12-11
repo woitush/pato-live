@@ -230,6 +230,13 @@ const L = {
   vesselHistory: ["Historia pojazdu", "Vessel history"],
   activeTelemetry: ["Aktywna telemetria", "Active telemetry"],
   lastObservation: ["Ostatnia obserwacja", "Last observation"],
+  trackingAll: ["Wszyscy", "All pilots"],
+  trackingLive: ["W locie na żywo", "Live flights"],
+  trackingOrbit: ["Na orbicie", "In orbit"],
+  trackingNone: ["Brak lotów na żywo i potwierdzonych obiektów na orbicie.", "No live flights or confirmed orbiting objects."],
+  trackingNoSnapshot: ["Stan orbit z Luny jest chwilowo niedostępny.", "Luna orbital inventory is temporarily unavailable."],
+  trackingUnassigned: ["Pilot nieustalony", "Pilot unconfirmed"],
+  trackingLastPilot: ["Ostatni pilot", "Last pilot"],
   observedVessels: ["Obserwowane pojazdy", "Observed vessels"],
   position: ["Pozycja", "Position"],
   gameTime: ["Czas gry", "Game time"],
@@ -1328,6 +1335,50 @@ const atlasReady = (() => {
 })();
 // What the atlas draws, all of it already here: the live readings, the chronicle
 // and Luna's last snapshot. The atlas asks the server for nothing.
+// A player's antenna can be online while sitting on the launchpad. Only flying
+// samples are live map contacts, and debris/EVA never become fleet contacts.
+const IN_FLIGHT = new Set(["FLYING", "SUB_ORBITAL", "ORBITING", "ESCAPING", "DOCKED"]);
+const IN_ORBIT = new Set(["ORBITING", "DOCKED"]);
+const SPACE_TYPES = new Set(["ship", "plane", "station", "relay", "satellite", "probe", "lander"]);
+let trackingPilot = "";
+function liveContacts() {
+  return PLAYERS.filter((id) => {
+    const row = nowData?.players[id], s = row?.sample;
+    return s?.body && s.quality === "flight" && stateOf(row) === "online" &&
+      IN_FLIGHT.has(s.situation) && (!s.vessel_type || SPACE_TYPES.has(s.vessel_type.toLowerCase()));
+  });
+}
+function contactPilot(v, body) {
+  const historical = archive?.vessels || [];
+  const exact = historical.filter((s) => s.vessel_id && s.vessel_id === v.id);
+  if (exact.length) return exact[0].player_id;
+  // Older Telemachus clients report names. Only use a unique last pilot for the
+  // same name and body. Matching names from both pilots stay unassigned.
+  if (!v.name) return null;
+  const matching = new Set(historical.filter((s) => !s.vessel_id && s.vessel_name === v.name && s.body === body).map((s) => s.player_id));
+  return matching.size === 1 ? [...matching][0] : null;
+}
+function orbitalContacts() {
+  const A = window.Atlas;
+  if (!A?.catalog || !A.kepler || luna?.status !== "online") return [];
+  const cat = A.catalog("stock"), active = liveContacts().map((id) => nowData.players[id].sample);
+  const contacts = [];
+  for (const v of luna.vessels || []) {
+    if (!SPACE_TYPES.has(String(v.type).toLowerCase())) continue;
+    const situation = String(v.situation || "").toUpperCase();
+    const body = cat.known(v.body) ? v.body : cat.name(v.referencebody);
+    const orbit = A.kepler.fromLuna(v);
+    if (!body || !orbit || (situation && !IN_ORBIT.has(situation))) continue;
+    const limit = cat.get(body).R + cat.get(body).atm;
+    if (orbit.sma * (1 - orbit.ecc) <= limit) continue;
+    if (active.some((s) => s.vessel_id && v.id ? s.vessel_id === v.id : s.body === body && s.vessel_name === v.name)) continue;
+    contacts.push({ key: "l:" + v.id, name: v.name || t("vesselFallback"), type: A.layerOf(v.type),
+      player: contactPilot(v, body), source: "luna", body, situation, orbit, onGround: false,
+      lat: v.lat, lon: v.lon, alt: v.alt,
+      ageS: Math.max(0, (Date.now() - Date.parse(luna.observed_at)) / 1000) });
+  }
+  return contacts;
+}
 function atlasWorld() {
   const A = window.Atlas,
     K = A.kepler,
@@ -1345,7 +1396,8 @@ function atlasWorld() {
   // An orbit only when the reading says which body it is around, and that is the vessel's body.
   const orbitOf = (s) =>
     ON_GROUND.has(s.situation) || (s.orbit_body && s.orbit_body !== s.body) ? null : K.fromSample(s) || K.fromApsides(s, cat.known(s.body) ? cat.get(s.body).R : NaN);
-  const players = PLAYERS.filter((id) => nowData.players[id]?.sample?.body).map((id) => {
+  const visible = packet ? PLAYERS.filter((id) => nowData.players[id]?.sample?.body) : liveContacts();
+  const players = visible.filter((id) => !trackingPilot || trackingPilot === id).map((id) => {
     const row = nowData.players[id],
       s = row.sample,
       phase = phaseOf(row);
@@ -1368,46 +1420,9 @@ function atlasWorld() {
       orbit: orbitOf(s),
     };
   });
-  const flying = new Set(players.map((p) => p.vessel).filter(Boolean));
-  const fleet =
-    luna && ["online", "stale"].includes(luna.status)
-      ? luna.vessels
-          .map((v) => ({ v, body: cat.name(v.referencebody), situation: String(v.situation || "").toUpperCase() }))
-          .filter(({ v, body }) => body && !flying.has(v.name))
-          .map(({ v, body, situation }) => ({
-            key: "l:" + v.id,
-            name: v.name || t("vesselFallback") + " " + v.id,
-            type: window.Atlas.layerOf(v.type),
-            source: "luna",
-            body,
-            situation,
-            onGround: ON_GROUND.has(situation),
-            lat: v.lat,
-            lon: v.lon,
-            alt: v.alt,
-            orbit: ON_GROUND.has(situation) ? null : K.fromLuna(v),
-            ageS: age(luna.observed_at),
-          }))
-      : [];
-  const active = new Set(PLAYERS.map((id) => nowData.players[id].sample?.vessel_id || nowData.players[id].sample?.vessel_name));
-  const vessels = (archive?.vessels || [])
-    .filter((v) => v.body && !active.has(v.vessel_id || v.vessel_name))
-    .map((v) => ({
-      key: "v:" + v.player_id + ":" + (v.vessel_id || v.vessel_name),
-      name: v.vessel_name || v.vessel_id,
-      type: "vessel",
-      source: "pato",
-      player: v.player_id,
-      body: v.body,
-      situation: v.situation,
-      onGround: ON_GROUND.has(v.situation),
-      lat: v.lat_deg,
-      lon: v.lon_deg,
-      alt: v.alt_m,
-      orbit: orbitOf(v),
-      ageS: age(v.observed_at_utc),
-    }));
-  const places = (archive?.places || []).map((p) => ({ id: p.id, player: p.player_id, body: p.body, type: p.type, vessel: p.vessel_name, lat: p.lat_deg, lon: p.lon_deg, ageS: age(p.real_timestamp) }));
+  const fleet = orbitalContacts().filter((o) => !trackingPilot || o.player === trackingPilot);
+  const vessels = [];
+  const places = (packet ? archive?.places || [] : []).map((p) => ({ id: p.id, player: p.player_id, body: p.body, type: p.type, vessel: p.vessel_name, lat: p.lat_deg, lon: p.lon_deg, ageS: age(p.real_timestamp) }));
   return {
     lang,
     refId: followed,
@@ -1518,22 +1533,22 @@ function drawTracker() {
     s = row.sample || {},
     phase = phaseOf(row),
     mode = zoom || autoZoom(row);
-  // Objects: the pilots' live vessels, then vessels seen earlier, then Luna's fleet.
-  const live = PLAYERS.map((id) => {
-    const r = nowData.players[id],
-      sm = r.sample || {},
-      st = stateOf(r);
+  const active = (packet ? PLAYERS : liveContacts()).filter((id) => !trackingPilot || trackingPilot === id);
+  const fleet = orbitalContacts().filter((object) => !trackingPilot || trackingPilot === object.player);
+  setHTML($("tr-pilots"), h`${["", ...PLAYERS].map((id) => h`<button type="button" class="btn small ghost ${id}"
+    data-act="tracking-pilot" data-p="${id}" data-fk="${"tracking-" + id}" aria-pressed="${trackingPilot === id}">
+    ${id ? pname(id) : t("trackingAll")}</button>`)}`);
+  const live = active.map((id) => {
+    const r = nowData.players[id], sm = r.sample || {}, st = stateOf(r);
     return h`<button type="button" class="obj ${id}${id === followed ? " sel" : ""}" data-act="follow" data-p="${id}" data-fk="${"f" + id}" aria-pressed="${id === followed}"><span class="dot is-${st}"></span><b>${sm.vessel_name || pname(id)}</b><span class="num">${phaseOf(r) === "idle" ? "" : words(dist(sm.alt_m))}</span><small>${pname(id)} · ${sm.body || "—"} · ${phaseLabel(r, phaseOf(r))}</small></button>`;
   });
-  const active = new Set(PLAYERS.map((id) => nowData.players[id].sample?.vessel_id || nowData.players[id].sample?.vessel_name));
-  const older = (archive?.vessels || [])
-    .filter((v) => !active.has(v.vessel_id || v.vessel_name))
-    .slice(0, 12)
-    .map(
-      (v) =>
-        h`<div class="obj old ${v.player_id}"><span class="dot arch"></span><b>${v.vessel_name || v.vessel_id}</b><button type="button" class="link small" data-act="vessel" data-p="${v.player_id}" data-name="${v.vessel_name || ""}" data-fk="${"v" + (v.vessel_id || v.vessel_name)}">${t("vesselHistory")}</button><small>${t("lastObservation")} · ${pname(v.player_id)} · ${v.body || "—"} · ${sitName(v.situation)} · ${agoText(Date.parse(v.observed_at_utc))}</small></div>`,
-    );
-  setHTML($("tr-list"), h`${live}${older.length ? h`<h3 class="lbl sub">${t("observedVessels")}</h3>${older}` : ""}`);
+  setHTML($("tr-list"), h`
+    ${live.length ? h`<h3 class="lbl sub">${t("trackingLive")}</h3>${live}` : ""}
+    ${fleet.length ? h`<h3 class="lbl sub">${t("trackingOrbit")}</h3>${fleet.map((o) => h`<button type="button"
+      class="obj ${o.player || ""}" data-act="tracking-orbit" data-key="${o.key}" data-fk="${o.key}">
+      <span class="dot arch"></span><b>${o.name}</b><small>${o.body} · ${o.player ? t("trackingLastPilot") + " " + pname(o.player) : t("trackingUnassigned")}</small></button>`)}` : ""}
+    ${!live.length && !fleet.length ? h`<p class="subtle">${t("trackingNone")}</p>` : ""}
+    ${!packet && luna?.status !== "online" ? h`<p class="subtle">${t("trackingNoSnapshot")}</p>` : ""}`);
   // Crumbs and zoom
   const info = BODIES[s.body],
     chain = [];
@@ -1559,6 +1574,11 @@ function drawTracker() {
     );
   }
   // Context
+  if (!packet && !active.includes(followed)) {
+    setHTML($("tr-ctx"), h`<p class="subtle">${t("trackingLive")} · ${active.length}</p>`);
+    setHTML($("tr-strip"), h``);
+    return;
+  }
   const list = details(row, phase);
   setHTML(
     $("tr-ctx"),
@@ -2066,6 +2086,12 @@ document.addEventListener("click", (ev) => {
   } else if (act === "react") {
     const e = known.get(el.dataset.id);
     if (e) react(e, el.dataset.emoji);
+  } else if (act === "tracking-pilot") {
+    trackingPilot = p || "";
+    if (p) followed = p;
+    drawTracker();
+  } else if (act === "tracking-orbit") {
+    atlas?.selectObject(el.dataset.key);
   } else if (act === "follow") {
     followed = p;
     chosen = true;
@@ -2209,24 +2235,10 @@ async function loadLunaFleet() {
   try {
     const snap = await get("/api/v1/fleet");
     luna = snap;
-    $("luna-fleet").hidden = snap.status === "disabled";
-    put(
-      $("luna-status"),
-      (snap.status === "online" ? t("lunaLast") : snap.status === "connecting" ? t("lunaWait") : t("lunaFail")) +
-        (snap.observed_at ? " · " + clock(snap.observed_at) : "") +
-        (snap.truncated ? " · " + t("lunaTrunc") : ""),
-    );
-    setHTML(
-      $("luna-vessels"),
-      snap.vessels.length
-        ? h`${snap.vessels.map(
-            (v) =>
-              h`<details class="obj"><summary>${v.name || t("vesselFallback") + " " + v.id}</summary><p>${(v.type || t("vesselFallback")) + " · " + (v.alt == null ? t("noAltitude") : words(dist(v.alt)))}</p><p>${v.lat == null || v.lon == null ? t("lunaNoPos") : t("latLon", fmt(v.lat), fmt(v.lon))}</p><small>ID ${v.id}</small></details>`,
-          )}`
-        : h`<p class="subtle">${t("lunaNone")}</p>`,
-    );
+    if (view === "tracker") drawTracker();
   } catch {
-    if (!$("luna-fleet").hidden) put($("luna-status"), t("lunaDown"));
+    luna = null;
+    if (view === "tracker") drawTracker();
   }
 }
 function accept(d) {

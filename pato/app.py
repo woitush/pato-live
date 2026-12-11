@@ -22,7 +22,7 @@ from . import __version__, demo, science
 from .contracts import Article, Chronicle, Live, Reading, Receipt
 from .model import Sample
 from .store import Ignored, PLAYERS, Store
-from .luna import poll_fleet
+from .luna import poll_fleet, world_snapshot
 from .media import MediaPacks, external_directory
 from .press import Press
 from .photos import PHOTO_BYTES, PHOTO_KINDS, Photos, clean_jpeg
@@ -368,7 +368,8 @@ def make_app(*, demo_mode=False, db_path=None, secrets=None, stock=False, names=
 
     @app.get("/api/v1/fleet", dependencies=[Depends(viewer)])
     async def fleet():
-        return app.state.fleet
+        path = os.getenv("PATO_LUNA_SNAPSHOT") if not demo_mode else None
+        return await asyncio.to_thread(world_snapshot, path) if path else app.state.fleet
 
     @app.get("/api/v1/mission")
     async def mission(player=Depends(viewer)):

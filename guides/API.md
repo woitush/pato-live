@@ -131,3 +131,10 @@ has no pilot attribution unless `PATO_SCIENCE_SEED_PLAYER` names its sole pilot
 Credited results reported by the launcher are attributed
 to its pilot and kept separately. Recorded awards linked to a confirmed reverted
 attempt are excluded from the ranking and the visible research totals.
+
+An optional `PATO_LUNA_SNAPSHOT` path points to an inventory exported by
+`tools/luna_world_snapshot.py PATH_TO_LUNA_VESSELS`. Run the exporter on a
+read-only view of Luna's save and refresh the file atomically. PATO stops
+displaying its orbital inventory when the snapshot is over 150 seconds old.
+The map can infer the last observed pilot from a vessel ID or an unambiguous
+matching name and body. Luna's saved vessel list does not contain ownership.
