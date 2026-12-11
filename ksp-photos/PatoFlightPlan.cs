@@ -71,6 +71,7 @@ public sealed class PatoFlightPlan : MonoBehaviour
         GameEvents.onVesselsUndocking.Add(Undocked);
         GameEvents.onPartDeCoupleNewVesselComplete.Add(Decoupled);
         GameEvents.onPartCouple.Add(CouplingStarted);
+        GameEvents.onPartCoupleComplete.Add(CouplingCompleted);
     }
 
     private void OnDestroy()
@@ -78,6 +79,7 @@ public sealed class PatoFlightPlan : MonoBehaviour
         GameEvents.onVesselsUndocking.Remove(Undocked);
         GameEvents.onPartDeCoupleNewVesselComplete.Remove(Decoupled);
         GameEvents.onPartCouple.Remove(CouplingStarted);
+        GameEvents.onPartCoupleComplete.Remove(CouplingCompleted);
         try { File.Delete(path); }
         catch (IOException) { }
         catch (UnauthorizedAccessException) { }
@@ -141,12 +143,21 @@ public sealed class PatoFlightPlan : MonoBehaviour
     {
         if (action.from == null || action.to == null) return;
         Vessel a = action.from.vessel, b = action.to.vessel;
-        if (!ActivePair(a, b)) return;
+        if (a == null || b == null || a.id == b.id) return;
+        bool knownPair = (a.id == lander && b.id == orbiter) || (a.id == orbiter && b.id == lander);
+        if (!knownPair && !ActivePair(a, b)) return;
         coupling = new Coupling {
             first = action.from, second = action.to, a = a.id, b = b.id,
             firstName = a.vesselName, secondName = b.vesselName,
         };
         next = 0;
+    }
+
+    private void CouplingCompleted(GameEvents.FromToAction<Part, Part> action)
+    {
+        if (coupling == null || coupling.first != action.from || coupling.second != action.to) return;
+        ConfirmCoupling(coupling);
+        coupling = null;
     }
 
     private void ResolveCoupling()
@@ -157,6 +168,11 @@ public sealed class PatoFlightPlan : MonoBehaviour
         if (pending.first == null || pending.second == null) return;
         Vessel merged = pending.first.vessel;
         if (merged == null || pending.second.vessel != merged) return;
+        ConfirmCoupling(pending);
+    }
+
+    private void ConfirmCoupling(Coupling pending)
+    {
         if (lander == pending.a || lander == pending.b || orbiter == pending.a || orbiter == pending.b)
         {
             lander = Guid.Empty;
