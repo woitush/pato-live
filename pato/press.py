@@ -223,7 +223,7 @@ class Press:
         (migration 004), so the cost follows the matching events, not the
         whole chronicle; `exists` stops at the first one.
         """
-        sql, args = [], []
+        sql, args = ["coalesce(json_extract(data,'$.reverted'),0)=0"], []
         if "type" in fields:
             sql.append("json_extract(data,'$.type')=?")
             args.append(fields.pop("type"))
@@ -262,7 +262,8 @@ class Press:
         start = db.execute(
             """SELECT max(ts) FROM events WHERE player=? AND sid=? AND ts<=?
             AND json_extract(data,'$.type')='launch' AND json_extract(data,'$.body')='Kerbin'
-            AND json_extract(data,'$.vessel_name')=?""",
+            AND json_extract(data,'$.vessel_name')=?
+            AND coalesce(json_extract(data,'$.reverted'),0)=0""",
             (p, e["session_id"], ts, name),
         ).fetchone()[0]
         if start is None:
@@ -273,28 +274,15 @@ class Press:
         )
 
     def launches(self, db, ts):
-        """The agency's launches before ts: carried on from the last launch's
-        edition, so the count does not grow more expensive with the archive."""
-        row = db.execute(
-            """SELECT json_extract(d.data,'$.context.facts.total'), d.ts FROM editions d
-            WHERE d.category IN ('launch','launch_first','launch_repeat') AND d.ts<?
-            ORDER BY d.ts DESC LIMIT 1""",
-            (ts,),
-        ).fetchone()
-        if row and row[0] is not None:
-            later = db.execute(
-                """SELECT count(*) FROM events WHERE json_extract(data,'$.type')='launch'
-                AND ts>? AND ts<?""",
-                (row[1], ts),
-            ).fetchone()[0]
-            return row[0] + later
+        """The agency's launches before ts that still count in the career."""
         return self.prior(db, ts, type="launch")
 
     def vessel_prior(self, db, ts, vessel, **fields):
         """Whether this vessel has an earlier event that matches."""
         if not vessel:
             return 0
-        sql, args = [vessel[0].format(t=""), "ts < ?"], [*vessel[1], ts]
+        sql = [vessel[0].format(t=""), "ts < ?", "coalesce(json_extract(data,'$.reverted'),0)=0"]
+        args = [*vessel[1], ts]
         for key, value in fields.items():
             sql.append(f"json_extract(data,'$.{key}')=?")
             args.append(value)
@@ -316,7 +304,7 @@ class Press:
             row = db.execute(
                 "SELECT d.issue FROM editions d JOIN events ev ON ev.id=d.key WHERE "
                 + vessel[0].format(t="ev.")
-                + " AND ev.ts<? AND d.tier!='folded' ORDER BY d.issue DESC LIMIT 1",
+                + " AND ev.ts<? AND coalesce(json_extract(ev.data,'$.reverted'),0)=0 AND d.tier!='folded' ORDER BY d.issue DESC LIMIT 1",
                 [*vessel[1], ts],
             ).fetchone()
             if row:
@@ -325,8 +313,10 @@ class Press:
         if name and "callback" not in tags:
             # The same name earlier, but nothing says it is the same vessel.
             row = db.execute(
-                """SELECT issue FROM editions WHERE player=? AND ship=? AND ts<?
-                AND tier NOT IN ('folded','summary') ORDER BY ts DESC LIMIT 1""",
+                """SELECT d.issue FROM editions d JOIN events e ON e.id=d.event_id
+                WHERE d.player=? AND d.ship=? AND d.ts<?
+                AND coalesce(json_extract(e.data,'$.reverted'),0)=0
+                AND d.tier NOT IN ('folded','summary') ORDER BY d.ts DESC LIMIT 1""",
                 (p, name, ts),
             ).fetchone()
             if row:
@@ -377,7 +367,8 @@ class Press:
                     tags.add("first_agency_body")
             hard = """SELECT e.id, d.issue FROM events e INDEXED BY events_hard LEFT JOIN editions d ON d.key=e.id
                 WHERE json_extract(e.data,'$.type')='landing' AND e.player=? AND e.ts<?
-                AND json_extract(e.data,'$.touchdown_m_s')>=? ORDER BY e.ts DESC"""
+                AND json_extract(e.data,'$.touchdown_m_s')>=?
+                AND coalesce(json_extract(e.data,'$.reverted'),0)=0 ORDER BY e.ts DESC"""
             before = db.execute(hard, (p, ts, HARD_M_S)).fetchall()
             if "hard" in tags:
                 facts["hard_n"] = len(before) + 1
@@ -442,15 +433,19 @@ class Press:
         if tier not in ("news", "brief"):
             return tier
         again = db.execute(
-            """SELECT 1 FROM editions WHERE player=? AND category=? AND ts>?
-            AND tier NOT IN ('folded','summary') LIMIT 1""",
+            """SELECT 1 FROM editions d JOIN events e ON e.id=d.event_id
+            WHERE d.player=? AND d.category=? AND d.ts>?
+            AND coalesce(json_extract(e.data,'$.reverted'),0)=0
+            AND d.tier NOT IN ('folded','summary') LIMIT 1""",
             (player, category, ts - SAME_STORY_S),
         ).fetchone()
         if again:
             tier = "brief" if tier == "news" else "folded"
         lately = db.execute(
-            "SELECT count(*), max(CASE WHEN tier='brief' THEN ts END) FROM editions "
-            "WHERE ts>? AND tier IN ('news','brief')",
+            """SELECT count(*), max(CASE WHEN d.tier='brief' THEN d.ts END)
+            FROM editions d JOIN events e ON e.id=d.event_id
+            WHERE d.ts>? AND d.tier IN ('news','brief')
+            AND coalesce(json_extract(e.data,'$.reverted'),0)=0""",
             (ts - HOUR,),
         ).fetchone()
         if lately[0] >= NEWS_PER_HOUR:
@@ -503,11 +498,12 @@ class Press:
         return "landing", 12 if "kerbin" in tags else 30
 
     def summary_context(self, db, start, end):
-        rows = db.execute(
-            """SELECT player, json_extract(data,'$.type') FROM events
-            WHERE ts>? AND ts<=? AND json_extract(data,'$.type')!='staging'""",
+        entries = db.execute(
+            """SELECT player, json_extract(data,'$.type'), json_extract(data,'$.reverted')
+            FROM events WHERE ts>? AND ts<=? AND json_extract(data,'$.type')!='staging'""",
             (start, end),
         ).fetchall()
+        rows = [(player, kind) for player, kind, reverted in entries if not reverted]
         counts = {k: sum(1 for _, t in rows if t == k) for k in PRINTED}
         per = {p: sum(1 for q, _ in rows if q == p) for p in self.names}
         launches = {p: sum(1 for q, t in rows if q == p and t == "launch") for p in self.names}
@@ -516,6 +512,7 @@ class Press:
         ).fetchone()[0]
         facts = dict(
             type="summary",
+            reverted_events=len(entries) - len(rows),
             s_launch=counts["launch"],
             s_orbit=counts["orbit"],
             s_landing=counts["landing"],
@@ -541,8 +538,10 @@ class Press:
         tags.add("busy" if len(rows) >= 10 else "quiet" if len(rows) <= 4 else "normal")
         tags.discard("normal")
         best = db.execute(
-            """SELECT issue FROM editions WHERE ts>? AND ts<=? AND tier IN ('feature','special')
-            AND category!='summary' ORDER BY score DESC, issue LIMIT 1""",
+            """SELECT d.issue FROM editions d JOIN events e ON e.id=d.event_id
+            WHERE d.ts>? AND d.ts<=? AND d.tier IN ('feature','special')
+            AND coalesce(json_extract(e.data,'$.reverted'),0)=0
+            ORDER BY d.score DESC, d.issue LIMIT 1""",
             (start, end),
         ).fetchone()
         if best:
@@ -552,7 +551,9 @@ class Press:
         folded = Counter(
             PARENT.get(c, c)
             for (c,) in db.execute(
-                "SELECT category FROM editions WHERE ts>? AND ts<=? AND tier='folded'", (start, end)
+                """SELECT d.category FROM editions d JOIN events e ON e.id=d.event_id
+                WHERE d.ts>? AND d.ts<=? AND d.tier='folded'
+                AND coalesce(json_extract(e.data,'$.reverted'),0)=0""", (start, end)
             )
         )
         digest = {k: folded[k] for k in PRINTED if folded[k]}
@@ -839,6 +840,7 @@ class Press:
         rows = db.execute(
             f"""SELECT e.id, e.ts, e.data FROM events e LEFT JOIN editions d ON d.key=e.id
             WHERE e.ts>? AND d.key IS NULL AND json_extract(e.data,'$.type') IN ({kinds})
+            AND coalesce(json_extract(e.data,'$.reverted'),0)=0
             ORDER BY e.ts, e.id LIMIT ?""",
             (since, limit),
         ).fetchall()

@@ -98,6 +98,8 @@ const L = {
   fuel: ["Paliwo", "Fuel"],
   flightEnvironment: ["Warunki lotu", "Flight conditions"],
   revertedAttempt: ["Próba cofnięta", "Attempt reverted"],
+  showReverted: [(n) => "Pokaż cofnięte próby (" + n + ")", (n) => "Show reverted attempts (" + n + ")"],
+  showCareer: ["Wróć do lotów z kariery", "Back to career flights"],
   externalTemp: ["Temperatura otoczenia", "External temperature"],
   hotPart: ["Część najbliżej limitu", "Part closest to thermal limit"],
   thermalLimit: ["% limitu", "% of limit"],
@@ -408,6 +410,7 @@ let view = "overview",
   playTimer = null,
   lastEvent = null,
   historyRequest = 0,
+  showReverted = false,
   lastNotify = 0,
   tick = 0,
   zoom = null,
@@ -1255,7 +1258,8 @@ function drawMissionCard() {
   );
 }
 function drawClip() {
-  const a = archive?.articles.find((x) => x.editorial_voice === "The Kerbin Times") || archive?.articles[0];
+  const articles = archive?.articles.filter((a) => archive.events.some((e) => e.id === a.event_id && !e.reverted));
+  const a = articles?.find((x) => x.editorial_voice === "The Kerbin Times") || articles?.[0];
   if (!a) return setHTML($("ov-press"), h`<p class="empty">${t("firstEdition")}</p>`);
   const e = archive.events.find((x) => x.id === a.event_id) || a.facts,
     text = articleText(a);
@@ -1776,7 +1780,14 @@ function drawHistory() {
     (!$("who").value || $("who").value === e.player_id) &&
     (!$("kind").value || $("kind").value === e.type) &&
     (e.vessel_name || "").toLowerCase().includes($("ship").value.toLowerCase());
-  const rows = archive.events.filter(match);
+  const matching = archive.events.filter(match);
+  const rows = matching.filter((e) => Boolean(e.reverted) === showReverted);
+  const count = packet
+    ? new Set(matching.filter((e) => e.reverted).map((e) => e.player_id + ":" + (e.attempt_id || e.id))).size
+    : archive.reverted_count || 0;
+  const toggle = $("reverted-toggle");
+  toggle.hidden = !showReverted && !count;
+  put(toggle, showReverted ? t("showCareer") : t("showReverted", count));
   setHTML(
     $("legend"),
     h`${["launch", "staging", "orbit", "landing", "splashdown"].map(
@@ -1792,7 +1803,7 @@ function drawHistory() {
   }
   setHTML($("timeline"), nodes.length ? h`${nodes}` : h`<p class="subtle">${t("noMatch")}</p>`);
   $("prev").disabled = page === 0;
-  $("next").disabled = archive.events.length < 50 || !!packet;
+  $("next").disabled = !archive.has_more || !!packet;
   setHTML(
     $("sessions"),
     archive.sessions.length
@@ -1861,8 +1872,8 @@ $("press").addEventListener("error", ({ target }) => {
 function drawNews() {
   if (!archive) return;
   // A stage separation is a chronicle entry without an edition of its own.
-  const printed = archive.events.filter((e) => archive.articles.some((a) => a.event_id === e.id));
-  if (!changed("press", [lang, printed.map((e) => [e.id, e.reverted]), archive.articles.map((a) => a.media_digest)])) return;
+  const printed = archive.events.filter((e) => !e.reverted && archive.articles.some((a) => a.event_id === e.id));
+  if (!changed("press", [lang, printed.map((e) => e.id), archive.articles.map((a) => a.media_digest)])) return;
   setHTML($("press"), printed.length ? h`${printed.map(spread)}` : h`<p class="subtle">${t("firstEdition")}</p>`);
   setHTML(
     $("pressindex"),
@@ -1893,6 +1904,7 @@ function show(id, scroll = true) {
   put($("title"), t("v." + id));
   document.title = "PATO LIVE · " + t("v." + id);
   page = 0;
+  showReverted = false;
   // The address names a view, and each view has the same id, so the browser would scroll to it.
   if (scroll) {
     scrollTo(0, 0);
@@ -1977,6 +1989,11 @@ for (const id of ["who", "kind", "ship"])
     page = 0;
     loadHistory();
   };
+$("reverted-toggle").onclick = () => {
+  showReverted = !showReverted;
+  page = 0;
+  loadHistory();
+};
 $("prev").onclick = () => {
   page = Math.max(0, page - 1);
   loadHistory();
@@ -2038,7 +2055,10 @@ async function get(path) {
 }
 async function loadHistory() {
   const req = ++historyRequest;
-  const params = new URLSearchParams({ page: String(page) });
+  const params = new URLSearchParams({
+    page: String(page),
+    scope: view === "history" && showReverted ? "reverted" : "career",
+  });
   if (view === "history") {
     params.set("player", $("who").value);
     params.set("kind", $("kind").value);
@@ -2050,8 +2070,8 @@ async function loadHistory() {
       : await get("/api/v1/events?" + params);
     if (req !== historyRequest) return;
     archive = hist;
-    const filtered = view === "history" && (page || $("who").value || $("kind").value || $("ship").value);
-    if (packet || !filtered) feed = hist.events;
+    const filtered = view === "history" && (showReverted || page || $("who").value || $("kind").value || $("ship").value);
+    if (packet || !filtered) feed = hist.events.filter((e) => !e.reverted);
     for (const e of feed) known.set(e.id, e);
     const top = feed[0];
     if (top && lastEvent && lastEvent !== top.id && Date.now() - lastNotify > 15000) {

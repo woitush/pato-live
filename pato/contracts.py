@@ -234,6 +234,8 @@ class Place(BaseModel):
 
 class Chronicle(BaseModel):
     events: list[Event]
+    reverted_count: int = 0
+    has_more: bool = False
     sessions: list[Session]
     vessels: list[Reading]
     records: list[SessionCount]

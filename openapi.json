@@ -206,6 +206,21 @@
               "default": "",
               "title": "Vessel"
             }
+          },
+          {
+            "name": "scope",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "all",
+                "career",
+                "reverted"
+              ],
+              "type": "string",
+              "default": "all",
+              "title": "Scope"
+            }
           }
         ],
         "responses": {
@@ -915,6 +930,16 @@
             },
             "type": "array",
             "title": "Events"
+          },
+          "reverted_count": {
+            "type": "integer",
+            "title": "Reverted Count",
+            "default": 0
+          },
+          "has_more": {
+            "type": "boolean",
+            "title": "Has More",
+            "default": false
           },
           "sessions": {
             "items": {

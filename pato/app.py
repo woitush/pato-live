@@ -291,8 +291,9 @@ def make_app(*, demo_mode=False, db_path=None, secrets=None, stock=False, names=
         player: Literal["", "p1", "p2"] = "",
         kind: Literal["", "launch", "landing", "splashdown", "orbit", "staging"] = "",
         vessel: str = Query("", max_length=120),
+        scope: Literal["all", "career", "reverted"] = "all",
     ):
-        history = app.state.store.history(page, player, kind, vessel)
+        history = app.state.store.history(page, player, kind, vessel, scope)
         if app.state.photos:
             for event in history["events"]:
                 event["has_photo"] = app.state.photos.path(event["id"]).is_file()

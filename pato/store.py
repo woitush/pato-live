@@ -396,23 +396,37 @@ class Store:
             self.db.execute("INSERT INTO missions(started,kind) VALUES (?,?)", (now, kind))
         return self.mission()
 
-    def history(self, page=0, player="", kind="", vessel=""):
+    def history(self, page=0, player="", kind="", vessel="", scope="all"):
         filters = [
             ("player=?", player),
             ("json_extract(data,'$.type')=?", kind),
             ("instr(lower(json_extract(data,'$.vessel_name')),lower(?))>0", vessel),
         ]
         where = " AND ".join(sql for sql, value in filters if value) or "1"
-        args = tuple(value for _, value in filters if value) + (page * 50,)
+        args = tuple(value for _, value in filters if value)
+        reverted = "coalesce(json_extract(data,'$.reverted'),0)"
+        reverted_count = 0
+        if scope in ("career", "reverted"):
+            count = self.select(
+                f"""SELECT count(*) FROM (
+                    SELECT player, json_extract(data,'$.attempt_id')
+                    FROM events WHERE {where} AND {reverted}=1
+                    GROUP BY player, json_extract(data,'$.attempt_id')
+                )""", args,
+            )
+            reverted_count = count[0][0] if count else 0
+            where += f" AND {reverted}={int(scope == 'reverted')}"
         events = [
             json.loads(r[0])
             for r in self.select(
                 "SELECT data FROM events WHERE "
                 + where
-                + " ORDER BY ts DESC,id DESC LIMIT 50 OFFSET ?",
-                args,
+                + " ORDER BY ts DESC,id DESC LIMIT 51 OFFSET ?",
+                (*args, page * 50),
             )
         ]
+        has_more = len(events) > 50
+        events = events[:50]
         sessions = [
             dict(r)
             for r in self.select("SELECT * FROM sessions ORDER BY last DESC LIMIT 100")
@@ -442,11 +456,12 @@ class Store:
             count(*) AS n FROM events WHERE coalesce(json_extract(data,'$.reverted'),0)=0 GROUP BY player,kind""")
         ]
         printed = {}
-        if events:
-            marks = ",".join("?" * len(events))
+        kept = [e for e in events if not e.get("reverted")]
+        if kept:
+            marks = ",".join("?" * len(kept))
             for (data,) in self.select(
                 f"SELECT data FROM editions WHERE event_id IN ({marks})",
-                tuple(e["id"] for e in events),
+                tuple(e["id"] for e in kept),
             ):
                 for a in json.loads(data)["articles"]:
                     printed.setdefault(a["event_id"], []).append(a)
@@ -476,6 +491,8 @@ class Store:
         ]
         return dict(
             events=events,
+            reverted_count=reverted_count,
+            has_more=has_more,
             sessions=sessions,
             vessels=vessels,
             records=stats,
@@ -489,8 +506,15 @@ class Store:
     def summaries(self, before=None, limit=20):
         """Evening summaries, newest first, older than edition number before."""
         rows = self.select(
-            """SELECT data FROM editions WHERE category='summary' AND issue<?
-            ORDER BY issue DESC LIMIT ?""",
+            """SELECT d.data FROM editions d WHERE d.category='summary' AND d.issue<?
+            AND coalesce(json_extract(d.data,'$.context.facts.reverted_events'),0) = (
+                SELECT count(*) FROM events e
+                WHERE e.ts > json_extract(d.data,'$.articles[0].facts.start')
+                AND e.ts <= d.ts
+                AND json_extract(e.data,'$.type') != 'staging'
+                AND json_extract(e.data,'$.reverted') = 1
+            )
+            ORDER BY d.issue DESC LIMIT ?""",
             (before or 2**62, max(1, min(limit, 50))),
         )
         return [a for (data,) in rows for a in json.loads(data)["articles"]]
