@@ -523,6 +523,8 @@ svg.i {
   color: var(--brand);
 }
 #notice.event {
+  /* The chronicle's .event cards are grids; this banner only shares their class name. */
+  display: block;
   border-left: 4px solid var(--pc);
 }
 #notice.p1 {
@@ -648,7 +650,7 @@ main {
 }
 .u {
   margin-left: 0.2em;
-  font: 500 0.48em var(--sans);
+  font: 500 max(11px, 0.48em) var(--sans);
   color: var(--dim);
 }
 .m .d {
@@ -1609,7 +1611,7 @@ body[data-view="broadcast"] main,
 }
 .gauges:empty { display: none; }
 .gauges .m { padding: 6px 10px; }
-.bc .gauges .v { font-size: clamp(15px, 1.55vw, 23px); }
+.bc .gauges .v { font-size: clamp(17px, 1.55vw, 23px); }
 .bc-instruments {
   grid-area: instruments;
   display: grid;
@@ -1628,8 +1630,8 @@ body[data-view="broadcast"] main,
   gap: 5px 8px;
   margin-top: 5px;
 }
-.bc-instruments .v { font-size: 14px; }
-.bc .m .lbl { font-size: 10.5px; }
+.bc-instruments .v { font-size: 15px; }
+.bc .m .lbl { font-size: 11px; }
 .bc .m .d { font-size: 11px; }
 .bc .m, .bc .res { overflow-wrap: anywhere; }
 .bc .res {
@@ -1644,6 +1646,7 @@ body[data-view="broadcast"] main,
 .plan-section h4 { margin: 0 0 4px; font-size: 15px; }
 .plan-outcome { color: var(--dim); }
 .plan-outcome.free_return { color: var(--ok); }
+.plan-outcome.mun_impact, .plan-outcome.miss { color: var(--alert); font-weight: 600; }
 .plan-map { position: relative; height: clamp(200px, 30vw, 350px); border: 1px solid var(--line); margin-block: 6px; }
 .plan-map svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .plan-map .plan-track { fill: none; stroke-width: 2; stroke: var(--ink); }
@@ -2408,7 +2411,8 @@ body[data-view="broadcast"] main,
     align-items: center;
     justify-content: center;
     gap: 3px;
-    min-width: 60px;
+    flex: 1 1 0;
+    min-width: 0;
     border: 0;
     background: none;
     color: var(--dim);
@@ -2648,6 +2652,9 @@ body[data-view="broadcast"] main,
   }
   .bc-instruments { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .bc-instruments > :nth-child(3) { grid-column: 1 / -1; }
+  /* On a phone the gauges are the page: two columns leave room for larger figures. */
+  .bc .gauges .v { font-size: 26px; }
+  .bc .gauges .m .lbl { font-size: 11.5px; }
 
   .m.huge .v {
     font-size: 44px;
@@ -2749,7 +2756,11 @@ body[data-view="broadcast"] main,
 
 .atlas-tabs { display: flex; gap: .5rem; margin-bottom: .6rem; }
 .atlas-tabs [aria-pressed="true"] { border-color: var(--ink); }
-.science-panel { padding: clamp(12px, 2vw, 28px); }
+.science-panel { padding: clamp(12px, 2vw, 28px); overflow: auto; }
+/* The Map / Science switch takes its own height; the map or the panel fills the rest and scrolls inside it. */
+#view-tracker:not([hidden]) { display: flex; flex-direction: column; }
+#view-tracker > .atlas-tabs { flex: none; margin: 6px 8px; }
+#view-tracker > .tr, #view-tracker > .science-panel { flex: 1 1 0; min-height: 0; height: auto; }
 .science-filters, #science-scores { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
 .science-filters label { display: grid; gap: .25rem; }
 .science-filters label:last-child { display: flex; align-items: center; }

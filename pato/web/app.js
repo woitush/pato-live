@@ -295,6 +295,8 @@ const L = {
   planFlyby: ["Przelot koło Muna", "Mun flyby"],
   planAltitude: ["Wysokość przelotu", "Flyby altitude"],
   planEntry: ["Wejście w atmosferę Kerbina", "Kerbin atmospheric entry"],
+  planImpact: ["Uderzenie w Muna", "Mun impact"],
+  planReturnPe: ["Perycentrum przy Kerbinie", "Periapsis at Kerbin"],
   planNoApproach: ["Prognoza spotkania pojawi się, gdy oba pojazdy będą na orbitach wokół tego samego ciała.", "The approach forecast appears when both craft are in orbit around the same body."],
   "plan.free_return": ["Swobodny powrót", "Free return"],
   "plan.miss": ["Powrót wymaga korekty", "Return requires a correction"],
@@ -312,6 +314,11 @@ const L = {
   last120: [(x) => `${x} · ostatnie 120 s`, (x) => `${x} · last 120 s`],
   noFlight: ["Brak lotu", "No flight"],
   idleText: ["Pilot nie ma teraz aktywnego lotu.", "The pilot has no active flight right now."],
+  signalLost: ["Utrata sygnału", "Signal lost"],
+  signalLostText: [
+    (x) => `Ostatni odczyt ${x} temu. Lot mógł trwać dalej: portal czeka na telemetrię z komputera pilota.`,
+    (x) => `Last reading ${x} ago. The flight may still be going: the page is waiting for telemetry from the pilot's PC.`,
+  ],
   atmLine: [(x) => `granica atmosfery ${x}`, (x) => `edge of the atmosphere ${x}`],
   surfaceLine: ["powierzchnia", "surface"],
   noMeasurements: ["Brak pomiarów", "No measurements"],
@@ -473,7 +480,7 @@ const packet = window.PATO_FIXTURE;
 for (const frame of packet?.frames || [])
   for (const [id, row] of Object.entries(frame.live.players)) row.trace = packet.series[id].slice(...row.trace);
 const VIEWS = ["overview", "tracker", "broadcast", "missions", "history", "news"];
-const TABS = ["overview", "tracker", "broadcast", "history", "news"];
+const TABS = ["overview", "tracker", "broadcast", "missions", "history", "news"];
 let view = "overview",
   followed = "p1",
   chosen = false,
@@ -1761,8 +1768,11 @@ function drawFlightPlan(id, row) {
   }
   panel.hidden = false;
   jump.hidden = false;
-  put(jump, route ? t("plan." + route.outcome) : approach ? t("planClosest") + " · " + span(approach.ut - plan.ut) : t("planTitle"));
-  const time = (ut) => span(Math.max(0, ut - plan.ut)),
+  // The plan is a few seconds old and the game may be warping: count down from the newest game time known.
+  const nowUt = Number.isFinite(sample.game_ut) ? Math.max(plan.ut, sample.game_ut) : plan.ut,
+    impact = route?.outcome === "mun_impact" ? route.tracks.find((track) => track.end === "SURFACE") : null;
+  put(jump, route ? t("plan." + route.outcome) : approach ? t("planClosest") + " · " + span(Math.max(0, approach.ut - nowUt)) : t("planTitle"));
+  const time = (ut) => span(Math.max(0, ut - nowUt)),
     clockReading = (label, ut) => ({ label: t(label), value: time(ut), sub: kerbinDate(ut) }),
     vessel = (v, label, cls) => v && h`<div class="plan-craft ${cls}"><span class="lbl">${t(label)}</span>
       <strong>${v.name}</strong><small>${[v.body, sitName(v.situation), words(dist(v.altitude_m))].join(" · ")}</small></div>`,
@@ -1776,7 +1786,9 @@ function drawFlightPlan(id, row) {
       <div class="plan-readings">
         ${route.has_flyby ? reading(clockReading("planFlyby", route.flyby_ut)) : ""}
         ${route.has_flyby ? reading({ label: t("planAltitude"), ...dist(route.flyby_alt_m) }) : ""}
+        ${impact ? reading(clockReading("planImpact", impact.end_ut)) : ""}
         ${route.has_entry ? reading(clockReading("planEntry", route.entry_ut)) : ""}
+        ${["free_return", "miss"].includes(route.outcome) && Number.isFinite(route.return_pe_m) ? reading({ label: t("planReturnPe"), ...dist(route.return_pe_m) }) : ""}
       </div></section>` : ""}
     ${pair ? h`<section class="plan-section"><h4>${t("planRendezvous")}</h4>
       <div class="plan-pair">${vessel(plan.lander, "planLander", "lander")}${vessel(plan.orbiter, "planOrbiter", "orbiter")}</div>
@@ -1798,6 +1810,7 @@ function drawFlightPlan(id, row) {
       last = route.tracks.at(-1),
       markers = [{ point: origin, name: "Kerbin", radius: 7 }, { point: lines[0].points[0], name: t("planNow") }];
     if (route.has_flyby) markers.push({ point: route.mun_point, name: "Mun", radius: 6 }, { point: route.flyby_point, name: t("planFlyby"), color: "lander" });
+    if (impact) markers.push({ point: impact.points.at(-1), name: t("planImpact"), color: "lander", radius: 6 });
     if (route.has_entry) markers.push({ point: last.points.at(-1), name: t("planEntry"), color: "orbiter" });
     if (route.history.length > 1) lines.unshift({ points: [...route.history, lines[0].points[0]], color: "observed" });
     fit($("plan-route-map"), (W, H) => flightPlanMap(W, H, lines, markers, t("planTitle")));
@@ -1826,12 +1839,14 @@ function drawBroadcast() {
     s = row.sample || {},
     f = row.flight || {},
     phase = phaseOf(row),
-    idle = phase === "idle" || stateOf(row) === "offline";
+    idle = phase === "idle" || stateOf(row) === "offline",
+    // The readings stopped in mid-flight. That is a lost signal, not the end of the flight.
+    lost = phase !== "idle" && stateOf(row) === "offline" && age(row) < 600;
   drawFlightPlan(id, row);
   $("bc").className = "bc " + id + (idle ? " idle" : "");
   put($("bc-kicker"), t("broadcastOf", pname(id)));
-  put($("bc-title"), idle ? t("noFlight") : ship(s));
-  put($("bc-context"), idle ? "" : [phaseLabel(row, phase), s.body].filter(Boolean).join(" · "));
+  put($("bc-title"), idle && !lost ? t("noFlight") : ship(s));
+  put($("bc-context"), lost ? t("signalLost") : idle ? "" : [phaseLabel(row, phase), s.body].filter(Boolean).join(" · "));
   const notesCodes = (f.notes || []).map((n) => n.code);
   const chain = ["landing", "touchdown", "surface"].includes(phase) || (phase === "orbit" && notesCodes.includes("deorbit")) ? DESCENT : ASCENT;
   const at = chain.indexOf(phase);
@@ -1849,7 +1864,7 @@ function drawBroadcast() {
   if (idle) {
     const last = feed.find((e) => e.player_id === id);
     unfit($("bc-chart"));
-    setHTML($("bc-chart"), h`<div class="idlebox"><p>${t("idleText")}</p>${last ? eventRow(last) : ""}</div>`);
+    setHTML($("bc-chart"), h`<div class="idlebox"><p>${lost ? t("signalLostText", span(age(row))) : t("idleText")}</p>${last ? eventRow(last) : ""}</div>`);
   } else {
     fit($("bc-chart"), (W, H) => chartSVG(W, H, row.trace || [], spec, id, true));
   }
@@ -2530,16 +2545,36 @@ function start() {
   }
   loadHistory();
   loadLunaFleet();
-  stream = new EventSource("/api/v1/stream");
-  stream.onmessage = (e) => accept(JSON.parse(e.data));
-  stream.onerror = () => {
+  openStream();
+}
+let streamRetry = null,
+  streamFailures = 0;
+function openStream() {
+  const source = new EventSource("/api/v1/stream");
+  stream = source;
+  source.onmessage = (e) => {
+    streamFailures = 0;
+    accept(JSON.parse(e.data));
+  };
+  source.onerror = () => {
     connected = false;
     notice(t("connLost"));
     drawView();
+    // The browser reconnects a dropped connection by itself. After an HTTP
+    // error (a restarting server, too many viewers) it gives up for good, so
+    // the page has to open the stream again.
+    if (source.readyState !== EventSource.CLOSED || streamRetry) return;
+    streamRetry = setTimeout(() => {
+      streamRetry = null;
+      if (stream !== source || document.hidden) return;
+      openStream();
+    }, Math.min(30000, 2000 * 2 ** streamFailures++));
   };
-  stream.onopen = () => notice("");
+  source.onopen = () => notice("");
 }
 document.addEventListener("visibilitychange", () => {
+  clearTimeout(streamRetry);
+  streamRetry = null;
   stream?.close();
   stream = null;
   if (document.hidden) {
