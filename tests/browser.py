@@ -112,11 +112,15 @@ def check_layout(page, label):
         assert clock.bounding_box()["x"] - (badge["x"] + badge["width"]) >= 8, f"{label}: badge touches the clock"
 
 
-def check_newspaper(page):
+def check_newspaper(page, *, has_image):
     spread = page.locator(".press-spread").filter(has=page.locator(".press-column.times")).first
-    picture = spread.locator("img").first
-    picture.scroll_into_view_if_needed()
-    assert picture.evaluate("img => img.decode().then(() => img.naturalWidth > 0)")
+    spread.wait_for()
+    if has_image:
+        picture = spread.locator("img").first
+        picture.scroll_into_view_if_needed()
+        assert picture.evaluate("img => img.decode().then(() => img.naturalWidth > 0)")
+    else:
+        assert spread.locator("figure").count() == 0
     for column in spread.locator(".press-column").all():
         assert column.locator("h3").inner_text().strip()
         paragraphs = column.locator("p").all_text_contents()
@@ -188,7 +192,7 @@ def flows(browser, demo_file):
         page.locator("#scrub").fill("0")
         # The newspapers print in English, and switch to Polish with the rest of the page.
         visit(page, "news")
-        check_newspaper(page)
+        check_newspaper(page, has_image=True)
         english = page.locator(".times h3").first.inner_text()
         page.get_by_role("button", name="PL", exact=True).click()
         page.get_by_text("DEMO · dane fikcyjne", exact=True).wait_for()
@@ -318,7 +322,7 @@ def live(browser, tmp):
         page.get_by_role("button", name="👏 0").click()
         page.get_by_role("button", name="👏 1").wait_for()
         visit(page, "news")
-        check_newspaper(page)
+        check_newspaper(page, has_image=False)
         page.locator("#press").get_by_text(marker, exact=False).first.wait_for()
         assert not page.locator("#press [data-pato-test]").count()
         visit(page, "tracker")
