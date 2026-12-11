@@ -88,6 +88,8 @@ const L = {
   "c.contact": ["Kontakt z powierzchnią", "Surface contact"],
   "c.splash": ["Wodowanie", "Splashdown"],
   "c.soi": [(n) => `Strefa wpływu: ${n.body || "nowe ciało"}`, (n) => `Sphere of influence: ${n.body || "new body"}`],
+  launchConfirmed: ["Start potwierdzony", "Liftoff confirmed"],
+  launchSkip: ["Pomiń animację", "Skip animation"],
   "k.launch": ["Start", "Launch"],
   "k.landing": ["Lądowanie", "Landing"],
   "k.splashdown": ["Wodowanie", "Splashdown"],
@@ -1600,6 +1602,50 @@ function drawTracker() {
 /* ---------- broadcast ---------- */
 const ASCENT = ["pad", "ascent", "coast", "insertion", "orbit"],
   DESCENT = ["orbit", "landing", "touchdown", "surface"];
+// Only confirmed, new Chronicle events can start a shot. The first page of
+// history establishes the baseline, so opening the broadcast never replays it.
+let launchBaseline = false, launchTimer = 0, launchQueue = [];
+const seenLaunches = new Set();
+const launchShot = $("bc-launch");
+
+function clearLaunch() {
+  clearTimeout(launchTimer);
+  launchTimer = 0;
+  launchQueue = [];
+  if (document.activeElement === $("bc-launch-skip") && view === "broadcast" && !document.hidden)
+    $("auto").focus({ preventScroll: true });
+  launchShot.hidden = true;
+}
+
+function nextLaunch() {
+  const event = launchQueue.shift();
+  if (!event || view !== "broadcast" || document.hidden) {
+    clearLaunch();
+    return;
+  }
+  launchShot.hidden = true;
+  void launchShot.offsetWidth; // Restart CSS keyframes for consecutive launches.
+  launchShot.dataset.pilot = event.player_id;
+  put($("bc-launch-ship"), ship(event));
+  put($("bc-launch-pilot"), [pname(event.player_id), event.body].filter(Boolean).join(" · "));
+  if ($("auto").checked) followed = event.player_id;
+  launchShot.hidden = false;
+  launchTimer = setTimeout(nextLaunch, 3600);
+}
+
+function detectLaunchShots(events) {
+  const launch = events.filter((event) => event.type === "launch" && !event.reverted);
+  if (launchBaseline && view === "broadcast" && !document.hidden) {
+    const fresh = launch.filter((event) =>
+      !seenLaunches.has(event.id) && (packet || Math.abs(Date.now() - Date.parse(event.real_timestamp)) <= 20000)
+    );
+    launchQueue.push(...fresh.reverse());
+    if (!launchTimer && launchQueue.length) nextLaunch();
+  }
+  for (const event of launch) seenLaunches.add(event.id);
+  launchBaseline = true;
+}
+$("bc-launch-skip").onclick = clearLaunch;
 function drawBroadcast() {
   if (!nowData) return;
   const id = followed,
@@ -2033,6 +2079,7 @@ function drawView() {
 }
 function show(id, scroll = true) {
   if (!VIEWS.includes(id)) id = "overview";
+  if (id !== "broadcast") clearLaunch();
   view = id;
   for (const key of VIEWS) $("view-" + key).hidden = key !== id;
   for (const b of document.querySelectorAll("[data-nav]"))
@@ -2225,7 +2272,10 @@ async function loadHistory() {
       if ($("auto").checked) followed = top.player_id;
       notice(kindName(top.type) + " · " + pname(top.player_id) + (top.vessel_name ? " · " + top.vessel_name : ""), "event " + top.player_id);
     }
-    if (!filtered) lastEvent = top?.id;
+    if (!filtered) {
+      lastEvent = top?.id;
+      detectLaunchShots(feed);
+    }
     drawView();
   } catch {
     notice(t("chronicleUnavailable"));
@@ -2270,8 +2320,10 @@ function start() {
 document.addEventListener("visibilitychange", () => {
   stream?.close();
   stream = null;
-  if (document.hidden) remember();
-  else {
+  if (document.hidden) {
+    clearLaunch();
+    remember();
+  } else {
     if (lastVisibleAt !== null) since = lastVisibleAt;
     start();
   }

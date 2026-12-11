@@ -2728,3 +2728,170 @@ details.obj small {
 .science-result { text-align: right; }
 
 #tr-pilots { flex-wrap: wrap; }
+
+/* The launch shot temporarily fills the chart without shifting the broadcast. */
+#view-broadcast .stage { position: relative; }
+.launch-shot {
+  --shot-accent: var(--p1);
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: inherit;
+  background: #070d18;
+  color: #f3f5fa;
+}
+.launch-shot[data-pilot="p2"] { --shot-accent: var(--p2); }
+.launch-camera {
+  position: absolute;
+  inset: -5%;
+  background:
+    radial-gradient(ellipse at 63% 75%, #6f4185 0, transparent 47%),
+    radial-gradient(ellipse at 74% 90%, #a34a55 0, transparent 50%),
+    linear-gradient(172deg, #030916 12%, #0c1932 53%, #4f344b 83%, #9e5052);
+}
+.launch-horizon {
+  position: absolute;
+  inset: auto -3% 12%;
+  height: 23%;
+  background: #101725;
+  clip-path: polygon(0 60%, 7% 55%, 13% 39%, 20% 54%, 30% 31%, 37% 45%,
+    46% 35%, 54% 50%, 64% 30%, 70% 41%, 79% 19%, 87% 45%, 96% 33%, 100% 38%, 100% 100%, 0 100%);
+}
+.launch-deck {
+  position: absolute;
+  inset: auto 0 0;
+  height: 16%;
+  border-top: 2px solid #625061;
+  background: linear-gradient(180deg, #242431, #0b101a 70%);
+}
+.launch-tower {
+  position: absolute;
+  left: 67%;
+  bottom: 15%;
+  width: 23px;
+  height: 45%;
+  border: 3px solid #303341;
+  border-top: 7px solid #4b4552;
+  background: repeating-linear-gradient(45deg, transparent 0 9px, #3e3a49 10px 12px, transparent 13px 20px);
+}
+.launch-tower::after {
+  content: "";
+  position: absolute;
+  width: 48px;
+  height: 3px;
+  right: 0;
+  top: 24%;
+  background: #4b4552;
+}
+.launch-rocket {
+  position: absolute;
+  left: 62%;
+  bottom: 17%;
+  width: clamp(24px, 4vw, 36px);
+  height: clamp(68px, 34%, 128px);
+  z-index: 1;
+}
+.rocket-body {
+  position: absolute;
+  inset: 0 12% 4%;
+  border-radius: 65% 65% 12% 12% / 28% 28% 6% 6%;
+  box-shadow: inset -4px 0 0 #0005;
+  background:
+    linear-gradient(to bottom, transparent 70%, #27374d 71% 75%, transparent 76%),
+    linear-gradient(90deg, #687786, #e1eef2 36%, #fff8f1 59%, #84a1b3);
+}
+.rocket-fin {
+  position: absolute;
+  inset: 60% -28% 0;
+  background: #72889f;
+  clip-path: polygon(25% 0, 75% 0, 100% 100%, 61% 83%, 39% 83%, 0 100%);
+}
+.rocket-window {
+  position: absolute;
+  left: 35%;
+  top: 24%;
+  width: 30%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid #bad2e2;
+  background: radial-gradient(circle at 30% 25%, #7faacc, #172c4a 70%);
+}
+.rocket-flame {
+  position: absolute;
+  top: 88%;
+  left: 14%;
+  width: 72%;
+  height: 62%;
+  transform-origin: center top;
+  clip-path: polygon(12% 0, 88% 0, 100% 22%, 78% 53%, 55% 100%, 36% 57%, 0 25%);
+  background: radial-gradient(ellipse at 50% 1%, #fffaf0, #fff4aa 20%, #ff954b 52%, #8f3a90 85%);
+  opacity: 0;
+}
+.launch-smoke {
+  position: absolute;
+  bottom: 6%;
+  left: 35%;
+  width: 58%;
+  height: 24%;
+  transform-origin: 60% 100%;
+  opacity: 0;
+  mask-image: radial-gradient(ellipse at 57% 60%, #000 30%, transparent 74%);
+  background:
+    radial-gradient(ellipse at 23% 64%, #aea3ac 5%, #776e80 41%, transparent 68%),
+    radial-gradient(ellipse at 69% 65%, #aba4ad 8%, #655c70 44%, transparent 67%),
+    radial-gradient(ellipse at 56% 45%, #ebc8b3, #a396a7 36%, transparent 64%);
+}
+.launch-caption {
+  position: absolute;
+  z-index: 3;
+  left: clamp(12px, 4vw, 34px);
+  top: 50%;
+  transform: translateY(-42%);
+  max-width: 53%;
+  text-shadow: 0 2px 6px #030716;
+  overflow-wrap: anywhere;
+}
+.launch-caption span {
+  display: block;
+  color: var(--shot-accent);
+  font-size: .73rem;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.launch-caption strong { display: block; font-size: clamp(1.05rem, 3vw, 2.45rem); line-height: 1.15; }
+.launch-caption small { display: block; margin-top: .2rem; }
+.launch-skip { position: absolute; z-index: 3; right: 10px; top: 10px; color: #f6f7fb; }
+.launch-skip.btn.ghost { background: #10192be8; border-color: #708097; color: #f6f7fb; }
+@media (prefers-reduced-motion: no-preference) {
+  .launch-camera { animation: launch-camera 3.6s ease-out both; }
+  .launch-rocket { animation: launch-ascent 3.6s cubic-bezier(.58,.04,.62,.65) both; }
+  .rocket-flame { animation: launch-plume 3.6s linear both; }
+  .launch-smoke { animation: launch-exhaust 3.6s ease-out both; }
+}
+@keyframes launch-camera {
+  0%, 15% { transform: scale(1.01); }
+  20% { transform: translate(2px, -2px) scale(1.025); }
+  24% { transform: translate(-2px, 2px) scale(1.03); }
+  29% { transform: translate(1px, -1px) scale(1.035); }
+  100% { transform: translate(-1%, 4%) scale(1.10); }
+}
+@keyframes launch-ascent {
+  0%, 25% { transform: translateY(0); }
+  72% { transform: translate(3%, -150%); }
+  100% { transform: translate(19%, -490%); }
+}
+@keyframes launch-plume {
+  0%, 15% { opacity: 0; transform: scale(.2, .15); }
+  19%, 100% { opacity: 1; }
+  22%, 39% { transform: scale(1.07, 1.03); }
+  32%, 53% { transform: scale(.84, .83); }
+  70%, 100% { transform: scale(1, 1.33); }
+}
+@keyframes launch-exhaust {
+  0%, 17% { opacity: 0; transform: scale(.14); }
+  43% { opacity: .83; }
+  100% { opacity: .25; transform: translateX(-8%) scale(1.30, 1.12); }
+}

@@ -135,6 +135,24 @@
           <div class="stage">
             <div class="stagehead"><span class="lbl" id="bc-chart-name"></span><span id="bc-chart-tag"></span></div>
             <div class="chart" id="bc-chart"></div>
+            <aside id="bc-launch" class="launch-shot" hidden>
+              <div class="launch-camera" aria-hidden="true">
+                <div class="launch-horizon"></div>
+                <div class="launch-tower"></div>
+                <div class="launch-smoke"></div>
+                <div class="launch-rocket">
+                  <i class="rocket-flame"></i><i class="rocket-fin"></i>
+                  <i class="rocket-body"></i><i class="rocket-window"></i>
+                </div>
+                <div class="launch-deck"></div>
+              </div>
+              <div class="launch-caption" role="status" aria-atomic="true">
+                <span data-i18n="launchConfirmed"></span>
+                <strong id="bc-launch-ship"></strong>
+                <small id="bc-launch-pilot"></small>
+              </div>
+              <button type="button" class="btn small ghost launch-skip" id="bc-launch-skip" data-i18n="launchSkip"></button>
+            </aside>
           </div>
           <aside class="log">
             <h2 data-i18n="missionLog"></h2>
