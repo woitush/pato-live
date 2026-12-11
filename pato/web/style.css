@@ -2895,3 +2895,10 @@ details.obj small {
   43% { opacity: .83; }
   100% { opacity: .25; transform: translateX(-8%) scale(1.30, 1.12); }
 }
+
+.press-analysis { margin-top: 1rem; padding: 1rem; border: 1px solid var(--line2); border-inline-start: 3px solid var(--p2); }
+.press-analysis h3 { margin: 0 0 .45rem; }
+.press-analysis p { margin: .25rem 0 .7rem; }
+.press-analysis dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: .55rem; margin: .3rem 0 .65rem; }
+.press-analysis dd { margin: .1rem 0 0; font-weight: 700; }
+.press-analysis dt, .press-analysis small { color: var(--dim); }

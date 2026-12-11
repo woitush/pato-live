@@ -1,9 +1,52 @@
-# Incidents waiting for detection: crash, deorbit, docking, fuel_out, rescue.
-# Nothing here reaches an edition until the collector detects these events
-# reliably; only Press(experimental=True) in tests and the simulator prints them.
-# All we know is {pilot}, {ship} (not always) and {body}. No speeds, altitudes,
-# crews, costs or causes. The satire targets institutions, never players, and
-# says nothing about anyone's health. Docking and rescue are successes.
+# Confirmed crashes and other incident templates.
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["crash"]
+texts = [{ text = "PATO Confirms Vessel Loss. Board Issued a New Binder", motifs = ["accounting"] }]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["crash"]
+texts = [{ text = "Vessel Lost. Agency Still Keen to Hold a Press Conference", motifs = ["accounting"] }]
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["crash"]
+texts = [{ text = "PATO has confirmed the loss of a vessel. The press office has ordered additional space for footnotes.", motifs = ["accounting"] }]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["crash"]
+texts = [{ text = "The chronicle recorded the destruction of the vessel. PATO will share details once it finds the folder containing them.", motifs = ["accounting"] }]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["crash"]
+texts = [{ text = "The board will convene as a matter of urgency. The paperwork for convening the board is nearly ready.", motifs = ["accounting"] }]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["crash"]
+texts = [{ text = "We asked for documentation. We received a case number and assurances that it had been assigned correctly.", motifs = ["accounting"] }]
+
+[[group]]
+slot = "punch"
+voice = "official"
+cats = ["crash"]
+texts = [{ text = "The press office stresses that the paperwork survived.", motifs = ["accounting"] }]
+
+[[group]]
+slot = "punch"
+voice = "times"
+cats = ["crash"]
+texts = [{ text = "For now, at least the newsroom stapler still works.", motifs = ["accounting"] }]
 
 # ============================ CRASH ============================
 
@@ -11,6 +54,7 @@
 slot = "headline"
 voice = "official"
 cats = ["crash"]
+when = ["ground_impact"]
 texts = [
   { text = "Flight Concludes Ahead of Schedule; Schedule to Be Shortened Accordingly", motifs = ["spin"] },
   { text = "PATO Completes Rapid Transfer of Hardware to {the_body}", motifs = ["spin"] },
@@ -24,6 +68,7 @@ texts = [
 slot = "headline"
 voice = "times"
 cats = ["crash"]
+when = ["ground_impact"]
 texts = [
   { text = "Vessel Lost on {the_body}. PATO Calls It an 'Unscheduled Ground Interface'", motifs = ["terminology"] },
   { text = "Insurer Rereads the Small Print, Finds the Word 'Ground' in the Exclusions", motifs = ["insurance"] },
@@ -37,6 +82,7 @@ texts = [
 slot = "lead"
 voice = "official"
 cats = ["crash"]
+when = ["ground_impact"]
 texts = [
   { text = "A PATO flight ended on {the_body} sooner than anyone at the agency had pencilled in. At the controls: {pilot}. The descent has been classified as controlled by {inst:descent}, there being no other box on the form.", motifs = ["terminology"] },
   { text = "The agency reports that a vessel has completed its flight by means of direct contact with {the_body}. The contact was brief but, management stresses, extremely decisive.", motifs = ["spin"] },
@@ -49,6 +95,7 @@ texts = [
 slot = "lead"
 voice = "times"
 cats = ["crash"]
+when = ["ground_impact"]
 texts = [
   { text = "A PATO vessel has crashed on {the_body}. The chronicle needed one line for it; the agency is going to need a thesaurus.", motifs = ["terminology"] },
   { text = "There is more PATO hardware on {the_body} tonight than there was this morning. We can confirm it is the hardware that was meant to get there, in a different arrangement.", motifs = ["investigation"] },
@@ -61,6 +108,7 @@ texts = [
 slot = "body"
 voice = "official"
 cats = ["crash"]
+when = ["ground_impact"]
 texts = [
   { text = "Under review by {inst:surface}, the event has been provisionally classed as a 'touchdown of a decisive character'. The word 'crash' does not appear in the Board's thesaurus, and the Board sees no reason why it should.", motifs = ["terminology"] },
   { text = "The agency notes that the vessel ended its flight precisely on {the_body} and nowhere else. The accuracy of the touchdown site is not in question. Only the pace is.", motifs = ["spin"] },
@@ -72,6 +120,7 @@ texts = [
 slot = "body"
 voice = "times"
 cats = ["crash"]
+when = ["ground_impact"]
 texts = [
   { text = "An internal memo published by {inst:leaks} says the word 'crash' is banned from agency documents. It has been replaced by UGE, for Unscheduled Ground Event. PATO will not confirm the memo, but its corridors are already using the abbreviation.", motifs = ["leak"] },
   { text = "PATO Investor Relations has booked the lost vessel as a learning asset. We asked for a valuation of what had been learned and received a chart that goes up and to the right and has no axes.", motifs = ["accounting"] },
@@ -83,6 +132,7 @@ texts = [
 slot = "quote"
 voice = "official"
 cats = ["crash"]
+when = ["ground_impact"]
 texts = [
   { text = "The descent was fully controlled. Control was simply handed over to the surface, and we do not interfere in our partners' responsibilities.", inst = "descent", motifs = ["terminology"] },
   { text = "We do not treat lost hardware as a loss. We treat it as a learning asset with a very short, very intense depreciation schedule.", inst = "investors", motifs = ["accounting"] },
@@ -92,6 +142,7 @@ texts = [
 slot = "quote"
 voice = "times"
 cats = ["crash"]
+when = ["ground_impact"]
 texts = [
   { text = "The policy covers every event except the ones that happen. We are working to make that exclusion easier to find.", inst = "insurer", motifs = ["insurance"] },
   { text = "Internally it is filed as a 'landing with surplus energy'. Using the word 'crash' needs three directors' signatures, and two of them are on leave.", inst = "leaks", motifs = ["leak"] },
@@ -101,6 +152,7 @@ texts = [
 slot = "punch"
 voice = "official"
 cats = ["crash"]
+when = ["ground_impact"]
 texts = [
   { text = "The agency assures readers that the next vessel will land more slowly. This one was simply very motivated.", motifs = ["spin"] },
   { text = "The ground on {the_body} has raised no objections. The agency is taking that as consent.", motifs = ["spin"] },
@@ -111,6 +163,7 @@ texts = [
 slot = "punch"
 voice = "times"
 cats = ["crash"]
+when = ["ground_impact"]
 texts = [
   { text = "The vessel did not make it. The agency's euphemisms are thriving.", motifs = ["terminology"] },
   { text = "Gravity was questioned and offered no explanation. It remains the only party in this affair telling the truth.", motifs = ["investigation"] },

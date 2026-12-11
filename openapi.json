@@ -80,6 +80,42 @@
         ]
       }
     },
+    "/api/v1/crashes": {
+      "post": {
+        "summary": "Crash",
+        "operationId": "crash_api_v1_crashes_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CrashReport"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/api/v1/reverts/{attempt}": {
       "post": {
         "summary": "Revert Attempt",
@@ -189,7 +225,8 @@
                 "landing",
                 "splashdown",
                 "orbit",
-                "staging"
+                "staging",
+                "crash"
               ],
               "type": "string",
               "default": "",
@@ -1109,7 +1146,8 @@
               "landing",
               "splashdown",
               "orbit",
-              "staging"
+              "staging",
+              "crash"
             ],
             "title": "Kind"
           },
@@ -1285,7 +1323,8 @@
               "landing",
               "splashdown",
               "orbit",
-              "staging"
+              "staging",
+              "crash"
             ],
             "title": "Kind"
           },
@@ -1302,6 +1341,209 @@
         ],
         "title": "Count"
       },
+      "CrashAnalysis": {
+        "properties": {
+          "cause": {
+            "type": "string",
+            "enum": [
+              "destroyed",
+              "water",
+              "terrain"
+            ],
+            "title": "Cause"
+          },
+          "impact_m_s": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Impact M S"
+          },
+          "tolerance_m_s": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tolerance M S"
+          },
+          "sample_count": {
+            "type": "integer",
+            "title": "Sample Count"
+          },
+          "speed_m_s": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Speed M S"
+          },
+          "vspeed_m_s": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vspeed M S"
+          },
+          "agl_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Agl M"
+          },
+          "stage": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stage"
+          },
+          "sample_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sample At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "cause",
+          "sample_count"
+        ],
+        "title": "CrashAnalysis"
+      },
+      "CrashReport": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "vessel_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Vessel Id"
+          },
+          "vessel_name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Vessel Name"
+          },
+          "body": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Body"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "At"
+          },
+          "session_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Session Id"
+          },
+          "attempt_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attempt Id"
+          },
+          "cause": {
+            "type": "string",
+            "enum": [
+              "destroyed",
+              "water",
+              "terrain"
+            ],
+            "title": "Cause",
+            "default": "destroyed"
+          },
+          "impact_m_s": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1000000000000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Impact M S"
+          },
+          "tolerance_m_s": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1000000000000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tolerance M S"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "vessel_id",
+          "vessel_name",
+          "body",
+          "at"
+        ],
+        "title": "CrashReport",
+        "description": "Confirmed vessel destruction from the launcher's local KSP/Luna log."
+      },
       "Event": {
         "properties": {
           "id": {
@@ -1315,7 +1557,8 @@
               "landing",
               "splashdown",
               "orbit",
-              "staging"
+              "staging",
+              "crash"
             ],
             "title": "Type"
           },
@@ -1485,6 +1728,16 @@
             "type": "boolean",
             "title": "Reverted",
             "default": false
+          },
+          "analysis": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CrashAnalysis"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -1592,7 +1845,8 @@
               "landing",
               "splashdown",
               "orbit",
-              "staging"
+              "staging",
+              "crash"
             ],
             "title": "Type"
           },
@@ -3446,7 +3700,8 @@
               "landing",
               "splashdown",
               "orbit",
-              "staging"
+              "staging",
+              "crash"
             ],
             "title": "Kind"
           },

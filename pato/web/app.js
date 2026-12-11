@@ -94,6 +94,21 @@ const L = {
   "k.landing": ["Lądowanie", "Landing"],
   "k.splashdown": ["Wodowanie", "Splashdown"],
   "k.orbit": ["Wejście na orbitę", "Orbit insertion"],
+  "k.crash": ["Katastrofa", "Crash"],
+  crashAnalysis: ["Co ustalili analitycy", "What the analysts found"],
+  "crash.water": ["KSP zarejestrowało uderzenie w wodę, a Luna potwierdziła utratę pojazdu.", "KSP recorded a water impact and Luna confirmed the vessel's destruction."],
+  "crash.terrain": ["KSP zarejestrowało uderzenie w teren, a Luna potwierdziła utratę pojazdu.", "KSP recorded a terrain impact and Luna confirmed the vessel's destruction."],
+  "crash.destroyed": ["Luna potwierdziła utratę pojazdu. Przyczyna pozostaje nieustalona.", "Luna confirmed the vessel's destruction. The cause is undetermined."],
+  crashImpact: ["Prędkość uderzenia z logu gry", "Impact speed from the game log"],
+  crashTolerance: ["Tolerancja części z logu gry", "Part tolerance from the game log"],
+  crashRatio: ["Stosunek prędkości do tolerancji", "Speed relative to tolerance"],
+  crashLastSpeed: ["Prędkość w ostatniej próbce", "Speed in the last sample"],
+  crashVertical: ["Prędkość pionowa w ostatniej próbce", "Vertical speed in the last sample"],
+  crashLastAltitude: ["Ostatnia wysokość nad powierzchnią", "Last height above the surface"],
+  crashLastStage: ["Ostatni stopień", "Last stage"],
+  crashSample: [(at, n) => "Ostatni odczyt: " + at + " · próbki z końcówki lotu: " + n,
+    (at, n) => "Last reading: " + at + " · final flight samples: " + n],
+  crashNoSample: ["Brak próbki telemetrii z ostatnich sekund.", "No telemetry sample from the final seconds."],
   "k.staging": ["Oddzielenie stopnia", "Stage separation"],
   "b.orbit": ["Orbita", "Orbit"],
   "m.launch": ["Pierwszy start", "First launch"],
@@ -389,6 +404,7 @@ function put(node, txt) {
 }
 const icon = (name, cls = "i") => h`<svg class="${cls}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
 const KIND_ICONS = {
+  crash: '<path d="M12 2l2.4 6.7L21 6l-3.4 5.4 4.4 4.2-6.8-.2-3.2 6.4-2.8-6.4-7.2.2 4.6-4.2L3 6l6.6 2.7Z"/><path d="M12 9v4m0 3h.01"/>',
   launch: '<path d="M12 1.500c3.300 2.800 5 6.500 5 10.800V16H7v-3.700C7 8 8.700 4.300 12 1.500Z"/><path d="M7 12.500 3.800 18H7ZM17 12.500l3.200 5.500H17ZM9.800 17.500h4.400L12 22.500Z"/><circle class="hole" cx="12" cy="9" r="1.900"/>',
   orbit: '<circle cx="12" cy="12" r="4.600"/><ellipse class="line" cx="12" cy="12" rx="10.300" ry="4.300" transform="rotate(-28 12 12)"/><circle cx="20.600" cy="7.400" r="2"/>',
   landing: '<path d="M8.300 3.500h7.400L18.500 11h-13Z"/><path class="line" d="M7.500 11 4.500 19.500M16.500 11l3 8.500M2 20h5M17 20h5M12 11v3.500"/><path d="M9.500 14h5v2.500h-5Z"/>',
@@ -1954,7 +1970,7 @@ function drawHistory() {
   put(toggle, showReverted ? t("showCareer") : t("showReverted", count));
   setHTML(
     $("legend"),
-    h`${["launch", "staging", "orbit", "landing", "splashdown"].map(
+    h`${["launch", "staging", "orbit", "landing", "splashdown", "crash"].map(
       (k) => h`<button type="button" data-act="kind" data-kind="${k}" data-fk="${"k" + k}" title="${kindName(k)}" aria-pressed="${$("kind").value === k}">${kindIcon(k)}<span>${briefName(k)}</span></button>`,
     )}`,
   );
@@ -2011,6 +2027,24 @@ function pressImageChoices(issue, art, photo) {
   const choices = !packet && issue % 3 === 1 ? [flight, illustration] : [illustration, flight];
   return choices.filter(([, url]) => url);
 }
+function crashAnalysis(event) {
+  const a = event.analysis;
+  if (!a) return "";
+  const number = (value) => value.toLocaleString(loc(), { maximumFractionDigits: 2 });
+  const result = t("crash." + a.cause);
+  const rows = [
+    [t("crashImpact"), Number.isFinite(a.impact_m_s) ? number(a.impact_m_s) + " m/s (" + Math.round(a.impact_m_s * 3.6) + " km/h)" : null],
+    [t("crashTolerance"), Number.isFinite(a.tolerance_m_s) ? number(a.tolerance_m_s) + " m/s" : null],
+    [t("crashRatio"), a.tolerance_m_s > 0 && Number.isFinite(a.impact_m_s) ? "×" + number(a.impact_m_s / a.tolerance_m_s) : null],
+    [t("crashLastSpeed"), Number.isFinite(a.speed_m_s) ? number(a.speed_m_s) + " m/s" : null],
+    [t("crashVertical"), Number.isFinite(a.vspeed_m_s) ? number(a.vspeed_m_s) + " m/s" : null],
+    [t("crashLastAltitude"), Number.isFinite(a.agl_m) ? number(a.agl_m) + " m" : null],
+    [t("crashLastStage"), Number.isInteger(a.stage) ? String(a.stage) : null],
+  ].filter(([, value]) => value != null);
+  return h`<section class="press-analysis"><h3>${t("crashAnalysis")}</h3><p>${result}</p>
+    ${rows.length ? h`<dl>${rows.map(([label, value]) => h`<div><dt>${label}</dt><dd>${value}</dd></div>`)}</dl>` : ""}
+    <small>${a.sample_at ? t("crashSample", when(a.sample_at), a.sample_count) : t("crashNoSample")}</small></section>`;
+}
 function spread(event) {
   known.set(event.id, event);
   const cols = archive.articles.filter((a) => a.event_id === event.id);
@@ -2038,6 +2072,7 @@ function spread(event) {
     <header class="press-dispatch">${node(event.type)}<div class="dispatch-text"><div class="tag-fact">${t("dispatch")}${event.reverted ? " · " + t("revertedAttempt") : ""}</div><h2><span>${kindName(event.type)}</span> · ${ship(event)}</h2>
     <dl class="facts">${facts.map(([a, b]) => h`<div><dt>${a}</dt><dd>${b}</dd></div>`)}</dl>
     <button type="button" class="link" data-act="replay" data-id="${event.id}" data-fk="${"p" + event.id}">${t("toRecord")}</button></div></header>
+    ${event.type === "crash" ? crashAnalysis(event) : ""}
     <div class="press-columns">${cols.map((a, i) => paper(a, event, i === leadColumn ? figure : ""))}</div></article>`;
 }
 $("press").addEventListener("error", ({ target }) => {

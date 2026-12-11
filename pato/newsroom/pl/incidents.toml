@@ -1,9 +1,52 @@
-# Incydenty czekające na wykrywanie: crash, deorbit, docking, fuel_out, rescue.
-# Nic z tego pliku nie trafia do wydań, dopóki kolektor nie wykrywa tych zdarzeń
-# pewnie; drukuje je tylko Press(experimental=True) w testach i symulatorze.
-# Znamy wyłącznie: {pilot}, {ship} (nie zawsze) i {body}. Żadnych prędkości,
-# wysokości, załóg, kosztów ani przyczyn. Satyra celuje w instytucje, nigdy
-# w graczy; o zdrowiu Kerbali nie mówimy nic. Dokowanie i ratunek to sukcesy.
+# Confirmed crashes and other incident templates.
+
+[[group]]
+slot = "headline"
+voice = "official"
+cats = ["crash"]
+texts = [{ text = "PATO potwierdza utratę pojazdu. Komisja otrzymała nowy segregator", motifs = ["accounting"] }]
+
+[[group]]
+slot = "headline"
+voice = "times"
+cats = ["crash"]
+texts = [{ text = "Statek stracony. Agencja nie straciła ochoty na konferencję", motifs = ["accounting"] }]
+
+[[group]]
+slot = "lead"
+voice = "official"
+cats = ["crash"]
+texts = [{ text = "PATO potwierdziło utratę statku. Biuro prasowe zamówiło dodatkowe miejsce na przypisy.", motifs = ["accounting"] }]
+
+[[group]]
+slot = "lead"
+voice = "times"
+cats = ["crash"]
+texts = [{ text = "Kronika odnotowała zniszczenie pojazdu. Agencja zapowiada szczegóły po ustaleniu, w której teczce są szczegóły.", motifs = ["accounting"] }]
+
+[[group]]
+slot = "body"
+voice = "official"
+cats = ["crash"]
+texts = [{ text = "Komisja będzie pracować w trybie pilnym. Protokół otwarcia komisji jest już prawie gotowy.", motifs = ["accounting"] }]
+
+[[group]]
+slot = "body"
+voice = "times"
+cats = ["crash"]
+texts = [{ text = "Redakcja prosiła o dokumentację. Otrzymała numer sprawy i zapewnienie, że numer nadano prawidłowo.", motifs = ["accounting"] }]
+
+[[group]]
+slot = "punch"
+voice = "official"
+cats = ["crash"]
+texts = [{ text = "Biuro prasowe podkreśla, że dokumentacja przetrwała.", motifs = ["accounting"] }]
+
+[[group]]
+slot = "punch"
+voice = "times"
+cats = ["crash"]
+texts = [{ text = "W redakcji na razie działa przynajmniej zszywacz.", motifs = ["accounting"] }]
 
 # ============================ CRASH ============================
 
@@ -11,6 +54,7 @@
 slot = "headline"
 voice = "official"
 cats = ["crash"]
+when = ["ground_impact"]
 texts = [
   { text = "Lot kończy się przed terminem. Agencja chwali tempo i skraca harmonogram", motifs = ["spin"] },
   { text = "PATO przekazuje sprzęt powierzchni {body_gen} w ramach programu darowizn", motifs = ["spin"] },
@@ -24,6 +68,7 @@ texts = [
 slot = "headline"
 voice = "times"
 cats = ["crash"]
+when = ["ground_impact"]
 texts = [
   { text = "Statek rozbity na {body_loc}. Agencja mówi o „zakończeniu w pełni fizycznym”", motifs = ["terminology"] },
   { text = "Ubezpieczyciel czyta polisę drugi raz. Szuka w niej słowa „grunt”", motifs = ["insurance"] },
@@ -37,6 +82,7 @@ texts = [
 slot = "lead"
 voice = "official"
 cats = ["crash"]
+when = ["ground_impact"]
 texts = [
   { text = "Lot zakończył się na powierzchni {body_gen} szybciej, niż ktokolwiek w agencji zdążył go rozpisać. Za sterami: {pilot}. {inst:descent} kwalifikuje zejście jako kontrolowane, ponieważ innej rubryki w regulaminie nie przewidziano.", motifs = ["terminology"] },
   { text = "Agencja informuje o zakończeniu lotu przez bezpośredni kontakt z powierzchnią {body_gen}. Kontakt był krótki, ale według dyrekcji wyjątkowo stanowczy.", motifs = ["spin"] },
@@ -49,6 +95,7 @@ texts = [
 slot = "lead"
 voice = "times"
 cats = ["crash"]
+when = ["ground_impact"]
 texts = [
   { text = "Statek agencji rozbił się na {body_loc}. Kronika PATO LIVE zapisała to jednym wierszem, agencja potrzebuje na to całego słownika.", motifs = ["terminology"] },
   { text = "Na powierzchni {body_gen} leży od dziś więcej sprzętu PATO niż rano. Ustaliliśmy, że to sprzęt, który miał tam dolecieć, tylko w innym układzie.", motifs = ["investigation"] },
@@ -61,6 +108,7 @@ texts = [
 slot = "body"
 voice = "official"
 cats = ["crash"]
+when = ["ground_impact"]
 texts = [
   { text = "{inst:surface} przyjęła zdarzenie do rozpatrzenia i wstępnie zakwalifikowała je jako przyziemienie o charakterze rozstrzygającym. Słowo „rozbicie” nie figuruje w tezaurusie komisji, a komisja nie widzi powodu, by figurowało.", motifs = ["terminology"] },
   { text = "Agencja zwraca uwagę, że statek zakończył lot dokładnie na powierzchni {body_gen}, a nie gdziekolwiek indziej. Precyzja miejsca przyziemienia nie budzi zastrzeżeń. Zastrzeżenia budzi wyłącznie jego tempo.", motifs = ["spin"] },
@@ -72,6 +120,7 @@ texts = [
 slot = "body"
 voice = "times"
 cats = ["crash"]
+when = ["ground_impact"]
 texts = [
   { text = "Z notatki wewnętrznej, którą opublikował {inst:leaks}, wynika, że w dokumentach agencji obowiązuje zakaz używania słowa „rozbicie”. Zastępuje je skrót ZKN, czyli zakończenie kontaktem nagłym. Notatki agencja nie potwierdza, ale skrótu w korytarzach używa.", motifs = ["leak"] },
   { text = "{inst:investors} zaksięgowała utracony statek jako aktywo edukacyjne. Poprosiliśmy o wycenę wiedzy, którą agencja w ten sposób zdobyła. Otrzymaliśmy wykres, który rośnie w prawo i w górę, i nie ma osi.", motifs = ["accounting"] },
@@ -83,6 +132,7 @@ texts = [
 slot = "quote"
 voice = "official"
 cats = ["crash"]
+when = ["ground_impact"]
 texts = [
   { text = "Zejście było w pełni kontrolowane. Kontrolę przejęła powierzchnia, a my nie ingerujemy w kompetencje partnerów.", inst = "descent", motifs = ["terminology"] },
   { text = "Utraconego sprzętu nie traktujemy jako straty. To aktywo edukacyjne o bardzo krótkim, ale wyjątkowo intensywnym okresie amortyzacji.", inst = "investors", motifs = ["accounting"] },
@@ -92,6 +142,7 @@ texts = [
 slot = "quote"
 voice = "times"
 cats = ["crash"]
+when = ["ground_impact"]
 texts = [
   { text = "Polisa obejmuje wszystkie zdarzenia z wyjątkiem tych, które się wydarzyły. Pracujemy nad tym, by to wyłączenie było lepiej widoczne.", inst = "insurer", motifs = ["insurance"] },
   { text = "W obiegu wewnętrznym zdarzenie figuruje jako „lądowanie z nadwyżką energii”. Słowo „rozbicie” wymaga podpisu trzech dyrektorów, a dwóch jest na urlopie.", inst = "leaks", motifs = ["leak"] },
@@ -101,6 +152,7 @@ texts = [
 slot = "punch"
 voice = "official"
 cats = ["crash"]
+when = ["ground_impact"]
 texts = [
   { text = "Agencja zapewnia, że następny statek wyląduje wolniej. Ten był po prostu bardzo zmotywowany.", motifs = ["spin"] },
   { text = "Grunt na {body_loc} nie zgłasza zastrzeżeń. Agencja przyjmuje to jako akceptację.", motifs = ["spin"] },
@@ -111,6 +163,7 @@ texts = [
 slot = "punch"
 voice = "times"
 cats = ["crash"]
+when = ["ground_impact"]
 texts = [
   { text = "Statek nie przetrwał. Eufemizmy agencji mają się świetnie.", motifs = ["terminology"] },
   { text = "Grawitację przesłuchano. Nie składała wyjaśnień, ale jako jedyna w tej sprawie mówi prawdę.", motifs = ["investigation"] },

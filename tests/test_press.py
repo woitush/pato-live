@@ -212,13 +212,13 @@ class Desk(unittest.TestCase):
         self.assertIn("start", digest["text"])
         self.assertEqual(times["en"]["extras"][0]["title"], "Also in the Chronicle")
 
-    def test_incidents_wait_for_detection(self):
-        eid = self.record("crash")
+    def test_deorbits_wait_for_detection(self):
+        eid = self.record("deorbit")
         self.assertIsNone(self.edition(eid))
         self.s.close()
         self.s = Store(self.path, names=NAMES, press=Press(NAMES, experimental=True))
         self.s.tick(self.t)
-        self.assertEqual(self.edition(eid)[1], "crash")
+        self.assertEqual(self.edition(eid)[1], "deorbit")
 
     def test_columns_keep_the_contract(self):
         self.record("launch")

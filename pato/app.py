@@ -19,6 +19,7 @@ from fastapi.security import HTTPBasic, HTTPBearer
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 from . import __version__, demo, science
+from .crash import CrashReport
 from .contracts import Article, Chronicle, Live, Reading, Receipt
 from .model import Sample
 from .store import Ignored, PLAYERS, Store
@@ -270,6 +271,16 @@ def make_app(*, demo_mode=False, db_path=None, secrets=None, stock=False, names=
         except Ignored as e:
             raise HTTPException(409, str(e)) from e
 
+    @app.post("/api/v1/crashes", status_code=204)
+    async def crash(incident: CrashReport, player=Depends(collector)):
+        store = app.state.store
+        if store.db is None:
+            raise HTTPException(503)
+        age = time.time() - incident.at.timestamp()
+        if not -60 <= age <= 86400:
+            raise HTTPException(422, "Crash timestamp is outside the accepted window")
+        store.crash(player, incident)
+
     @app.post("/api/v1/reverts/{attempt}", status_code=204)
     async def revert_attempt(attempt: UUID, player=Depends(collector)):
         if not app.state.store.revert(player, str(attempt)):
@@ -290,7 +301,7 @@ def make_app(*, demo_mode=False, db_path=None, secrets=None, stock=False, names=
     async def history(
         page: int = Query(0, ge=0, le=1000000),
         player: Literal["", "p1", "p2"] = "",
-        kind: Literal["", "launch", "landing", "splashdown", "orbit", "staging"] = "",
+        kind: Literal["", "launch", "landing", "splashdown", "orbit", "staging", "crash"] = "",
         vessel: str = Query("", max_length=120),
         scope: Literal["all", "career", "reverted"] = "all",
     ):

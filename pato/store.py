@@ -42,6 +42,7 @@ class Store:
         self.problem = None
         self.latest = {}
         self.samples = {p: deque(maxlen=245) for p in PLAYERS}
+        self.crash_tail = {p: deque(maxlen=45) for p in PLAYERS}
         self.track = {p: Tracker() for p in PLAYERS}
         self.detect = {p: Detector() for p in PLAYERS}
         self.clock = {}
@@ -123,6 +124,8 @@ class Store:
         ):
             raise Ignored("Powtórka lub spóźniona próbka")
         data.update(received_at=iso(now), player_id=player, source=self.source)
+        if data['quality'] == 'flight':
+            self.crash_tail[player].append(data)
         buf = self.samples[player]
         if self.db is None and time.monotonic() >= self.retry_at:
             self.open()
@@ -362,6 +365,55 @@ class Store:
             problem=self.problem or (None if self.reserve else "low_disk"),
         )
 
+    def crash(self, player, incident):
+        """Attach only the pilot's readings immediately preceding the confirmed loss."""
+        eid = f"{player}.{incident.id}.crash"
+        sid = str(incident.session_id) if incident.session_id else None
+        ts = incident.at.timestamp()
+        known, offset = self.clock.get(player, (None, 0))
+        if sid and known == sid:
+            ts += offset
+
+        def match(d):
+            return (d.get("quality") == "flight" and d.get("vessel_name") == incident.vessel_name
+                    and d.get("body") == incident.body and (not sid or d.get("session_id") == sid)
+                    and (not d.get("vessel_id") or d["vessel_id"] == str(incident.vessel_id))
+                    and ts - 20 <= stamp(d["observed_at_utc"]) <= ts + 1)
+
+        replay = [d for d in self.crash_tail[player] if match(d)]
+        if not replay:
+            saved = self.select(
+                """SELECT data FROM observations WHERE player=? AND ts BETWEEN ? AND ?
+                ORDER BY ts""", (player, ts - 20, ts + 1)
+            )
+            replay = [d for (raw,) in saved if match(d := json.loads(raw))]
+        last = replay[-1] if replay else {}
+        sid = sid or last.get("session_id") or str(incident.id)
+        attempt = str(incident.attempt_id) if incident.attempt_id else last.get("attempt_id")
+        analysis = dict(cause=incident.cause, impact_m_s=incident.impact_m_s,
+                        tolerance_m_s=incident.tolerance_m_s, sample_count=len(replay))
+        if last:
+            analysis.update(speed_m_s=last.get("speed_m_s"), vspeed_m_s=last.get("vspeed_m_s"),
+                            agl_m=last.get("agl_m"), stage=last.get("stage"),
+                            sample_at=last["observed_at_utc"])
+        event = dict(id=eid, schema_version=1, type="crash", player_id=player, session_id=sid,
+                     vessel_id=str(incident.vessel_id), vessel_name=incident.vessel_name,
+                     body=incident.body, real_timestamp=iso(ts), game_ut=last.get("game_ut"),
+                     alt_m=last.get("alt_m"), source="ksp-log", dedup_key=eid,
+                     severity="info", confidence="high", confirmed=True, analysis=analysis,
+                     evidence_refs=[x["sequence"] for x in replay[-3:]])
+        with self.db:
+            if attempt:
+                event["attempt_id"] = attempt
+                if self.db.execute("SELECT 1 FROM reverted_attempts WHERE player=? AND attempt=?",
+                                   (player, attempt)).fetchone():
+                    event["reverted"] = True
+            inserted = self.db.execute("INSERT OR IGNORE INTO events VALUES(?,?,?,?,?,?)",
+                                       (eid, player, sid, ts, json.dumps(event), json.dumps(replay)))
+        if inserted.rowcount:
+            self.write_press()
+        return eid
+
     def revert(self, player, attempt):
         if not self.db:
             return False
@@ -515,7 +567,7 @@ class Store:
                 SELECT count(*) FROM events e
                 WHERE e.ts > json_extract(d.data,'$.articles[0].facts.start')
                 AND e.ts <= d.ts
-                AND json_extract(e.data,'$.type') != 'staging'
+                AND json_extract(e.data,'$.type') NOT IN ('staging','crash')
                 AND json_extract(e.data,'$.reverted') = 1
             )
             ORDER BY d.issue DESC LIMIT ?""",

@@ -27,9 +27,8 @@ ROOT = Path(__file__).with_name("newsroom")
 LANGS = ("pl", "en")
 VOICES = {"official": "PATO Official", "times": "The Kerbin Times"}
 PRINTED = ("launch", "orbit", "landing", "splashdown")
-# Incidents the paper will cover once the collector detects them reliably.
-# Their texts are in the library, but no edition is written about them unless
-# a Press is built with experimental=True, which only tests and the simulator do.
+# Crash reports have a confirmed source. The other incident families are
+# available only to the tests and simulator through experimental=True.
 EXPERIMENTAL = ("crash", "deorbit", "docking", "fuel_out", "rescue")
 # Each category falls back on its parent's fragments.
 PARENT = {
@@ -51,7 +50,7 @@ PARENT = {
 }
 # What the context may say about an event. Fragments select on these.
 TAGS = frozenset(
-    """kerbin other_body first_pilot new_name repeat_session jubilee
+    """ground_impact kerbin other_body first_pilot new_name repeat_session jubilee
     first_pilot_body first_agency_body hard soft normal unmeasured record_soft
     repeat_hard returned first_return mission_first mission_complete callback
     name_callback first_pilot_splash solo duo tie no_landing has_orbit has_landing
@@ -209,7 +208,7 @@ class Press:
         self.names = names
         self.lib = library or Library()
         self.failed = set()
-        self.kinds = PRINTED + (EXPERIMENTAL if experimental else ())
+        self.kinds = PRINTED + (EXPERIMENTAL if experimental else ("crash",))
         # Events before this moment all have editions (or failed, and wait for
         # a restart). The first pass after a start looks at the whole chronicle.
         self.since = None
@@ -297,6 +296,8 @@ class Press:
             ship=name, body=body,
         )
         tags = set()
+        if kind == "crash" and e.get("analysis", {}).get("cause") == "terrain":
+            tags.add("ground_impact")
         if body:
             tags.add("kerbin" if body == "Kerbin" else "other_body")
         vessel = self.same_vessel(db, ts, p, e)
@@ -500,7 +501,7 @@ class Press:
     def summary_context(self, db, start, end):
         entries = db.execute(
             """SELECT player, json_extract(data,'$.type'), json_extract(data,'$.reverted')
-            FROM events WHERE ts>? AND ts<=? AND json_extract(data,'$.type')!='staging'""",
+            FROM events WHERE ts>? AND ts<=? AND json_extract(data,'$.type') NOT IN ('staging','crash')""",
             (start, end),
         ).fetchall()
         rows = [(player, kind) for player, kind, reverted in entries if not reverted]
