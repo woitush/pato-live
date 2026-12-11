@@ -282,6 +282,28 @@ const L = {
   bcVehicle: ["Pojazd i zasoby", "Vehicle and resources"],
   bcSchematic: ["Schemat orbity", "Orbital schematic"],
   bcUnavailable: ["Szczegóły pojawią się po odebraniu telemetrii lotu.", "Instruments will appear when flight telemetry arrives."],
+  planTitle: ["Prognoza lotu", "Flight forecast"],
+  planCoast: ["Prognoza na obecnym kursie, bez kolejnego odpalenia silnika", "Predicted from the current trajectory, without another burn"],
+  planRendezvous: ["Spotkanie orbitalne", "Orbital rendezvous"],
+  planLander: ["Lądownik", "Lander"],
+  planOrbiter: ["Moduł orbitalny", "Orbiter"],
+  planClosest: ["Najbliższe podejście", "Closest approach"],
+  planDistance: ["Odległość przy minięciu", "Miss distance"],
+  planRelativeSpeed: ["Prędkość względna", "Relative speed"],
+  planWindow: ["Horyzont prognozy", "Prediction horizon"],
+  planNow: ["Teraz", "Now"],
+  planFlyby: ["Przelot koło Muna", "Mun flyby"],
+  planAltitude: ["Wysokość przelotu", "Flyby altitude"],
+  planEntry: ["Wejście w atmosferę Kerbina", "Kerbin atmospheric entry"],
+  planNoApproach: ["Prognoza spotkania pojawi się, gdy oba pojazdy będą na orbitach wokół tego samego ciała.", "The approach forecast appears when both craft are in orbit around the same body."],
+  "plan.free_return": ["Swobodny powrót", "Free return"],
+  "plan.miss": ["Powrót wymaga korekty", "Return requires a correction"],
+  "plan.mun_orbit": ["Tor pozostaje przy Munie", "The trajectory stays at the Mun"],
+  "plan.mun_impact": ["Tor przecina powierzchnię Muna", "The trajectory intersects the Mun"],
+  "plan.unknown": ["Powrót niepotwierdzony", "Return unconfirmed"],
+  "plan.undock": ["Rozłączenie", "Undocking"],
+  "plan.separate": ["Separacja", "Separation"],
+  "plan.dock": ["Dokowanie", "Docking"],
   missionLog: ["Dziennik misji", "Mission log"],
   noNotes: ["Jeszcze bez zdarzeń w tym locie.", "No events in this flight yet."],
   autoFollow: ["Autośledzenie", "Auto-follow"],
@@ -1676,6 +1698,124 @@ function broadcastChart(row, phase, mode) {
   if (mode === "alt") return { name: t("altitude"), pick: (s) => s.alt_m, area: true };
   return chartSpec(row, phase);
 }
+const flightPlans = new Map();
+const pendingPlans = new Set();
+$("bc-plan-jump").onclick = () => $("bc-flight-plan").scrollIntoView({ block: "start" });
+async function loadFlightPlan(id) {
+  if (packet || document.hidden || pendingPlans.has(id)) return;
+  pendingPlans.add(id);
+  try {
+    const plan = await get("/api/v1/flight-plan?player=" + encodeURIComponent(id));
+    flightPlans.set(id, plan);
+  } catch {
+    flightPlans.delete(id);
+  } finally {
+    pendingPlans.delete(id);
+    if (view === "broadcast" && followed === id && nowData) drawFlightPlan(id, nowData.players[id]);
+  }
+}
+
+function flightPlanMap(W, H, lines, markers, label) {
+  if (W < 140 || H < 120) return h``;
+  const all = [...lines.flatMap((line) => line.points), ...markers.map((m) => m.point)],
+    left = Math.min(...all.map((p) => p.x)), right = Math.max(...all.map((p) => p.x)),
+    top = Math.max(...all.map((p) => p.y)), bottom = Math.min(...all.map((p) => p.y)),
+    k = Math.min((W - 60) / Math.max(1000, right - left), (H - 48) / Math.max(1000, top - bottom)),
+    X = (p) => W / 2 + (p.x - (left + right) / 2) * k,
+    Y = (p) => H / 2 - (p.y - (top + bottom) / 2) * k,
+    labels = labeller(W, H);
+  const guides = [];
+  for (let x = 20; x < W; x += 32) guides.push(h`<line class="grid" x1="${x}" y1="0" x2="${x}" y2="${H}"/>`);
+  for (let y = 16; y < H; y += 32) guides.push(h`<line class="grid" x1="0" y1="${y}" x2="${W}" y2="${y}"/>`);
+  const traces = lines.map((line) => h`<polyline class="plan-track ${line.color}"
+    points="${line.points.map((p) => X(p).toFixed(1) + "," + Y(p).toFixed(1)).join(" ")}"/>`);
+  const dots = markers.map((m) => {
+    const x = X(m.point), y = Y(m.point);
+    labels.reserve(x - 5, y - 5, x + 5, y + 5);
+    labels.add(x + (x < W * 0.6 ? 9 : -9), y - 5, m.name, { anchor: x < W * 0.6 ? "start" : "end" });
+    return h`<circle class="plan-dot ${m.color || ""}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${m.radius || 4}"/>`;
+  });
+  return h`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${label}">${guides}${traces}${dots}${labels.html()}</svg>`;
+}
+
+function drawFlightPlan(id, row) {
+  const panel = $("bc-flight-plan"),
+    jump = $("bc-plan-jump"),
+    candidate = flightPlans.get(id),
+    sample = row.sample || {},
+    sampleId = sample.vessel_id?.replaceAll("-", ""),
+    same = candidate && (/^[0-9a-f]{32}$/i.test(sampleId)
+      ? candidate.active.id.replaceAll("-", "") === sampleId.toLowerCase()
+      : candidate.active.name === sample.vessel_name && candidate.active.body === sample.body),
+    plan = same && stateOf(row) === "online" ? candidate : null,
+    route = plan?.route,
+    approach = plan?.approach,
+    pairTracks = approach || plan?.pair_tracks,
+    previousMaps = panel.querySelectorAll(".plan-map");
+  if (!plan || (!route && !plan.lander && !plan.orbiter && !plan.events.length)) {
+    for (const map of previousMaps) unfit(map);
+    setHTML(panel, h``);
+    panel.hidden = true;
+    jump.hidden = true;
+    return;
+  }
+  panel.hidden = false;
+  jump.hidden = false;
+  put(jump, route ? t("plan." + route.outcome) : approach ? t("planClosest") + " · " + span(approach.ut - plan.ut) : t("planTitle"));
+  const time = (ut) => span(Math.max(0, ut - plan.ut)),
+    clockReading = (label, ut) => ({ label: t(label), value: time(ut), sub: kerbinDate(ut) }),
+    vessel = (v, label, cls) => v && h`<div class="plan-craft ${cls}"><span class="lbl">${t(label)}</span>
+      <strong>${v.name}</strong><small>${[v.body, sitName(v.situation), words(dist(v.altitude_m))].join(" · ")}</small></div>`,
+    pair = plan.lander || plan.orbiter;
+  for (const map of previousMaps) unfit(map);
+  setHTML(panel, h`
+    <h3 class="lbl">${t("planTitle")}</h3>
+    ${route ? h`<section class="plan-section"><h4>Kerbin → Mun → Kerbin</h4>
+      <p class="plan-outcome ${route.outcome}">${t("plan." + route.outcome)}</p>
+      <div id="plan-route-map" class="plan-map"></div>
+      <div class="plan-readings">
+        ${route.has_flyby ? reading(clockReading("planFlyby", route.flyby_ut)) : ""}
+        ${route.has_flyby ? reading({ label: t("planAltitude"), ...dist(route.flyby_alt_m) }) : ""}
+        ${route.has_entry ? reading(clockReading("planEntry", route.entry_ut)) : ""}
+      </div></section>` : ""}
+    ${pair ? h`<section class="plan-section"><h4>${t("planRendezvous")}</h4>
+      <div class="plan-pair">${vessel(plan.lander, "planLander", "lander")}${vessel(plan.orbiter, "planOrbiter", "orbiter")}</div>
+      ${pairTracks?.first?.length || pairTracks?.second?.length ? h`<div id="plan-approach-map" class="plan-map"></div>` : ""}
+      ${approach ? h`<div class="plan-readings">
+        ${reading(clockReading("planClosest", approach.ut))}
+        ${reading({ label: t("planDistance"), ...dist(approach.separation_m) })}
+        ${reading({ label: t("planRelativeSpeed"), ...velo(approach.speed_m_s) })}
+        ${reading(clockReading("planWindow", approach.horizon_ut))}
+      </div>` : h`<p class="bc-context">${t("planNoApproach")}</p>`}</section>` : ""}
+    ${route || approach ? h`<p class="bc-context">${t("planCoast")}</p>` : ""}
+    ${plan.events.length ? h`<ol class="flightlog">${plan.events.slice().reverse().map((event) => h`<li>
+      <time class="mono">${kerbinDate(event.ut)}</time><span><b>${t("plan." + event.kind)}</b> · ${event.first} / ${event.second}</span>
+    </li>`)}</ol>` : ""}
+  `);
+  const origin = { x: 0, y: 0 };
+  if (route) {
+    const lines = route.tracks.map((track, i) => ({ points: track.points, color: track.body === "Mun" ? "lander" : i ? "orbiter" : "outbound" })),
+      last = route.tracks.at(-1),
+      markers = [{ point: origin, name: "Kerbin", radius: 7 }, { point: lines[0].points[0], name: t("planNow") }];
+    if (route.has_flyby) markers.push({ point: route.mun_point, name: "Mun", radius: 6 }, { point: route.flyby_point, name: t("planFlyby"), color: "lander" });
+    if (route.has_entry) markers.push({ point: last.points.at(-1), name: t("planEntry"), color: "orbiter" });
+    if (route.history.length > 1) lines.unshift({ points: [...route.history, lines[0].points[0]], color: "observed" });
+    fit($("plan-route-map"), (W, H) => flightPlanMap(W, H, lines, markers, t("planTitle")));
+  }
+  if ($("plan-approach-map")) {
+    const lines = [{ points: pairTracks.first, color: "lander", craft: plan.lander },
+      { points: pairTracks.second, color: "orbiter", craft: plan.orbiter }].filter((line) => line.points?.length && line.craft),
+      markers = [{ point: origin, name: (plan.lander || plan.orbiter).body, radius: 7 },
+        ...lines.map((l) => ({ point: l.points[0], name: l.craft.name, color: l.color }))];
+    if (approach?.closest_first && approach.closest_second) {
+      lines.push({ points: [approach.closest_first, approach.closest_second], color: "closest" });
+      markers.push({ point: approach.closest_first, name: t("planClosest"), color: "lander" },
+        { point: approach.closest_second, name: "", color: "orbiter" });
+    }
+    fit($("plan-approach-map"), (W, H) => flightPlanMap(W, H, lines, markers, t("planRendezvous")));
+  }
+}
+
 $("bc-chart-mode").onchange = drawBroadcast;
 $("bc-map-mode").onchange = drawBroadcast;
 
@@ -1687,6 +1827,7 @@ function drawBroadcast() {
     f = row.flight || {},
     phase = phaseOf(row),
     idle = phase === "idle" || stateOf(row) === "offline";
+  drawFlightPlan(id, row);
   $("bc").className = "bc " + id + (idle ? " idle" : "");
   put($("bc-kicker"), t("broadcastOf", pname(id)));
   put($("bc-title"), idle ? t("noFlight") : ship(s));
@@ -2427,6 +2568,9 @@ setInterval(() => {
   if (!packet && !document.hidden) loadHistory();
   if ((view === "missions" || view === "overview") && !document.hidden) loadMission();
 }, 6000);
+setInterval(() => {
+  if (view === "broadcast" && nowData) loadFlightPlan(followed);
+}, 3500);
 setInterval(() => {
   if (!packet && !document.hidden && view === "tracker") loadLunaFleet();
 }, 15000);

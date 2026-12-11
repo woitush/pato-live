@@ -20,6 +20,7 @@ from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 from . import __version__, demo, science
 from .crash import CrashReport
+from .flight_plan import FlightPlan
 from .contracts import Article, Chronicle, Live, Reading, Receipt
 from .model import Sample
 from .store import Ignored, PLAYERS, Store
@@ -49,7 +50,8 @@ class BodyLimit:
         if scope["type"] == "http" and scope["method"] in ("POST", "PUT"):
             photo = scope["method"] == "PUT" and scope["path"].startswith("/api/v1/events/") and scope["path"].endswith("/photo")
             path = scope["path"]
-            limit = PHOTO_BYTES if photo else 65536 if path == "/api/v1/science/catalog" else 4096
+            extended = path in ("/api/v1/science/catalog", "/api/v1/flight-plan")
+            limit = PHOTO_BYTES if photo else 65536 if extended else 4096
             body = bytearray()
             while True:
                 message = await receive()
@@ -103,6 +105,7 @@ def make_app(*, demo_mode=False, db_path=None, secrets=None, stock=False, names=
                 "Create them with: python ops.py init-env .env"
             )
     quota = defaultdict(deque)
+    flight_plans = {}
     viewers = 0
 
     @asynccontextmanager
@@ -296,6 +299,22 @@ def make_app(*, demo_mode=False, db_path=None, secrets=None, stock=False, names=
     )
     async def live():
         return app.state.store.live(time.time())
+
+    @app.post("/api/v1/flight-plan", status_code=204)
+    async def put_flight_plan(plan: FlightPlan, player=Depends(collector)):
+        now = time.monotonic()
+        previous = flight_plans.get(player)
+        if previous and now - previous[0] < 2:
+            raise HTTPException(429)
+        flight_plans[player] = (now, plan)
+        return Response(status_code=204)
+
+    @app.get("/api/v1/flight-plan", dependencies=[Depends(viewer)])
+    async def get_flight_plan(player: Literal["p1", "p2"]) -> FlightPlan | None:
+        entry = flight_plans.get(player)
+        if entry and time.monotonic() - entry[0] < 14:
+            return entry[1]
+        return None
 
     @app.get(
         "/api/v1/events",
