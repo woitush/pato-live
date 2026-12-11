@@ -6,7 +6,7 @@ from pathlib import Path
 import shutil
 import sqlite3
 import time
-from .model import Detector, connected, orbit, staging, stamp
+from .model import Detector, connected, orbit, resumed, staging, stamp
 from .phase import Tracker
 from .press import PRINTED, Press
 
@@ -42,6 +42,8 @@ class Store:
         self.problem = None
         self.latest = {}
         self.samples = {p: deque(maxlen=245) for p in PLAYERS}
+        # The last readings of one flight, short breaks included. Reaching orbit is read from them.
+        self.arc = {p: deque(maxlen=3) for p in PLAYERS}
         self.crash_tail = {p: deque(maxlen=45) for p in PLAYERS}
         self.track = {p: Tracker() for p in PLAYERS}
         self.detect = {p: Detector() for p in PLAYERS}
@@ -150,17 +152,23 @@ class Store:
                     raise Ignored("Zakończona sesja")
             except sqlite3.Error:
                 self.fail()
-        if not connected(prev, data):
+        linked = connected(prev, data)
+        bridged = not linked and resumed(prev, data)
+        if not linked:
             buf.clear()
         buf.append(data)
+        arc = self.arc[player]
+        if not (linked or bridged):
+            arc.clear()
+        arc.append(data)
         while buf and now - stamp(buf[0]["received_at"]) > 120:
             buf.popleft()
         self.latest[player] = data
         self.track[player].feed(data, ts)
         if any(k + "_u" in data for k in TANKS):
             self.tanks[player] = data
-        kind = self.detect[player].feed(data, len(buf) > 1)
-        if not kind and orbit(list(buf)[-3:], self.stock):
+        kind = self.detect[player].feed(data, len(buf) > 1, bridged)
+        if not kind and orbit(list(arc), self.stock):
             kind = "orbit"
         kind = kind or staging(list(buf)[-2:])
         event_id = None
@@ -209,9 +217,13 @@ class Store:
         so the spacing between readings stays the player's own.
         """
         known, offset = self.clock.get(player, (None, 0.0))
-        if known != sid:
+        first = known != sid
+        if first:
             offset = 0.0
-        if not now - 20 <= ts + offset <= now + 3:
+        # A later reading may arrive late after a retry. The first one of a
+        # session only crossed the network, so seconds of difference are the
+        # PC clock: left alone they would show as a permanently old signal.
+        if not now - (3 if first else 20) <= ts + offset <= now + 3:
             offset = now - ts
         self.clock[player] = (sid, offset)
         return ts + offset

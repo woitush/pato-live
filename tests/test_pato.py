@@ -58,7 +58,6 @@ class Flight(unittest.TestCase):
             dict(vessel_name="Other"),
             dict(body="Mun"),
             dict(subspace="B"),
-            dict(sequence=70),
             dict(met_s=0),
             dict(vessel_id=None),
         ):
@@ -239,6 +238,27 @@ class Chronicle_(unittest.TestCase):
         self.assertEqual(self.kinds(), [])
         self.fly([("FLYING", 72 + h) for h in (19, 26, 60)])
         self.assertEqual(self.kinds(), ["launch"])
+
+    def test_lost_readings_keep_the_launch_and_the_landing(self):
+        self.fly([("PRELAUNCH", 72)] * 3)
+        self.i += 7  # the collector lost the server just as the rocket left the pad
+        self.fly([("FLYING", 72 + 40 * k) for k in range(1, 4)])
+        self.assertEqual(self.kinds(), ["launch"])
+        self.i += 30
+        self.fly([("LANDED", 75)] * 2)
+        self.assertEqual(self.kinds(), ["launch", "landing"])
+        self.i += 200  # too long a silence proves nothing about the next flight
+        self.fly([("FLYING", 300), ("FLYING", 400), ("FLYING", 500)])
+        self.assertEqual(self.kinds(), ["launch", "landing"])
+
+    def test_wrong_pc_clock_does_not_age_the_signal(self):
+        for skew in (-19, -16, -6, 8):
+            self.s.close()
+            self.s = Store(Path(self.tmp.name) / f"clock{skew}.db")
+            self.i = 0
+            self.fly([("PRELAUNCH", 72)] * 2, skew=skew)
+            row = self.s.live(self.t + 1)["players"]["p1"]
+            self.assertEqual((row["state"], row["age_s"]), ("online", 0), skew)
 
     def test_physics_warp_keeps_events_and_rails_warp_does_not(self):
         for warp in (2, 4):
