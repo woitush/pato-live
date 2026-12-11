@@ -1747,9 +1747,12 @@ $("closebox").onclick = () => {
   put($("replayinfo"), t("chooseRecord"));
   drawHistory();
 };
+function eventPhotoUrl(e) {
+  return e.has_photo && !packet ? "/api/v1/events/" + encodeURIComponent(e.id) + "/photo" : null;
+}
 function eventCard(e) {
   known.set(e.id, e);
-  const photo = e.has_photo && !packet ? "/api/v1/events/" + encodeURIComponent(e.id) + "/photo" : null;
+  const photo = eventPhotoUrl(e);
   return h`<article class="event ${e.player_id}${e.id === replayEvent?.id ? " playing" : ""}">
     <time class="tl-time" datetime="${e.real_timestamp || ""}"><b>${clock(e.real_timestamp)}</b><small>UTC</small></time>${node(e.type)}
     <div class="tl-card"><strong class="tl-kind">${kindName(e.type)}</strong><div class="tl-ship">${ship(e)}</div>
@@ -1828,7 +1831,7 @@ function showReplay(e) {
 }
 
 /* ---------- newspapers ---------- */
-function paper(article, event, figure) {
+function paper(article, event, figure = "") {
   const official = article.editorial_voice === "PATO Official",
     v = official ? "o." : "t.",
     text = articleText(article);
@@ -1836,7 +1839,7 @@ function paper(article, event, figure) {
     <div class="mastblock">${official ? h`<svg class="crest" viewBox="0 0 64 64" aria-hidden="true"><use href="#duck"/></svg>` : ""}<h2 class="masthead">${article.editorial_voice}</h2><div class="tagline">${t(v + "tagline")}</div></div>
     <div class="dateline"><span>${(event.body || "Kerbin") + ", " + (event.real_timestamp ? day(event.real_timestamp) : t("undated"))}</span><span class="tag-satire">${t(v + "satire")}</span></div>
     <div class="kicker">${L[v + event.type] ? t(v + event.type) : ""}</div>
-    <h3>${text.satire}</h3>${!official && figure ? figure : ""}${text.paragraphs.map((p) => h`<p>${p}</p>`)}
+    <h3>${text.satire}</h3>${figure}${text.paragraphs.map((p) => h`<p>${p}</p>`)}
     ${official ? h`<svg class="seal" viewBox="0 0 120 120" aria-hidden="true">${new Raw(SEAL(t("seal")))}</svg>` : ""}<div class="signoff">${t(v + "foot")}</div></section>`;
 }
 function spread(event) {
@@ -1846,10 +1849,16 @@ function spread(event) {
   const src = media && (packet
     ? packet.artwork?.[media.media_id]
     : `/api/v1/press/media/${encodeURIComponent(media.media_id)}/${encodeURIComponent(media.media_digest)}`);
-  const image = src ? h`<img class="pack-image" alt="${t("illustration")}" loading="lazy" src="${src}">` : "";
-  const fallback = h`<div class="pack-fallback" ${src ? new Raw("hidden") : ""}>${crop(event.type, t("cap." + event.type))}</div>`;
-  const figure = h`<figure class="press-figure">${image}${fallback}<figcaption>${t("illustration")}</figcaption></figure>`;
-  const hasTimes = cols.some((a) => a.editorial_voice !== "PATO Official");
+  const photo = eventPhotoUrl(event);
+  const caption = src ? "illustration" : "flightPhoto";
+  const picture = src || photo;
+  const figure = picture
+    ? h`<figure class="press-figure"><img class="pack-image" alt="${t(caption)}" loading="lazy"
+        src="${picture}" data-fallback-photo="${src && photo ? photo : ""}"><figcaption>${t(caption)}</figcaption></figure>`
+    : packet
+      ? h`<figure class="press-figure">${crop(event.type, t("cap." + event.type))}<figcaption>${t("illustration")}</figcaption></figure>`
+      : "";
+  const leadColumn = Math.max(0, cols.findIndex((a) => a.editorial_voice === "The Kerbin Times"));
   const facts = [
     [t("fPilot"), pname(event.player_id)],
     [t("fPlace"), event.body],
@@ -1861,19 +1870,26 @@ function spread(event) {
   return h`<article class="press-spread ${event.player_id}" id="${"ed-" + event.id}">
     <header class="press-dispatch">${node(event.type)}<div class="dispatch-text"><div class="tag-fact">${t("dispatch")}${event.reverted ? " · " + t("revertedAttempt") : ""}</div><h2><span>${kindName(event.type)}</span> · ${ship(event)}</h2>
     <dl class="facts">${facts.map(([a, b]) => h`<div><dt>${a}</dt><dd>${b}</dd></div>`)}</dl>
-    <button type="button" class="link" data-act="replay" data-id="${event.id}" data-fk="${"p" + event.id}">${t("toRecord")}</button></div>${hasTimes ? "" : figure}</header>
-    <div class="press-columns">${cols.map((a) => paper(a, event, figure))}</div></article>`;
+    <button type="button" class="link" data-act="replay" data-id="${event.id}" data-fk="${"p" + event.id}">${t("toRecord")}</button></div></header>
+    <div class="press-columns">${cols.map((a, i) => paper(a, event, i === leadColumn ? figure : ""))}</div></article>`;
 }
 $("press").addEventListener("error", ({ target }) => {
   if (!(target instanceof HTMLImageElement) || !target.classList.contains("pack-image")) return;
-  target.nextElementSibling.hidden = false;
-  target.remove();
+  const photo = target.dataset.fallbackPhoto;
+  if (!photo) {
+    target.closest("figure").remove();
+    return;
+  }
+  target.removeAttribute("data-fallback-photo");
+  target.alt = t("flightPhoto");
+  put(target.nextElementSibling, t("flightPhoto"));
+  target.src = photo;
 }, true);
 function drawNews() {
   if (!archive) return;
   // A stage separation is a chronicle entry without an edition of its own.
   const printed = archive.events.filter((e) => !e.reverted && archive.articles.some((a) => a.event_id === e.id));
-  if (!changed("press", [lang, printed.map((e) => e.id), archive.articles.map((a) => a.media_digest)])) return;
+  if (!changed("press", [lang, printed.map((e) => [e.id, e.has_photo]), archive.articles.map((a) => a.media_digest)])) return;
   setHTML($("press"), printed.length ? h`${printed.map(spread)}` : h`<p class="subtle">${t("firstEdition")}</p>`);
   setHTML(
     $("pressindex"),
