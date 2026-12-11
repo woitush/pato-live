@@ -7434,7 +7434,7 @@ function spread(event) {
     [t("fPlace"), event.body],
     [t("fTime"), when(event.real_timestamp)],
     [t("fGame"), Number.isFinite(event.game_ut) ? "UT " + fmt(event.game_ut, "s") + " · " + kerbinDate(event.game_ut) : null],
-    [t("fAlt"), Number.isFinite(event.alt_m) ? fmt(event.alt_m, "m") : null],
+    [t("fAlt"), event.type !== "crash" && Number.isFinite(event.alt_m) ? fmt(event.alt_m, "m") : null],
     [t("fFall"), Number.isFinite(event.touchdown_m_s) ? words(velo(event.touchdown_m_s)) : null],
   ].filter(([, v]) => v);
   return h`<article class="press-spread ${event.player_id}" id="${"ed-" + event.id}">

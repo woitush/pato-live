@@ -383,10 +383,19 @@ class Store:
         replay = [d for d in self.crash_tail[player] if match(d)]
         if not replay:
             saved = self.select(
-                """SELECT data FROM observations WHERE player=? AND ts BETWEEN ? AND ?
-                ORDER BY ts""", (player, ts - 20, ts + 1)
+                "SELECT data FROM observations WHERE player=? AND ts BETWEEN ? AND ?",
+                (player, ts - 20, ts + 1),
             )
-            replay = [d for (raw,) in saved if match(d := json.loads(raw))]
+            nearby = self.select(
+                """SELECT replay FROM events WHERE player=? AND ts BETWEEN ? AND ?
+                AND json_extract(data,'$.type')!='crash' ORDER BY ts DESC LIMIT 10""",
+                (player, ts - 20, ts + 15),
+            )
+            candidates = [json.loads(raw) for (raw,) in saved]
+            for (raw,) in nearby:
+                candidates.extend(json.loads(raw))
+            unique = {(d["session_id"], d["sequence"]): d for d in candidates if match(d)}
+            replay = sorted(unique.values(), key=lambda d: d["observed_at_utc"])[-45:]
         last = replay[-1] if replay else {}
         sid = sid or last.get("session_id") or str(incident.id)
         attempt = str(incident.attempt_id) if incident.attempt_id else last.get("attempt_id")
@@ -408,8 +417,13 @@ class Store:
                 if self.db.execute("SELECT 1 FROM reverted_attempts WHERE player=? AND attempt=?",
                                    (player, attempt)).fetchone():
                     event["reverted"] = True
-            inserted = self.db.execute("INSERT OR IGNORE INTO events VALUES(?,?,?,?,?,?)",
-                                       (eid, player, sid, ts, json.dumps(event), json.dumps(replay)))
+            inserted = self.db.execute(
+                """INSERT INTO events VALUES(?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET
+                data=excluded.data,replay=excluded.replay
+                WHERE json_array_length(excluded.replay)>json_array_length(events.replay)
+                AND json_extract(excluded.data,'$.reverted') IS json_extract(events.data,'$.reverted')""",
+                (eid, player, sid, ts, json.dumps(event), json.dumps(replay)),
+            )
         if inserted.rowcount:
             self.write_press()
         return eid
