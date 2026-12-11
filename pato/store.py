@@ -14,7 +14,7 @@ log = logging.getLogger("pato.store")
 
 PLAYERS = ("p1", "p2")
 TANKS = {"fuel": "LiquidFuel", "ox": "Oxidizer", "energy": "ElectricCharge"}
-TRACE = ("observed_at_utc", "game_ut", "alt_m", "agl_m", "vspeed_m_s", "pe_m")
+TRACE = ("observed_at_utc", "game_ut", "alt_m", "agl_m", "vspeed_m_s", "speed_m_s", "pe_m")
 
 
 def percent(amount, capacity):
@@ -217,13 +217,9 @@ class Store:
         so the spacing between readings stays the player's own.
         """
         known, offset = self.clock.get(player, (None, 0.0))
-        first = known != sid
-        if first:
+        if known != sid:
             offset = 0.0
-        # A later reading may arrive late after a retry. The first one of a
-        # session only crossed the network, so seconds of difference are the
-        # PC clock: left alone they would show as a permanently old signal.
-        if not now - (3 if first else 20) <= ts + offset <= now + 3:
+        if not now - 20 <= ts + offset <= now + 3:
             offset = now - ts
         self.clock[player] = (sid, offset)
         return ts + offset
@@ -347,11 +343,10 @@ class Store:
         result = {}
         for p in PLAYERS:
             s = self.latest.get(p)
-            age = (
-                max(0, now - min(stamp(s["received_at"]), stamp(s["observed_at_utc"])))
-                if s
-                else None
-            )
+            # Age is counted from the server's own receipt. The collector sends
+            # each reading at once, so an older stamp from the PC only means its
+            # clock is slow: counted in, it left such a pilot stale for good.
+            age = max(0, now - stamp(s["received_at"])) if s else None
             state = (
                 "offline"
                 if age is None or age >= 45

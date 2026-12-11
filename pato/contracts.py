@@ -44,6 +44,7 @@ class TracePoint(BaseModel):
     alt_m: float | None
     agl_m: float | None
     vspeed_m_s: float | None
+    speed_m_s: float | None = None
     pe_m: float | None
 
 
