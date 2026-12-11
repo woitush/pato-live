@@ -346,7 +346,8 @@ def make_app(*, demo_mode=False, db_path=None, secrets=None, stock=False, names=
 
     @app.get("/api/v1/science", dependencies=[Depends(viewer)])
     async def science_view(body: str = Query("Kerbin", max_length=120)):
-        result = science.view(app.state.store.db, body)
+        seed_player = os.getenv("PATO_SCIENCE_SEED_PLAYER") if not demo_mode else None
+        result = science.view(app.state.store.db, body, seed_player if seed_player in PLAYERS else None)
         if result is None:
             raise HTTPException(503)
         return result

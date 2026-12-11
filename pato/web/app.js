@@ -12,6 +12,9 @@ const L = {
   scienceAllBiomes: ["Wszystkie biomy", "All biomes"],
   scienceBiome: ["Biom", "Biome"],
   scienceLeft: ["Pokaż tylko pozostałe badania", "Show remaining research only"],
+  scienceFromImport: ["Import z Luny", "Luna import"],
+  scienceImportOwner: [(name, n, pts) => name + " · " + n + " tematów z importu · " + pts + " pkt",
+    (name, n, pts) => name + " · " + n + " imported subjects · " + pts + " pts"],
   scienceImported: [(n) => "Tematy wczytane z Luny: " + n, (n) => "Subjects imported from Luna: " + n],
   sciencePartial: [
     (n) => "Tematy z Luny: " + n + ". Lista nowych możliwości pojawi się po synchronizacji katalogu z gry.",
@@ -1454,8 +1457,10 @@ function drawScience() {
   const names = [...new Set(scienceData.rows.map((row) => row.biome).filter(Boolean))].sort();
   setHTML(biome, h`<option value="">${t("scienceAllBiomes")}</option>${names.map((name) => h`<option value="${name}">${name}</option>`)}`);
   biome.value = names.includes(selected) ? selected : "";
-  put($("science-status"), scienceData.catalog ? t("scienceImported", scienceData.imported)
-    : t("sciencePartial", scienceData.imported));
+  const imported = scienceData.imported_player
+    ? t("scienceImportOwner", pname(scienceData.imported_player), scienceData.imported, fmt(scienceData.imported_points))
+    : t("scienceImported", scienceData.imported);
+  put($("science-status"), scienceData.catalog ? imported : t("sciencePartial", scienceData.imported));
   const rows = scienceData.rows.filter((row) =>
     (!biome.value || row.biome === biome.value) &&
     (!$("science-left").checked || row.earned == null || row.cap - row.earned > .005));
@@ -1467,7 +1472,7 @@ function drawScience() {
       : row.cap - row.earned > .005 ? t("scienceRemaining", fmt(row.cap - row.earned))
       : t("scienceComplete");
     const location = SCI_LABELS[SCI_SITUATIONS.indexOf(row.situation)]?.[lang === "en" ? 1 : 0];
-    return h`<li><div><b>${row.title}</b><small>${[row.biome || t("scienceNoBiome"), location].filter(Boolean).join(" · ")}</small></div>
+    return h`<li><div><b>${row.title}</b><small>${[row.biome || t("scienceNoBiome"), location].filter(Boolean).join(" · ")}</small>${row.imported_player ? h`<small>${pname(row.imported_player)} · ${t("scienceFromImport")}</small>` : ""}</div>
       <span class="science-result">${status}${row.earned != null ? h`<small>${fmt(row.earned)} / ${fmt(row.cap)}</small>` : ""}</span></li>`;
   })}</ul>` : h`<p class="subtle">${t("noMatch")}</p>`);
   setHTML($("science-scores"), h`${PLAYERS.map((pilot) => {

@@ -126,6 +126,8 @@ Import an existing Luna ResearchAndDevelopment snapshot with
 The optional catalogue supplies stock experiment and biome combinations. A blank
 result means the shared snapshot has no credited result for that combination.
 It can require unlocked technology or a particular instrument. Imported progress
-has no pilot attribution. Credited results reported by the launcher are attributed
+has no pilot attribution unless `PATO_SCIENCE_SEED_PLAYER` names its sole pilot
+(`p1` or `p2`). Attributed imported points appear beside the recorded ranking.
+Credited results reported by the launcher are attributed
 to its pilot and kept separately. Recorded awards linked to a confirmed reverted
 attempt are excluded from the ranking and the visible research totals.

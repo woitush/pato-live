@@ -83,12 +83,14 @@ def split_subject(subject, bodies):
     return experiment, body, situation, tail[len(situation):]
 
 
-def view(db, body):
+def view(db, body, seed_player=None):
     if db is None:
         return None
     catalog = db.execute("SELECT data FROM science_catalog WHERE id=1").fetchone()
     catalog = json.loads(catalog[0]) if catalog else {"bodies": [], "experiments": []}
     bodies = list(dict.fromkeys((*BODIES, *(row["name"] for row in catalog["bodies"]))))
+    imported = db.execute("SELECT count(*) AS topics, coalesce(sum(earned),0) AS points FROM science_seed").fetchone()
+    imported_ids = {row[0] for row in db.execute("SELECT subject FROM science_seed")} if seed_player else set()
     rows = {}
     for row in db.execute("""SELECT subject,title,earned,cap FROM science_seed
         UNION ALL SELECT a.subject,a.title,a.earned,a.cap FROM science_awards a
@@ -100,7 +102,8 @@ def view(db, body):
         if key in rows and rows[key]["earned"] > earned:
             continue
         rows[key] = dict(id=key, title=title, situation=situation, biome=biome,
-                         earned=earned, cap=cap)
+                         earned=earned, cap=cap,
+                         imported_player=seed_player if key in imported_ids else None)
     planet = next((row for row in catalog["bodies"] if row["name"] == body), None)
     if planet:
         for exp in catalog["experiments"]:
@@ -129,5 +132,6 @@ def view(db, body):
         f"SELECT player,title,vessel,ts,points {kept} ORDER BY ts DESC LIMIT 25"
     )]
     return dict(bodies=bodies, body=body, catalog=planet is not None, rows=list(rows.values()),
-                imported=db.execute("SELECT count(*) FROM science_seed").fetchone()[0],
+                imported=imported["topics"], imported_player=seed_player if imported["topics"] else None,
+                imported_points=imported["points"] if seed_player else None,
                 totals=totals, recent=recent)

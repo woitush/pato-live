@@ -2,6 +2,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from uuid import uuid4
+from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 from pato.app import make_app
@@ -36,6 +37,13 @@ class ScienceTest(unittest.TestCase):
                 }).status_code, 204)
                 data = client.get(url, auth=viewer).json()
                 self.assertEqual(data["imported"], 1)
+                self.assertIsNone(data["imported_player"])
+                with patch.dict("os.environ", {"PATO_SCIENCE_SEED_PLAYER": "p1"}):
+                    attributed = client.get(url, auth=viewer).json()
+                    self.assertEqual(attributed["imported_player"], "p1")
+                    self.assertEqual(attributed["imported_points"], 2)
+                    self.assertEqual(next(row for row in attributed["rows"] if row["biome"] == "Shores")["imported_player"], "p1")
+                    self.assertEqual(attributed["totals"], [])
                 self.assertEqual({row["biome"]: row["earned"] for row in data["rows"]},
                                  {"Shores": 2, "Grasslands": None})
                 attempt = str(uuid4())
