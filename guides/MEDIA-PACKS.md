@@ -21,10 +21,18 @@ PATO logs a warning and skips an invalid pack.
   crew from editorial prose.
 
 PATO ranks eligible images by editorial category, event type and body, and
-prefers images that did not appear in the last three editions. Each edition displays at most one lead image. At publication, the article
-stores its `media_id` (`pack-id:asset-id`) and content SHA-256. Changing
-the library leaves published text and references intact. Removing a pack or
-replacing the file under an existing ID makes it unavailable. The live newspaper then uses the authenticated Chronicle photo for that event, if present, with an in-game caption. Otherwise the edition is text-only. Photos arriving after publication can appear as soon as the collector uploads them. The public demo uses only bundled artwork. Use a new asset ID when you revise a picture.
+prefers images that did not appear in the last three editions. At publication,
+the article stores its `media_id` (`pack-id:asset-id`) and content SHA-256.
+Changing the library leaves published text and references intact. Use a new
+asset ID when you revise a picture.
+
+The live paper rotates by issue number between text-only, game-photo-first
+and illustration-first editions. Illustrated editions can fall back to the
+other source for that event, or show only text if neither image is available.
+The proportions are approximate because folded editions can leave gaps in the
+numbering and assets depend on what was recorded. An in-game photo links to the
+authenticated Chronicle frame and can appear once the collector uploads it.
+The public demo uses bundled artwork.
 
 ## Rights and provenance
 

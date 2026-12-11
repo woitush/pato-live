@@ -6983,19 +6983,25 @@ function paper(article, event, figure = "") {
     <h3>${text.satire}</h3>${figure}${text.paragraphs.map((p) => h`<p>${p}</p>`)}
     ${official ? h`<svg class="seal" viewBox="0 0 120 120" aria-hidden="true">${new Raw(SEAL(t("seal")))}</svg>` : ""}<div class="signoff">${t(v + "foot")}</div></section>`;
 }
+function pressImageChoices(issue, art, photo) {
+  // Both papers use the same issue number, which stays fixed as the archive grows.
+  if (!packet && issue % 3 === 0 && issue > 0) return [];
+  const illustration = ["illustration", art];
+  const flight = ["flightPhoto", photo];
+  const choices = !packet && issue % 3 === 1 ? [flight, illustration] : [illustration, flight];
+  return choices.filter(([, url]) => url);
+}
 function spread(event) {
   known.set(event.id, event);
   const cols = archive.articles.filter((a) => a.event_id === event.id);
   const media = cols.find((a) => a.media_id && a.media_digest);
-  const src = media && (packet
+  const art = media && (packet
     ? packet.artwork?.[media.media_id]
     : `/api/v1/press/media/${encodeURIComponent(media.media_id)}/${encodeURIComponent(media.media_digest)}`);
-  const photo = eventPhotoUrl(event);
-  const caption = src ? "illustration" : "flightPhoto";
-  const picture = src || photo;
+  const [picture, fallback] = pressImageChoices(cols[0]?.issue, art, eventPhotoUrl(event));
   const figure = picture
-    ? h`<figure class="press-figure"><img class="pack-image" alt="${t(caption)}" loading="lazy"
-        src="${picture}" data-fallback-photo="${src && photo ? photo : ""}"><figcaption>${t(caption)}</figcaption></figure>`
+    ? h`<figure class="press-figure"><img class="pack-image" alt="${t(picture[0])}" loading="lazy"
+        src="${picture[1]}" data-fallback-src="${fallback?.[1]}" data-fallback-caption="${fallback?.[0]}"><figcaption>${t(picture[0])}</figcaption></figure>`
     : packet
       ? h`<figure class="press-figure">${crop(event.type, t("cap." + event.type))}<figcaption>${t("illustration")}</figcaption></figure>`
       : "";
@@ -7016,15 +7022,16 @@ function spread(event) {
 }
 $("press").addEventListener("error", ({ target }) => {
   if (!(target instanceof HTMLImageElement) || !target.classList.contains("pack-image")) return;
-  const photo = target.dataset.fallbackPhoto;
-  if (!photo) {
+  const { fallbackSrc, fallbackCaption } = target.dataset;
+  if (!fallbackSrc) {
     target.closest("figure").remove();
     return;
   }
-  target.removeAttribute("data-fallback-photo");
-  target.alt = t("flightPhoto");
-  put(target.nextElementSibling, t("flightPhoto"));
-  target.src = photo;
+  delete target.dataset.fallbackSrc;
+  delete target.dataset.fallbackCaption;
+  target.alt = t(fallbackCaption);
+  put(target.nextElementSibling, target.alt);
+  target.src = fallbackSrc;
 }, true);
 function drawNews() {
   if (!archive) return;
