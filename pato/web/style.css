@@ -2714,3 +2714,15 @@ details.obj small {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
   gap: .45rem .8rem;
 }
+
+.atlas-tabs { display: flex; gap: .5rem; margin-bottom: .6rem; }
+.atlas-tabs [aria-pressed="true"] { border-color: var(--ink); }
+.science-panel { padding: clamp(12px, 2vw, 28px); }
+.science-filters, #science-scores { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
+.science-filters label { display: grid; gap: .25rem; }
+.science-filters label:last-child { display: flex; align-items: center; }
+.science-filters select { max-width: min(250px, 70vw); }
+.science-rows { list-style: none; padding: 0; }
+.science-rows li { display: flex; justify-content: space-between; gap: 12px; padding: .5rem 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.science-rows small { display: block; opacity: .8; }
+.science-result { text-align: right; }

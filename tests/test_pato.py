@@ -158,7 +158,7 @@ class Flight(unittest.TestCase):
         self.s.db.execute("PRAGMA user_version=1")
         self.s.close()
         self.s = Store(self.path)
-        self.assertEqual(self.s.db.execute("PRAGMA user_version").fetchone()[0], 5)
+        self.assertEqual(self.s.db.execute("PRAGMA user_version").fetchone()[0], 6)
         self.assertEqual(len(self.s.history()["events"]), 3)
 
     def test_rotation(self):

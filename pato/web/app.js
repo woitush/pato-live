@@ -7,6 +7,27 @@ const SVG = "http://www.w3.org/2000/svg";
 const L = {
   views: ["Widoki", "Views"],
   language: ["Język", "Language"],
+  scienceTab: ["Nauka", "Science"],
+  scienceMap: ["Mapa", "Map"],
+  scienceAllBiomes: ["Wszystkie biomy", "All biomes"],
+  scienceBiome: ["Biom", "Biome"],
+  scienceLeft: ["Pokaż tylko pozostałe badania", "Show remaining research only"],
+  scienceImported: [(n) => "Tematy wczytane z Luny: " + n, (n) => "Subjects imported from Luna: " + n],
+  sciencePartial: [
+    (n) => "Tematy z Luny: " + n + ". Lista nowych możliwości pojawi się po synchronizacji katalogu z gry.",
+    (n) => "Luna subjects: " + n + ". New opportunities appear once the game has synced its catalogue."
+  ],
+  scienceUntested: ["Brak wyniku", "Not yet credited"],
+  scienceEquipment: ["Wyniki liczą się po transmisji lub odzyskaniu próbki. Dostępność nowych badań zależy od sprzętu i odblokowanych technologii.", "Results count after transmission or recovery. New experiments depend on equipment and unlocked technology."],
+  scienceRemaining: [(n) => "Zostało " + n + " pkt", (n) => n + " points left"],
+  scienceComplete: ["Wyczerpane", "Exhausted"],
+  scienceNoBiome: ["Całe ciało", "Body-wide"],
+  sciencePoints: ["pkt", "pts"],
+  scienceRanking: ["Punkty od włączenia rejestracji", "Points since tracking began"],
+  scienceRecent: ["Ostatnio zaliczone", "Recently credited"],
+  scienceNoAwards: ["Pierwsze zaliczenie pojawi się po odebraniu danych z gry.", "The first award appears after the game reports it."],
+  scienceError: ["Dane nauki są chwilowo niedostępne.", "Science data is temporarily unavailable."],
+  scienceBody: ["Planeta lub księżyc", "Planet or moon"],
   flightPhoto: ["Kadr z gry", "In-game photo"],
   connecting: ["Łączenie…", "Connecting…"],
   demoBadge: ["DEMO · dane fikcyjne", "DEMO · fictional data"],
@@ -1417,7 +1438,76 @@ function drawAtlas() {
   atlas.draw(atlasWorld());
   if (pick) atlas.follow();
 }
+let scienceOpen = false, scienceData = null, scienceRequest = 0;
+const SCI_SITUATIONS = ["SrfLanded", "SrfSplashed", "FlyingLow", "FlyingHigh", "InSpaceLow", "InSpaceHigh"];
+const SCI_LABELS = [
+  ["Na powierzchni", "Landed"], ["Na wodzie", "Splashed"], ["Niski lot", "Flying low"],
+  ["Wysoki lot", "Flying high"], ["Niska przestrzeń", "Space low"], ["Wysoka przestrzeń", "Space high"],
+];
+function drawScience() {
+  const b = $("science-body");
+  if (!scienceData) return;
+  setHTML(b, h`${scienceData.bodies.map((body) => h`<option value="${body}">${body}</option>`)}`);
+  b.value = scienceData.body;
+  const biome = $("science-biome");
+  const selected = biome.value;
+  const names = [...new Set(scienceData.rows.map((row) => row.biome).filter(Boolean))].sort();
+  setHTML(biome, h`<option value="">${t("scienceAllBiomes")}</option>${names.map((name) => h`<option value="${name}">${name}</option>`)}`);
+  biome.value = names.includes(selected) ? selected : "";
+  put($("science-status"), scienceData.catalog ? t("scienceImported", scienceData.imported)
+    : t("sciencePartial", scienceData.imported));
+  const rows = scienceData.rows.filter((row) =>
+    (!biome.value || row.biome === biome.value) &&
+    (!$("science-left").checked || row.earned == null || row.cap - row.earned > .005));
+  rows.sort((a, b) => a.biome.localeCompare(b.biome) ||
+    SCI_SITUATIONS.indexOf(a.situation) - SCI_SITUATIONS.indexOf(b.situation) ||
+    a.title.localeCompare(b.title));
+  setHTML($("science-results"), rows.length ? h`<ul class="science-rows">${rows.map((row) => {
+    const status = row.earned == null ? t("scienceUntested")
+      : row.cap - row.earned > .005 ? t("scienceRemaining", fmt(row.cap - row.earned))
+      : t("scienceComplete");
+    const location = SCI_LABELS[SCI_SITUATIONS.indexOf(row.situation)]?.[lang === "en" ? 1 : 0];
+    return h`<li><div><b>${row.title}</b><small>${[row.biome || t("scienceNoBiome"), location].filter(Boolean).join(" · ")}</small></div>
+      <span class="science-result">${status}${row.earned != null ? h`<small>${fmt(row.earned)} / ${fmt(row.cap)}</small>` : ""}</span></li>`;
+  })}</ul>` : h`<p class="subtle">${t("noMatch")}</p>`);
+  setHTML($("science-scores"), h`${PLAYERS.map((pilot) => {
+    const score = scienceData.totals.find((x) => x.player === pilot);
+    return h`<span class="chip ${pilot}"><i></i>${pname(pilot)} · ${fmt(score?.points ?? 0)} ${t("sciencePoints")}</span>`;
+  })}`);
+  setHTML($("science-recent"), scienceData.recent.length ? h`<ul class="science-rows">${scienceData.recent.map((award) => h`<li>
+    <div><b>${award.title}</b><small>${[pname(award.player), award.vessel, when(award.ts)].filter(Boolean).join(" · ")}</small></div>
+    <b>+${fmt(award.points)}</b></li>`)}</ul>` : h`<p class="subtle">${t("scienceNoAwards")}</p>`);
+}
+async function loadScience() {
+  if (!scienceOpen || packet) return;
+  const req = ++scienceRequest;
+  const body = $("science-body").value || "Kerbin";
+  try {
+    const data = await get("/api/v1/science?body=" + encodeURIComponent(body));
+    if (req !== scienceRequest) return;
+    scienceData = data;
+    drawScience();
+  } catch {
+    if (req === scienceRequest) put($("science-status"), t("scienceError"));
+  }
+}
+function selectScience(open) {
+  scienceOpen = open;
+  $("science-panel").hidden = !open;
+  $("tr").hidden = open;
+  $("atlas-science").setAttribute("aria-pressed", String(open));
+  $("atlas-map").setAttribute("aria-pressed", String(!open));
+  if (open) loadScience();
+  else drawTracker();
+}
+$("atlas-science").onclick = () => selectScience(true);
+$("atlas-map").onclick = () => selectScience(false);
+$("science-body").onchange = () => { $("science-biome").value = ""; loadScience(); };
+$("science-biome").onchange = drawScience;
+$("science-left").onchange = drawScience;
 function drawTracker() {
+  $("atlas-tabs").hidden = Boolean(packet);
+  if (scienceOpen) return;
   if (!nowData) return;
   const row = nowData.players[followed],
     s = row.sample || {},
@@ -1936,6 +2026,7 @@ function show(id, scroll = true) {
   drawView();
   loadHistory();
   if (id === "missions" || id === "overview") loadMission();
+  if (id === "tracker") loadScience();
 }
 function go(id) {
   if (location.hash !== "#" + id) history.pushState(null, "", "#" + id);
@@ -2051,6 +2142,7 @@ function setLang(l, keep) {
   document.title = "PATO LIVE · " + t("v." + view);
   drawView();
   if (replay.length) scrub();
+  if (scienceOpen && view === "tracker") drawScience();
 }
 const THEMES = { control: "Mission Control", retro: "Retro" };
 function setTheme(name, keep) {
@@ -2204,3 +2296,5 @@ lang = stored === "en" || stored === "pl" ? stored : packet ? "en" : "pl";
 applyStatic();
 show(location.hash.slice(1) || "overview", false);
 start();
+
+setInterval(() => { if (!document.hidden && view === "tracker") loadScience(); }, 12000);

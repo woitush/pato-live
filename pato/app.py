@@ -18,7 +18,7 @@ from fastapi.responses import HTMLResponse, JSONResponse, Response, StreamingRes
 from fastapi.security import HTTPBasic, HTTPBearer
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
-from . import __version__, demo
+from . import __version__, demo, science
 from .contracts import Article, Chronicle, Live, Reading, Receipt
 from .model import Sample
 from .store import Ignored, PLAYERS, Store
@@ -47,7 +47,8 @@ class BodyLimit:
     async def __call__(self, scope, receive, send):
         if scope["type"] == "http" and scope["method"] in ("POST", "PUT"):
             photo = scope["method"] == "PUT" and scope["path"].startswith("/api/v1/events/") and scope["path"].endswith("/photo")
-            limit = PHOTO_BYTES if photo else 4096
+            path = scope["path"]
+            limit = PHOTO_BYTES if photo else 65536 if path == "/api/v1/science/catalog" else 4096
             body = bytearray()
             while True:
                 message = await receive()
@@ -342,6 +343,27 @@ def make_app(*, demo_mode=False, db_path=None, secrets=None, stock=False, names=
     ):
         """Evening summaries, newest first, older than edition number before."""
         return app.state.store.summaries(before, limit)
+
+    @app.get("/api/v1/science", dependencies=[Depends(viewer)])
+    async def science_view(body: str = Query("Kerbin", max_length=120)):
+        result = science.view(app.state.store.db, body)
+        if result is None:
+            raise HTTPException(503)
+        return result
+
+    @app.post("/api/v1/science", status_code=204)
+    async def science_award(award: science.Award, player=Depends(collector)):
+        if not app.state.store.db:
+            raise HTTPException(503)
+        science.record(app.state.store.db, player, award)
+
+    @app.put("/api/v1/science/catalog", status_code=204)
+    async def science_catalog(catalog: science.Catalog, player=Depends(collector)):
+        db = app.state.store.db
+        if not db:
+            raise HTTPException(503)
+        with db:
+            db.execute("INSERT OR REPLACE INTO science_catalog VALUES (1,?)", (catalog.model_dump_json(),))
 
     @app.get("/api/v1/fleet", dependencies=[Depends(viewer)])
     async def fleet():

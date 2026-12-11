@@ -393,6 +393,120 @@
         }
       }
     },
+    "/api/v1/science": {
+      "get": {
+        "summary": "Science View",
+        "operationId": "science_view_api_v1_science_get",
+        "security": [
+          {
+            "HTTPBasic": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "body",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 120,
+              "default": "Kerbin",
+              "title": "Body"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Science Award",
+        "operationId": "science_award_api_v1_science_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Award"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/science/catalog": {
+      "put": {
+        "summary": "Science Catalog",
+        "operationId": "science_catalog_api_v1_science_catalog_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Catalog"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/api/v1/fleet": {
       "get": {
         "summary": "Fleet",
@@ -829,6 +943,81 @@
         "title": "Article",
         "description": "One paper's column, written once when its event was recorded.\n\nsatire and paragraphs are Polish, en is English. Both languages state the\nsame facts but tell different jokes. Old editions keep the text they were\nprinted with, whatever the library says today."
       },
+      "Award": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "subject": {
+            "type": "string",
+            "maxLength": 240,
+            "minLength": 1,
+            "title": "Subject"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 240,
+            "minLength": 1,
+            "title": "Title"
+          },
+          "earned": {
+            "type": "number",
+            "maximum": 1000000.0,
+            "minimum": 0.0,
+            "title": "Earned"
+          },
+          "cap": {
+            "type": "number",
+            "maximum": 1000000.0,
+            "minimum": 0.0,
+            "title": "Cap"
+          },
+          "points": {
+            "type": "number",
+            "maximum": 1000000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Points"
+          },
+          "vessel": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 240,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vessel"
+          },
+          "attempt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attempt"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "subject",
+          "title",
+          "earned",
+          "cap",
+          "points"
+        ],
+        "title": "Award"
+      },
       "Block": {
         "properties": {
           "role": {
@@ -865,6 +1054,47 @@
         ],
         "title": "Block",
         "description": "One paragraph of a column, with its part in the story. The same text as\nthe paragraph at the same place. A quote is always a fictional speaker."
+      },
+      "Body": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 240,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "biomes": {
+            "items": {
+              "type": "string",
+              "maxLength": 240,
+              "minLength": 1
+            },
+            "type": "array",
+            "maxItems": 64,
+            "title": "Biomes"
+          },
+          "surface": {
+            "type": "boolean",
+            "title": "Surface"
+          },
+          "ocean": {
+            "type": "boolean",
+            "title": "Ocean"
+          },
+          "atmosphere": {
+            "type": "boolean",
+            "title": "Atmosphere"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "biomes",
+          "surface",
+          "ocean",
+          "atmosphere"
+        ],
+        "title": "Body"
       },
       "BodyCount": {
         "properties": {
@@ -921,6 +1151,32 @@
           "first_vessel"
         ],
         "title": "BodyCount"
+      },
+      "Catalog": {
+        "properties": {
+          "bodies": {
+            "items": {
+              "$ref": "#/components/schemas/Body"
+            },
+            "type": "array",
+            "maxItems": 128,
+            "title": "Bodies"
+          },
+          "experiments": {
+            "items": {
+              "$ref": "#/components/schemas/Experiment"
+            },
+            "type": "array",
+            "maxItems": 32,
+            "title": "Experiments"
+          }
+        },
+        "type": "object",
+        "required": [
+          "bodies",
+          "experiments"
+        ],
+        "title": "Catalog"
       },
       "Chronicle": {
         "properties": {
@@ -1253,6 +1509,47 @@
           "reactions"
         ],
         "title": "Event"
+      },
+      "Experiment": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 240,
+            "minLength": 1,
+            "title": "Id"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 240,
+            "minLength": 1,
+            "title": "Title"
+          },
+          "situations": {
+            "type": "integer",
+            "maximum": 63.0,
+            "minimum": 0.0,
+            "title": "Situations"
+          },
+          "biome_mask": {
+            "type": "integer",
+            "maximum": 63.0,
+            "minimum": 0.0,
+            "title": "Biome Mask"
+          },
+          "atmosphere": {
+            "type": "boolean",
+            "title": "Atmosphere"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "situations",
+          "biome_mask",
+          "atmosphere"
+        ],
+        "title": "Experiment"
       },
       "Extra": {
         "properties": {

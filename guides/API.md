@@ -11,6 +11,9 @@ One process listens on `127.0.0.1:8790`. Viewers use HTTP Basic with the user na
 | POST /api/v1/reverts/{attempt} | Collector token. Report a confirmed revert for that pilot's attempt UUID. Returns 204. |
 | GET /api/v1/live | Viewer. `players` with an entry per player: `state, age_s, sample, resources, flight, trace`; plus `source` and `problem`. |
 | GET /api/v1/stream | Viewer. Server-sent events, the same JSON as `live` every 2 s. At most 8 open streams, the ninth gets 429. |
+| GET /api/v1/science | Viewer. Select a planet or moon with `body`. Returns known science subjects, catalogue opportunities and recent credited results by pilot. |
+| POST /api/v1/science | Collector. Idempotent report of locally credited science. The token determines the pilot. |
+| PUT /api/v1/science/catalog | Collector. Upload the game's science experiment and biome catalogue. Up to 64 KiB. |
 | GET /api/v1/events | Viewer. `page` from 0, 50 events a page, newest first. Filters `player`, `kind`, `vessel` (part of the name), and `scope` (`all`, `career`, or `reverted`). Returns events, sessions, vessels, records, totals, articles, the 20 latest evening summaries, and atlas summaries `bodies` and `places`. |
 | GET /api/v1/press/summaries | Viewer. Evening summaries, newest first. `before` (edition number) and `limit` (1–50, default 20) page through older ones. |
 | GET /api/v1/press/media/{id}/{digest} | Viewer. Local editorial artwork referenced by a published article, or 404 when missing or changed. |
@@ -115,3 +118,14 @@ The textures are original procedural artwork, not surface maps, and the map says
 ## Storage
 
 A new database runs the migrations in `pato/migrations/` in order. An unknown newer schema stops the start. While SQLite is failing the server keeps the live view in memory, answers `archived: false` and reports 503 on `/readyz`. Periodic readings expire after 30 days; events stay.
+
+## Science Atlas
+
+Import an existing Luna ResearchAndDevelopment snapshot with
+`python tools/import_science.py PATH_TO_PATO_DB PATH_TO_LUNA_SNAPSHOT --catalog PATH_TO_KSP_CATALOG`.
+The optional catalogue supplies stock experiment and biome combinations. A blank
+result means the shared snapshot has no credited result for that combination.
+It can require unlocked technology or a particular instrument. Imported progress
+has no pilot attribution. Credited results reported by the launcher are attributed
+to its pilot and kept separately. Recorded awards linked to a confirmed reverted
+attempt are excluded from the ranking and the visible research totals.

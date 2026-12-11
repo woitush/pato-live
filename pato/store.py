@@ -58,7 +58,7 @@ class Store:
             self.db = sqlite3.connect(self.path, timeout=0.15)
             self.db.row_factory = sqlite3.Row
             version = self.db.execute("PRAGMA user_version").fetchone()[0]
-            if version not in (0, 1, 2, 3, 4, 5):
+            if version not in (0, 1, 2, 3, 4, 5, 6):
                 raise RuntimeError("Nieobsługiwana wersja schematu")
             self.db.execute("PRAGMA journal_mode=WAL")
             if version == 0:
@@ -90,6 +90,10 @@ class Store:
             if version < 5:
                 self.db.executescript(
                     Path(__file__).with_name("migrations").joinpath("005.sql").read_text()
+                )
+            if version < 6:
+                self.db.executescript(
+                    Path(__file__).with_name("migrations").joinpath("006.sql").read_text()
                 )
             self.problem = None
             self.write_press()

@@ -81,6 +81,23 @@
       </section>
 
       <section id="view-tracker" class="view" hidden>
+        <div id="atlas-tabs" class="atlas-tabs" hidden>
+          <button type="button" class="btn small ghost" id="atlas-map" aria-pressed="true" data-i18n="scienceMap"></button>
+          <button type="button" class="btn small ghost" id="atlas-science" aria-pressed="false" data-i18n="scienceTab"></button>
+        </div>
+        <section id="science-panel" class="panel science-panel" hidden>
+          <h2 data-i18n="scienceTab"></h2>
+          <p id="science-status" role="status" class="subtle"></p>
+          <p class="subtle" data-i18n="scienceEquipment"></p>
+          <div class="science-filters">
+            <label><span data-i18n="scienceBody"></span><select id="science-body"><option>Kerbin</option></select></label>
+            <label><span data-i18n="scienceBiome"></span><select id="science-biome"></select></label>
+            <label><input id="science-left" type="checkbox" checked /> <span data-i18n="scienceLeft"></span></label>
+          </div>
+          <h3 data-i18n="scienceRanking"></h3><div id="science-scores"></div>
+          <div id="science-results"></div>
+          <h3 data-i18n="scienceRecent"></h3><div id="science-recent"></div>
+        </section>
         <div class="tr" id="tr">
           <aside class="side" id="tr-side">
             <div class="ph"><h2 data-i18n="objects"></h2></div>

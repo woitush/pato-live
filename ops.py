@@ -56,7 +56,7 @@ def snapshot(src, dst):
         source.backup(target, pages=128, sleep=0.1)
         if target.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
             raise ValueError("Błąd integralności")
-        if target.execute("PRAGMA user_version").fetchone()[0] not in (1, 2, 3, 4, 5):
+        if target.execute("PRAGMA user_version").fetchone()[0] not in (1, 2, 3, 4, 5, 6):
             raise ValueError("Nieznany schemat")
         target.execute("SELECT id FROM events LIMIT 1")
         target.execute("PRAGMA journal_mode=DELETE")
