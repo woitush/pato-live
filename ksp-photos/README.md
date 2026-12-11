@@ -1,7 +1,7 @@
 # PATO Flight Photos for KSP 1
 
 The add-on captures the rendered KSP window once for each confirmed launch,
-orbit insertion or landing. Screenshots are optional and have no periodic
+orbit insertion, landing or splashdown. Screenshots are optional and have no periodic
 capture loop. The game checks a local request directory during flight. PATO
 asks for a frame only after recording the event. The frame may therefore be
 a few seconds later than the initial liftoff or surface contact. If the player
@@ -43,6 +43,29 @@ live photo directory. PATO prunes its oldest JPEGs first and stops adding
 photos when the filesystem is near its free-space reserve. Telemetry and
 replays are stored separately. Include the photo directory separately if
 you want image backups. Backup copies have their own storage budget.
+
+## Flight forecast
+
+The same DLL writes a small forecast for the flown vessel every four seconds
+to `GameData/PatoFlightPhotos/PluginData/FlightPlan.json`. The collector
+uploads it when `ksp_photo_folder` is set, and the Broadcast view shows it
+while that pilot is online:
+
+- After an undocking or a decoupling of two crewed or probe-controlled
+  vessels: the lander and the orbiter, and while both are in orbit around the
+  same body their closest approach (time, distance, relative speed).
+- On a Kerbin-Mun-Kerbin trajectory: the flyby, and whether the current
+  course returns into Kerbin's atmosphere, misses it, stays in orbit around
+  the Mun or meets its surface. A return leg carries its periapsis over
+  Kerbin, so a "free return" can be judged by how deep it enters.
+
+The forecast follows the game's own patched conics on the current course. A
+planned manoeuvre node ends it at the node.
+
+The pair and the fact that the vessel has been to the Mun are kept in
+`PluginData/FlightPlanState.txt`, so they survive a quickload, a visit to the
+space centre or a switch to a distant vessel. The file holds vessel
+identifiers and game times only. Delete it to forget a pair.
 
 ## Build from source
 

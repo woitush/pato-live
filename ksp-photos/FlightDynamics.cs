@@ -41,6 +41,8 @@ internal static class FlightDynamics
         public Point mun_point;
         public bool has_entry;
         public double entry_ut;
+        // NaN is written as null: there is no return leg to measure yet.
+        public double return_pe_m = double.NaN;
     }
 
     [Serializable]
@@ -192,25 +194,31 @@ internal static class FlightDynamics
                 if (mun)
                 {
                     seenMun = true;
-                    result.has_flyby = closest > body.Radius && close < end - 0.1;
-                    if (result.has_flyby)
-                    {
-                        result.flyby_ut = close;
-                        result.flyby_alt_m = closest - body.Radius;
-                        result.flyby_point = new Point(position(close));
-                        result.mun_point = new Point(body.orbit.getRelativePositionAtUT(close));
-                    }
-                    else if (closest <= body.Radius)
+                    if (closest <= body.Radius)
                     {
                         end = InboundCrossing(radius, start, close, body.Radius);
                         transition = "SURFACE";
                         result.outcome = "mun_impact";
                     }
-                    else if (final && Bound(orbit)) result.outcome = "mun_orbit";
+                    else if (final && Bound(orbit))
+                    {
+                        // A closed orbit that never leaves the Mun. Its periapsis
+                        // comes round every lap and is not a flyby on the way home.
+                        result.outcome = "mun_orbit";
+                    }
+                    else if (close < end - 0.1)
+                    {
+                        result.has_flyby = true;
+                        result.flyby_ut = close;
+                        result.flyby_alt_m = closest - body.Radius;
+                        result.flyby_point = new Point(position(close));
+                        result.mun_point = new Point(body.orbit.getRelativePositionAtUT(close));
+                    }
                 }
                 else
                 {
                     double atmosphere = body.Radius + body.atmosphereDepth;
+                    result.return_pe_m = closest - body.Radius;
                     if (body.atmosphereDepth > 0 && closest <= atmosphere)
                     {
                         end = InboundCrossing(radius, start, close, atmosphere);

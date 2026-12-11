@@ -60,6 +60,8 @@ class Route(Reading):
     mun_point: Point | None = None
     has_entry: bool
     entry_ut: Positive
+    # Lowest point of the return leg over Kerbin's sea level. Older add-ons do not send it.
+    return_pe_m: Number | None = None
 
     @model_validator(mode="after")
     def flight_order(self):

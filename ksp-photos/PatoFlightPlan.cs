@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using UnityEngine;
 
@@ -64,10 +65,23 @@ public sealed class PatoFlightPlan : MonoBehaviour
     private string path;
     private float next;
     private bool warned;
+    // The vessel last flown. A kerbal outside it is still part of its flight.
+    private Guid crew;
+    // What must outlive this scene. A quickload, a visit to the space centre or
+    // a switch to a distant vessel starts a new instance of this add-on.
+    private Guid keptLander;
+    private Guid keptOrbiter;
+    private double pairedUt;
+    private double dockedUt;
+    private double visitedUt;
+    private string statePath;
+    private string savedState;
+    private bool restored;
 
     private void Start()
     {
         path = Path.Combine(KSPUtil.ApplicationRootPath, "GameData/PatoFlightPhotos/PluginData/FlightPlan.json");
+        statePath = Path.Combine(KSPUtil.ApplicationRootPath, "GameData/PatoFlightPhotos/PluginData/FlightPlanState.txt");
         GameEvents.onVesselsUndocking.Add(Undocked);
         GameEvents.onPartDeCoupleNewVesselComplete.Add(Decoupled);
         GameEvents.onPartCouple.Add(CouplingStarted);
@@ -189,9 +203,70 @@ public sealed class PatoFlightPlan : MonoBehaviour
         return null;
     }
 
-    private static Craft Read(Vessel vessel, Vessel active)
+    private void Restore(double ut)
     {
-        if (!MissionCraft(vessel) || vessel.mainBody == null) return null;
+        restored = true;
+        try
+        {
+            if (!File.Exists(statePath)) return;
+            string[] row = File.ReadAllText(statePath).Trim().Split('|');
+            if (row.Length != 7 || row[0] != "1") return;
+            CultureInfo culture = CultureInfo.InvariantCulture;
+            Guid first = new Guid(row[1]), second = new Guid(row[2]), trip = new Guid(row[3]);
+            double paired = double.Parse(row[4], culture), docked = double.Parse(row[5], culture),
+                visited = double.Parse(row[6], culture);
+            // The pair holds for the game time between its separation and its
+            // docking, and only while both vessels exist: a revert to before
+            // the separation has neither the time nor the second vessel.
+            if (lander == Guid.Empty && orbiter == Guid.Empty && first != Guid.Empty && second != Guid.Empty
+                && first != second && paired <= ut + 1 && (docked <= 0 || ut < docked)
+                && MissionCraft(Find(first)) && MissionCraft(Find(second)))
+            {
+                lander = keptLander = first;
+                orbiter = keptOrbiter = second;
+                pairedUt = paired;
+                dockedUt = 0;
+            }
+            if (journey == Guid.Empty && visited > 0 && visited <= ut + 1 && Find(trip) != null)
+            {
+                journey = trip;
+                visitedMun = true;
+                visitedUt = visited;
+            }
+        }
+        catch (Exception error)
+        {
+            Debug.LogWarning("[PATO Flight Plan] state not restored: " + error.GetType().Name);
+        }
+    }
+
+    private void Save(double ut)
+    {
+        if (lander != Guid.Empty && orbiter != Guid.Empty)
+        {
+            bool same = dockedUt <= 0 && ((lander == keptLander && orbiter == keptOrbiter)
+                || (lander == keptOrbiter && orbiter == keptLander));
+            if (!same) pairedUt = ut;
+            keptLander = lander;
+            keptOrbiter = orbiter;
+            dockedUt = 0;
+        }
+        else if (keptLander != Guid.Empty && dockedUt <= 0) dockedUt = ut;
+        CultureInfo culture = CultureInfo.InvariantCulture;
+        string state = string.Join("|", new string[] {
+            "1", keptLander.ToString("N"), keptOrbiter.ToString("N"), journey.ToString("N"),
+            pairedUt.ToString("R", culture), dockedUt.ToString("R", culture),
+            (visitedMun ? visitedUt : 0).ToString("R", culture),
+        });
+        if (state == savedState) return;
+        File.WriteAllText(statePath, state);
+        savedState = state;
+    }
+
+    private static Craft Read(Vessel vessel, Vessel active, bool crewOutside = false)
+    {
+        if (vessel == null || vessel.mainBody == null) return null;
+        if (!MissionCraft(vessel) && !(crewOutside && vessel.isEVA)) return null;
         return new Craft {
             id = vessel.id.ToString("N"), name = vessel.vesselName, body = vessel.mainBody.bodyName,
             situation = vessel.situation.ToString(), altitude_m = vessel.altitude, active = vessel == active,
@@ -210,12 +285,17 @@ public sealed class PatoFlightPlan : MonoBehaviour
         {
             journey = active.id;
             visitedMun = false;
+            visitedUt = 0;
             history.Clear();
         }
         bool flying = active.situation == Vessel.Situations.ORBITING || active.situation == Vessel.Situations.ESCAPING
             || active.situation == Vessel.Situations.SUB_ORBITAL;
         if (!flying) return null;
-        visitedMun |= active.mainBody.bodyName == "Mun";
+        if (!visitedMun && active.mainBody.bodyName == "Mun")
+        {
+            visitedMun = true;
+            visitedUt = ut;
+        }
         FlightDynamics.Route route = FlightDynamics.Predict(active.orbit, ut, visitedMun);
         if (route == null) return null;
         if (history.Count == 0 || ut - historyUt >= 60)
@@ -240,7 +320,11 @@ public sealed class PatoFlightPlan : MonoBehaviour
     {
         if (Time.realtimeSinceStartup < next || !FlightGlobals.ready) return;
         Vessel active = FlightGlobals.ActiveVessel;
-        if (!MissionCraft(active) || active.mainBody == null) return;
+        if (active == null || active.mainBody == null) return;
+        // A kerbal on EVA keeps the pair and its forecast on the page. The
+        // route belongs to the vessel, so it waits until the kerbal is back.
+        bool walking = active.isEVA;
+        if (!walking && !MissionCraft(active)) return;
         double ut = Planetarium.GetUniversalTime();
         if (ut < lastUt - 1)
         {
@@ -249,14 +333,18 @@ public sealed class PatoFlightPlan : MonoBehaviour
             orbiter = Guid.Empty;
             journey = Guid.Empty;
             visitedMun = false;
+            visitedUt = 0;
             history.Clear();
             coupling = null;
+            restored = false;
         }
         lastUt = ut;
+        if (!restored) Restore(ut);
         ResolveCoupling();
         next = Time.realtimeSinceStartup + 4f;
         try
         {
+            if (!walking) crew = active.id;
             Vessel first = Find(lander), second = Find(orbiter);
             if (first != null && second != null && first.situation == Vessel.Situations.ORBITING && OnSurface(second))
             {
@@ -266,13 +354,13 @@ public sealed class PatoFlightPlan : MonoBehaviour
                 lander = first.id;
                 orbiter = second.id;
             }
-            bool relevant = active.id == lander || active.id == orbiter;
+            bool relevant = crew != Guid.Empty && (crew == lander || crew == orbiter);
             var snapshot = new Snapshot {
                 observed_utc = DateTime.UtcNow.ToString("o"),
-                ut = ut, active = Read(active, active), events = events.ToArray(),
+                ut = ut, active = Read(active, active, true), events = events.ToArray(),
                 lander = relevant ? Read(first, active) : null,
                 orbiter = relevant ? Read(second, active) : null,
-                route = ReadRoute(active, ut),
+                route = walking ? null : ReadRoute(active, ut),
                 approach = relevant && first != null && second != null
                     && first.situation == Vessel.Situations.ORBITING && second.situation == Vessel.Situations.ORBITING
                     ? FlightDynamics.Rendezvous(first.orbit, second.orbit, ut) : null,
@@ -284,6 +372,7 @@ public sealed class PatoFlightPlan : MonoBehaviour
             File.WriteAllText(temporary, FlightPlanJson.Encode(snapshot));
             if (File.Exists(path)) File.Replace(temporary, path, null);
             else File.Move(temporary, path);
+            Save(ut);
         }
         catch (Exception error)
         {
