@@ -6,7 +6,7 @@ from pathlib import Path
 import shutil
 import sqlite3
 import time
-from .model import Detector, connected, orbit, staging, stamp
+from .model import Detector, connected, orbit, resumed, staging, stamp
 from .phase import Tracker
 from .press import PRINTED, Press
 
@@ -14,7 +14,7 @@ log = logging.getLogger("pato.store")
 
 PLAYERS = ("p1", "p2")
 TANKS = {"fuel": "LiquidFuel", "ox": "Oxidizer", "energy": "ElectricCharge"}
-TRACE = ("observed_at_utc", "game_ut", "alt_m", "agl_m", "vspeed_m_s", "pe_m")
+TRACE = ("observed_at_utc", "game_ut", "alt_m", "agl_m", "vspeed_m_s", "speed_m_s", "pe_m")
 
 
 def percent(amount, capacity):
@@ -42,6 +42,9 @@ class Store:
         self.problem = None
         self.latest = {}
         self.samples = {p: deque(maxlen=245) for p in PLAYERS}
+        # The last readings of one flight, short breaks included. Reaching orbit is read from them.
+        self.arc = {p: deque(maxlen=3) for p in PLAYERS}
+        self.crash_tail = {p: deque(maxlen=45) for p in PLAYERS}
         self.track = {p: Tracker() for p in PLAYERS}
         self.detect = {p: Detector() for p in PLAYERS}
         self.clock = {}
@@ -58,7 +61,7 @@ class Store:
             self.db = sqlite3.connect(self.path, timeout=0.15)
             self.db.row_factory = sqlite3.Row
             version = self.db.execute("PRAGMA user_version").fetchone()[0]
-            if version not in (0, 1, 2, 3, 4):
+            if version not in (0, 1, 2, 3, 4, 5, 6):
                 raise RuntimeError("Nieobsługiwana wersja schematu")
             self.db.execute("PRAGMA journal_mode=WAL")
             if version == 0:
@@ -87,6 +90,14 @@ class Store:
                     # Events from before the archive keep the columns they had.
                     with self.db:
                         self.press.legacy(self.db)
+            if version < 5:
+                self.db.executescript(
+                    Path(__file__).with_name("migrations").joinpath("005.sql").read_text()
+                )
+            if version < 6:
+                self.db.executescript(
+                    Path(__file__).with_name("migrations").joinpath("006.sql").read_text()
+                )
             self.problem = None
             self.write_press()
         except (sqlite3.Error, OSError):
@@ -115,6 +126,8 @@ class Store:
         ):
             raise Ignored("Powtórka lub spóźniona próbka")
         data.update(received_at=iso(now), player_id=player, source=self.source)
+        if data['quality'] == 'flight':
+            self.crash_tail[player].append(data)
         buf = self.samples[player]
         if self.db is None and time.monotonic() >= self.retry_at:
             self.open()
@@ -139,17 +152,23 @@ class Store:
                     raise Ignored("Zakończona sesja")
             except sqlite3.Error:
                 self.fail()
-        if not connected(prev, data):
+        linked = connected(prev, data)
+        bridged = not linked and resumed(prev, data)
+        if not linked:
             buf.clear()
         buf.append(data)
+        arc = self.arc[player]
+        if not (linked or bridged):
+            arc.clear()
+        arc.append(data)
         while buf and now - stamp(buf[0]["received_at"]) > 120:
             buf.popleft()
         self.latest[player] = data
         self.track[player].feed(data, ts)
         if any(k + "_u" in data for k in TANKS):
             self.tanks[player] = data
-        kind = self.detect[player].feed(data, len(buf) > 1)
-        if not kind and orbit(list(buf)[-3:], self.stock):
+        kind = self.detect[player].feed(data, len(buf) > 1, bridged)
+        if not kind and orbit(list(arc), self.stock):
             kind = "orbit"
         kind = kind or staging(list(buf)[-2:])
         event_id = None
@@ -251,6 +270,12 @@ class Store:
                 "source",
             )
         }
+        if attempt := d.get("attempt_id"):
+            event["attempt_id"] = attempt
+            if self.db.execute(
+                "SELECT 1 FROM reverted_attempts WHERE player=? AND attempt=?", (player, attempt)
+            ).fetchone():
+                event["reverted"] = True
         # Where it happened, from the same reading: the map marks landing sites with it.
         event.update({k: d[k] for k in ("lat_deg", "lon_deg") if d.get(k) is not None})
         event.update(
@@ -318,11 +343,10 @@ class Store:
         result = {}
         for p in PLAYERS:
             s = self.latest.get(p)
-            age = (
-                max(0, now - min(stamp(s["received_at"]), stamp(s["observed_at_utc"])))
-                if s
-                else None
-            )
+            # Age is counted from the server's own receipt. The collector sends
+            # each reading at once, so an older stamp from the PC only means its
+            # clock is slow: counted in, it left such a pilot stale for good.
+            age = max(0, now - stamp(s["received_at"])) if s else None
             state = (
                 "offline"
                 if age is None or age >= 45
@@ -348,6 +372,81 @@ class Store:
             problem=self.problem or (None if self.reserve else "low_disk"),
         )
 
+    def crash(self, player, incident):
+        """Attach only the pilot's readings immediately preceding the confirmed loss."""
+        eid = f"{player}.{incident.id}.crash"
+        sid = str(incident.session_id) if incident.session_id else None
+        ts = incident.at.timestamp()
+        known, offset = self.clock.get(player, (None, 0))
+        if sid and known == sid:
+            ts += offset
+
+        def match(d):
+            return (d.get("quality") == "flight" and d.get("vessel_name") == incident.vessel_name
+                    and d.get("body") == incident.body and (not sid or d.get("session_id") == sid)
+                    and (not d.get("vessel_id") or d["vessel_id"] == str(incident.vessel_id))
+                    and ts - 20 <= stamp(d["observed_at_utc"]) <= ts + 1)
+
+        replay = [d for d in self.crash_tail[player] if match(d)]
+        if not replay:
+            saved = self.select(
+                "SELECT data FROM observations WHERE player=? AND ts BETWEEN ? AND ?",
+                (player, ts - 20, ts + 1),
+            )
+            nearby = self.select(
+                """SELECT replay FROM events WHERE player=? AND ts BETWEEN ? AND ?
+                AND json_extract(data,'$.type')!='crash' ORDER BY ts DESC LIMIT 10""",
+                (player, ts - 20, ts + 15),
+            )
+            candidates = [json.loads(raw) for (raw,) in saved]
+            for (raw,) in nearby:
+                candidates.extend(json.loads(raw))
+            unique = {(d["session_id"], d["sequence"]): d for d in candidates if match(d)}
+            replay = sorted(unique.values(), key=lambda d: d["observed_at_utc"])[-45:]
+        last = replay[-1] if replay else {}
+        sid = sid or last.get("session_id") or str(incident.id)
+        attempt = str(incident.attempt_id) if incident.attempt_id else last.get("attempt_id")
+        analysis = dict(cause=incident.cause, impact_m_s=incident.impact_m_s,
+                        tolerance_m_s=incident.tolerance_m_s, sample_count=len(replay))
+        if last:
+            analysis.update(speed_m_s=last.get("speed_m_s"), vspeed_m_s=last.get("vspeed_m_s"),
+                            agl_m=last.get("agl_m"), stage=last.get("stage"),
+                            sample_at=last["observed_at_utc"])
+        event = dict(id=eid, schema_version=1, type="crash", player_id=player, session_id=sid,
+                     vessel_id=str(incident.vessel_id), vessel_name=incident.vessel_name,
+                     body=incident.body, real_timestamp=iso(ts), game_ut=last.get("game_ut"),
+                     alt_m=last.get("alt_m"), source="ksp-log", dedup_key=eid,
+                     severity="info", confidence="high", confirmed=True, analysis=analysis,
+                     evidence_refs=[x["sequence"] for x in replay[-3:]])
+        with self.db:
+            if attempt:
+                event["attempt_id"] = attempt
+                if self.db.execute("SELECT 1 FROM reverted_attempts WHERE player=? AND attempt=?",
+                                   (player, attempt)).fetchone():
+                    event["reverted"] = True
+            inserted = self.db.execute(
+                """INSERT INTO events VALUES(?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET
+                data=excluded.data,replay=excluded.replay
+                WHERE json_array_length(excluded.replay)>json_array_length(events.replay)
+                AND json_extract(excluded.data,'$.reverted') IS json_extract(events.data,'$.reverted')""",
+                (eid, player, sid, ts, json.dumps(event), json.dumps(replay)),
+            )
+        if inserted.rowcount:
+            self.write_press()
+        return eid
+
+    def revert(self, player, attempt):
+        if not self.db:
+            return False
+        with self.db:
+            self.db.execute("INSERT OR IGNORE INTO reverted_attempts VALUES (?,?)", (player, attempt))
+            self.db.execute(
+                """UPDATE events SET data=json_set(data,'$.reverted',json('true'))
+                   WHERE player=? AND json_extract(data,'$.attempt_id')=?""",
+                (player, attempt),
+            )
+        return True
+
     def mission(self):
         rows = self.select("SELECT id,started,kind FROM missions ORDER BY id DESC LIMIT 1")
         if not rows:
@@ -359,6 +458,7 @@ class Store:
                 """SELECT data FROM events WHERE player=? AND ts>=?
                    AND json_extract(data,'$.type')='landing'
                    AND json_extract(data,'$.body')='Mun'
+                   AND coalesce(json_extract(data,'$.reverted'),0)=0
                    ORDER BY ts,id LIMIT 1""",
                 (player, mission["started"]),
             )
@@ -373,23 +473,37 @@ class Store:
             self.db.execute("INSERT INTO missions(started,kind) VALUES (?,?)", (now, kind))
         return self.mission()
 
-    def history(self, page=0, player="", kind="", vessel=""):
+    def history(self, page=0, player="", kind="", vessel="", scope="all"):
         filters = [
             ("player=?", player),
             ("json_extract(data,'$.type')=?", kind),
             ("instr(lower(json_extract(data,'$.vessel_name')),lower(?))>0", vessel),
         ]
         where = " AND ".join(sql for sql, value in filters if value) or "1"
-        args = tuple(value for _, value in filters if value) + (page * 50,)
+        args = tuple(value for _, value in filters if value)
+        reverted = "coalesce(json_extract(data,'$.reverted'),0)"
+        reverted_count = 0
+        if scope in ("career", "reverted"):
+            count = self.select(
+                f"""SELECT count(*) FROM (
+                    SELECT player, json_extract(data,'$.attempt_id')
+                    FROM events WHERE {where} AND {reverted}=1
+                    GROUP BY player, json_extract(data,'$.attempt_id')
+                )""", args,
+            )
+            reverted_count = count[0][0] if count else 0
+            where += f" AND {reverted}={int(scope == 'reverted')}"
         events = [
             json.loads(r[0])
             for r in self.select(
                 "SELECT data FROM events WHERE "
                 + where
-                + " ORDER BY ts DESC,id DESC LIMIT 50 OFFSET ?",
-                args,
+                + " ORDER BY ts DESC,id DESC LIMIT 51 OFFSET ?",
+                (*args, page * 50),
             )
         ]
+        has_more = len(events) > 50
+        events = events[:50]
         sessions = [
             dict(r)
             for r in self.select("SELECT * FROM sessions ORDER BY last DESC LIMIT 100")
@@ -402,7 +516,8 @@ class Store:
             dict(r)
             for r in self.select("""WITH recent AS (SELECT player,sid FROM sessions ORDER BY last DESC LIMIT 100)
             SELECT e.player,e.sid,json_extract(e.data,'$.type') AS kind,count(*) AS n
-            FROM recent JOIN events e USING(player,sid) GROUP BY e.player,e.sid,kind""")
+            FROM recent JOIN events e USING(player,sid)
+            WHERE coalesce(json_extract(e.data,'$.reverted'),0)=0 GROUP BY e.player,e.sid,kind""")
         ]
         for e in events:
             e["reactions"] = {
@@ -415,14 +530,15 @@ class Store:
         totals = [
             dict(r)
             for r in self.select("""SELECT player,json_extract(data,'$.type') AS kind,
-            count(*) AS n FROM events GROUP BY player,kind""")
+            count(*) AS n FROM events WHERE coalesce(json_extract(data,'$.reverted'),0)=0 GROUP BY player,kind""")
         ]
         printed = {}
-        if events:
-            marks = ",".join("?" * len(events))
+        kept = [e for e in events if not e.get("reverted")]
+        if kept:
+            marks = ",".join("?" * len(kept))
             for (data,) in self.select(
                 f"SELECT data FROM editions WHERE event_id IN ({marks})",
-                tuple(e["id"] for e in events),
+                tuple(e["id"] for e in kept),
             ):
                 for a in json.loads(data)["articles"]:
                     printed.setdefault(a["event_id"], []).append(a)
@@ -434,7 +550,8 @@ class Store:
             for r in self.select("""SELECT json_extract(data,'$.body') AS body,
             json_extract(data,'$.type') AS kind, count(*) AS n, min(ts) AS first_ts,
             player AS first_player, json_extract(data,'$.vessel_name') AS first_vessel
-            FROM events WHERE json_extract(data,'$.body') IS NOT NULL GROUP BY body,kind""")
+            FROM events WHERE json_extract(data,'$.body') IS NOT NULL
+            AND coalesce(json_extract(data,'$.reverted'),0)=0 GROUP BY body,kind""")
         ]
         places = [
             dict(r)
@@ -444,12 +561,15 @@ class Store:
             json_extract(data,'$.real_timestamp') AS real_timestamp,
             json_extract(data,'$.lat_deg') AS lat_deg, json_extract(data,'$.lon_deg') AS lon_deg
             FROM events WHERE json_extract(data,'$.type') IN ('landing','splashdown')
+            AND coalesce(json_extract(data,'$.reverted'),0)=0
             AND json_extract(data,'$.lat_deg') IS NOT NULL
             AND json_extract(data,'$.lon_deg') IS NOT NULL
             ORDER BY ts DESC LIMIT 100""")
         ]
         return dict(
             events=events,
+            reverted_count=reverted_count,
+            has_more=has_more,
             sessions=sessions,
             vessels=vessels,
             records=stats,
@@ -463,8 +583,15 @@ class Store:
     def summaries(self, before=None, limit=20):
         """Evening summaries, newest first, older than edition number before."""
         rows = self.select(
-            """SELECT data FROM editions WHERE category='summary' AND issue<?
-            ORDER BY issue DESC LIMIT ?""",
+            """SELECT d.data FROM editions d WHERE d.category='summary' AND d.issue<?
+            AND coalesce(json_extract(d.data,'$.context.facts.reverted_events'),0) = (
+                SELECT count(*) FROM events e
+                WHERE e.ts > json_extract(d.data,'$.articles[0].facts.start')
+                AND e.ts <= d.ts
+                AND json_extract(e.data,'$.type') NOT IN ('staging','crash')
+                AND json_extract(e.data,'$.reverted') = 1
+            )
+            ORDER BY d.issue DESC LIMIT ?""",
             (before or 2**62, max(1, min(limit, 50))),
         )
         return [a for (data,) in rows for a in json.loads(data)["articles"]]

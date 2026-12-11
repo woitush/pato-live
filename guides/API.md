@@ -8,12 +8,20 @@ One process listens on `127.0.0.1:8790`. Viewers use HTTP Basic with the user na
 | GET /readyz | 200 when the database is available and the disk reserve is kept, 503 otherwise. |
 | GET /api/v1/schema | Viewer. OpenAPI 3.1 of the running build. |
 | POST /api/v1/ingest | Collector token, JSON up to 4096 bytes. 200 with `archived` and `interval_s`. |
+| POST /api/v1/crashes | Collector token. Report confirmed destruction from the local KSP/Luna log. Final matching telemetry is retained for replay and analysis. Returns 204 and `X-Pato-Event-Id` when photos are enabled. |
+| POST /api/v1/reverts/{attempt} | Collector token. Report a confirmed revert for that pilot's attempt UUID. Returns 204. |
+| POST /api/v1/flight-plan | Collector token, JSON up to 64 KiB, at most one every 2 s. The KSP add-on's forecast for the flown vessel: the lander and orbiter pair, their closest approach, and the Kerbin–Mun–Kerbin route with its outcome (`free_return`, `miss`, `mun_impact`, `mun_orbit` or `unknown`) and, on a return leg, `return_pe_m`. Returns 204. Kept in memory only. |
+| GET /api/v1/flight-plan | Viewer. `player` is `p1` or `p2`. The latest plan, or `null` once it is older than 14 s. |
 | GET /api/v1/live | Viewer. `players` with an entry per player: `state, age_s, sample, resources, flight, trace`; plus `source` and `problem`. |
 | GET /api/v1/stream | Viewer. Server-sent events, the same JSON as `live` every 2 s. At most 8 open streams, the ninth gets 429. |
-| GET /api/v1/events | Viewer. `page` from 0, 50 events a page, newest first. Filters `player`, `kind`, `vessel` (part of the name). Returns events, sessions, vessels, records, totals, articles, the 20 latest evening summaries, and atlas summaries `bodies` and `places`. |
+| GET /api/v1/science | Viewer. Select a planet or moon with `body`. Returns known science subjects, catalogue opportunities and recent credited results by pilot. |
+| POST /api/v1/science | Collector. Idempotent report of locally credited science. The token determines the pilot. |
+| PUT /api/v1/science/catalog | Collector. Upload the game's science experiment and biome catalogue. Up to 64 KiB. |
+| GET /api/v1/events | Viewer. `page` from 0, 50 events a page, newest first. Filters `player`, `kind`, `vessel` (part of the name), and `scope` (`all`, `career`, or `reverted`). Returns events, sessions, vessels, records, totals, articles, the 20 latest evening summaries, and atlas summaries `bodies` and `places`. |
 | GET /api/v1/press/summaries | Viewer. Evening summaries, newest first. `before` (edition number) and `limit` (1–50, default 20) page through older ones. |
+| GET /api/v1/press/media/{id}/{digest} | Viewer. Local editorial artwork referenced by a published article, or 404 when missing or changed. |
 | GET /api/v1/events/{id}/replay | Viewer. The readings of the stretch that ended with the event, up to 120 s. |
-| PUT /api/v1/events/{id}/photo | Owner's collector token. Recent launch, orbit or landing only. JPEG up to 300,000 bytes. Returns 204. Enabled by `PATO_PHOTO_DIR`. |
+| PUT /api/v1/events/{id}/photo | Owner's collector token. Recent launch, orbit, landing, splashdown or confirmed crash only. JPEG up to 300,000 bytes. Returns 204. Enabled by `PATO_PHOTO_DIR`. |
 | GET /api/v1/events/{id}/photo | Viewer. The private JPEG, or 404 if missing or evicted. |
 | POST /api/v1/events/{id}/reaction | Viewer. JSON such as `{"emoji":"👏"}` and the header `X-Pato-Intent: react`. One reaction per viewer per event. Read-only in demo mode. |
 
@@ -41,6 +49,11 @@ Required: `schema_version: 1`, `session_id` (a UUID the collector makes at start
 | stage, throttle, mass_t | integer, 0 to 1, tonnes |
 | fuel_u, ox_u, energy_u | units of LiquidFuel, Oxidizer, ElectricCharge |
 | fuel_max_u, ox_max_u, energy_max_u | capacity of the same resource |
+
+Optional flight conditions in each sample are `external_temp_k`, `hot_part_temp_k`,
+`hot_part_ratio` (fraction of the thermal limit), `g_load`, `mach` and
+`dynamic_pressure_kpa`. The website displays temperatures in Celsius.
+Collectors omit unsupported readings.
 
 ## Resources and flight phase in `live`
 
@@ -86,15 +99,14 @@ Each article is written once, when its event is recorded, and stored in the `edi
 | `blocks` | The paragraphs again, in the same order and text, each with its `role`: `lead`, `body`, `quote`, `memory`, `punch`. A `quote` has a `speaker`: a fictional spokesperson of a fictional institution, never a player. |
 | `extras` | Notices and advertisements, `{format, title, text}`. Fiction, plain text. |
 | `refs` | Numbers of earlier editions the text points to ("see no. 12"). |
+| `media_id`, `media_digest` | Optional permanent pack asset ID and SHA-256 at publication. The browser falls back to bundled artwork when the file is unavailable. |
 | `library`, `status` | Version of the fragment library; `generated`, `fallback` (only safe texts fitted) or `legacy` (written before the archive existed). |
 
-An evening summary has `event_id` null, `tier` `summary` and `facts` `{id, type: "summary", start, end, counts, players}`. It is written once both collectors have sent nothing for 10 minutes, covers at most the last 12 hours, and needs at least 3 events. Summaries come only in the `summaries` list of `GET /api/v1/events` and from `GET /api/v1/press/summaries`, never in `articles`. The Kerbin Times' summary opens its `extras` with a factual `notice` titled "Z kroniki wieczoru" / "Also in the Chronicle" that counts the folded events. Crashes, deorbits, docking, running out of fuel and rescues have texts ready but are not published: the collector does not detect them reliably yet.
+An evening summary has `event_id` null, `tier` `summary` and `facts` `{id, type: "summary", start, end, counts, players}`. It is written once both collectors have sent nothing for 10 minutes, covers at most the last 12 hours, and needs at least 3 events. Summaries come only in the `summaries` list of `GET /api/v1/events` and from `GET /api/v1/press/summaries`, never in `articles`. The Kerbin Times' summary opens its `extras` with a factual `notice` titled "Z kroniki wieczoru" / "Also in the Chronicle" that counts the folded events. Deorbits, docking, running out of fuel and rescues have texts ready but are not published: the collector does not detect them reliably yet.
 
-Known limitation: the chronicle does not know about reverts. After "Revert to Launch" or a quickload the same flight is flown again, so the chronicle shows a second `launch` (and a second `landing`, `orbit` and so on) for it, and a landing that was later reverted still counts for a shared mission.
+Revert-aware clients include an optional `attempt_id` UUID in flight samples and POST `/api/v1/reverts/{attempt}` with the collector token when Luna confirms a revert. The route is idempotent and only affects that collector's pilot. Confirmed events and replays remain visible in the reverted archive with `reverted: true` and do not count for missions, achievement totals or the atlas. Older clients and events keep their existing behavior. Quickload and loss of signal do not report a revert. Scoped pages report `reverted_count` (distinct pilot attempts matching the filters) and `has_more`. The paper omits reverted editions and hides previously issued summaries whose counts were invalidated by a later revert.
 
-Every page of `/api/v1/events` also carries two summaries of the whole chronicle, whatever the filters, for the map's atlas pages: `bodies`, one row per body and event type with `n`, `first_ts` (Unix seconds of the first one), `first_player` and `first_vessel`; and `places`, the 100 most recent landings and splashdowns that have `lat_deg` and `lon_deg`, with `id`, `player_id`, `type`, `body`, `vessel_name` and `real_timestamp`.
-
-Known limitation: the chronicle does not know about reverts. After "Revert to Launch" or a quickload the same flight is flown again, so the chronicle shows a second `launch` (and a second `landing`, `orbit` and so on) for it, and a landing that was later reverted still counts for a shared mission.
+Every page of `/api/v1/events` also carries two summaries of the attempts that were kept, whatever the filters, for the map's atlas pages: `bodies`, one row per body and event type with `n`, `first_ts` (Unix seconds of the first one), `first_player` and `first_vessel`; and `places`, the 100 most recent landings and splashdowns that have `lat_deg` and `lon_deg`, with `id`, `player_id`, `type`, `body`, `vessel_name` and `real_timestamp`.
 
 ## Luna fleet
 
@@ -109,3 +121,23 @@ The textures are original procedural artwork, not surface maps, and the map says
 ## Storage
 
 A new database runs the migrations in `pato/migrations/` in order. An unknown newer schema stops the start. While SQLite is failing the server keeps the live view in memory, answers `archived: false` and reports 503 on `/readyz`. Periodic readings expire after 30 days; events stay.
+
+## Science Atlas
+
+Import an existing Luna ResearchAndDevelopment snapshot with
+`python tools/import_science.py PATH_TO_PATO_DB PATH_TO_LUNA_SNAPSHOT --catalog PATH_TO_KSP_CATALOG`.
+The optional catalogue supplies stock experiment and biome combinations. A blank
+result means the shared snapshot has no credited result for that combination.
+It can require unlocked technology or a particular instrument. Imported progress
+has no pilot attribution unless `PATO_SCIENCE_SEED_PLAYER` names its sole pilot
+(`p1` or `p2`). Attributed imported points appear beside the recorded ranking.
+Credited results reported by the launcher are attributed
+to its pilot and kept separately. Recorded awards linked to a confirmed reverted
+attempt are excluded from the ranking and the visible research totals.
+
+An optional `PATO_LUNA_SNAPSHOT` path points to an inventory exported by
+`tools/luna_world_snapshot.py PATH_TO_LUNA_VESSELS`. Run the exporter on a
+read-only view of Luna's save and refresh the file atomically. PATO stops
+displaying its orbital inventory when the snapshot is over 150 seconds old.
+The map can infer the last observed pilot from a vessel ID or an unambiguous
+matching name and body. Luna's saved vessel list does not contain ownership.

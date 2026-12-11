@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "press-office",
+  "assets": [
+    {
+      "id": "orbital-briefing",
+      "file": "images/orbital-briefing.webp",
+      "kind": "private",
+      "distribution": "restricted",
+      "events": [
+        "orbit"
+      ],
+      "categories": [
+        "orbit_first"
+      ],
+      "characters": [],
+      "locations": [
+        "Kerbin"
+      ],
+      "provenance": {
+        "source": "Describe the original or the generator here",
+        "credit": "Name the creator here",
+        "permission": "Local use only"
+      }
+    }
+  ]
+}

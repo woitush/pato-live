@@ -17,6 +17,7 @@ class Sample(BaseModel):
     quality: Literal["flight", "idle"]
     game_ut: Positive | None = None
     vessel_id: Label | None = None
+    attempt_id: UUID | None = None
     vessel_name: Label | None = None
     vessel_type: Label | None = None
     body: Label | None = None
@@ -30,6 +31,12 @@ class Sample(BaseModel):
     speed_m_s: Positive | None = None
     fuel_u: Positive | None = None
     energy_u: Positive | None = None
+    external_temp_k: Positive | None = None
+    hot_part_temp_k: Positive | None = None
+    hot_part_ratio: Positive | None = None
+    g_load: Positive | None = None
+    mach: Positive | None = None
+    dynamic_pressure_kpa: Positive | None = None
     # Flight-phase readings. Older collectors do not send them.
     vspeed_m_s: Number | None = None
     agl_m: Number | None = None
@@ -66,15 +73,51 @@ def stamp(s):
     return datetime.fromisoformat(s.replace("Z", "+00:00")).timestamp()
 
 
-def connected(a, b):
+def same_flight(a, b):
     if not a or a["quality"] != "flight" or b["quality"] != "flight":
         return False
     if not b.get("body") or not (b.get("vessel_id") or b.get("vessel_name")):
         return False
-    if any(
-        a.get(k) != b.get(k)
-        for k in ("session_id", "vessel_id", "vessel_name", "body", "subspace")
+    return all(
+        a.get(k) == b.get(k)
+        for k in ("session_id", "vessel_id", "vessel_name", "body", "subspace", "attempt_id")
+    )
+
+
+# A break in the readings this short is still the same flight.
+BRIDGE_S = 90
+
+
+def resumed(a, b):
+    """Does b pick the same flight up after a break in the readings?
+
+    A few lost samples do not undo what is known: a vessel that stood on the
+    pad before the break and flies after it has launched. A revert, a
+    quickload, another vessel, rails warp or a long silence do.
+    """
+    if not same_flight(a, b):
+        return False
+    elapsed = stamp(b["observed_at_utc"]) - stamp(a["observed_at_utc"])
+    if not 0 < elapsed <= BRIDGE_S or b["sequence"] <= a["sequence"]:
+        return False
+    rates = (a.get("warp"), b.get("warp"))
+    if any(type(r) not in (int, float) or not 0 < r <= PHYSICS_WARP for r in rates):
+        return False
+    if (
+        a.get("met_s") is not None
+        and b.get("met_s") is not None
+        and b["met_s"] < a["met_s"]
     ):
+        return False
+    return (
+        a.get("game_ut") is not None
+        and b.get("game_ut") is not None
+        and b["game_ut"] > a["game_ut"]
+    )
+
+
+def connected(a, b):
+    if not same_flight(a, b):
         return False
     elapsed = stamp(b["observed_at_utc"]) - stamp(a["observed_at_utc"])
     if not 0 < elapsed <= 6 or b["sequence"] != a["sequence"] + 1:
@@ -125,8 +168,9 @@ class Detector:
         self.base = None
         self.pending = None
 
-    def feed(self, s, linked):
+    def feed(self, s, linked, bridged=False):
         """Take one accepted sample. linked: it continues the previous one.
+        bridged: it resumes the same flight after a short break in the readings.
 
         Returns "launch", "landing", "splashdown" or None.
         """
@@ -138,8 +182,10 @@ class Detector:
         ):
             self.reset()
             return None
-        if not linked:
+        if not linked and not (bridged and self.state in ("ground", "leaving", "air")):
             # What came before proves nothing about how the vessel got here.
+            # Across a short break it does: the vessel was on the ground or in
+            # the air, and that is enough to tell a launch or a landing.
             self.reset()
         down = sit in GROUND
         if self.state is None:

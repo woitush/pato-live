@@ -47,6 +47,15 @@ FIELDS = {
     "true_anomaly_deg": "o.trueAnomaly",
     "soi_change_s": "o.timeToTransition1",
 }
+ENVIRONMENT = {
+    "external_temp_k": "v.externalTemperature",
+    "hot_part_temp_k": "therm.hottestPartTempKelvin",
+    "hot_part_ratio": "therm.hottestPartTempRatio",
+    "g_load": "v.geeForce",
+    "mach": "v.mach",
+    "dynamic_pressure_kpa": "v.dynamicPressurekPa",
+}
+FIELDS.update(ENVIRONMENT)
 RESOURCES = {
     "fuel_u": "r.resource[LiquidFuel]",
     "fuel_max_u": "r.resourceMax[LiquidFuel]",
@@ -138,7 +147,7 @@ def sample_fields(raw):
         if value is None:
             continue
         # The mod answers -1 for a resource the vessel does not carry.
-        if value < 0 and (key in RESOURCES or key in NEVER_NEGATIVE):
+        if value < 0 and (key in RESOURCES or key in ENVIRONMENT or key in NEVER_NEGATIVE):
             continue
         if key == "stage":
             if value != int(value) or value > 1000:

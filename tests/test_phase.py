@@ -222,7 +222,7 @@ class Scene(unittest.TestCase):
         self.assertAlmostEqual(p1["resources"]["fuel_pct"], 41, delta=1)
         self.assertEqual(
             sorted(k for k in p1["trace"][0]),
-            ["agl_m", "alt_m", "game_ut", "observed_at_utc", "pe_m", "vspeed_m_s"],
+            ["agl_m", "alt_m", "game_ut", "observed_at_utc", "pe_m", "speed_m_s", "vspeed_m_s"],
         )
         history = self.s.history()
         Chronicle.model_validate(history)

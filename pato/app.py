@@ -10,6 +10,7 @@ import tempfile
 import time
 import sqlite3
 from typing import Literal
+from uuid import UUID
 from pydantic import BaseModel
 from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.exceptions import RequestValidationError
@@ -17,11 +18,15 @@ from fastapi.responses import HTMLResponse, JSONResponse, Response, StreamingRes
 from fastapi.security import HTTPBasic, HTTPBearer
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
-from . import __version__, demo
+from . import __version__, demo, science
+from .crash import CrashReport
+from .flight_plan import FlightPlan
 from .contracts import Article, Chronicle, Live, Reading, Receipt
 from .model import Sample
 from .store import Ignored, PLAYERS, Store
-from .luna import poll_fleet
+from .luna import poll_fleet, world_snapshot
+from .media import MediaPacks, external_directory
+from .press import Press
 from .photos import PHOTO_BYTES, PHOTO_KINDS, Photos, clean_jpeg
 
 WEB = Path(__file__).with_name("web")
@@ -44,7 +49,9 @@ class BodyLimit:
     async def __call__(self, scope, receive, send):
         if scope["type"] == "http" and scope["method"] in ("POST", "PUT"):
             photo = scope["method"] == "PUT" and scope["path"].startswith("/api/v1/events/") and scope["path"].endswith("/photo")
-            limit = PHOTO_BYTES if photo else 4096
+            path = scope["path"]
+            extended = path in ("/api/v1/science/catalog", "/api/v1/flight-plan")
+            limit = PHOTO_BYTES if photo else 65536 if extended else 4096
             body = bytearray()
             while True:
                 message = await receive()
@@ -82,7 +89,7 @@ def display_names(given=None):
     return result
 
 
-def make_app(*, demo_mode=False, db_path=None, secrets=None, stock=False, names=None, luna_url=None, photo_dir=None):
+def make_app(*, demo_mode=False, db_path=None, secrets=None, stock=False, names=None, luna_url=None, photo_dir=None, media_dir=None):
     names = display_names(demo.NAMES if demo_mode else names)
     if not demo_mode:
         secrets = secrets or {
@@ -98,11 +105,16 @@ def make_app(*, demo_mode=False, db_path=None, secrets=None, stock=False, names=
                 "Create them with: python ops.py init-env .env"
             )
     quota = defaultdict(deque)
+    flight_plans = {}
     viewers = 0
 
     @asynccontextmanager
     async def life(app):
         with tempfile.TemporaryDirectory() as tmp:
+            media = MediaPacks(
+                None if demo_mode else media_dir or os.getenv("PATO_MEDIA_DIR"), web=WEB
+            )
+            app.state.media = media
             store = Store(
                 Path(tmp) / "fiction.db"
                 if demo_mode
@@ -110,10 +122,11 @@ def make_app(*, demo_mode=False, db_path=None, secrets=None, stock=False, names=
                 source="demo" if demo_mode else "telemachus",
                 stock=demo_mode or stock,
                 names=names,
+                press=Press(names, media=media),
             )
             app.state.store = store
             directory = photo_dir or os.getenv("PATO_PHOTO_DIR")
-            app.state.photos = Photos(directory) if directory and not demo_mode else None
+            app.state.photos = Photos(external_directory(directory)) if directory and not demo_mode else None
             job = None
 
             async def press_desk():
@@ -261,11 +274,47 @@ def make_app(*, demo_mode=False, db_path=None, secrets=None, stock=False, names=
         except Ignored as e:
             raise HTTPException(409, str(e)) from e
 
+    @app.post("/api/v1/crashes", status_code=204, responses={
+        204: {"headers": {"X-Pato-Event-Id": {"schema": {"type": "string"}}}}
+    })
+    async def crash(incident: CrashReport, player=Depends(collector)):
+        store = app.state.store
+        if store.db is None:
+            raise HTTPException(503)
+        age = time.time() - incident.at.timestamp()
+        if not -60 <= age <= 86400:
+            raise HTTPException(422, "Crash timestamp is outside the accepted window")
+        eid = store.crash(player, incident)
+        headers = {"X-Pato-Event-Id": eid} if app.state.photos else None
+        return Response(status_code=204, headers=headers)
+
+    @app.post("/api/v1/reverts/{attempt}", status_code=204)
+    async def revert_attempt(attempt: UUID, player=Depends(collector)):
+        if not app.state.store.revert(player, str(attempt)):
+            raise HTTPException(503)
+        return Response(status_code=204)
+
     @app.get(
         "/api/v1/live", dependencies=[Depends(viewer)], responses={200: {"model": Live}}
     )
     async def live():
         return app.state.store.live(time.time())
+
+    @app.post("/api/v1/flight-plan", status_code=204)
+    async def put_flight_plan(plan: FlightPlan, player=Depends(collector)):
+        now = time.monotonic()
+        previous = flight_plans.get(player)
+        if previous and now - previous[0] < 2:
+            raise HTTPException(429)
+        flight_plans[player] = (now, plan)
+        return Response(status_code=204)
+
+    @app.get("/api/v1/flight-plan", dependencies=[Depends(viewer)])
+    async def get_flight_plan(player: Literal["p1", "p2"]) -> FlightPlan | None:
+        entry = flight_plans.get(player)
+        if entry and time.monotonic() - entry[0] < 14:
+            return entry[1]
+        return None
 
     @app.get(
         "/api/v1/events",
@@ -275,10 +324,11 @@ def make_app(*, demo_mode=False, db_path=None, secrets=None, stock=False, names=
     async def history(
         page: int = Query(0, ge=0, le=1000000),
         player: Literal["", "p1", "p2"] = "",
-        kind: Literal["", "launch", "landing", "splashdown", "orbit", "staging"] = "",
+        kind: Literal["", "launch", "landing", "splashdown", "orbit", "staging", "crash"] = "",
         vessel: str = Query("", max_length=120),
+        scope: Literal["all", "career", "reverted"] = "all",
     ):
-        history = app.state.store.history(page, player, kind, vessel)
+        history = app.state.store.history(page, player, kind, vessel, scope)
         if app.state.photos:
             for event in history["events"]:
                 event["has_photo"] = app.state.photos.path(event["id"]).is_file()
@@ -328,9 +378,32 @@ def make_app(*, demo_mode=False, db_path=None, secrets=None, stock=False, names=
         """Evening summaries, newest first, older than edition number before."""
         return app.state.store.summaries(before, limit)
 
+    @app.get("/api/v1/science", dependencies=[Depends(viewer)])
+    async def science_view(body: str = Query("Kerbin", max_length=120)):
+        seed_player = os.getenv("PATO_SCIENCE_SEED_PLAYER") if not demo_mode else None
+        result = science.view(app.state.store.db, body, seed_player if seed_player in PLAYERS else None)
+        if result is None:
+            raise HTTPException(503)
+        return result
+
+    @app.post("/api/v1/science", status_code=204)
+    async def science_award(award: science.Award, player=Depends(collector)):
+        if not app.state.store.db:
+            raise HTTPException(503)
+        science.record(app.state.store.db, player, award)
+
+    @app.put("/api/v1/science/catalog", status_code=204)
+    async def science_catalog(catalog: science.Catalog, player=Depends(collector)):
+        db = app.state.store.db
+        if not db:
+            raise HTTPException(503)
+        with db:
+            db.execute("INSERT OR REPLACE INTO science_catalog VALUES (1,?)", (catalog.model_dump_json(),))
+
     @app.get("/api/v1/fleet", dependencies=[Depends(viewer)])
     async def fleet():
-        return app.state.fleet
+        path = os.getenv("PATO_LUNA_SNAPSHOT") if not demo_mode else None
+        return await asyncio.to_thread(world_snapshot, path) if path else app.state.fleet
 
     @app.get("/api/v1/mission")
     async def mission(player=Depends(viewer)):
@@ -412,6 +485,16 @@ def make_app(*, demo_mode=False, db_path=None, secrets=None, stock=False, names=
             media_type="text/event-stream",
             headers={"X-Accel-Buffering": "no"},
         )
+
+    @app.get("/api/v1/press/media/{id}/{digest}", response_class=Response)
+    def press_media(id: str, digest: str, _=Depends(viewer)):
+        asset = app.state.media.assets.get(id)
+        if not asset or asset.kind == "screenshot" or digest != asset.digest:
+            raise HTTPException(404)
+        image = asset.bytes()
+        if image is None:
+            raise HTTPException(404)
+        return Response(image, media_type=asset.mime)
 
     app.mount("/assets", StaticFiles(directory=WEB), name="assets")
     return app

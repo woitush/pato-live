@@ -58,7 +58,6 @@ class Flight(unittest.TestCase):
             dict(vessel_name="Other"),
             dict(body="Mun"),
             dict(subspace="B"),
-            dict(sequence=70),
             dict(met_s=0),
             dict(vessel_id=None),
         ):
@@ -158,7 +157,7 @@ class Flight(unittest.TestCase):
         self.s.db.execute("PRAGMA user_version=1")
         self.s.close()
         self.s = Store(self.path)
-        self.assertEqual(self.s.db.execute("PRAGMA user_version").fetchone()[0], 4)
+        self.assertEqual(self.s.db.execute("PRAGMA user_version").fetchone()[0], 6)
         self.assertEqual(len(self.s.history()["events"]), 3)
 
     def test_rotation(self):
@@ -239,6 +238,27 @@ class Chronicle_(unittest.TestCase):
         self.assertEqual(self.kinds(), [])
         self.fly([("FLYING", 72 + h) for h in (19, 26, 60)])
         self.assertEqual(self.kinds(), ["launch"])
+
+    def test_lost_readings_keep_the_launch_and_the_landing(self):
+        self.fly([("PRELAUNCH", 72)] * 3)
+        self.i += 7  # the collector lost the server just as the rocket left the pad
+        self.fly([("FLYING", 72 + 40 * k) for k in range(1, 4)])
+        self.assertEqual(self.kinds(), ["launch"])
+        self.i += 30
+        self.fly([("LANDED", 75)] * 2)
+        self.assertEqual(self.kinds(), ["launch", "landing"])
+        self.i += 200  # too long a silence proves nothing about the next flight
+        self.fly([("FLYING", 300), ("FLYING", 400), ("FLYING", 500)])
+        self.assertEqual(self.kinds(), ["launch", "landing"])
+
+    def test_wrong_pc_clock_does_not_age_the_signal(self):
+        for skew in (-19, -16, -6, 8):
+            self.s.close()
+            self.s = Store(Path(self.tmp.name) / f"clock{skew}.db")
+            self.i = 0
+            self.fly([("PRELAUNCH", 72)] * 2, skew=skew)
+            row = self.s.live(self.t + 1)["players"]["p1"]
+            self.assertEqual((row["state"], row["age_s"]), ("online", 0), skew)
 
     def test_physics_warp_keeps_events_and_rails_warp_does_not(self):
         for warp in (2, 4):
@@ -414,6 +434,44 @@ class API(unittest.TestCase):
                 "second", "p2", "s", first["started"] + 3,
                 json.dumps(dict(id="second", type="landing", body="Mun")), "[]"))
         self.assertTrue(self.c.get(path, auth=guest).json()["mission"]["complete"])
+
+    def test_revert_keeps_replay_and_updates_mission_for_only_the_owner(self):
+        from contextlib import closing
+        import sqlite3
+
+        mission_url = "/api/v1/mission"
+        mission = self.c.post(mission_url, auth=self.auth, json={"kind": "mun-landing"},
+                              headers={"X-Pato-Intent": "mission"}).json()["mission"]
+        attempt = str(uuid4())
+        with closing(sqlite3.connect(Path(self.tmp.name) / "x.db")) as db, db:
+            for player in ("p1", "p2"):
+                event = dict(id=player + ".landing", player_id=player, type="landing", body="Mun",
+                             attempt_id=attempt, lat_deg=1, lon_deg=2)
+                db.execute("INSERT INTO events VALUES(?,?,?,?,?,?)", (
+                    event["id"], player, "s", mission["started"] + 1,
+                    json.dumps(event), '[{"alt_m":1}]',
+                ))
+        replay_url = "/api/v1/events/p1.landing/replay"
+        original = self.c.get(replay_url, auth=self.auth)
+        self.assertEqual(original.status_code, 200)
+        self.assertTrue(self.c.get(mission_url, auth=self.auth).json()["mission"]["complete"])
+
+        url = "/api/v1/reverts/" + attempt
+        self.assertEqual(self.c.post(url, auth=self.auth).status_code, 401)
+        for _ in range(2):
+            self.assertEqual(self.c.post(url, headers={
+                "Authorization": "Bearer " + self.k["p1_ingest"]
+            }).status_code, 204)
+        state = self.c.get(mission_url, auth=self.auth).json()["mission"]
+        self.assertFalse(state["complete"])
+        self.assertIsNone(state["landings"]["p1"])
+        self.assertEqual(state["landings"]["p2"]["id"], "p2.landing")
+        archive = self.c.get("/api/v1/events", auth=self.auth).json()
+        self.assertEqual({e["id"]: e.get("reverted", False) for e in archive["events"]},
+                         {"p1.landing": True, "p2.landing": False})
+        self.assertEqual(archive["totals"], [{"player": "p2", "kind": "landing", "n": 1}])
+        self.assertEqual([place["id"] for place in archive["places"]], ["p2.landing"])
+        self.assertEqual(self.c.get(replay_url, auth=self.auth).json(), original.json())
 
     def test_access_identity_and_openapi(self):
         self.assertEqual(self.c.get("/api/v1/live").status_code, 401)
