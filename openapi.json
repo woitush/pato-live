@@ -184,6 +184,96 @@
         ]
       }
     },
+    "/api/v1/flight-plan": {
+      "post": {
+        "summary": "Put Flight Plan",
+        "operationId": "put_flight_plan_api_v1_flight_plan_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FlightPlan"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "summary": "Get Flight Plan",
+        "operationId": "get_flight_plan_api_v1_flight_plan_get",
+        "security": [
+          {
+            "HTTPBasic": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "player",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "enum": [
+                "p1",
+                "p2"
+              ],
+              "type": "string",
+              "title": "Player"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/FlightPlan"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Response Get Flight Plan Api V1 Flight Plan Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/events": {
       "get": {
         "summary": "History",
@@ -804,6 +894,83 @@
   },
   "components": {
     "schemas": {
+      "Approach": {
+        "properties": {
+          "ut": {
+            "type": "number",
+            "maximum": 1000000000000000.0,
+            "minimum": 0.0,
+            "title": "Ut"
+          },
+          "horizon_ut": {
+            "type": "number",
+            "maximum": 1000000000000000.0,
+            "minimum": 0.0,
+            "title": "Horizon Ut"
+          },
+          "separation_m": {
+            "type": "number",
+            "maximum": 1000000000000000.0,
+            "minimum": 0.0,
+            "title": "Separation M"
+          },
+          "speed_m_s": {
+            "type": "number",
+            "maximum": 1000000000000000.0,
+            "minimum": 0.0,
+            "title": "Speed M S"
+          },
+          "closest_first": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Point"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "closest_second": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Point"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "first": {
+            "items": {
+              "$ref": "#/components/schemas/Point"
+            },
+            "type": "array",
+            "maxItems": 61,
+            "minItems": 2,
+            "title": "First"
+          },
+          "second": {
+            "items": {
+              "$ref": "#/components/schemas/Point"
+            },
+            "type": "array",
+            "maxItems": 61,
+            "minItems": 2,
+            "title": "Second"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ut",
+          "horizon_ut",
+          "separation_m",
+          "speed_m_s",
+          "first",
+          "second"
+        ],
+        "title": "Approach"
+      },
       "Article": {
         "properties": {
           "event_id": {
@@ -1223,6 +1390,52 @@
         ],
         "title": "Catalog"
       },
+      "Change": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "undock",
+              "dock",
+              "separate"
+            ],
+            "title": "Kind"
+          },
+          "first": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "First"
+          },
+          "second": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Second"
+          },
+          "ut": {
+            "type": "number",
+            "maximum": 1000000000000000.0,
+            "minimum": 0.0,
+            "title": "Ut"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "first",
+          "second",
+          "ut"
+        ],
+        "title": "Change"
+      },
       "Chronicle": {
         "properties": {
           "events": {
@@ -1347,6 +1560,54 @@
           "n"
         ],
         "title": "Count"
+      },
+      "Craft": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "body": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Body"
+          },
+          "situation": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Situation"
+          },
+          "altitude_m": {
+            "type": "number",
+            "maximum": 1000000000000000.0,
+            "minimum": -1000000000000000.0,
+            "title": "Altitude M"
+          },
+          "active": {
+            "type": "boolean",
+            "title": "Active"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "body",
+          "situation",
+          "altitude_m",
+          "active"
+        ],
+        "title": "Craft"
       },
       "CrashAnalysis": {
         "properties": {
@@ -2029,6 +2290,97 @@
         ],
         "title": "Flight"
       },
+      "FlightPlan": {
+        "properties": {
+          "version": {
+            "type": "integer",
+            "const": 1,
+            "title": "Version"
+          },
+          "observed_utc": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Observed Utc"
+          },
+          "ut": {
+            "type": "number",
+            "maximum": 1000000000000000.0,
+            "minimum": 0.0,
+            "title": "Ut"
+          },
+          "active": {
+            "$ref": "#/components/schemas/Craft"
+          },
+          "lander": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Craft"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "orbiter": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Craft"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "route": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Route"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "approach": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Approach"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "pair_tracks": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PairTracks"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/Change"
+            },
+            "type": "array",
+            "maxItems": 8,
+            "title": "Events"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "version",
+          "observed_utc",
+          "ut",
+          "active",
+          "events"
+        ],
+        "title": "FlightPlan"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -2153,6 +2505,43 @@
         ],
         "title": "Note"
       },
+      "PairTracks": {
+        "properties": {
+          "first": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/Point"
+                },
+                "type": "array",
+                "maxItems": 61
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First"
+          },
+          "second": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/Point"
+                },
+                "type": "array",
+                "maxItems": 61
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Second"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "PairTracks"
+      },
       "Place": {
         "properties": {
           "id": {
@@ -2223,6 +2612,36 @@
           "lon_deg"
         ],
         "title": "Place"
+      },
+      "Point": {
+        "properties": {
+          "x": {
+            "type": "number",
+            "maximum": 1000000000000000.0,
+            "minimum": -1000000000000000.0,
+            "title": "X"
+          },
+          "y": {
+            "type": "number",
+            "maximum": 1000000000000000.0,
+            "minimum": -1000000000000000.0,
+            "title": "Y"
+          },
+          "z": {
+            "type": "number",
+            "maximum": 1000000000000000.0,
+            "minimum": -1000000000000000.0,
+            "title": "Z"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "x",
+          "y",
+          "z"
+        ],
+        "title": "Point"
       },
       "Reaction": {
         "properties": {
@@ -3038,6 +3457,109 @@
           "energy_pct"
         ],
         "title": "Resources"
+      },
+      "Route": {
+        "properties": {
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "unknown",
+              "free_return",
+              "miss",
+              "mun_impact",
+              "mun_orbit"
+            ],
+            "title": "Outcome"
+          },
+          "tracks": {
+            "items": {
+              "$ref": "#/components/schemas/Track"
+            },
+            "type": "array",
+            "maxItems": 4,
+            "minItems": 1,
+            "title": "Tracks"
+          },
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/Point"
+            },
+            "type": "array",
+            "maxItems": 61,
+            "title": "History"
+          },
+          "has_flyby": {
+            "type": "boolean",
+            "title": "Has Flyby"
+          },
+          "flyby_ut": {
+            "type": "number",
+            "maximum": 1000000000000000.0,
+            "minimum": 0.0,
+            "title": "Flyby Ut"
+          },
+          "flyby_alt_m": {
+            "type": "number",
+            "maximum": 1000000000000000.0,
+            "minimum": 0.0,
+            "title": "Flyby Alt M"
+          },
+          "flyby_point": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Point"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "mun_point": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Point"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "has_entry": {
+            "type": "boolean",
+            "title": "Has Entry"
+          },
+          "entry_ut": {
+            "type": "number",
+            "maximum": 1000000000000000.0,
+            "minimum": 0.0,
+            "title": "Entry Ut"
+          },
+          "return_pe_m": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1000000000000000.0,
+                "minimum": -1000000000000000.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Return Pe M"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "outcome",
+          "tracks",
+          "has_flyby",
+          "flyby_ut",
+          "flyby_alt_m",
+          "has_entry",
+          "entry_ut"
+        ],
+        "title": "Route"
       },
       "Sample": {
         "properties": {
@@ -3937,6 +4459,17 @@
             ],
             "title": "Vspeed M S"
           },
+          "speed_m_s": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Speed M S"
+          },
           "pe_m": {
             "anyOf": [
               {
@@ -3959,6 +4492,55 @@
           "pe_m"
         ],
         "title": "TracePoint"
+      },
+      "Track": {
+        "properties": {
+          "body": {
+            "type": "string",
+            "enum": [
+              "Kerbin",
+              "Mun"
+            ],
+            "title": "Body"
+          },
+          "end": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "End"
+          },
+          "start_ut": {
+            "type": "number",
+            "maximum": 1000000000000000.0,
+            "minimum": 0.0,
+            "title": "Start Ut"
+          },
+          "end_ut": {
+            "type": "number",
+            "maximum": 1000000000000000.0,
+            "minimum": 0.0,
+            "title": "End Ut"
+          },
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/Point"
+            },
+            "type": "array",
+            "maxItems": 61,
+            "minItems": 2,
+            "title": "Points"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "body",
+          "end",
+          "start_ut",
+          "end_ut",
+          "points"
+        ],
+        "title": "Track"
       },
       "Translation": {
         "properties": {

@@ -101,7 +101,7 @@ The answer has `"state":"online"` for that player and a `sample` whose `sequence
 - KSP 1.12.5 with Telemachus Reborn v1.12.0, stock parts, one vessel on the launch pad: the collector read the game and the server showed it. See [guides/TELEMACHUS.md](guides/TELEMACHUS.md) for the exact fields and for what has not been tried in the game yet (real ascents and landings, Luna Multiplayer sessions, time warp).
 - The flight phases, events and both newspapers are covered by the unit tests and by the demo scene, which runs through the same server code as real telemetry.
 - The chronicle's rules for slow lift-offs, physics warp, planes, take-offs from other bodies, hops after a landing and a wrong PC clock are covered by unit tests with synthetic readings. None of them has been flown in the game yet.
-- Known limitation: after "Revert to Launch" or a quickload the chronicle records the repeated flight's events again, for example two launches of one rocket ([guides/API.md](guides/API.md#events)).
+- Known limitation: after "Revert to Launch" or a quickload the chronicle records the repeated flight's events again, for example two launches of one rocket ([guides/API.md](guides/API.md#events)). The server can mark a reverted attempt (`POST /api/v1/reverts/{attempt}`), and it accepts crash reports, science results and flight forecasts, but the collector in this repository sends only the forecast and the photos. The other senders and their KSP add-ons are not part of this repository yet.
 - The launcher is a prototype. Its collector hooks are covered by a unit test; the ZIP was not rebuilt or run for this revision.
 - The server has not been run on Linux. `deploy/` holds an nginx and a systemd example that were not exercised.
 

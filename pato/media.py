@@ -53,6 +53,24 @@ def image_path(name):
     return Path(name).suffix.casefold() in IMAGE_EXTENSIONS
 
 
+# Files that hold a player's secrets, saved state or packed-up artwork. None of
+# them belongs in the public page or in a release, whatever folder they sit in.
+PRIVATE_SUFFIXES = {".pato", ".db", ".sqlite", ".b64"}
+PRIVATE_NAMES = {".env", "launcher.dat", "pato.env"}
+
+
+def private_path(name):
+    path = Path(name)
+    file = path.name.casefold()
+    return (
+        file in PRIVATE_NAMES
+        or file.startswith(".env.") and file != ".env.example"
+        or path.suffix.casefold() in PRIVATE_SUFFIXES
+        or file.endswith((".db-wal", ".db-shm"))
+        or path.as_posix().casefold().endswith("collector/config.json")
+    )
+
+
 def check_public_web(web):
     hashes = {**PUBLIC_HASHES, **PUBLIC_PACK_HASHES}
     atlas = web / "atlas/tex/manifest.json"
@@ -63,6 +81,8 @@ def check_public_web(web):
         if path.is_symlink() or path.is_junction():
             raise ValueError(f"Linked public web asset: {path.name}")
         name = path.relative_to(web).as_posix()
+        if path.is_file() and private_path(name):
+            raise ValueError(f"Private file in the public web folder: {name}")
         if path.is_file() and (image_path(path) or name.startswith(PUBLIC_PACK_FOLDER)):
             if name not in PUBLIC_WEB or hashlib.sha256(path.read_bytes()).hexdigest() != hashes.get(name):
                 raise ValueError(f"Unapproved public web image: {name}")
@@ -74,6 +94,8 @@ def check_public_web(web):
 def check_release_zip(path):
     with ZipFile(path) as archive:
         for name in archive.namelist():
+            if private_path(name):
+                raise ValueError(f"Private file in the release: {name}")
             prefix = "_internal/pato/web/"
             if not (image_path(name) or name.startswith(prefix + PUBLIC_PACK_FOLDER)) or name in TK_IMAGES:
                 continue

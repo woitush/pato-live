@@ -94,6 +94,18 @@ class TestMediaPacks(unittest.TestCase):
                 archive.write(Path(__file__).resolve().parents[1] / "pato/web/press/kerbin.jpg", "_internal/pato/web/press/kerbin.jpg")
                 archive.writestr("PATO.exe", b"fixture")
             check_release_zip(release)
+            for leak in (".env", "pilot.pato", "_internal/pato/web/pato.db", "launcher.dat",
+                         "_internal/collector/config.json", "art.b64"):
+                with ZipFile(release, "w") as archive:
+                    archive.writestr("PATO.exe", b"fixture")
+                    archive.writestr(leak, b"fixture")
+                with self.assertRaises(ValueError, msg=leak):
+                    check_release_zip(release)
+            (web / "private.png").unlink()
+            check_public_web(web)
+            (web / "pilot.pato").write_bytes(b"fixture")
+            with self.assertRaises(ValueError):
+                check_public_web(web)
 
     def test_bundled_pack_needs_matching_public_provenance_and_hashes(self):
         with tempfile.TemporaryDirectory() as tmp:
