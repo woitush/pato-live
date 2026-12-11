@@ -389,7 +389,8 @@ class Press:
                 # Softest landing on this body so far, read in index order:
                 # the cost does not grow with the number of landings.
                 where = """json_extract(data,'$.type')='landing' AND json_extract(data,'$.body')=?
-                    AND json_extract(data,'$.touchdown_m_s') IS NOT NULL AND ts<?"""
+                    AND json_extract(data,'$.touchdown_m_s') IS NOT NULL AND ts<?
+                    AND coalesce(json_extract(data,'$.reverted'),0)=0"""
                 low = db.execute(
                     f"""SELECT json_extract(data,'$.touchdown_m_s') FROM events INDEXED BY events_touchdown WHERE {where}
                     ORDER BY json_extract(data,'$.touchdown_m_s') LIMIT 1""",
@@ -410,12 +411,14 @@ class Press:
                 since = "AND ts>=" + repr(float(mission[0]))
                 mine = db.execute(
                     f"""SELECT EXISTS(SELECT 1 FROM events WHERE json_extract(data,'$.type')='landing'
-                    AND player=? AND ts<? {since} AND json_extract(data,'$.body')='Mun')""",
+                    AND player=? AND ts<? {since} AND json_extract(data,'$.body')='Mun'
+                    AND coalesce(json_extract(data,'$.reverted'),0)=0)""",
                     (p, ts),
                 ).fetchone()[0]
                 theirs = db.execute(
                     f"""SELECT EXISTS(SELECT 1 FROM events WHERE json_extract(data,'$.type')='landing'
-                    AND player=? AND ts<? {since} AND json_extract(data,'$.body')='Mun')""",
+                    AND player=? AND ts<? {since} AND json_extract(data,'$.body')='Mun'
+                    AND coalesce(json_extract(data,'$.reverted'),0)=0)""",
                     (other, ts),
                 ).fetchone()[0]
                 if not mine:

@@ -8,6 +8,7 @@ One process listens on `127.0.0.1:8790`. Viewers use HTTP Basic with the user na
 | GET /readyz | 200 when the database is available and the disk reserve is kept, 503 otherwise. |
 | GET /api/v1/schema | Viewer. OpenAPI 3.1 of the running build. |
 | POST /api/v1/ingest | Collector token, JSON up to 4096 bytes. 200 with `archived` and `interval_s`. |
+| POST /api/v1/reverts/{attempt} | Collector token. Report a confirmed revert for that pilot's attempt UUID. Returns 204. |
 | GET /api/v1/live | Viewer. `players` with an entry per player: `state, age_s, sample, resources, flight, trace`; plus `source` and `problem`. |
 | GET /api/v1/stream | Viewer. Server-sent events, the same JSON as `live` every 2 s. At most 8 open streams, the ninth gets 429. |
 | GET /api/v1/events | Viewer. `page` from 0, 50 events a page, newest first. Filters `player`, `kind`, `vessel` (part of the name). Returns events, sessions, vessels, records, totals, articles, the 20 latest evening summaries, and atlas summaries `bodies` and `places`. |
@@ -97,11 +98,9 @@ Each article is written once, when its event is recorded, and stored in the `edi
 
 An evening summary has `event_id` null, `tier` `summary` and `facts` `{id, type: "summary", start, end, counts, players}`. It is written once both collectors have sent nothing for 10 minutes, covers at most the last 12 hours, and needs at least 3 events. Summaries come only in the `summaries` list of `GET /api/v1/events` and from `GET /api/v1/press/summaries`, never in `articles`. The Kerbin Times' summary opens its `extras` with a factual `notice` titled "Z kroniki wieczoru" / "Also in the Chronicle" that counts the folded events. Crashes, deorbits, docking, running out of fuel and rescues have texts ready but are not published: the collector does not detect them reliably yet.
 
-Known limitation: the chronicle does not know about reverts. After "Revert to Launch" or a quickload the same flight is flown again, so the chronicle shows a second `launch` (and a second `landing`, `orbit` and so on) for it, and a landing that was later reverted still counts for a shared mission.
+Revert-aware clients include an optional `attempt_id` UUID in flight samples and POST `/api/v1/reverts/{attempt}` with the collector token when Luna confirms a revert. The route is idempotent and only affects that collector's pilot. Confirmed events and replays remain visible with `reverted: true` and do not count for missions, achievement totals or the atlas. Older clients and events keep their existing behavior. Quickload and loss of signal do not report a revert.
 
-Every page of `/api/v1/events` also carries two summaries of the whole chronicle, whatever the filters, for the map's atlas pages: `bodies`, one row per body and event type with `n`, `first_ts` (Unix seconds of the first one), `first_player` and `first_vessel`; and `places`, the 100 most recent landings and splashdowns that have `lat_deg` and `lon_deg`, with `id`, `player_id`, `type`, `body`, `vessel_name` and `real_timestamp`.
-
-Known limitation: the chronicle does not know about reverts. After "Revert to Launch" or a quickload the same flight is flown again, so the chronicle shows a second `launch` (and a second `landing`, `orbit` and so on) for it, and a landing that was later reverted still counts for a shared mission.
+Every page of `/api/v1/events` also carries two summaries of the attempts that were kept, whatever the filters, for the map's atlas pages: `bodies`, one row per body and event type with `n`, `first_ts` (Unix seconds of the first one), `first_player` and `first_vessel`; and `places`, the 100 most recent landings and splashdowns that have `lat_deg` and `lon_deg`, with `id`, `player_id`, `type`, `body`, `vessel_name` and `real_timestamp`.
 
 ## Luna fleet
 

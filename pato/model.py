@@ -17,6 +17,7 @@ class Sample(BaseModel):
     quality: Literal["flight", "idle"]
     game_ut: Positive | None = None
     vessel_id: Label | None = None
+    attempt_id: UUID | None = None
     vessel_name: Label | None = None
     vessel_type: Label | None = None
     body: Label | None = None
@@ -79,7 +80,7 @@ def connected(a, b):
         return False
     if any(
         a.get(k) != b.get(k)
-        for k in ("session_id", "vessel_id", "vessel_name", "body", "subspace")
+        for k in ("session_id", "vessel_id", "vessel_name", "body", "subspace", "attempt_id")
     ):
         return False
     elapsed = stamp(b["observed_at_utc"]) - stamp(a["observed_at_utc"])

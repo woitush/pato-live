@@ -122,6 +122,7 @@ class Event(Facts):
     stage: int | None = None
     touchdown_m_s: float | None = None
     has_photo: bool = False
+    reverted: bool = False
 
 
 class Block(BaseModel):

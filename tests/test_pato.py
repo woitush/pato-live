@@ -158,7 +158,7 @@ class Flight(unittest.TestCase):
         self.s.db.execute("PRAGMA user_version=1")
         self.s.close()
         self.s = Store(self.path)
-        self.assertEqual(self.s.db.execute("PRAGMA user_version").fetchone()[0], 4)
+        self.assertEqual(self.s.db.execute("PRAGMA user_version").fetchone()[0], 5)
         self.assertEqual(len(self.s.history()["events"]), 3)
 
     def test_rotation(self):
@@ -414,6 +414,44 @@ class API(unittest.TestCase):
                 "second", "p2", "s", first["started"] + 3,
                 json.dumps(dict(id="second", type="landing", body="Mun")), "[]"))
         self.assertTrue(self.c.get(path, auth=guest).json()["mission"]["complete"])
+
+    def test_revert_keeps_replay_and_updates_mission_for_only_the_owner(self):
+        from contextlib import closing
+        import sqlite3
+
+        mission_url = "/api/v1/mission"
+        mission = self.c.post(mission_url, auth=self.auth, json={"kind": "mun-landing"},
+                              headers={"X-Pato-Intent": "mission"}).json()["mission"]
+        attempt = str(uuid4())
+        with closing(sqlite3.connect(Path(self.tmp.name) / "x.db")) as db, db:
+            for player in ("p1", "p2"):
+                event = dict(id=player + ".landing", player_id=player, type="landing", body="Mun",
+                             attempt_id=attempt, lat_deg=1, lon_deg=2)
+                db.execute("INSERT INTO events VALUES(?,?,?,?,?,?)", (
+                    event["id"], player, "s", mission["started"] + 1,
+                    json.dumps(event), '[{"alt_m":1}]',
+                ))
+        replay_url = "/api/v1/events/p1.landing/replay"
+        original = self.c.get(replay_url, auth=self.auth)
+        self.assertEqual(original.status_code, 200)
+        self.assertTrue(self.c.get(mission_url, auth=self.auth).json()["mission"]["complete"])
+
+        url = "/api/v1/reverts/" + attempt
+        self.assertEqual(self.c.post(url, auth=self.auth).status_code, 401)
+        for _ in range(2):
+            self.assertEqual(self.c.post(url, headers={
+                "Authorization": "Bearer " + self.k["p1_ingest"]
+            }).status_code, 204)
+        state = self.c.get(mission_url, auth=self.auth).json()["mission"]
+        self.assertFalse(state["complete"])
+        self.assertIsNone(state["landings"]["p1"])
+        self.assertEqual(state["landings"]["p2"]["id"], "p2.landing")
+        archive = self.c.get("/api/v1/events", auth=self.auth).json()
+        self.assertEqual({e["id"]: e.get("reverted", False) for e in archive["events"]},
+                         {"p1.landing": True, "p2.landing": False})
+        self.assertEqual(archive["totals"], [{"player": "p2", "kind": "landing", "n": 1}])
+        self.assertEqual([place["id"] for place in archive["places"]], ["p2.landing"])
+        self.assertEqual(self.c.get(replay_url, auth=self.auth).json(), original.json())
 
     def test_access_identity_and_openapi(self):
         self.assertEqual(self.c.get("/api/v1/live").status_code, 401)

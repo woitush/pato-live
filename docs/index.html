@@ -5241,6 +5241,7 @@ const L = {
   missionTime: ["Czas misji", "Mission time"],
   fuel: ["Paliwo", "Fuel"],
   flightEnvironment: ["Warunki lotu", "Flight conditions"],
+  revertedAttempt: ["Próba cofnięta", "Attempt reverted"],
   externalTemp: ["Temperatura otoczenia", "External temperature"],
   hotPart: ["Część najbliżej limitu", "Part closest to thermal limit"],
   thermalLimit: ["% limitu", "% of limit"],
@@ -6231,7 +6232,7 @@ const bars = (row) =>
 const replayBtn = (e) => h`<button type="button" class="btn small ghost" data-act="replay" data-id="${e.id}" data-fk="${"r" + e.id}">${t("replay")}</button>`;
 function eventRow(e, withReplay = true) {
   known.set(e.id, e);
-  return h`<div class="ev ${e.player_id}"><span class="t mono">${clock(e.real_timestamp)}</span><span class="ic">${kindIcon(e.type)}</span><span><b>${kindName(e.type)}</b><small>${[ship(e), pname(e.player_id), e.body].filter(Boolean).join(" · ")}</small></span>${withReplay ? replayBtn(e) : ""}</div>`;
+  return h`<div class="ev ${e.player_id}"><span class="t mono">${clock(e.real_timestamp)}</span><span class="ic">${kindIcon(e.type)}</span><span><b>${kindName(e.type)}</b><small>${[ship(e), pname(e.player_id), e.body].filter(Boolean).join(" · ")}${e.reverted ? " · " + t("revertedAttempt") : ""}</small></span>${withReplay ? replayBtn(e) : ""}</div>`;
 }
 // The demo carries the drawing inline. One blob serves every frame that shows it.
 const art = (() => {
@@ -6411,7 +6412,7 @@ function drawRecord() {
   if (!archive) return;
   const total = (kind) => (archive.totals || []).filter((r) => r.kind === kind).reduce((n, r) => n + r.n, 0);
   const bodies = [...new Set(archive.events.map((e) => e.body).filter(Boolean))];
-  const soft = archive.events.filter((e) => e.type === "landing" && Number.isFinite(e.touchdown_m_s)).sort((a, b) => a.touchdown_m_s - b.touchdown_m_s)[0];
+  const soft = archive.events.filter((e) => !e.reverted && e.type === "landing" && Number.isFinite(e.touchdown_m_s)).sort((a, b) => a.touchdown_m_s - b.touchdown_m_s)[0];
   const any = (archive.totals || []).length;
   setHTML(
     $("ov-record"),
@@ -6902,6 +6903,7 @@ function eventCard(e) {
     ]
       .filter(Boolean)
       .join(" · ")}</span></div>
+    ${e.reverted ? h`<span class="tag warn">${t("revertedAttempt")}</span>` : ""}
     ${photo ? h`<a class="event-photo" href="${photo}" target="_blank" rel="noopener"><img src="${photo}" loading="lazy" decoding="async" alt="${t("flightPhoto")} · ${ship(e)}"></a>` : ""}
     <div class="tl-actions"><button type="button" class="replaybtn" data-act="replay" data-id="${e.id}" data-fk="${e.id}">${t("replay")}</button>${
       reactive()
@@ -6990,7 +6992,7 @@ function spread(event) {
     [t("fFall"), Number.isFinite(event.touchdown_m_s) ? words(velo(event.touchdown_m_s)) : null],
   ].filter(([, v]) => v);
   return h`<article class="press-spread ${event.player_id}" id="${"ed-" + event.id}">
-    <header class="press-dispatch">${node(event.type)}<div class="dispatch-text"><div class="tag-fact">${t("dispatch")}</div><h2><span>${kindName(event.type)}</span> · ${ship(event)}</h2>
+    <header class="press-dispatch">${node(event.type)}<div class="dispatch-text"><div class="tag-fact">${t("dispatch")}${event.reverted ? " · " + t("revertedAttempt") : ""}</div><h2><span>${kindName(event.type)}</span> · ${ship(event)}</h2>
     <dl class="facts">${facts.map(([a, b]) => h`<div><dt>${a}</dt><dd>${b}</dd></div>`)}</dl>
     <button type="button" class="link" data-act="replay" data-id="${event.id}" data-fk="${"p" + event.id}">${t("toRecord")}</button></div>${hasTimes ? "" : figure}</header>
     <div class="press-columns">${cols.map((a) => paper(a, event, figure))}</div></article>`;
@@ -7004,7 +7006,7 @@ function drawNews() {
   if (!archive) return;
   // A stage separation is a chronicle entry without an edition of its own.
   const printed = archive.events.filter((e) => archive.articles.some((a) => a.event_id === e.id));
-  if (!changed("press", [lang, printed.map((e) => e.id), archive.articles.map((a) => a.media_digest)])) return;
+  if (!changed("press", [lang, printed.map((e) => [e.id, e.reverted]), archive.articles.map((a) => a.media_digest)])) return;
   setHTML($("press"), printed.length ? h`${printed.map(spread)}` : h`<p class="subtle">${t("firstEdition")}</p>`);
   setHTML(
     $("pressindex"),

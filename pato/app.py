@@ -10,6 +10,7 @@ import tempfile
 import time
 import sqlite3
 from typing import Literal
+from uuid import UUID
 from pydantic import BaseModel
 from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.exceptions import RequestValidationError
@@ -267,6 +268,12 @@ def make_app(*, demo_mode=False, db_path=None, secrets=None, stock=False, names=
             return receipt
         except Ignored as e:
             raise HTTPException(409, str(e)) from e
+
+    @app.post("/api/v1/reverts/{attempt}", status_code=204)
+    async def revert_attempt(attempt: UUID, player=Depends(collector)):
+        if not app.state.store.revert(player, str(attempt)):
+            raise HTTPException(503)
+        return Response(status_code=204)
 
     @app.get(
         "/api/v1/live", dependencies=[Depends(viewer)], responses={200: {"model": Live}}

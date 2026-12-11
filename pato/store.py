@@ -58,7 +58,7 @@ class Store:
             self.db = sqlite3.connect(self.path, timeout=0.15)
             self.db.row_factory = sqlite3.Row
             version = self.db.execute("PRAGMA user_version").fetchone()[0]
-            if version not in (0, 1, 2, 3, 4):
+            if version not in (0, 1, 2, 3, 4, 5):
                 raise RuntimeError("Nieobsługiwana wersja schematu")
             self.db.execute("PRAGMA journal_mode=WAL")
             if version == 0:
@@ -87,6 +87,10 @@ class Store:
                     # Events from before the archive keep the columns they had.
                     with self.db:
                         self.press.legacy(self.db)
+            if version < 5:
+                self.db.executescript(
+                    Path(__file__).with_name("migrations").joinpath("005.sql").read_text()
+                )
             self.problem = None
             self.write_press()
         except (sqlite3.Error, OSError):
@@ -251,6 +255,12 @@ class Store:
                 "source",
             )
         }
+        if attempt := d.get("attempt_id"):
+            event["attempt_id"] = attempt
+            if self.db.execute(
+                "SELECT 1 FROM reverted_attempts WHERE player=? AND attempt=?", (player, attempt)
+            ).fetchone():
+                event["reverted"] = True
         # Where it happened, from the same reading: the map marks landing sites with it.
         event.update({k: d[k] for k in ("lat_deg", "lon_deg") if d.get(k) is not None})
         event.update(
@@ -348,6 +358,18 @@ class Store:
             problem=self.problem or (None if self.reserve else "low_disk"),
         )
 
+    def revert(self, player, attempt):
+        if not self.db:
+            return False
+        with self.db:
+            self.db.execute("INSERT OR IGNORE INTO reverted_attempts VALUES (?,?)", (player, attempt))
+            self.db.execute(
+                """UPDATE events SET data=json_set(data,'$.reverted',json('true'))
+                   WHERE player=? AND json_extract(data,'$.attempt_id')=?""",
+                (player, attempt),
+            )
+        return True
+
     def mission(self):
         rows = self.select("SELECT id,started,kind FROM missions ORDER BY id DESC LIMIT 1")
         if not rows:
@@ -359,6 +381,7 @@ class Store:
                 """SELECT data FROM events WHERE player=? AND ts>=?
                    AND json_extract(data,'$.type')='landing'
                    AND json_extract(data,'$.body')='Mun'
+                   AND coalesce(json_extract(data,'$.reverted'),0)=0
                    ORDER BY ts,id LIMIT 1""",
                 (player, mission["started"]),
             )
@@ -402,7 +425,8 @@ class Store:
             dict(r)
             for r in self.select("""WITH recent AS (SELECT player,sid FROM sessions ORDER BY last DESC LIMIT 100)
             SELECT e.player,e.sid,json_extract(e.data,'$.type') AS kind,count(*) AS n
-            FROM recent JOIN events e USING(player,sid) GROUP BY e.player,e.sid,kind""")
+            FROM recent JOIN events e USING(player,sid)
+            WHERE coalesce(json_extract(e.data,'$.reverted'),0)=0 GROUP BY e.player,e.sid,kind""")
         ]
         for e in events:
             e["reactions"] = {
@@ -415,7 +439,7 @@ class Store:
         totals = [
             dict(r)
             for r in self.select("""SELECT player,json_extract(data,'$.type') AS kind,
-            count(*) AS n FROM events GROUP BY player,kind""")
+            count(*) AS n FROM events WHERE coalesce(json_extract(data,'$.reverted'),0)=0 GROUP BY player,kind""")
         ]
         printed = {}
         if events:
@@ -434,7 +458,8 @@ class Store:
             for r in self.select("""SELECT json_extract(data,'$.body') AS body,
             json_extract(data,'$.type') AS kind, count(*) AS n, min(ts) AS first_ts,
             player AS first_player, json_extract(data,'$.vessel_name') AS first_vessel
-            FROM events WHERE json_extract(data,'$.body') IS NOT NULL GROUP BY body,kind""")
+            FROM events WHERE json_extract(data,'$.body') IS NOT NULL
+            AND coalesce(json_extract(data,'$.reverted'),0)=0 GROUP BY body,kind""")
         ]
         places = [
             dict(r)
@@ -444,6 +469,7 @@ class Store:
             json_extract(data,'$.real_timestamp') AS real_timestamp,
             json_extract(data,'$.lat_deg') AS lat_deg, json_extract(data,'$.lon_deg') AS lon_deg
             FROM events WHERE json_extract(data,'$.type') IN ('landing','splashdown')
+            AND coalesce(json_extract(data,'$.reverted'),0)=0
             AND json_extract(data,'$.lat_deg') IS NOT NULL
             AND json_extract(data,'$.lon_deg') IS NOT NULL
             ORDER BY ts DESC LIMIT 100""")

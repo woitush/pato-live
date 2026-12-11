@@ -80,6 +80,44 @@
         ]
       }
     },
+    "/api/v1/reverts/{attempt}": {
+      "post": {
+        "summary": "Revert Attempt",
+        "operationId": "revert_attempt_api_v1_reverts__attempt__post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "attempt",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Attempt"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/live": {
       "get": {
         "summary": "Live",
@@ -1161,6 +1199,11 @@
             "type": "boolean",
             "title": "Has Photo",
             "default": false
+          },
+          "reverted": {
+            "type": "boolean",
+            "title": "Reverted",
+            "default": false
           }
         },
         "type": "object",
@@ -1673,6 +1716,18 @@
               }
             ],
             "title": "Vessel Id"
+          },
+          "attempt_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attempt Id"
           },
           "vessel_name": {
             "anyOf": [
@@ -2457,6 +2512,18 @@
               }
             ],
             "title": "Vessel Id"
+          },
+          "attempt_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attempt Id"
           },
           "vessel_name": {
             "anyOf": [
