@@ -4,7 +4,7 @@
   const A = (window.Atlas = window.Atlas || {});
   const pl = (n, one, few, many) => (n === 1 ? one : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? few : many);
   A.L = {
-    profile: ["Profil grafiki (ECO, STANDARD, CINEMATIC)", "Graphics profile (ECO, STANDARD, CINEMATIC)"],
+    profile: ["Grafika", "Graphics profile"],
     fullscreen: ["Pełny ekran", "Full screen"],
     zoomIn: ["Przybliż", "Zoom in"],
     zoomOut: ["Oddal", "Zoom out"],
@@ -47,7 +47,6 @@
     scaleOrbit: ["Skala rzeczywista · widok znad bieguna północnego · tor przed statkiem bez manewrów", "True scale · seen from above the north pole · path ahead without manoeuvres"],
     scaleSurface: ["Projekcja równoprostokątna · tekstura poglądowa, nie mapa terenu", "Equirectangular · illustrative texture, not terrain data"],
     scaleGlobe: ["Glob · tekstura poglądowa, nie mapa terenu", "Globe · illustrative texture, not terrain data"],
-    notTerrain: ["Tekstura poglądowa, nie mapa terenu", "Illustrative texture, not terrain data"],
     "k.real": ["na żywo", "live"],
     "k.computed": ["wyliczona", "computed"],
     "k.historic": ["ostatnia znana", "last known"],
