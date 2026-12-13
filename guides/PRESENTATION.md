@@ -19,13 +19,12 @@ The three README screenshots come from the offline demo using fictional play
 data. They can be used as product screenshots for this presentation. The
 offline demo uses the repository's existing duck mark and bundled media.
 
-The separately supplied mission-control whiteboard is promotional fan art
-and is outside the public repository. Its variants are ready for private
-review. It contains recognizable KSP-inspired characters and pilot names.
-Confirm the right to redistribute that artwork and approve the visible
-pilot names before switching the README hero or uploading the Social Preview.
-The [publisher's guidance for sharing gameplay materials](https://support.privatedivision.com/hc/en-us/articles/37998960126099--General-Policy-on-posting-copyrighted-Private-Division-material)
-does not grant a general redistribution licence for fan art.
+The [mission-control whiteboard](presentation-whiteboard.webp) is
+maintainer-approved AI-generated promotional fan art for this non-commercial
+project. See [NOTICE](../NOTICE.md#promotional-fan-art) for the license boundary.
+The [publisher's fan-content policy](https://support.privatedivision.com/hc/en-us/articles/37998960126099--General-Policy-on-posting-copyrighted-Private-Division-material)
+describes general tolerance for non-commercial use and reserves the right to
+remove material.
 
 Suggested alt text for the whiteboard:
 
@@ -33,5 +32,5 @@ Suggested alt text for the whiteboard:
 > how Kerbal Space Program flights become live telemetry, an atlas,
 > achievements, photographs, a Chronicle and two agency newspapers.
 
-The private preview is 1280 × 640 pixels. Apply repository metadata and the
-social image only when the maintainer approves publication.
+The optimized Social Preview is 1280 × 640 pixels and is uploaded separately
+under Settings. See [GitHub's Social Preview instructions](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/customizing-your-repositorys-social-media-preview).

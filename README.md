@@ -6,7 +6,9 @@ An open-source, self-hosted multiplayer companion for **Kerbal Space Program 1**
 
 **[Open the interactive demo](https://woitush.github.io/pato-live/)** · [Quick start](#quick-start) · [Installation guide](guides/SETUP.md)
 
-[![PATO LIVE overview with two fictional pilots, an active flight and links to the universe atlas and newspapers](guides/presentation-overview.webp)](https://woitush.github.io/pato-live/)
+[![Two Kerbals in PATO Mission Control use a whiteboard to show how KSP flights become telemetry, maps, achievements and newspapers.](guides/presentation-whiteboard.webp)](https://woitush.github.io/pato-live/)
+
+*Two players. One duck.*
 
 The public demo follows two fictional pilots. Open **Broadcast** for live-style instruments, **Tracking** to explore the system, or **Newspapers** to see how the same flight reaches two very different front pages. The [downloadable HTML demo](docs/index.html) also runs offline without KSP or an account.
 
@@ -32,6 +34,8 @@ Each collector reads the local game and sends telemetry to one PATO server. The 
 | **Science Atlas** | Browse recorded science and remaining opportunities by body and biome when the server has a science catalogue. Import and live attribution require their respective data sources. |
 | **Flight Photography** | Capture optional in-game frames at confirmed milestones and attach them to the Chronicle and newspapers. |
 | **PATO Official & The Kerbin Times** | Read the agency's version and the satirical counterpoint. Selected stories use flight history, mission results and achievements. Running stories link back to earlier editions. |
+
+![PATO LIVE overview with two fictional pilots, an active flight and a shared mission](guides/presentation-overview.webp)
 
 ![Universe Atlas showing a fictional mission in the Kerbin system](guides/presentation-atlas.webp)
 
@@ -69,6 +73,8 @@ Open an [issue](https://github.com/woitush/pato-live/issues) for bugs or ideas. 
 
 ## License & credits
 
-The code is [MIT licensed](LICENSE). See [NOTICE](NOTICE.md) for bundled assets and [upstream credits](UPSTREAM.md). PATO LIVE is an independent fan project for Kerbal Space Program. The maintainers of [Telemachus Reborn](https://github.com/TeaGuild/Telemachus-1) and [Luna Multiplayer](https://github.com/LunaMultiplayer/LunaMultiplayer) make this ecosystem possible.
+The code is [MIT licensed](LICENSE). PATO LIVE is an unofficial, non-commercial fan project. Kerbal Space Program and its characters belong to their respective rights holders. This project is not affiliated with or endorsed by Private Division or Squad. Promotional artwork is AI-generated fan art and is not covered by the project's MIT software license.
+
+See [NOTICE](NOTICE.md) for asset credits and [UPSTREAM](UPSTREAM.md) for the projects that make PATO LIVE possible, including [Telemachus Reborn](https://github.com/TeaGuild/Telemachus-1) and [Luna Multiplayer](https://github.com/LunaMultiplayer/LunaMultiplayer).
 
 Woitush maintains the project. Claude contributed to the public release, documentation and editorial engine. Codex contributed to the portal, release tooling and community Windows launcher.
