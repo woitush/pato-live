@@ -90,6 +90,18 @@ class Achievements(unittest.TestCase):
                          "minmus_landing", "mun_landing"} <= got)
         self.assertNotIn("hard_5", got)
 
+    def test_reverted_unlock_points_to_next_valid_event(self):
+        self.activate(self.t)
+        attempt = str(uuid4())
+        self.event("p1", "landing", self.t + 1, body="Mun", attempt_id=attempt)
+        replacement = self.event("p1", "landing", self.t + 2, body="Mun")
+        self.s.update_achievements(self.t + 2)
+        self.s.revert("p1", attempt)
+        row = self.s.db.execute(
+            "SELECT unlocked, event_id FROM achievements WHERE id='mun_landing' AND owner='p1'"
+        ).fetchone()
+        self.assertEqual(tuple(row), (self.t + 2, replacement))
+
     def test_pending_achievements_never_unlock(self):
         self.activate(self.t)
         self.event("p1", "docking", self.t + 1, other_vessel="ISS-PATO")

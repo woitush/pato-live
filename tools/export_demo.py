@@ -29,6 +29,9 @@ def build(out):
         series = {}
         replays = {}
         epoch = 1796745600
+        # The portable demo replays a fixed fictional week on every machine.
+        with store.db:
+            store.db.execute("UPDATE progression SET value=? WHERE key='activated'", (str(epoch),))
         # One finished loop fills the chronicle. The next one is what the file plays.
         for t in range(WARMUP + LOOP):
             frame(store, t, epoch)
@@ -40,7 +43,9 @@ def build(out):
                 # Sessions and vessels tick with every sample. The rest of the
                 # chronicle changes only with an event, so it is stored once.
                 moving = {k: history.pop(k) for k in ("sessions", "vessels")}
-                if not archives or archives[-1] != history:
+                previous = archives[-1] if archives else None
+                if previous is None or any(previous.get(k) != v for k, v in history.items()):
+                    history["achievements"] = store.achievements(epoch + t)
                     archives.append(history)
                 live = store.live(epoch + t)
                 for player, row in live["players"].items():

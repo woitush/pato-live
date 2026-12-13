@@ -2216,7 +2216,7 @@ function drawHistory() {
         })}`
       : h`<p class="subtle">${t("noSessions")}</p>`,
   );
-  if (achData && !packet) return drawAchievements();
+  if (achData) return drawAchievements();
   setHTML(
     $("patches"),
     h`${PLAYERS.map((p) => h`<div class="patchrow ${p}"><strong>${t("achievements", pname(p))}</strong><div class="patchset">${["launch", "orbit", "landing", "splashdown"].map((kind) => {
@@ -2660,6 +2660,7 @@ async function loadHistory() {
       : await get("/api/v1/events?" + params);
     if (req !== historyRequest) return;
     archive = hist;
+    if (packet) achData = hist.achievements || null;
     const filtered = view === "history" && (showReverted || page || $("who").value || $("kind").value || $("ship").value);
     if (packet || !filtered) feed = hist.events.filter((e) => !e.reverted);
     for (const e of feed) known.set(e.id, e);

@@ -43,13 +43,16 @@ class State:
         self.kinds[kind] += 1
         self.at[kind, body] += 1
         if kind == "launch":
-            self.names[e.get("vessel_name")] += 1
+            name = e.get("vessel_name")
+            if name:
+                self.names[name] += 1
             self.sessions[sid] += 1
             hour = local_hour(e.get("real_timestamp"))
             if hour is not None and 0 <= hour < 4:
                 self.night += 1
         if kind in ("landing", "splashdown"):
-            self.landed.add(body)
+            if body:
+                self.landed.add(body)
             speed = e.get("touchdown_m_s")
             if e.get("hard"):
                 self.hard += 1
@@ -230,6 +233,9 @@ def refresh(db, now):
         ts, eid = unlocks[key]
         db.execute("INSERT INTO achievements VALUES(?,?,?,?)", (*key, ts, eid))
         fresh.append((*key, ts, eid))
+    for key in unlocks.keys() & stored.keys():
+        if unlocks[key] != stored[key]:
+            db.execute("UPDATE achievements SET unlocked=?, event_id=? WHERE id=? AND owner=?", (*unlocks[key], *key))
     return fresh
 
 
