@@ -158,6 +158,7 @@ class Extra(BaseModel):
     """A notice or an advertisement printed with the column. Fiction, plain text."""
 
     format: Literal["notice", "ad"]
+    role: Literal["facts"] | None = None  # "facts": the confirmed facts behind the column
     title: str
     text: str
     media_id: str | None = None
@@ -169,6 +170,16 @@ class MediaRef(BaseModel):
 
     media_id: str
     media_digest: str
+
+
+class Series(BaseModel):
+    """A running story: its title, this episode's part and earlier editions."""
+
+    id: str
+    title: dict[Literal["pl", "en"], str]
+    part: int
+    refs: list[int] = []
+    closed: bool = False
 
 
 class Translation(BaseModel):
@@ -217,6 +228,7 @@ class Article(BaseModel):
     category: str | None = None
     format: Format = "article"
     refs: list[int] = []
+    series: Series | None = None
     library: str | None = None
     status: Literal["generated", "fallback", "legacy"]
     media_id: str | None = None

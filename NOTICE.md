@@ -8,6 +8,14 @@ The source code, the page, the newspaper texts, the duck emblem (`pato/web/duck.
 
 `pato/web/press/kerbin.jpg` (four drawings on one sheet: launch, landing, splashdown, orbit) was generated for this project on 8 December 2026 with OpenAI's image generation in ChatGPT. The original file carried a C2PA manifest that says so (`digitalSourceType: trainedAlgorithmicMedia`); the JPEG in this repository is a re-encoded copy without that manifest. It was not made from Kerbal Space Program assets and shows no characters from the game. The same picture is embedded in `docs/index.html`. Whether a machine-generated picture is protected by copyright depends on the jurisdiction; the project claims no more than the MIT license above gives.
 
+## Promotional fan art
+
+The promotional mission-control whiteboard (`guides/presentation-whiteboard.webp`)
+is project-owner-supplied AI-generated fan art. Kerbal Space Program and
+its characters belong to their respective rights holders. Its editorial use
+by this unofficial non-commercial project is separate from the MIT software
+license. Other locally supplied editorial illustrations are outside this repository.
+
 ## Map textures
 
 The textures of the 17 bodies in the map (`pato/web/atlas/tex/*.webp`) are made by the noise recipes in `pato/web/atlas/textures.js`, written for this project, and baked by `tools/bake_textures.py`; `tex/manifest.json` lists every file with its size and SHA-256. No texture, height map or other file from Kerbal Space Program was read, traced or copied, and no image model was used. They are artistic interpretations, not maps of the bodies' terrain, and the map says so. They are covered by the MIT license in [LICENSE](LICENSE).

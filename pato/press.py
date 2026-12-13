@@ -23,6 +23,7 @@ import re
 import tomllib
 
 from .media import SATIRE_ANGLES, History, MediaRequest, moods_for
+from . import editorial
 
 log = logging.getLogger("pato.press")
 ROOT = Path(__file__).with_name("newsroom")
@@ -419,10 +420,16 @@ class Press:
                     tags.add("mission_complete" if theirs else "mission_first")
         category, score = self.classify(kind, tags, facts)
         tier = self.policy(db, ts, p, category, score)
+        # A whole story when the chronicle supports one: a running affair, a
+        # race between the pilots, an achievement. It never shrinks a column.
+        unlocks = editorial.unlocks_of(db, e["id"])
+        story = editorial.assignment(db, e, ts, tags, facts, unlocks)
+        if story:
+            tier = editorial.raise_tier(tier, story)
         if tier in ("brief", "news") and random.Random(e["id"]).random() < 0.5:
             # A callback in every column stops being one. Big stories keep it.
             tags -= {"callback", "name_callback"}
-        return dict(facts=facts, tags=tags, category=category, tier=tier, score=score)
+        return dict(facts=facts, tags=tags, category=category, tier=tier, score=score, story=story, unlocks=unlocks)
 
     @staticmethod
     def policy(db, ts, player, category, score):
@@ -611,7 +618,7 @@ class Press:
         if facts.get("alt_m") is not None:
             v["alt_km"] = number(facts["alt_m"] / 1000, lang, 0)
         ordinals = lex["ordinals"][lang]
-        for key in NUMBERS:
+        for key in (*NUMBERS, "series_issue", "name_career_n"):
             n = facts.get(key)
             if n is None:
                 continue
@@ -832,7 +839,7 @@ class Press:
         data = dict(
             context=dict(
                 category=ctx["category"], tags=sorted(ctx["tags"]), facts=ctx["facts"],
-                score=ctx.get("score", 0),
+                score=ctx.get("score", 0), story=ctx.get("story"),
             ),
             articles=[],
             picks={},
@@ -847,7 +854,13 @@ class Press:
             for voice in voices:
                 text = {}
                 for lang in LANGS:
-                    text[lang] = self.write(lang, voice, ctx, layout, used, motifs.get(lang, Counter()), key)
+                    story = ctx.get("story")
+                    column = editorial.column(self, story, lang, voice, ctx["facts"], used, key) if story else None
+                    text[lang] = column or self.write(lang, voice, ctx, layout, used, motifs.get(lang, Counter()), key)
+                    if ctx.get("unlocks") and text[lang]["picks"].get("scenario") not in editorial.BADGE_KEYS:
+                        title = "Odblokowane osiągnięcia" if lang == "pl" else "Achievements unlocked"
+                        names = ", ".join(dict.fromkeys(item["name"][lang] for item in ctx["unlocks"]))
+                        text[lang]["extras"].append(dict(format="notice", title=title, text=names))
                     if ctx.get("digest") and voice == "times":
                         text[lang]["extras"].insert(0, self.digest(lang, ctx["digest"]))
                     all_used += text[lang]["used"]
@@ -883,8 +896,9 @@ class Press:
                         issue=issue,
                         tier=tier,
                         category=ctx["category"],
-                        format="article",
+                        format=pl.get("format", "article") if pl.get("format") == en.get("format") else "article",
                         refs=refs,
+                        series=editorial.series_info(ctx.get("story"), ctx["facts"]) if pl["picks"].get("scenario") else None,
                         library=self.lib.version,
                         status="fallback" if pl["fallback"] or en["fallback"] else "generated",
                     )

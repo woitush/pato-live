@@ -1123,6 +1123,16 @@
             "title": "Refs",
             "default": []
           },
+          "series": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Series"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "library": {
             "anyOf": [
               {
@@ -2172,6 +2182,18 @@
               "ad"
             ],
             "title": "Format"
+          },
+          "role": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "facts"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Role"
           },
           "title": {
             "type": "string",
@@ -4364,6 +4386,52 @@
           "quality"
         ],
         "title": "Sample"
+      },
+      "Series": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "title": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "propertyNames": {
+              "enum": [
+                "pl",
+                "en"
+              ]
+            },
+            "type": "object",
+            "title": "Title"
+          },
+          "part": {
+            "type": "integer",
+            "title": "Part"
+          },
+          "refs": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Refs",
+            "default": []
+          },
+          "closed": {
+            "type": "boolean",
+            "title": "Closed",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "part"
+        ],
+        "title": "Series",
+        "description": "A running story: its title, this episode's part and earlier editions."
       },
       "Session": {
         "properties": {

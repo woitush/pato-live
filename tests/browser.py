@@ -117,16 +117,30 @@ def check_layout(page, label):
 def check_newspaper(page, *, has_image):
     spread = page.locator(".press-spread").filter(has=page.locator(".press-column.times")).first
     spread.wait_for()
-    if has_image:
-        picture = spread.locator("img").first
-        picture.scroll_into_view_if_needed()
-        assert picture.evaluate("img => img.decode().then(() => img.naturalWidth > 0)")
-    else:
+    if not has_image:
         assert spread.locator("figure").count() == 0
-    for column in spread.locator(".press-column").all():
-        assert column.locator("h3").inner_text().strip()
-        paragraphs = column.locator("p").all_text_contents()
-        assert paragraphs and all(paragraph.strip() for paragraph in paragraphs)
+    # On a phone the two papers of an edition are read one at a time: read each in turn.
+    switch = spread.locator(".press-switch")
+    buttons = switch.locator("button").all() if switch.is_visible() else [None]
+    seen, pictures = set(), 0
+    for button in buttons:
+        if button:
+            button.click()
+            assert button.get_attribute("aria-pressed") == "true"
+        columns = [c for c in spread.locator(".press-column").all() if c.is_visible()]
+        assert len(columns) == (1 if button else spread.locator(".press-column").count())
+        for column in columns:
+            seen.add(column.get_attribute("class"))
+            assert column.locator("h3").inner_text().strip()
+            paragraphs = column.locator("p").all_text_contents()
+            assert paragraphs and all(paragraph.strip() for paragraph in paragraphs)
+        if has_image and spread.locator("img:visible").count():
+            picture = spread.locator("img:visible").first
+            picture.scroll_into_view_if_needed()
+            assert picture.evaluate("img => img.decode().then(() => img.naturalWidth > 0)")
+            pictures += 1
+    assert len(seen) == spread.locator(".press-column").count()
+    assert pictures or not has_image
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
 
 

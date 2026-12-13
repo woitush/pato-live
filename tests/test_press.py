@@ -109,7 +109,9 @@ class Desk(unittest.TestCase):
             self.assertIn(tag, tags, speed)
         self.t += HOUR
         tier, cat, data = self.edition(self.record("landing", touchdown=12.0, alt=0))
+        # The insurer's running story gets one episode an evening; this is news.
         self.assertEqual((tier, cat), ("news", "landing_hard"))
+        self.assertIsNone(data["context"].get("story"))
         self.assertIn("repeat_hard", data["context"]["tags"])
         self.assertEqual(data["context"]["facts"]["hard_n"], 2)
 
@@ -172,7 +174,9 @@ class Desk(unittest.TestCase):
             for voice in json.loads(raw)["picks"].values():
                 for picks in voice.values():
                     said = set()
-                    for frag in picks.values():
+                    for slot, frag in picks.items():
+                        if slot == "scenario":  # a whole story, checked in test_editorial
+                            continue
                         self.assertFalse(clash(frags[frag].says, said), frags[frag].text)
                         said |= frags[frag].says
                     columns += 1
@@ -188,9 +192,16 @@ class Desk(unittest.TestCase):
         self.assertEqual(cat, "mission_complete")
         for voice in data["picks"].values():
             for picks in voice.values():
-                for frag in picks.values():
+                for slot, frag in picks.items():
+                    if slot == "scenario":
+                        continue
                     f = frags[frag]
                     self.assertFalse("congrats" in f.motifs and "hard" not in f.when, f.text)
+        # A whole story about it names the hard touchdown, in both papers.
+        for article in data["articles"]:
+            if article.get("series") or data["context"].get("story"):
+                self.assertIn("20,0", " ".join(article["paragraphs"]))
+                self.assertIn("20.0", " ".join(article["en"]["paragraphs"]))
 
     def test_a_tie_needs_launches(self):
         self.record("orbit")
