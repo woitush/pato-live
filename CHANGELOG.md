@@ -1,0 +1,23 @@
+# Changelog
+
+## Unreleased · Alpha candidate
+
+- The public presentation and offline demo now introduce PATO as a multiplayer campaign companion.
+- Improved newspaper reading on phones, structured long columns and links between episodes of recurring stories.
+- Added editorial stories grounded in campaign history, achievements and the shared Mun mission.
+
+## Public 1.2 line
+
+- Added Mission Control and Broadcast, then expanded Broadcast with environmental telemetry and optional orbital forecasts.
+- Added Universe Atlas, shared missions, Science Atlas, pilot and agency achievements, and flight identity.
+- Expanded the Chronicle with event photos, replays, crash analysis, docking and reverted attempts.
+- Added procedural newspapers, two editorial voices, optional private artwork packs and evening summaries.
+- Added source for the community Windows host-and-guest launcher and an offline public demo.
+
+## Alpha release checklist
+
+- Run the fictional demo and authenticated server smoke tests on the release commit.
+- Validate a two-pilot KSP session with the supported Telemachus version, including docking, science attribution and photographs when the optional add-on is installed.
+- Record verified combinations and known limits in the release notes using the [real-game checklist](guides/REAL-PLAY-TESTS.md).
+- Publish the source and build instructions. Include a community launcher archive only after verifying that build and its privacy checks.
+- Link [installation](guides/SETUP.md) and [issue reporting](https://github.com/woitush/pato-live/issues).

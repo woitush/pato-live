@@ -193,10 +193,10 @@ class Store:
                 buf.clear()
             # The event is committed. The paper writes about it separately, so
             # a failure there never loses it.
-            if kind in PRINTED and self.db:
-                self.write_press()
             if kind and kind != "staging" and self.db:
                 self.update_achievements(now)
+            if kind in PRINTED and self.db:
+                self.write_press()
         return {
             "archived": self.db is not None,
             "interval_s": 1 if self.reserve and self.db else 5,
@@ -235,8 +235,8 @@ class Store:
         """Run every half a minute: late editions and the evening's summary."""
         if self.db is None:
             return
-        self.write_press()
         self.update_achievements(now)
+        self.write_press()
         try:
             self.press.summary(self.db, now)
         except Exception:

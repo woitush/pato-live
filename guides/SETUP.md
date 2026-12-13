@@ -1,5 +1,17 @@
 # Setup
 
+## What to install
+
+- On the server, use Python 3.13 and the packages pinned in `requirements.txt`.
+- Each pilot uses KSP 1 and Telemachus Reborn with the collector. Set the mod's
+  `IPADDRESS` to `127.0.0.1` in
+  `GameData/Telemachus/Plugins/PluginData/Telemachus/config.xml`.
+- Luna Multiplayer runs the shared game on its own. If you also want the Luna
+  fleet in PATO, set `PATO_LUNA_URL` to the reachable status URL on the server.
+- For vessel identity, photographs and orbital forecasts, build and install
+  the [optional KSP add-on](../ksp-photos/README.md) and set
+  `ksp_photo_folder` in the collector's configuration.
+
 ## The two configuration files
 
 **Server: `.env`** in the repository folder. `run.py` reads it at start; real environment variables take precedence. Create it with `python ops.py init-env .env` (random secrets) or copy `.env.example` and fill it in.
@@ -41,6 +53,16 @@ The server's clock decides when a reading happened. If a player's PC clock diffe
 ```
 
 makes a consistent copy of the database while the server runs and checks its integrity. `ops.py restore <copy> <new file>` does the same in the other direction; point `PATO_DB` at the new file.
+
+## Updating
+
+Back up SQLite and keep a copy of the current application revision. Back up
+any photo and media directories separately. Stop PATO, update the source
+and install the pinned requirements, then restart the server so it runs the
+database migrations. Update the collectors and optional KSP add-on after
+the server is ready. Check `/readyz` and open the Chronicle before starting
+another session. To roll back a release that migrated the database, use your
+old revision together with the copy made before the migration.
 
 ## Troubleshooting
 
