@@ -311,7 +311,7 @@ const L = {
   autoFollow: ["Autośledzenie", "Auto-follow"],
   followPilot: ["Śledzony pilot", "Followed pilot"],
   fullscreen: ["Pełny ekran", "Full screen"],
-  last120: [(x) => `${x} · ostatnie 120 s`, (x) => `${x} · last 120 s`],
+  chartWindow: [(x, s) => `${x} · ostatnie ${s} s`, (x, s) => `${x} · last ${s} s`],
   noFlight: ["Brak lotu", "No flight"],
   idleText: ["Pilot nie ma teraz aktywnego lotu.", "The pilot has no active flight right now."],
   signalLost: ["Utrata sygnału", "Signal lost"],
@@ -900,9 +900,16 @@ const niceStep = (span2) => {
     n = raw / p;
   return (n < 1.5 ? 1 : n < 3.5 ? 2 : n < 7.5 ? 5 : 10) * p;
 };
-function chartSVG(W, H, rows, spec, who, big) {
+function chartTrace(rows, spec) {
+  const points = series(rows, spec.pick).filter((p) => p.t >= -120);
+  const oldest = points.find((p) => Number.isFinite(p.v));
+  // Use 15-second steps so the axis stays steady while each reading arrives.
+  const seconds = Math.max(30, Math.ceil(-(oldest?.t ?? 0) / 15) * 15);
+  return { seconds, points: points.filter((p) => p.t >= -seconds) };
+}
+function chartSVG(W, H, trace, spec, who, big) {
   if (W < 80 || H < 60) return h``;
-  const pts = series(rows, spec.pick).filter((p) => p.t >= -125),
+  const { points: pts, seconds } = trace,
     vals = pts.map((p) => p.v).filter(Number.isFinite);
   const lab = labeller(W, H);
   if (!vals.length)
@@ -930,18 +937,21 @@ function chartSVG(W, H, rows, spec, who, big) {
     mb = 26,
     w = W - ml - mr,
     hh = H - mt - mb;
-  const X = (tt) => ml + ((tt + 120) / 120) * w,
+  const X = (tt) => ml + ((tt + seconds) / seconds) * w,
     Y = (v) => mt + hh - ((v - lo) / (hi - lo)) * hh;
   const grid = ticks.map(
     (v, i) => h`<line class="grid" x1="${ml}" x2="${W - mr}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}"/>`,
   );
   ticks.forEach((v, i) => lab.add(ml - 8, Y(v) + 4, tickText[i], { anchor: "end" }));
-  for (const [tt, text] of [[-120, "−120 s"], [-60, "−60 s"], [0, t("now")]])
-    lab.add(X(tt), H - 7, text, { anchor: tt === 0 ? "end" : tt === -120 ? "start" : "middle" });
-  // Missing samples break the line instead of being bridged.
+  const middle = Math.floor(seconds / 10) * 5;
+  for (const [tt, text] of [[-seconds, "−" + seconds + " s"], [-middle, "−" + middle + " s"], [0, t("now")]])
+    lab.add(X(tt), H - 7, text, { anchor: tt === 0 ? "end" : tt === -seconds ? "start" : "middle" });
+  // Break at missing readings and at a gap long enough for the signal to be stale.
   const runs = [];
-  let run = null;
+  let run = null, previous;
   for (const p of pts) {
+    if (p.t - previous >= 15) run = null;
+    previous = p.t;
     if (!Number.isFinite(p.v)) {
       run = null;
       continue;
@@ -1274,12 +1284,13 @@ function drawOverview() {
     put($("op-title"), ship(s));
     setHTML($("op-sub"), h`<span class="phase">${phaseLabel(row, phase)}</span> ${[s.body, t("pilotLine", pname(id)), held >= 1 ? t("phaseFor", span(held)) : "", met(s.met_s)].filter(Boolean).join(" · ")}`);
     setHTML($("op-row"), h`${hero(row, phase).map((r, i) => reading(r, { size: "big", accent: i === 0 }))}`);
-    put($("op-cap"), t("last120", chartSpec(row, phase).name));
+    const spec = chartSpec(row, phase), trace = chartTrace(row.trace || [], spec);
+    put($("op-cap"), t("chartWindow", spec.name, trace.seconds));
     setHTML(
       $("op-act"),
       h`<button type="button" class="btn" data-act="watch" data-p="${id}" data-fk="watch">${icon("broadcast")} ${t("watch")}</button><button type="button" class="btn ghost" data-act="mapof" data-p="${id}" data-fk="mapof">${t("showOnMap")}</button>`,
     );
-    fit($("ov-fig"), (W, H) => chartSVG(W, H, nowData.players[id].trace || [], chartSpec(nowData.players[id], phaseOf(nowData.players[id])), id));
+    fit($("ov-fig"), (W, H) => chartSVG(W, H, trace, spec, id));
   } else {
     if ($("ov-fig")) unfit($("ov-fig"));
     const last = feed.find((e) => e.type !== "staging");
@@ -1509,6 +1520,7 @@ function drawAtlas() {
     atlas = window.Atlas.mount($("tr-plot"), {
       crumbs: $("tr-crumbs"),
       zoom: $("tr-zoom"),
+      tools: $("tr-tools"),
       legend: $("tr-legend"),
       layers: $("tr-layers"),
       onFollow: (id) => {
@@ -1872,13 +1884,14 @@ function drawBroadcast() {
   const chartMode = $("bc-chart-mode");
   chartMode.disabled = idle;
   const spec = broadcastChart(row, phase, chartMode.value);
-  put($("bc-chart-name"), idle ? t("telemetryTrend") : t("last120", spec.name));
+  const trace = chartTrace(row.trace || [], spec);
+  put($("bc-chart-name"), idle ? t("telemetryTrend") : t("chartWindow", spec.name, trace.seconds));
   if (idle) {
     const last = feed.find((e) => e.player_id === id);
     unfit($("bc-chart"));
     setHTML($("bc-chart"), h`<div class="idlebox"><p>${lost ? t("signalLostText", span(age(row))) : t("idleText")}</p>${last ? eventRow(last) : ""}</div>`);
   } else {
-    fit($("bc-chart"), (W, H) => chartSVG(W, H, row.trace || [], spec, id, true));
+    fit($("bc-chart"), (W, H) => chartSVG(W, H, trace, spec, id, true));
   }
   const pickedMap = $("bc-map-mode").value,
     automaticMap = idle || !s.body ? "system" : ["coast", "insertion", "orbit"].includes(phase) ? "orbit" : "surface",

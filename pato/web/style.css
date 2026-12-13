@@ -2107,6 +2107,14 @@ body[data-view="broadcast"] main,
   margin-top: 26px;
   padding: 0 10px;
 }
+.press-columns:has(> .press-column:only-child) {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 860px;
+  margin-inline: auto;
+}
+.press-columns > .press-column:only-child {
+  transform: none;
+}
 .press-column {
   position: relative;
   min-width: 0;

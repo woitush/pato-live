@@ -140,6 +140,33 @@
 }
 
 /* the crumbs and the level buttons the portal already has */
+.trmap:has(.atlas-host) {
+  display: grid;
+  grid-template-areas: "crumbs zoom" "tools tools" "plot plot" "legend legend";
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 5px 8px;
+  padding: 8px 10px;
+}
+.trmap:has(.atlas-host) .crumbs {
+  grid-area: crumbs;
+  position: static;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.trmap:has(.atlas-host) .zoom {
+  grid-area: zoom;
+  position: static;
+  justify-self: end;
+}
+.trmap .plot.atlas-host {
+  grid-area: plot;
+  position: relative;
+  inset: auto;
+  align-self: stretch;
+}
 .trmap .crumbs button {
   padding: 2px 3px;
   border: 0;
@@ -159,8 +186,9 @@
 
 /* legend: kinds of position, the scale, and what the time is */
 .trmap .maplegend:has(.at-kinds) {
+  grid-area: legend;
+  position: static;
   display: block;
-  max-width: min(560px, calc(100% - 32px));
   padding: 7px 10px;
   border: 1px solid var(--line);
   border-radius: var(--r);
@@ -214,20 +242,16 @@
 }
 
 /* tools */
-/* A column on the right, under the level buttons: the bottom is the legend's. */
 .at-tools {
-  position: absolute;
-  right: 14px;
-  top: 54px;
-  z-index: 2;
+  grid-area: tools;
   display: flex;
-  flex-direction: column;
-  align-items: flex-end;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   gap: 6px;
 }
 .at-tools .tb {
   min-width: 36px;
-  height: 36px;
+  height: 30px;
   padding: 0;
   border: 1px solid var(--line2);
   border-radius: var(--r);
@@ -279,10 +303,10 @@
 .at-card {
   position: absolute;
   left: 14px;
-  top: 52px;
+  top: 12px;
   z-index: 3;
   width: min(320px, calc(100% - 28px));
-  max-height: calc(100% - 170px);
+  max-height: calc(100% - 24px);
   overflow: auto;
   padding: 14px 16px 12px;
   border: 1px solid var(--line2);
@@ -361,44 +385,39 @@
   background: #04070e;
 }
 
-/* Narrow desktop and tablet: the portal's "Objects" button holds the bottom left corner. */
-@media (min-width: 721px) and (max-width: 1100px) {
-  .trmap .maplegend:has(.at-kinds) {
-    left: auto;
-    right: 12px;
-    max-width: calc(100% - 170px);
+@media (max-width: 1100px) {
+  .trmap:has(.atlas-host) {
+    grid-template-areas: "objects zoom" "crumbs crumbs" "tools tools" "plot plot" "legend legend";
+    grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+  }
+  .trmap:has(.atlas-host) .sheetbtn {
+    grid-area: objects;
+    position: static;
+    justify-self: start;
+    max-width: 100%;
+    padding: 6px 8px;
+    white-space: nowrap;
   }
 }
 @media (max-width: 720px) {
+  .trmap:has(.atlas-host):not(:fullscreen) {
+    padding-bottom: 84px;
+  }
   .trmap .maplegend:has(.at-kinds) {
-    left: 8px;
-    right: auto;
-    bottom: 92px;
-    max-width: calc(100% - 70px);
     padding: 5px 8px;
     font-size: 10.5px;
   }
-  /* On a phone the tools are one row under the crumbs, so they cover no part of the map. */
-  .at-tools {
-    left: 8px;
-    right: 8px;
-    top: 84px;
-    flex-direction: row;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-  }
   .at-tools .tb {
-    min-width: 36px;
-    height: 34px;
+    min-width: 30px;
   }
   .at-tools .tb.wide {
     padding: 0 8px;
     font-size: 10.5px;
   }
   .at-card {
-    top: 84px;
+    top: 8px;
     left: 8px;
-    max-height: calc(100% - 200px);
+    max-height: calc(100% - 16px);
   }
 }
 @media (prefers-reduced-motion: reduce) {
