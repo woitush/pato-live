@@ -33,7 +33,7 @@ class Desk(unittest.TestCase):
         self.tmp.cleanup()
 
     def record(self, kind, name="Kaczor 3", body="Kerbin", player="p1", sid="s1", touchdown=None, alt=80000,
-               vessel_id=None):
+               vessel_id=None, attempt_id=None):
         """One event, recorded the way Store.ingest records it."""
         self.t += 60
         self.seq += 1
@@ -43,6 +43,8 @@ class Desk(unittest.TestCase):
         )
         if name:
             d["vessel_name"] = name
+        if attempt_id:
+            d["attempt_id"] = attempt_id
         if vessel_id:
             d["vessel_id"] = vessel_id
         self.s.track[player].touchdown = None if touchdown is None else {"speed_m_s": touchdown}
@@ -54,6 +56,33 @@ class Desk(unittest.TestCase):
     def edition(self, eid):
         row = self.s.db.execute("SELECT tier, category, data FROM editions WHERE key=?", (eid,)).fetchone()
         return row and (row[0], row[1], json.loads(row[2]))
+
+    def test_many_reverts_keep_career_pages_and_summary_clean(self):
+        for i in range(30):
+            attempt = f"attempt-{i}"
+            self.record("launch", attempt_id=attempt)
+            self.record("orbit", attempt_id=attempt)
+            self.s.revert("p1", attempt)
+        kept = self.record("launch", attempt_id="kept")
+        self.record("orbit", attempt_id="kept")
+        self.record("landing", attempt_id="kept")
+        first = self.s.history(scope="career")
+        self.assertEqual(len(first["events"]), 3)
+        self.assertEqual(first["reverted_count"], 30)
+        self.assertFalse(first["has_more"])
+        self.assertIn(kept, {a["event_id"] for a in first["articles"]})
+        self.assertEqual(self.edition(kept)[2]["context"]["facts"]["total"], 1)
+        hidden = self.s.history(scope="reverted")
+        self.assertEqual(len(hidden["events"]), 50)
+        self.assertTrue(hidden["has_more"])
+        self.assertEqual(hidden["articles"], [])
+        self.assertEqual(len(self.s.history(page=1, scope="reverted")["events"]), 10)
+        self.assertEqual(self.s.history(scope="career", kind="launch")["reverted_count"], 30)
+        self.s.tick(self.t + QUIET_S + 1)
+        self.assertEqual(self.s.summaries()[0]["facts"]["counts"]["launch"], 1)
+        self.s.revert("p1", "kept")
+        self.assertEqual(self.s.summaries(), [])
+        self.assertEqual(self.s.history(scope="career")["articles"], [])
 
     def test_library_is_clean(self):
         self.assertEqual(check(Library()), [])
@@ -183,13 +212,13 @@ class Desk(unittest.TestCase):
         self.assertIn("start", digest["text"])
         self.assertEqual(times["en"]["extras"][0]["title"], "Also in the Chronicle")
 
-    def test_incidents_wait_for_detection(self):
-        eid = self.record("crash")
+    def test_deorbits_wait_for_detection(self):
+        eid = self.record("deorbit")
         self.assertIsNone(self.edition(eid))
         self.s.close()
         self.s = Store(self.path, names=NAMES, press=Press(NAMES, experimental=True))
         self.s.tick(self.t)
-        self.assertEqual(self.edition(eid)[1], "crash")
+        self.assertEqual(self.edition(eid)[1], "deorbit")
 
     def test_columns_keep_the_contract(self):
         self.record("launch")

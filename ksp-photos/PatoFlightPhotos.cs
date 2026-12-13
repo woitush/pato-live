@@ -15,18 +15,48 @@ public sealed class PatoFlightPhotos : MonoBehaviour
     }
 
     private string queue;
+    private string crashFrames;
+    private bool crashPending;
+    private Guid lastCrashVessel;
+    private float lastCrashAt;
     private float nextPoll;
     private bool capturing;
 
     private void Start()
     {
         queue = Path.Combine(KSPUtil.ApplicationRootPath, "GameData/PatoFlightPhotos/PluginData/Queue");
+        crashFrames = Path.Combine(KSPUtil.ApplicationRootPath, "GameData/PatoFlightPhotos/PluginData/Crash");
         nextPoll = Time.realtimeSinceStartup + 3f;
+        GameEvents.onVesselWillDestroy.Add(OnVesselWillDestroy);
+    }
+
+    private void OnDestroy()
+    {
+        GameEvents.onVesselWillDestroy.Remove(OnVesselWillDestroy);
+    }
+
+    private void OnVesselWillDestroy(Vessel vessel)
+    {
+        Vessel active = FlightGlobals.ActiveVessel;
+        if (crashPending || active == null || vessel == null || active.id != vessel.id || !HighLogic.LoadedSceneIsFlight)
+            return;
+        if (vessel.isEVA || vessel.vesselType == VesselType.Debris || vessel.vesselType == VesselType.Flag
+            || vessel.vesselType == VesselType.SpaceObject || vessel.situation == Vessel.Situations.PRELAUNCH)
+            return;
+        float now = Time.realtimeSinceStartup;
+        if (lastCrashVessel == vessel.id && now - lastCrashAt < 5f)
+            return;
+        lastCrashVessel = vessel.id;
+        lastCrashAt = now;
+        crashPending = true;
+        string stem = vessel.id.ToString("N") + "-" +
+            DateTime.UtcNow.Ticks.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        StartCoroutine(Capture(null, Path.Combine(crashFrames, stem + ".jpg"), true));
     }
 
     private void Update()
     {
-        if (capturing || Time.realtimeSinceStartup < nextPoll)
+        if (capturing || crashPending || Time.realtimeSinceStartup < nextPoll)
             return;
         nextPoll = Time.realtimeSinceStartup + 0.25f;
         if (!Directory.Exists(queue))
@@ -64,8 +94,9 @@ public sealed class PatoFlightPhotos : MonoBehaviour
             && Math.Abs(Planetarium.GetUniversalTime() - request.ut) <= 24;
     }
 
-    private IEnumerator Capture(CaptureRequest request, string path)
+    private IEnumerator Capture(CaptureRequest request, string path, bool crash = false)
     {
+        int requestedFrame = Time.frameCount;
         yield return new WaitForEndOfFrame();
         Texture2D frame = null;
         Texture2D resized = null;
@@ -73,7 +104,8 @@ public sealed class PatoFlightPhotos : MonoBehaviour
         RenderTexture previous = RenderTexture.active;
         try
         {
-            if (!Matches(request))
+            if (crash ? !HighLogic.LoadedSceneIsFlight || Time.frameCount > requestedFrame + 1
+                      : crashPending || !Matches(request))
                 yield break;
             frame = ScreenCapture.CaptureScreenshotAsTexture();
             if (frame == null)
@@ -91,6 +123,7 @@ public sealed class PatoFlightPhotos : MonoBehaviour
                 jpeg = resized.EncodeToJPG(48);
             if (jpeg.Length <= 300000)
             {
+                if (crash) Directory.CreateDirectory(crashFrames);
                 string temporary = path + ".tmp";
                 try
                 {
@@ -109,7 +142,8 @@ public sealed class PatoFlightPhotos : MonoBehaviour
             if (target != null) RenderTexture.ReleaseTemporary(target);
             if (resized != null) Destroy(resized);
             if (frame != null) Destroy(frame);
-            capturing = false;
+            if (crash) crashPending = false;
+            else capturing = false;
         }
     }
 }

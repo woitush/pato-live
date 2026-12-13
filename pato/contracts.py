@@ -5,7 +5,7 @@ from pydantic import AwareDatetime, BaseModel, ConfigDict
 from .model import Sample
 
 Player = Literal["p1", "p2"]
-Kind = Literal["launch", "landing", "splashdown", "orbit", "staging"]
+Kind = Literal["launch", "landing", "splashdown", "orbit", "staging", "crash"]
 Phase = Literal[
     "idle",
     "pad",
@@ -44,6 +44,7 @@ class TracePoint(BaseModel):
     alt_m: float | None
     agl_m: float | None
     vspeed_m_s: float | None
+    speed_m_s: float | None = None
     pe_m: float | None
 
 
@@ -108,6 +109,18 @@ class Facts(BaseModel):
     lon_deg: float | None = None
 
 
+class CrashAnalysis(BaseModel):
+    cause: Literal["destroyed", "water", "terrain"]
+    impact_m_s: float | None = None
+    tolerance_m_s: float | None = None
+    sample_count: int
+    speed_m_s: float | None = None
+    vspeed_m_s: float | None = None
+    agl_m: float | None = None
+    stage: int | None = None
+    sample_at: AwareDatetime | None = None
+
+
 class Event(Facts):
     session_id: str
     vessel_id: str | None
@@ -122,6 +135,8 @@ class Event(Facts):
     stage: int | None = None
     touchdown_m_s: float | None = None
     has_photo: bool = False
+    reverted: bool = False
+    analysis: CrashAnalysis | None = None
 
 
 class Block(BaseModel):
@@ -189,6 +204,8 @@ class Article(BaseModel):
     refs: list[int] = []
     library: str | None = None
     status: Literal["generated", "fallback", "legacy"]
+    media_id: str | None = None
+    media_digest: str | None = None
 
 
 class Session(BaseModel):
@@ -231,6 +248,8 @@ class Place(BaseModel):
 
 class Chronicle(BaseModel):
     events: list[Event]
+    reverted_count: int = 0
+    has_more: bool = False
     sessions: list[Session]
     vessels: list[Reading]
     records: list[SessionCount]

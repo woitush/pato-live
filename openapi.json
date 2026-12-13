@@ -80,6 +80,87 @@
         ]
       }
     },
+    "/api/v1/crashes": {
+      "post": {
+        "summary": "Crash",
+        "operationId": "crash_api_v1_crashes_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CrashReport"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response",
+            "headers": {
+              "X-Pato-Event-Id": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/reverts/{attempt}": {
+      "post": {
+        "summary": "Revert Attempt",
+        "operationId": "revert_attempt_api_v1_reverts__attempt__post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "attempt",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Attempt"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/live": {
       "get": {
         "summary": "Live",
@@ -101,6 +182,96 @@
             "HTTPBasic": []
           }
         ]
+      }
+    },
+    "/api/v1/flight-plan": {
+      "post": {
+        "summary": "Put Flight Plan",
+        "operationId": "put_flight_plan_api_v1_flight_plan_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FlightPlan"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "summary": "Get Flight Plan",
+        "operationId": "get_flight_plan_api_v1_flight_plan_get",
+        "security": [
+          {
+            "HTTPBasic": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "player",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "enum": [
+                "p1",
+                "p2"
+              ],
+              "type": "string",
+              "title": "Player"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/FlightPlan"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Response Get Flight Plan Api V1 Flight Plan Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/v1/events": {
@@ -151,7 +322,8 @@
                 "landing",
                 "splashdown",
                 "orbit",
-                "staging"
+                "staging",
+                "crash"
               ],
               "type": "string",
               "default": "",
@@ -167,6 +339,21 @@
               "maxLength": 120,
               "default": "",
               "title": "Vessel"
+            }
+          },
+          {
+            "name": "scope",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "all",
+                "career",
+                "reverted"
+              ],
+              "type": "string",
+              "default": "all",
+              "title": "Scope"
             }
           }
         ],
@@ -338,6 +525,120 @@
             }
           }
         }
+      }
+    },
+    "/api/v1/science": {
+      "get": {
+        "summary": "Science View",
+        "operationId": "science_view_api_v1_science_get",
+        "security": [
+          {
+            "HTTPBasic": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "body",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 120,
+              "default": "Kerbin",
+              "title": "Body"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Science Award",
+        "operationId": "science_award_api_v1_science_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Award"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/science/catalog": {
+      "put": {
+        "summary": "Science Catalog",
+        "operationId": "science_catalog_api_v1_science_catalog_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Catalog"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
       }
     },
     "/api/v1/fleet": {
@@ -543,10 +844,133 @@
           }
         ]
       }
+    },
+    "/api/v1/press/media/{id}/{digest}": {
+      "get": {
+        "summary": "Press Media",
+        "operationId": "press_media_api_v1_press_media__id___digest__get",
+        "security": [
+          {
+            "HTTPBasic": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Id"
+            }
+          },
+          {
+            "name": "digest",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Digest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "Approach": {
+        "properties": {
+          "ut": {
+            "type": "number",
+            "maximum": 1000000000000000.0,
+            "minimum": 0.0,
+            "title": "Ut"
+          },
+          "horizon_ut": {
+            "type": "number",
+            "maximum": 1000000000000000.0,
+            "minimum": 0.0,
+            "title": "Horizon Ut"
+          },
+          "separation_m": {
+            "type": "number",
+            "maximum": 1000000000000000.0,
+            "minimum": 0.0,
+            "title": "Separation M"
+          },
+          "speed_m_s": {
+            "type": "number",
+            "maximum": 1000000000000000.0,
+            "minimum": 0.0,
+            "title": "Speed M S"
+          },
+          "closest_first": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Point"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "closest_second": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Point"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "first": {
+            "items": {
+              "$ref": "#/components/schemas/Point"
+            },
+            "type": "array",
+            "maxItems": 61,
+            "minItems": 2,
+            "title": "First"
+          },
+          "second": {
+            "items": {
+              "$ref": "#/components/schemas/Point"
+            },
+            "type": "array",
+            "maxItems": 61,
+            "minItems": 2,
+            "title": "Second"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ut",
+          "horizon_ut",
+          "separation_m",
+          "speed_m_s",
+          "first",
+          "second"
+        ],
+        "title": "Approach"
+      },
       "Article": {
         "properties": {
           "event_id": {
@@ -694,6 +1118,28 @@
               "legacy"
             ],
             "title": "Status"
+          },
+          "media_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Media Id"
+          },
+          "media_digest": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Media Digest"
           }
         },
         "type": "object",
@@ -707,6 +1153,81 @@
         ],
         "title": "Article",
         "description": "One paper's column, written once when its event was recorded.\n\nsatire and paragraphs are Polish, en is English. Both languages state the\nsame facts but tell different jokes. Old editions keep the text they were\nprinted with, whatever the library says today."
+      },
+      "Award": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "subject": {
+            "type": "string",
+            "maxLength": 240,
+            "minLength": 1,
+            "title": "Subject"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 240,
+            "minLength": 1,
+            "title": "Title"
+          },
+          "earned": {
+            "type": "number",
+            "maximum": 1000000.0,
+            "minimum": 0.0,
+            "title": "Earned"
+          },
+          "cap": {
+            "type": "number",
+            "maximum": 1000000.0,
+            "minimum": 0.0,
+            "title": "Cap"
+          },
+          "points": {
+            "type": "number",
+            "maximum": 1000000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Points"
+          },
+          "vessel": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 240,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vessel"
+          },
+          "attempt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attempt"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "subject",
+          "title",
+          "earned",
+          "cap",
+          "points"
+        ],
+        "title": "Award"
       },
       "Block": {
         "properties": {
@@ -745,6 +1266,47 @@
         "title": "Block",
         "description": "One paragraph of a column, with its part in the story. The same text as\nthe paragraph at the same place. A quote is always a fictional speaker."
       },
+      "Body": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 240,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "biomes": {
+            "items": {
+              "type": "string",
+              "maxLength": 240,
+              "minLength": 1
+            },
+            "type": "array",
+            "maxItems": 64,
+            "title": "Biomes"
+          },
+          "surface": {
+            "type": "boolean",
+            "title": "Surface"
+          },
+          "ocean": {
+            "type": "boolean",
+            "title": "Ocean"
+          },
+          "atmosphere": {
+            "type": "boolean",
+            "title": "Atmosphere"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "biomes",
+          "surface",
+          "ocean",
+          "atmosphere"
+        ],
+        "title": "Body"
+      },
       "BodyCount": {
         "properties": {
           "body": {
@@ -758,7 +1320,8 @@
               "landing",
               "splashdown",
               "orbit",
-              "staging"
+              "staging",
+              "crash"
             ],
             "title": "Kind"
           },
@@ -801,6 +1364,78 @@
         ],
         "title": "BodyCount"
       },
+      "Catalog": {
+        "properties": {
+          "bodies": {
+            "items": {
+              "$ref": "#/components/schemas/Body"
+            },
+            "type": "array",
+            "maxItems": 128,
+            "title": "Bodies"
+          },
+          "experiments": {
+            "items": {
+              "$ref": "#/components/schemas/Experiment"
+            },
+            "type": "array",
+            "maxItems": 32,
+            "title": "Experiments"
+          }
+        },
+        "type": "object",
+        "required": [
+          "bodies",
+          "experiments"
+        ],
+        "title": "Catalog"
+      },
+      "Change": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "undock",
+              "dock",
+              "separate"
+            ],
+            "title": "Kind"
+          },
+          "first": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "First"
+          },
+          "second": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Second"
+          },
+          "ut": {
+            "type": "number",
+            "maximum": 1000000000000000.0,
+            "minimum": 0.0,
+            "title": "Ut"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "first",
+          "second",
+          "ut"
+        ],
+        "title": "Change"
+      },
       "Chronicle": {
         "properties": {
           "events": {
@@ -809,6 +1444,16 @@
             },
             "type": "array",
             "title": "Events"
+          },
+          "reverted_count": {
+            "type": "integer",
+            "title": "Reverted Count",
+            "default": 0
+          },
+          "has_more": {
+            "type": "boolean",
+            "title": "Has More",
+            "default": false
           },
           "sessions": {
             "items": {
@@ -898,7 +1543,8 @@
               "landing",
               "splashdown",
               "orbit",
-              "staging"
+              "staging",
+              "crash"
             ],
             "title": "Kind"
           },
@@ -915,6 +1561,257 @@
         ],
         "title": "Count"
       },
+      "Craft": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "body": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Body"
+          },
+          "situation": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Situation"
+          },
+          "altitude_m": {
+            "type": "number",
+            "maximum": 1000000000000000.0,
+            "minimum": -1000000000000000.0,
+            "title": "Altitude M"
+          },
+          "active": {
+            "type": "boolean",
+            "title": "Active"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "body",
+          "situation",
+          "altitude_m",
+          "active"
+        ],
+        "title": "Craft"
+      },
+      "CrashAnalysis": {
+        "properties": {
+          "cause": {
+            "type": "string",
+            "enum": [
+              "destroyed",
+              "water",
+              "terrain"
+            ],
+            "title": "Cause"
+          },
+          "impact_m_s": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Impact M S"
+          },
+          "tolerance_m_s": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tolerance M S"
+          },
+          "sample_count": {
+            "type": "integer",
+            "title": "Sample Count"
+          },
+          "speed_m_s": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Speed M S"
+          },
+          "vspeed_m_s": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vspeed M S"
+          },
+          "agl_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Agl M"
+          },
+          "stage": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stage"
+          },
+          "sample_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sample At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "cause",
+          "sample_count"
+        ],
+        "title": "CrashAnalysis"
+      },
+      "CrashReport": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "vessel_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Vessel Id"
+          },
+          "vessel_name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Vessel Name"
+          },
+          "body": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Body"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "At"
+          },
+          "session_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Session Id"
+          },
+          "attempt_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attempt Id"
+          },
+          "cause": {
+            "type": "string",
+            "enum": [
+              "destroyed",
+              "water",
+              "terrain"
+            ],
+            "title": "Cause",
+            "default": "destroyed"
+          },
+          "impact_m_s": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1000000000000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Impact M S"
+          },
+          "tolerance_m_s": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1000000000000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tolerance M S"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "vessel_id",
+          "vessel_name",
+          "body",
+          "at"
+        ],
+        "title": "CrashReport",
+        "description": "Confirmed vessel destruction from the launcher's local KSP/Luna log."
+      },
       "Event": {
         "properties": {
           "id": {
@@ -928,7 +1825,8 @@
               "landing",
               "splashdown",
               "orbit",
-              "staging"
+              "staging",
+              "crash"
             ],
             "title": "Type"
           },
@@ -1093,6 +1991,21 @@
             "type": "boolean",
             "title": "Has Photo",
             "default": false
+          },
+          "reverted": {
+            "type": "boolean",
+            "title": "Reverted",
+            "default": false
+          },
+          "analysis": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CrashAnalysis"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -1117,6 +2030,47 @@
           "reactions"
         ],
         "title": "Event"
+      },
+      "Experiment": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 240,
+            "minLength": 1,
+            "title": "Id"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 240,
+            "minLength": 1,
+            "title": "Title"
+          },
+          "situations": {
+            "type": "integer",
+            "maximum": 63.0,
+            "minimum": 0.0,
+            "title": "Situations"
+          },
+          "biome_mask": {
+            "type": "integer",
+            "maximum": 63.0,
+            "minimum": 0.0,
+            "title": "Biome Mask"
+          },
+          "atmosphere": {
+            "type": "boolean",
+            "title": "Atmosphere"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "situations",
+          "biome_mask",
+          "atmosphere"
+        ],
+        "title": "Experiment"
       },
       "Extra": {
         "properties": {
@@ -1159,7 +2113,8 @@
               "landing",
               "splashdown",
               "orbit",
-              "staging"
+              "staging",
+              "crash"
             ],
             "title": "Type"
           },
@@ -1335,6 +2290,97 @@
         ],
         "title": "Flight"
       },
+      "FlightPlan": {
+        "properties": {
+          "version": {
+            "type": "integer",
+            "const": 1,
+            "title": "Version"
+          },
+          "observed_utc": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Observed Utc"
+          },
+          "ut": {
+            "type": "number",
+            "maximum": 1000000000000000.0,
+            "minimum": 0.0,
+            "title": "Ut"
+          },
+          "active": {
+            "$ref": "#/components/schemas/Craft"
+          },
+          "lander": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Craft"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "orbiter": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Craft"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "route": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Route"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "approach": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Approach"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "pair_tracks": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PairTracks"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/Change"
+            },
+            "type": "array",
+            "maxItems": 8,
+            "title": "Events"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "version",
+          "observed_utc",
+          "ut",
+          "active",
+          "events"
+        ],
+        "title": "FlightPlan"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -1459,6 +2505,43 @@
         ],
         "title": "Note"
       },
+      "PairTracks": {
+        "properties": {
+          "first": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/Point"
+                },
+                "type": "array",
+                "maxItems": 61
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First"
+          },
+          "second": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/Point"
+                },
+                "type": "array",
+                "maxItems": 61
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Second"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "PairTracks"
+      },
       "Place": {
         "properties": {
           "id": {
@@ -1529,6 +2612,36 @@
           "lon_deg"
         ],
         "title": "Place"
+      },
+      "Point": {
+        "properties": {
+          "x": {
+            "type": "number",
+            "maximum": 1000000000000000.0,
+            "minimum": -1000000000000000.0,
+            "title": "X"
+          },
+          "y": {
+            "type": "number",
+            "maximum": 1000000000000000.0,
+            "minimum": -1000000000000000.0,
+            "title": "Y"
+          },
+          "z": {
+            "type": "number",
+            "maximum": 1000000000000000.0,
+            "minimum": -1000000000000000.0,
+            "title": "Z"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "x",
+          "y",
+          "z"
+        ],
+        "title": "Point"
       },
       "Reaction": {
         "properties": {
@@ -1605,6 +2718,18 @@
               }
             ],
             "title": "Vessel Id"
+          },
+          "attempt_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attempt Id"
           },
           "vessel_name": {
             "anyOf": [
@@ -1774,6 +2899,84 @@
               }
             ],
             "title": "Energy U"
+          },
+          "external_temp_k": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1000000000000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "External Temp K"
+          },
+          "hot_part_temp_k": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1000000000000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hot Part Temp K"
+          },
+          "hot_part_ratio": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1000000000000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hot Part Ratio"
+          },
+          "g_load": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1000000000000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "G Load"
+          },
+          "mach": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1000000000000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mach"
+          },
+          "dynamic_pressure_kpa": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1000000000000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dynamic Pressure Kpa"
           },
           "vspeed_m_s": {
             "anyOf": [
@@ -2255,6 +3458,109 @@
         ],
         "title": "Resources"
       },
+      "Route": {
+        "properties": {
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "unknown",
+              "free_return",
+              "miss",
+              "mun_impact",
+              "mun_orbit"
+            ],
+            "title": "Outcome"
+          },
+          "tracks": {
+            "items": {
+              "$ref": "#/components/schemas/Track"
+            },
+            "type": "array",
+            "maxItems": 4,
+            "minItems": 1,
+            "title": "Tracks"
+          },
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/Point"
+            },
+            "type": "array",
+            "maxItems": 61,
+            "title": "History"
+          },
+          "has_flyby": {
+            "type": "boolean",
+            "title": "Has Flyby"
+          },
+          "flyby_ut": {
+            "type": "number",
+            "maximum": 1000000000000000.0,
+            "minimum": 0.0,
+            "title": "Flyby Ut"
+          },
+          "flyby_alt_m": {
+            "type": "number",
+            "maximum": 1000000000000000.0,
+            "minimum": 0.0,
+            "title": "Flyby Alt M"
+          },
+          "flyby_point": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Point"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "mun_point": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Point"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "has_entry": {
+            "type": "boolean",
+            "title": "Has Entry"
+          },
+          "entry_ut": {
+            "type": "number",
+            "maximum": 1000000000000000.0,
+            "minimum": 0.0,
+            "title": "Entry Ut"
+          },
+          "return_pe_m": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1000000000000000.0,
+                "minimum": -1000000000000000.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Return Pe M"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "outcome",
+          "tracks",
+          "has_flyby",
+          "flyby_ut",
+          "flyby_alt_m",
+          "has_entry",
+          "entry_ut"
+        ],
+        "title": "Route"
+      },
       "Sample": {
         "properties": {
           "schema_version": {
@@ -2311,6 +3617,18 @@
               }
             ],
             "title": "Vessel Id"
+          },
+          "attempt_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attempt Id"
           },
           "vessel_name": {
             "anyOf": [
@@ -2480,6 +3798,84 @@
               }
             ],
             "title": "Energy U"
+          },
+          "external_temp_k": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1000000000000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "External Temp K"
+          },
+          "hot_part_temp_k": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1000000000000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hot Part Temp K"
+          },
+          "hot_part_ratio": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1000000000000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hot Part Ratio"
+          },
+          "g_load": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1000000000000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "G Load"
+          },
+          "mach": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1000000000000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mach"
+          },
+          "dynamic_pressure_kpa": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1000000000000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dynamic Pressure Kpa"
           },
           "vspeed_m_s": {
             "anyOf": [
@@ -2833,7 +4229,8 @@
               "landing",
               "splashdown",
               "orbit",
-              "staging"
+              "staging",
+              "crash"
             ],
             "title": "Kind"
           },
@@ -3062,6 +4459,17 @@
             ],
             "title": "Vspeed M S"
           },
+          "speed_m_s": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Speed M S"
+          },
           "pe_m": {
             "anyOf": [
               {
@@ -3084,6 +4492,55 @@
           "pe_m"
         ],
         "title": "TracePoint"
+      },
+      "Track": {
+        "properties": {
+          "body": {
+            "type": "string",
+            "enum": [
+              "Kerbin",
+              "Mun"
+            ],
+            "title": "Body"
+          },
+          "end": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "End"
+          },
+          "start_ut": {
+            "type": "number",
+            "maximum": 1000000000000000.0,
+            "minimum": 0.0,
+            "title": "Start Ut"
+          },
+          "end_ut": {
+            "type": "number",
+            "maximum": 1000000000000000.0,
+            "minimum": 0.0,
+            "title": "End Ut"
+          },
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/Point"
+            },
+            "type": "array",
+            "maxItems": 61,
+            "minItems": 2,
+            "title": "Points"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "body",
+          "end",
+          "start_ut",
+          "end_ut",
+          "points"
+        ],
+        "title": "Track"
       },
       "Translation": {
         "properties": {

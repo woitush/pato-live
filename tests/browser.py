@@ -9,6 +9,7 @@ hours ago, so the overview has to open with what they missed.
 import argparse
 from base64 import b64encode
 from contextlib import contextmanager
+from datetime import datetime, timezone
 import json
 import os
 from pathlib import Path
@@ -21,6 +22,7 @@ import tempfile
 import time
 from urllib.request import urlopen, Request
 from urllib.error import HTTPError
+from uuid import uuid4
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -112,11 +114,15 @@ def check_layout(page, label):
         assert clock.bounding_box()["x"] - (badge["x"] + badge["width"]) >= 8, f"{label}: badge touches the clock"
 
 
-def check_newspaper(page):
+def check_newspaper(page, *, has_image):
     spread = page.locator(".press-spread").filter(has=page.locator(".press-column.times")).first
-    picture = spread.locator("img").first
-    picture.scroll_into_view_if_needed()
-    assert picture.evaluate("img => img.decode().then(() => img.naturalWidth > 0)")
+    spread.wait_for()
+    if has_image:
+        picture = spread.locator("img").first
+        picture.scroll_into_view_if_needed()
+        assert picture.evaluate("img => img.decode().then(() => img.naturalWidth > 0)")
+    else:
+        assert spread.locator("figure").count() == 0
     for column in spread.locator(".press-column").all():
         assert column.locator("h3").inner_text().strip()
         paragraphs = column.locator("p").all_text_contents()
@@ -176,6 +182,14 @@ def flows(browser, demo_file):
         page.locator("#bc-who").get_by_role("button", name="Mewa").click()
         page.locator("#bc-title").get_by_text("Kaczor I", exact=False).wait_for()
         assert page.locator("#bc-gauges .m").count() >= 4
+        assert page.locator("#bc-instruments .m").count() >= 6
+        page.locator("#bc-chart-mode").select_option("speed")
+        assert "speed" in page.locator("#bc-chart-name").text_content().lower()
+        assert page.locator("#bc-chart svg").count() == 1
+        for mode, caption in (("orbit", "Orbital schematic"), ("surface", "Kerbin"), ("system", "System")):
+            page.locator("#bc-map-mode").select_option(mode)
+            assert caption in page.locator("#bc-map-note").inner_text()
+            assert page.locator("#bc-map svg").count() == 1
         assert not page.get_by_text("To the surface").count()
         visit(page, "tracker")
         page.locator("#tr-zoom").get_by_role("button", name="Orbit").click()
@@ -188,7 +202,7 @@ def flows(browser, demo_file):
         page.locator("#scrub").fill("0")
         # The newspapers print in English, and switch to Polish with the rest of the page.
         visit(page, "news")
-        check_newspaper(page)
+        check_newspaper(page, has_image=True)
         english = page.locator(".times h3").first.inner_text()
         page.get_by_role("button", name="PL", exact=True).click()
         page.get_by_text("DEMO · dane fikcyjne", exact=True).wait_for()
@@ -318,7 +332,7 @@ def live(browser, tmp):
         page.get_by_role("button", name="👏 0").click()
         page.get_by_role("button", name="👏 1").wait_for()
         visit(page, "news")
-        check_newspaper(page)
+        check_newspaper(page, has_image=False)
         page.locator("#press").get_by_text(marker, exact=False).first.wait_for()
         assert not page.locator("#press [data-pato-test]").count()
         visit(page, "tracker")
@@ -340,6 +354,83 @@ def live(browser, tmp):
         finally:
             for client in streams:
                 client.close()
+
+
+def flight_plan(browser, tmp):
+    with server(Path(tmp) / "flight-plan.db") as (url, keys):
+        bearer = {"Authorization": "Bearer " + keys["PATO_P1_INGEST"], "Content-Type": "application/json"}
+        s = fixture("p1", 9, int(time.time()) - 9).model_dump(mode="json")
+        vessel_id = uuid4().hex
+        s["vessel_id"] = vessel_id
+
+        def post(path, payload):
+            with urlopen(Request(url + path, json.dumps(payload).encode(), bearer), timeout=3) as reply:
+                return reply.status
+
+        assert post("/api/v1/ingest", s) == 200
+        ut = s["game_ut"]
+        second = uuid4().hex
+        a = dict(id=vessel_id, name=s["vessel_name"], body="Kerbin", situation="ORBITING", altitude_m=90000, active=True)
+        lander = dict(a, id=second, name="Pato Lander", active=False)
+        def point(x, y):
+            return dict(x=x, y=y, z=0)
+
+        start, approach, flyby, home = point(600000, 90000), point(11000000, 3000000), point(12100000, 100000), point(670000, -3000)
+        def segment(body, start_ut, end_ut, end, points):
+            return dict(body=body, start_ut=start_ut, end_ut=end_ut, end=end, points=points)
+
+        route = dict(outcome="free_return", tracks=[
+            segment("Kerbin", ut, ut + 2400, "ENCOUNTER", [start, approach]),
+            segment("Mun", ut + 2400, ut + 3800, "ESCAPE", [approach, flyby, point(12000000, -700000)]),
+            segment("Kerbin", ut + 3800, ut + 12000, "ENTRY", [point(12000000, -700000), home]),
+        ], has_flyby=True, flyby_ut=ut + 3000, flyby_alt_m=34000, flyby_point=flyby,
+            mun_point=point(12000000, 0), has_entry=True, entry_ut=ut + 12000)
+        plan = dict(version=1, observed_utc=datetime.now(timezone.utc).isoformat(), ut=ut, active=a, lander=lander,
+                    orbiter=a, route=route,
+                    approach=dict(ut=ut + 720, horizon_ut=ut + 6000, separation_m=2400, speed_m_s=38,
+                                  first=[point(600000, 200000), point(10000, 650000), point(-620000, 100000)],
+                                  second=[start, point(10000, 680000), point(-690000, 180000)]),
+                    events=[dict(id=uuid4().hex, ut=ut - 3, kind="undock", first=a["name"], second=lander["name"])])
+        endpoint = "/api/v1/flight-plan"
+        assert post(endpoint, plan) == 204
+        try:
+            urlopen(url + endpoint + "?player=p1", timeout=3)
+            raise AssertionError("Flight data must require a viewer password")
+        except HTTPError as error:
+            assert error.code == 401
+        contexts = []
+        try:
+            for width in (1440, 390):
+                ctx = browser.new_context(
+                    viewport={"width": width, "height": HEIGHTS[width]},
+                    http_credentials={"username": "p1", "password": keys["PATO_P1_VIEW"]},
+                )
+                contexts.append(ctx)
+                page = ctx.new_page()
+                errors = []
+                page.on("pageerror", lambda error: errors.append(str(error)))
+                page.goto(url + "/#broadcast")
+                panel = page.locator("#bc-flight-plan")
+                panel.get_by_text("Swobodny powrót", exact=True).wait_for()
+                assert panel.locator("#plan-route-map polyline").count() == 3
+                assert panel.locator("#plan-approach-map polyline").count() == 2
+                for label in ("Najbliższe podejście", "Odległość przy minięciu", "Prędkość względna", "Rozłączenie"):
+                    assert panel.get_by_text(label, exact=True).count() == 1
+                panel.scroll_into_view_if_needed()
+                check_layout(page, f"{width}px flight forecast")
+                assert not errors, errors
+            plan.update(approach=None, lander=None, orbiter=None)
+            route.update(outcome="miss", has_entry=False, entry_ut=0)
+            plan["events"].append(dict(id=uuid4().hex, ut=ut, kind="dock", first=a["name"], second=lander["name"]))
+            post(endpoint, plan)
+            for ctx in contexts:
+                panel = ctx.pages[0].locator("#bc-flight-plan")
+                panel.get_by_text("Powrót wymaga korekty", exact=True).wait_for(timeout=7000)
+                assert panel.get_by_text("Dokowanie", exact=True).count() == 1
+                assert panel.locator("#plan-approach-map").count() == 0
+        finally:
+            for ctx in contexts:
+                ctx.close()
 
 
 def away(browser, tmp):
@@ -403,6 +494,7 @@ def run(args):
         with tempfile.TemporaryDirectory() as tmp:
             live(browser, tmp)
             away(browser, tmp)
+            flight_plan(browser, tmp)
         browser.close()
     print(
         f"PASS: {checked} view checks (1920/1440/1024/390 px, both themes, EN/PL) without overflow or "

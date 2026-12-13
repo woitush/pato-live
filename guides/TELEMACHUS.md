@@ -53,3 +53,23 @@ These work in the unit tests and in the demo scene, which feed synthetic reading
 - the orbit keys in the table above: their units (the mod's source says degrees for the angles) and the answer of `o.timeToTransition1` with no transition ahead.
 
 If you fly these, the readings in the event's "black box" replay are the evidence to compare with what happened in the game.
+## Flight forecast in Broadcast
+
+The optional PatoFlightPhotos add-on also exports a small flight-plan snapshot
+from the game. Install the matching add-on alongside the collector, or use the
+launcher that bundles both. Broadcast shows the forecast for the followed pilot.
+
+- The Kerbin–Mun forecast uses KSP's current unpowered orbit patches. It follows
+  their transitions and ends the return line at Kerbin's atmospheric boundary.
+  A free return indicates that boundary will be crossed on the current course.
+  Landing conditions, terrain and recovery are outside that prediction.
+- After undocking or separating two command-capable craft, the console can show
+  a lander and an orbiter. A docking entry requires the two vessels to merge in
+  KSP. The approach uses both orbits at the same game time, over up to three
+  periods of the shorter orbit or until the next orbit transition. Both craft
+  must be orbiting the same body to show the approach time, range and relative
+  speed.
+- The game exports an updated snapshot every four seconds during flight. The
+  collector uses the standard ingest key for the separate flight-plan endpoint.
+  The server holds only the latest snapshot per pilot and expires it after
+  14 seconds. The panel's event list follows the current KSP flight session.

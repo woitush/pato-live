@@ -898,7 +898,7 @@
       const rows = W0.bodies.filter((x) => x.body === id),
         n = (k) => rows.filter((x) => x.kind === k).reduce((s, x) => s + x.n, 0);
       const first = rows.slice().sort((a, c) => a.first_ts - c.first_ts)[0];
-      const fleet = W0.fleet.filter((o) => o.body === id),
+      const fleet = objects().filter((o) => o.body === id && o.source === "luna"),
         nf2 = (k) => fleet.filter((o) => o.type === k).length;
       const row = (k, v) => `<div><dt>${esc(k)}</dt><dd>${v}</dd></div>`;
       const per = b.orbit ? K.period(b.orbit, cat.get(b.parent).gm) : NaN;
@@ -1091,6 +1091,14 @@
         invalidate();
       },
       follow,
+      selectObject(key) {
+        const object = objects().find((o) => o.key === key);
+        if (!object) return;
+        stopFollowing();
+        go("orbit", object.body);
+        st.sel = { t: "obj", id: key };
+        invalidate();
+      },
       frame: () => (frame(), placeOverlay(), chrome()),
       zoomBy,
       go,

@@ -15,6 +15,7 @@ from urllib.parse import urlsplit
 from urllib.request import Request
 from uuid import uuid4
 from flight_photos import FlightPhotos
+from flight_plan import FlightPlanBridge
 
 from mod import (
     FIELDS,
@@ -50,6 +51,7 @@ def run(address, backend, token, stop_file, *, transport=None, report=None, ksp_
         raise ValueError("Adres serwera: https://… albo http://127.0.0.1:PORT.")
     session = str(uuid4())
     photos = None
+    plan = FlightPlanBridge(ksp_folder, backend, token, transport or http) if ksp_folder else None
     if ksp_folder:
         try:
             photos = FlightPhotos(ksp_folder, backend, token, transport or http, stop_file)
@@ -97,6 +99,8 @@ def run(address, backend, token, stop_file, *, transport=None, report=None, ksp_
             )
             with (transport or http).open(req, timeout=3) as resp:
                 response = json.loads(resp.read(2048))
+            if plan and not idle:
+                plan.flush(started)
             if photos and response.get("photo_event_id"):
                 photos.submit(response["photo_event_id"], reading)
             failures = 0
