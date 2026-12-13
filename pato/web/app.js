@@ -345,12 +345,18 @@ const L = {
   blackBoxJoke: ["Pomarańczowa, jak każda porządna czarna skrzynka.", "Orange, like every proper black box."],
   altitudeRecord: ["Zapis wysokości", "Altitude record"],
   replaySample: ["Próbka powtórki", "Replay sample"],
-  patches: ["Naszywki", "Patches"],
+  patches: ["Osiągnięcia", "Achievements"],
   sessions: ["Bilans sesji", "Session tally"],
   noSessions: ["Brak sesji.", "No sessions."],
   noConfirmed: ["Brak potwierdzonych zdarzeń", "No confirmed events"],
   noConfirmedDot: ["Brak potwierdzonych zdarzeń.", "No confirmed events."],
   notYet: ["jeszcze nie", "not yet"],
+  achAgency: ["Agencja", "Agency"],
+  achHidden: ["Ukryte osiągnięcie", "Hidden achievement"],
+  achHiddenHint: ["Odblokuj, aby poznać szczegóły.", "Unlock it to see the details."],
+  achPending: ["wkrótce: czeka na sprawdzenie w prawdziwej grze", "coming later: awaits a real-play check"],
+  achSince: [(d) => "Liczone od " + d, (d) => "Counted since " + d],
+  achCount: [(n, all) => `${n} z ${all} odblokowanych`, (n, all) => `${n} of ${all} unlocked`],
   achievements: [(n) => `${n} · osiągnięcia`, (n) => `${n} · achievements`],
   noMatch: ["Brak pasujących zdarzeń na tej stronie.", "No matching events on this page."],
   phaseShort: ["Faza", "Phase"],
@@ -2198,6 +2204,7 @@ function drawHistory() {
         })}`
       : h`<p class="subtle">${t("noSessions")}</p>`,
   );
+  if (achData && !packet) return drawAchievements();
   setHTML(
     $("patches"),
     h`${PLAYERS.map((p) => h`<div class="patchrow ${p}"><strong>${t("achievements", pname(p))}</strong><div class="patchset">${["launch", "orbit", "landing", "splashdown"].map((kind) => {
@@ -2205,6 +2212,41 @@ function drawHistory() {
       return h`<div class="medal${n ? " earned" : ""}">${node(kind)}<span>${t("m." + kind)}</span><small>${n ? "×" + n : t("notYet")}</small></div>`;
     })}</div></div>`)}`,
   );
+}
+/* ---------- achievements ---------- */
+let achData = null;
+const ACH_ICON = { milestone: "launch", exploration: "landing", volume: "staging", skill: "landing",
+  humour: "crash", engineering: "docking", agency: "orbit" };
+async function loadAchievements() {
+  if (packet) return;
+  try {
+    achData = await get("/api/v1/achievements");
+    drawAchievements();
+  } catch {
+    /* The chronicle's own patches stay in place. */
+  }
+}
+function drawAchievements() {
+  const li = lang === "en" ? "en" : "pl";
+  const owners = ["p1", "p2", "agency"];
+  const got = (x) => Object.values(x.progress).some((p) => p.unlocked);
+  const items = [...achData.items].sort((a, b) => (got(b) - got(a)) || (a.status === "pending") - (b.status === "pending"));
+  const done = achData.items.filter(got).length;
+  setHTML($("patches"), h`<p class="subtle">${t("achSince", day(achData.activated, true))} · ${t("achCount", done, achData.items.length)}</p>
+    <div class="achset">${items.map((x) => {
+      const secret = !x.name;
+      const who = owners.filter((o) => x.progress[o]);
+      return h`<div class="achcard${got(x) ? " earned" : ""}${x.status === "pending" ? " pending" : ""}" title="${secret ? t("achHiddenHint") : x.description[li]}">
+        ${kindIcon(ACH_ICON[x.category] || "orbit")}
+        <div><b>${secret ? t("achHidden") : x.name[li]}</b>
+        <small>${x.status === "pending" ? t("achPending") : secret ? t("achHiddenHint") : x.description[li]}</small>
+        <span class="achwho">${who.map((o) => {
+          const p = x.progress[o];
+          const label = o === "agency" ? t("achAgency") : pname(o);
+          const state = p.unlocked ? day(p.unlocked, true) : x.target > 1 ? p.value + "/" + x.target : t("notYet");
+          return h`<span class="chip ${o === "agency" ? "" : o}${p.unlocked ? " on" : ""}"><i></i>${label} · ${state}</span>`;
+        })}</span></div></div>`;
+    })}</div>`);
 }
 function showReplay(e) {
   for (const id of ["who", "kind", "ship"]) $(id).value = "";
@@ -2340,6 +2382,7 @@ function show(id, scroll = true) {
   loadHistory();
   if (id === "missions" || id === "overview") loadMission();
   if (id === "tracker") loadScience();
+  if (id === "history") loadAchievements();
 }
 function go(id) {
   if (location.hash !== "#" + id) history.pushState(null, "", "#" + id);
@@ -2606,6 +2649,7 @@ setInterval(() => {
 setInterval(() => {
   if (!packet && !document.hidden) loadHistory();
   if ((view === "missions" || view === "overview") && !document.hidden) loadMission();
+  if (view === "history" && !document.hidden) loadAchievements();
 }, 6000);
 setInterval(() => {
   if (view === "broadcast" && nowData) loadFlightPlan(followed);

@@ -408,6 +408,14 @@ def make_app(*, demo_mode=False, db_path=None, secrets=None, stock=False, names=
         path = os.getenv("PATO_LUNA_SNAPSHOT") if not demo_mode else None
         return await asyncio.to_thread(world_snapshot, path) if path else app.state.fleet
 
+    @app.get("/api/v1/achievements", dependencies=[Depends(viewer)])
+    async def achievements():
+        """Each pilot's and the agency's achievements, counted from activation."""
+        data = app.state.store.achievements(time.time())
+        if data is None:
+            raise HTTPException(503)
+        return data
+
     @app.get("/api/v1/mission")
     async def mission(player=Depends(viewer)):
         return {"mission": app.state.store.mission(), "can_start": player == "p1"}

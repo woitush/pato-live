@@ -8,6 +8,7 @@ import sqlite3
 import time
 from .model import Detector, connected, orbit, resumed, staging, stamp
 from .phase import Tracker
+from . import achievements
 from .press import HARD_M_S, PRINTED, Press
 
 log = logging.getLogger("pato.store")
@@ -64,7 +65,7 @@ class Store:
             self.db.create_function("fold", 1, lambda s: s.casefold() if isinstance(s, str) else s,
                                     deterministic=True)
             version = self.db.execute("PRAGMA user_version").fetchone()[0]
-            if version not in (0, 1, 2, 3, 4, 5, 6):
+            if version not in (0, 1, 2, 3, 4, 5, 6, 7):
                 raise RuntimeError("Nieobsługiwana wersja schematu")
             self.db.execute("PRAGMA journal_mode=WAL")
             if version == 0:
@@ -101,6 +102,13 @@ class Store:
                 self.db.executescript(
                     Path(__file__).with_name("migrations").joinpath("006.sql").read_text()
                 )
+            if version < 7:
+                self.db.executescript(
+                    Path(__file__).with_name("migrations").joinpath("007.sql").read_text()
+                )
+                with self.db:
+                    # Achievements count from now on, never from older history.
+                    achievements.activated(self.db, time.time())
             self.problem = None
             self.write_press()
         except (sqlite3.Error, OSError):
@@ -187,11 +195,33 @@ class Store:
             # a failure there never loses it.
             if kind in PRINTED and self.db:
                 self.write_press()
+            if kind and kind != "staging" and self.db:
+                self.update_achievements(now)
         return {
             "archived": self.db is not None,
             "interval_s": 1 if self.reserve and self.db else 5,
             "photo_event_id": event_id if self.db else None,
         }
+
+    def update_achievements(self, now):
+        """Store unlocks the chronicle now supports, withdraw reverted ones."""
+        try:
+            if self.db:
+                with self.db:
+                    return achievements.refresh(self.db, now)
+        except Exception:
+            log.exception("Achievements could not be updated")
+        return []
+
+    def achievements(self, now):
+        if not self.db:
+            return None
+        try:
+            with self.db:
+                return achievements.collection(self.db, now)
+        except sqlite3.Error:
+            self.fail()
+            return None
 
     def write_press(self):
         """Editions for recorded events that have none yet."""
@@ -206,6 +236,7 @@ class Store:
         if self.db is None:
             return
         self.write_press()
+        self.update_achievements(now)
         try:
             self.press.summary(self.db, now)
         except Exception:
@@ -350,6 +381,7 @@ class Store:
         except sqlite3.Error:
             self.fail()
             return None
+        self.update_achievements(now)
         return eid
 
     def tank(self, player, sample, now):
@@ -494,6 +526,7 @@ class Store:
                    WHERE player=? AND json_extract(data,'$.attempt_id')=?""",
                 (player, attempt),
             )
+        self.update_achievements(time.time())
         return True
 
     def mission(self):

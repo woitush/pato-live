@@ -664,6 +664,28 @@
         ]
       }
     },
+    "/api/v1/achievements": {
+      "get": {
+        "summary": "Achievements",
+        "description": "Each pilot's and the agency's achievements, counted from activation.",
+        "operationId": "achievements_api_v1_achievements_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBasic": []
+          }
+        ]
+      }
+    },
     "/api/v1/mission": {
       "get": {
         "summary": "Mission",
