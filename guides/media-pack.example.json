@@ -17,6 +17,25 @@
       "locations": [
         "Kerbin"
       ],
+      "moods": [
+        "triumph",
+        "routine"
+      ],
+      "voices": [
+        "official",
+        "times"
+      ],
+      "topics": [
+        "presser"
+      ],
+      "institutions": [
+        "press"
+      ],
+      "missions": [],
+      "roles": [
+        "figure"
+      ],
+      "group": "briefing-room",
       "provenance": {
         "source": "Describe the original or the generator here",
         "credit": "Name the creator here",

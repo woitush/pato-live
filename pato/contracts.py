@@ -154,6 +154,15 @@ class Extra(BaseModel):
     format: Literal["notice", "ad"]
     title: str
     text: str
+    media_id: str | None = None
+    media_digest: str | None = None
+
+
+class MediaRef(BaseModel):
+    """A further illustration of a longer edition, fixed at publication."""
+
+    media_id: str
+    media_digest: str
 
 
 class Translation(BaseModel):
@@ -206,6 +215,8 @@ class Article(BaseModel):
     status: Literal["generated", "fallback", "legacy"]
     media_id: str | None = None
     media_digest: str | None = None
+    media_more: list[MediaRef] = []
+    media_lead: Literal["photo", "illustration"] | None = None
 
 
 class Session(BaseModel):

@@ -14,6 +14,7 @@ from uuid import UUID, uuid4
 
 PLUGIN = Path("GameData/PatoFlightPhotos")
 MAX_BYTES = 300_000
+PHOTO_WAIT_S = 20  # as long as the add-on keeps a request (RequestLife)
 DOTNET_EPOCH = 621355968000000000
 
 
@@ -34,7 +35,8 @@ class FlightPhotos:
         if not all(key in reading for key in ("game_ut", "body", "vessel_name")):
             return
         try:
-            self.pending.put_nowait((event_id, reading, time.monotonic() + 5))
+            # The add-on holds the request while the map view or the pause menu is open.
+            self.pending.put_nowait((event_id, reading, time.monotonic() + PHOTO_WAIT_S))
         except Full:
             logging.info("PATO photo skipped: queue full")
 

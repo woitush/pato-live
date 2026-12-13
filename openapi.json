@@ -1140,6 +1140,29 @@
               }
             ],
             "title": "Media Digest"
+          },
+          "media_more": {
+            "items": {
+              "$ref": "#/components/schemas/MediaRef"
+            },
+            "type": "array",
+            "title": "Media More",
+            "default": []
+          },
+          "media_lead": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "photo",
+                  "illustration"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Media Lead"
           }
         },
         "type": "object",
@@ -2089,6 +2112,28 @@
           "text": {
             "type": "string",
             "title": "Text"
+          },
+          "media_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Media Id"
+          },
+          "media_digest": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Media Digest"
           }
         },
         "type": "object",
@@ -2440,6 +2485,25 @@
           "problem"
         ],
         "title": "Live"
+      },
+      "MediaRef": {
+        "properties": {
+          "media_id": {
+            "type": "string",
+            "title": "Media Id"
+          },
+          "media_digest": {
+            "type": "string",
+            "title": "Media Digest"
+          }
+        },
+        "type": "object",
+        "required": [
+          "media_id",
+          "media_digest"
+        ],
+        "title": "MediaRef",
+        "description": "A further illustration of a longer edition, fixed at publication."
       },
       "MissionChoice": {
         "properties": {

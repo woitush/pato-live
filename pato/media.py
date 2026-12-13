@@ -2,6 +2,7 @@
 
 import hashlib
 from dataclasses import dataclass
+from hashlib import blake2b
 from io import BytesIO
 import json
 import logging
@@ -117,6 +118,14 @@ class Media:
     events: frozenset
     digest: str
     mime: str
+    # Optional editorial tags. An empty set leaves the asset open on that axis.
+    moods: frozenset = frozenset()
+    voices: frozenset = frozenset()
+    topics: frozenset = frozenset()
+    institutions: frozenset = frozenset()
+    missions: frozenset = frozenset()
+    roles: frozenset = frozenset({"figure"})
+    group: str = ""
 
     def bytes(self):
         try:
@@ -157,8 +166,135 @@ def read_asset(root, pack, row):
         if image.width * image.height > 8_000_000 or getattr(image, "n_frames", 1) != 1:
             raise ValueError("Expected a single frame of at most eight megapixels")
         image.verify()
+    moods, voices, roles = tags(row, "moods"), tags(row, "voices"), tags(row, "roles") or frozenset({"figure"})
+    if not moods <= MOODS or not voices <= VOICES or not roles <= ROLES:
+        raise ValueError("Unknown mood, voice or role")
+    group = row.get("group", "")
+    if not isinstance(group, str) or group and not SLUG.fullmatch(group):
+        raise ValueError("Invalid group")
     return Media(f"{pack}:{asset}", file, kind, tags(row, "categories"), tags(row, "characters"),
-                 tags(row, "locations"), tags(row, "events"), hashlib.sha256(contents).hexdigest(), mime)
+                 tags(row, "locations"), tags(row, "events"), hashlib.sha256(contents).hexdigest(), mime,
+                 moods, voices, tags(row, "topics"), tags(row, "institutions"),
+                 frozenset(filter(None, map(plain, tags(row, "missions")))), roles, group)
+
+
+# ---------- choosing artwork for an article ----------
+
+MOODS = frozenset({"triumph", "routine", "homecoming", "mishap", "disaster", "review"})
+VOICES = frozenset({"official", "times"})
+ROLES = frozenset({"figure", "ad"})
+# Events the flight photo add-on photographs. A report on one of them leads
+# with the authentic frame when there is one.
+PHOTO_KINDS = frozenset({"launch", "orbit", "landing", "splashdown", "crash"})
+# Headline angles about the agency's institutions rather than the flight itself.
+SATIRE_ANGLES = frozenset("""scandal inquiry insurance insurer money brand feud sources presser
+    investigation office_procedure office_corporate office_ledger office_reorg bureaucracy
+    paperwork kpi euphemism correction words terminology""".split())
+# Motifs nearly every column carries. They never make a picture fit on their own:
+# "an advertisement" is not yet an advertisement for fuel.
+GENERIC_TOPICS = frozenset({"ads", "advertising", "congrats", "paperwork", "statement", "accounting", "irony"})
+FIRSTS = frozenset({"launch_first", "orbit_first", "landing_first", "mission_complete"})
+FIRST_TAGS = frozenset({"jubilee", "record_soft", "first_return", "first_pilot_splash"})
+RECENT_BAN = 1  # the edition right before: a picture never runs twice in a row
+HISTORY = 200  # editions whose pictures count against a new pick
+DECAY = 0.75
+
+
+def plain(text):
+    """A mission or ship name without case, spaces or punctuation: "Duna 1" is "duna1"."""
+    return re.sub(r"[\W_]+", "", str(text or "").casefold())
+
+
+def moods_for(kind, category, tags=()):
+    """The character of a story, as the artwork tags describe it."""
+    tags = set(tags)
+    if kind == "summary" or category == "summary":
+        return frozenset({"review"})
+    if kind in ("crash", "deorbit"):
+        return frozenset({"disaster"})
+    if kind in ("fuel_out", "rescue"):
+        return frozenset({"mishap"})
+    moods = set()
+    if category == "landing_hard" or "hard" in tags:
+        moods.add("mishap")
+    if "returned" in tags or category in ("landing_return", "splashdown_return"):
+        moods.add("homecoming")
+    if category in FIRSTS or tags & FIRST_TAGS:
+        moods.add("triumph")
+    return frozenset(moods or {"routine"})
+
+
+@dataclass
+class MediaRequest:
+    """What an article is about, for picking its pictures.
+
+    kind and category come from the edition, bodies from the event (or the
+    evening for a summary), topics and institutions from the fragments the
+    column printed. focus is "event" for a report on the flight and "satire"
+    when the headline is about the agency's institutions; satire may use
+    pictures that only match a topic or institution, a report may not.
+    """
+
+    kind: str
+    category: str
+    bodies: frozenset = frozenset()
+    ship: str = ""
+    moods: frozenset = frozenset()
+    voice: str = ""
+    topics: frozenset = frozenset()
+    institutions: frozenset = frozenset()
+    focus: str = "event"
+    role: str = "figure"
+    seed: str = ""
+
+    def __post_init__(self):
+        fold = lambda values: frozenset(str(v).casefold() for v in values if v)
+        self.kind, self.category = (self.kind or "").casefold(), (self.category or "").casefold()
+        self.bodies, self.topics = fold(self.bodies), fold(self.topics)
+        self.institutions, self.moods = fold(self.institutions), fold(self.moods)
+        if not self.moods:
+            self.moods = moods_for(self.kind, self.category)
+
+    @property
+    def lead(self):
+        """What a column shows first: the authentic frame or the illustration."""
+        return "photo" if self.focus == "event" and self.kind in PHOTO_KINDS else "illustration"
+
+
+class History:
+    """Pictures printed in the latest editions, newest first."""
+
+    def __init__(self, db):
+        self.rank, self.count, self.groups = {}, {}, {}
+        rows = db.execute(
+            """SELECT json_extract(data,'$.media'), json_extract(data,'$.articles[0].media_id'),
+            json_extract(data,'$.articles[1].media_id') FROM editions WHERE tier!='folded'
+            ORDER BY issue DESC LIMIT ?""",
+            (HISTORY,),
+        ).fetchall()
+        self.uses = []
+        for listed, first, second in rows:
+            ids = set(json.loads(listed)) if listed else {i for i in (first, second) if i}
+            self.uses.append(ids)
+
+    def penalty(self, asset, packs):
+        recency = frequency = group = 0.0
+        for rank, ids in enumerate(self.uses):
+            if asset.id in ids:
+                recency += DECAY ** rank
+                frequency += 1
+            elif asset.group and any(
+                packs.get(i) is not None and packs[i].group == asset.group for i in ids
+            ):
+                group += DECAY ** rank
+        return 6 * recency + 3 * group + 0.25 * frequency
+
+    def banned(self, asset, packs):
+        """The picture, or a variant of the same scene, ran in the edition right before."""
+        return any(
+            asset.id in ids or asset.group and any(packs.get(i) is not None and packs[i].group == asset.group for i in ids)
+            for ids in self.uses[:RECENT_BAN]
+        )
 
 
 class MediaPacks:
@@ -213,26 +349,80 @@ class MediaPacks:
                 LOG.warning("Ignoring invalid PATO media pack: %s", folder.name)
         return packs
 
-    def choose(self, db, category, facts):
-        kind = (facts.get("type") or "").casefold()
-        body = (facts.get("body") or "").casefold()
+    def relevance(self, asset, req):
+        """How well a picture fits an article, or None when it must not appear.
+
+        A picture never shows another body, a mission other than the one
+        flown, or a story of another character (a celebration at a crash).
+        """
         # A file described as a screenshot is never picked as documentary
         # evidence for another event. The Chronicle has its own verified route.
-        matches = []
-        for asset in self.assets.values():
-            if asset.kind == "screenshot" or (asset.locations and body not in asset.locations):
-                continue
-            category_match = category.casefold() in asset.categories
-            event_match = kind in asset.events
-            if (asset.categories or asset.events) and not (category_match or event_match):
-                continue
-            matches.append((asset, 4 * category_match + 2 * event_match + bool(asset.locations)))
-        if not matches:
+        if asset.kind == "screenshot" or req.role not in asset.roles:
             return None
-        recent = []
-        for (raw,) in db.execute("SELECT data FROM editions WHERE tier!='folded' ORDER BY issue DESC LIMIT 12"):
-            for article in json.loads(raw)["articles"][:1]:
-                recent.append(article.get("media_id"))
-        return min(matches, key=lambda match: (
-            match[0].id in recent[:3], -match[1], recent.count(match[0].id), match[0].id
-        ))[0]
+        if asset.voices and req.voice and req.voice not in asset.voices:
+            return None
+        if req.role == "figure" and asset.locations and not asset.locations & req.bodies:
+            return None
+        if asset.missions and not any(m in plain(req.ship) for m in asset.missions):
+            return None
+        if req.role == "figure" and asset.moods and req.moods and not asset.moods & req.moods:
+            return None
+        if req.role == "ad" and asset.institutions and req.institutions and not asset.institutions & req.institutions:
+            return None  # an advertisement shows the brand it advertises, not a rival's
+        category = req.category in asset.categories
+        event = req.kind in asset.events
+        topics = len(asset.topics & req.topics - GENERIC_TOPICS)
+        institutions = len(asset.institutions & req.institutions)
+        satire = req.focus == "satire" or req.role == "ad"
+        if req.role == "ad" and not (topics or institutions):
+            return None
+        tagged = asset.categories or asset.events or asset.topics or asset.institutions
+        if tagged and not (category or event or satire and (topics or institutions)):
+            return None
+        if req.role == "figure" and asset.events and not (category or event):
+            return None  # it shows another kind of event: a landing is not an orbit
+        score = (6 * category + (2 if satire else 4) * event
+                 + (5 if satire else 1) * min(2, institutions) + (3 if satire else 1) * min(2, topics)
+                 + 2 * bool(asset.locations) + bool(asset.moods & req.moods)
+                 + bool(asset.voices and req.voice in asset.voices))
+        return score
+
+    def pick(self, db, req, count=1, exclude=(), history=None):
+        """Up to count pictures for one article, best first, none of them repeated.
+
+        A picture from the edition right before, or a variant of its scene, is out. Others pay for how
+        recently and how often they ran, and for close variants of the same
+        scene (one group); among equals the article's seed decides.
+        """
+        history = history or History(db)
+        excluded = set(exclude)
+        groups = {self.assets[i].group for i in excluded if i in self.assets and self.assets[i].group}
+        ranked = []
+        for asset in self.assets.values():
+            if asset.id in excluded or history.banned(asset, self.assets):
+                continue
+            score = self.relevance(asset, req)
+            if score is None:
+                continue
+            spin = blake2b(f"{req.seed}/{asset.id}".encode(), digest_size=4).digest()
+            ranked.append((score - history.penalty(asset, self.assets), spin, asset))
+        ranked.sort(key=lambda r: (-r[0], r[1]))
+        chosen = []
+        for _, _, asset in ranked:
+            if len(chosen) == count:
+                break
+            if asset.group and asset.group in groups:
+                continue
+            chosen.append(asset)
+            if asset.group:
+                groups.add(asset.group)
+        return chosen
+
+    def choose(self, db, category, facts, **request):
+        """The single best picture for an event, for callers without a column."""
+        kind = facts.get("type") or ""
+        req = MediaRequest(kind=kind, category=category, bodies={facts.get("body")},
+                           ship=facts.get("ship") or facts.get("vessel_name") or "",
+                           seed=str(facts.get("id") or ""), **request)
+        found = self.pick(db, req)
+        return found[0] if found else None

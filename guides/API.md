@@ -97,9 +97,11 @@ Each article is written once, when its event is recorded, and stored in the `edi
 | `category` | Such as `launch_repeat`, `orbit_first`, `landing_hard`, `summary`. |
 | `format` | `article` for now. `breaking`, `investigation`, `press_conference`, `report`, `notice`, `ad`, `interview`, `flashback` and `agency_review` are reserved. |
 | `blocks` | The paragraphs again, in the same order and text, each with its `role`: `lead`, `body`, `quote`, `memory`, `punch`. A `quote` has a `speaker`: a fictional spokesperson of a fictional institution, never a player. |
-| `extras` | Notices and advertisements, `{format, title, text}`. Fiction, plain text. |
+| `extras` | Notices and advertisements, `{format, title, text}`. Fiction, plain text. An advertisement may carry `media_id` and `media_digest` of its illustration. |
 | `refs` | Numbers of earlier editions the text points to ("see no. 12"). |
 | `media_id`, `media_digest` | Optional permanent pack asset ID and SHA-256 at publication. The browser falls back to bundled artwork when the file is unavailable. |
+| `media_more` | Further illustrations of a feature, special or summary, `[{media_id, media_digest}]`. |
+| `media_lead` | `photo` when the column leads with the authentic in-game frame of its event, `illustration` when it leads with its picture. Missing in editions printed before 2026-12-13. |
 | `library`, `status` | Version of the fragment library; `generated`, `fallback` (only safe texts fitted) or `legacy` (written before the archive existed). |
 
 An evening summary has `event_id` null, `tier` `summary` and `facts` `{id, type: "summary", start, end, counts, players}`. It is written once both collectors have sent nothing for 10 minutes, covers at most the last 12 hours, and needs at least 3 events. Summaries come only in the `summaries` list of `GET /api/v1/events` and from `GET /api/v1/press/summaries`, never in `articles`. The Kerbin Times' summary opens its `extras` with a factual `notice` titled "Z kroniki wieczoru" / "Also in the Chronicle" that counts the folded events. Deorbits, docking, running out of fuel and rescues have texts ready but are not published: the collector does not detect them reliably yet.
