@@ -5,7 +5,7 @@ from pydantic import AwareDatetime, BaseModel, ConfigDict
 from .model import Sample
 
 Player = Literal["p1", "p2"]
-Kind = Literal["launch", "landing", "splashdown", "orbit", "staging", "crash"]
+Kind = Literal["launch", "landing", "splashdown", "orbit", "staging", "crash", "docking", "undocking"]
 Phase = Literal[
     "idle",
     "pad",
@@ -137,6 +137,12 @@ class Event(Facts):
     has_photo: bool = False
     reverted: bool = False
     analysis: CrashAnalysis | None = None
+    # A landing at or above the press's hard-landing speed, fixed when recorded.
+    hard: bool = False
+    # Docking and undocking: the other vessel, by the name the game gave it.
+    other_vessel: str | None = None
+    campaign_id: str | None = None
+    game_mode: str | None = None
 
 
 class Block(BaseModel):

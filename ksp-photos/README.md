@@ -75,3 +75,14 @@ The build produces only the PATO DLL and does not redistribute game assemblies.
 ```powershell
 .\ksp-photos\build.ps1 -KspFolder 'C:\Games\Kerbal Space Program' -PackageFolder '.\photo-build'
 ```
+
+## Vessel and save identity
+
+The same DLL writes `GameData/PatoFlightPhotos/PluginData/Identity.json` every
+half second in flight. It holds the active vessel's id, name and body, the game
+mode (CAREER, SCIENCE_SANDBOX or SANDBOX) and a 16-character hash of the save
+folder and seed. The save's name never leaves the PC. The collector attaches
+these values to a reading only while the file is at most three seconds old and
+names the same vessel and body. Otherwise PATO falls back to the vessel name.
+Dockings and undockings that the forecast reports are kept in the chronicle as
+`docking` and `undocking` events. See [the real-play test plan](../guides/REAL-PLAY-TESTS.md).

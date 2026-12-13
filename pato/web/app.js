@@ -95,6 +95,8 @@ const L = {
   "k.splashdown": ["Wodowanie", "Splashdown"],
   "k.orbit": ["Wejście na orbitę", "Orbit insertion"],
   "k.crash": ["Katastrofa", "Crash"],
+  "k.docking": ["Dokowanie", "Docking"],
+  "k.undocking": ["Rozłączenie", "Undocking"],
   crashAnalysis: ["Co ustalili analitycy", "What the analysts found"],
   "crash.water": ["KSP zarejestrowało uderzenie w wodę, a Luna potwierdziła utratę pojazdu.", "KSP recorded a water impact and Luna confirmed the vessel's destruction."],
   "crash.terrain": ["KSP zarejestrowało uderzenie w teren, a Luna potwierdziła utratę pojazdu.", "KSP recorded a terrain impact and Luna confirmed the vessel's destruction."],
@@ -449,6 +451,8 @@ const KIND_ICONS = {
   splashdown: '<path d="M5.300 13.500a6.700 6.700 0 0 1 13.400 0Z"/><path class="line" d="M1.500 17.500q2.600-2.500 5.200 0t5.300 0 5.200 0 5.300 0M4 21.500q2.600-2.500 5.300 0t5.200 0 5.300 0"/>',
   staging: '<path d="M12 1.500c2.600 2.200 4 5 4 8.300V11H8V9.800c0-3.300 1.400-6.100 4-8.300Z"/><path d="M8.500 14.500h7V21l-3.500-2.200L8.500 21Z"/><path class="line" d="M4.500 12.800h3M16.500 12.800h3"/>',
 };
+KIND_ICONS.docking = '<path d="M2 9h6v6H2ZM16 9h6v6h-6Z"/><path class="line" d="M8 12h8M11 9.500 13 12l-2 2.500"/>';
+KIND_ICONS.undocking = '<path d="M2 9h6v6H2ZM16 9h6v6h-6Z"/><path class="line" d="M8 12h2.500M13.500 12H16M10.500 9.500 9 12l1.500 2.500M13.500 9.500 15 12l-1.500 2.500"/>';
 const kindIcon = (kind) => h`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${new Raw(KIND_ICONS[kind] || "")}</svg>`;
 const node = (kind) => h`<span class="tl-node">${kindIcon(kind)}</span>`;
 const SEAL = (text) =>

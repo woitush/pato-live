@@ -8,7 +8,7 @@ import sqlite3
 import time
 from .model import Detector, connected, orbit, resumed, staging, stamp
 from .phase import Tracker
-from .press import PRINTED, Press
+from .press import HARD_M_S, PRINTED, Press
 
 log = logging.getLogger("pato.store")
 
@@ -271,7 +271,10 @@ class Store:
                 "alt_m",
                 "session_id",
                 "source",
+                "campaign_id",
+                "game_mode",
             )
+            if k not in ("campaign_id", "game_mode") or d.get(k)
         }
         if attempt := d.get("attempt_id"):
             event["attempt_id"] = attempt
@@ -312,8 +315,42 @@ class Store:
             return {"stage": d.get("stage")}
         touchdown = self.track[player].touchdown
         if kind in ("landing", "splashdown") and touchdown:
-            return {"touchdown_m_s": touchdown["speed_m_s"]}
+            speed = touchdown["speed_m_s"]
+            return {"touchdown_m_s": speed, "hard": speed is not None and speed >= HARD_M_S}
         return {}
+
+    def coupling(self, player, change, now):
+        """Record a docking or an undocking the KSP add-on saw, once per change.
+
+        The add-on names both vessels; the chronicle keeps the change's own id,
+        so the same change sent in several forecasts is one event. Decoupling a
+        stage is staging's business, not this.
+        """
+        kinds = {"dock": "docking", "undock": "undocking"}
+        if change.kind not in kinds or not self.db:
+            return None
+        eid = f"{player}.{kinds[change.kind]}.{change.id.hex}"
+        row = self.select("SELECT sid FROM sessions WHERE player=? ORDER BY last DESC LIMIT 1", (player,))
+        sample = self.samples[player][-1] if self.samples[player] else {}
+        event = dict(
+            id=eid, schema_version=1, type=kinds[change.kind], player_id=player,
+            vessel_id=None, vessel_name=change.first, other_vessel=change.second,
+            body=sample.get("body"), game_ut=change.ut, alt_m=sample.get("alt_m"),
+            session_id=row[0][0] if row else "", source="ksp-addon",
+            real_timestamp=datetime.fromtimestamp(now, timezone.utc).isoformat(),
+            dedup_key=eid, evidence_refs=[], severity="info", confidence="high", confirmed=True,
+        )
+        for key in ("campaign_id", "game_mode", "attempt_id"):
+            if sample.get(key):
+                event[key] = sample[key]
+        try:
+            with self.db:
+                self.db.execute("INSERT OR IGNORE INTO events VALUES(?,?,?,?,?,?)",
+                                (eid, player, event["session_id"], now, json.dumps(event), "[]"))
+        except sqlite3.Error:
+            self.fail()
+            return None
+        return eid
 
     def tank(self, player, sample, now):
         """Latest resource reading of the vessel now flown, with tank percentages."""
@@ -600,7 +637,7 @@ class Store:
                 SELECT count(*) FROM events e
                 WHERE e.ts > json_extract(d.data,'$.articles[0].facts.start')
                 AND e.ts <= d.ts
-                AND json_extract(e.data,'$.type') NOT IN ('staging','crash')
+                AND json_extract(e.data,'$.type') NOT IN ('staging','crash','docking','undocking')
                 AND json_extract(e.data,'$.reverted') = 1
             )
             ORDER BY d.issue DESC LIMIT ?""",

@@ -18,6 +18,9 @@ class Sample(BaseModel):
     game_ut: Positive | None = None
     vessel_id: Label | None = None
     attempt_id: UUID | None = None
+    # From the KSP add-on: a hash of the save, never its name, and the game mode.
+    campaign_id: Annotated[str, Field(pattern=r"^[0-9a-f]{16}$")] | None = None
+    game_mode: Literal["CAREER", "SCIENCE_SANDBOX", "SANDBOX"] | None = None
     vessel_name: Label | None = None
     vessel_type: Label | None = None
     body: Label | None = None

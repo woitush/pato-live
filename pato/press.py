@@ -501,7 +501,7 @@ class Press:
     def summary_context(self, db, start, end):
         entries = db.execute(
             """SELECT player, json_extract(data,'$.type'), json_extract(data,'$.reverted')
-            FROM events WHERE ts>? AND ts<=? AND json_extract(data,'$.type') NOT IN ('staging','crash')""",
+            FROM events WHERE ts>? AND ts<=? AND json_extract(data,'$.type') NOT IN ('staging','crash','docking','undocking')""",
             (start, end),
         ).fetchall()
         rows = [(player, kind) for player, kind, reverted in entries if not reverted]

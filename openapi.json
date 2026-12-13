@@ -323,7 +323,9 @@
                 "splashdown",
                 "orbit",
                 "staging",
-                "crash"
+                "crash",
+                "docking",
+                "undocking"
               ],
               "type": "string",
               "default": "",
@@ -1321,7 +1323,9 @@
               "splashdown",
               "orbit",
               "staging",
-              "crash"
+              "crash",
+              "docking",
+              "undocking"
             ],
             "title": "Kind"
           },
@@ -1544,7 +1548,9 @@
               "splashdown",
               "orbit",
               "staging",
-              "crash"
+              "crash",
+              "docking",
+              "undocking"
             ],
             "title": "Kind"
           },
@@ -1826,7 +1832,9 @@
               "splashdown",
               "orbit",
               "staging",
-              "crash"
+              "crash",
+              "docking",
+              "undocking"
             ],
             "title": "Type"
           },
@@ -2006,6 +2014,44 @@
                 "type": "null"
               }
             ]
+          },
+          "hard": {
+            "type": "boolean",
+            "title": "Hard",
+            "default": false
+          },
+          "other_vessel": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Other Vessel"
+          },
+          "campaign_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Campaign Id"
+          },
+          "game_mode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Game Mode"
           }
         },
         "type": "object",
@@ -2114,7 +2160,9 @@
               "splashdown",
               "orbit",
               "staging",
-              "crash"
+              "crash",
+              "docking",
+              "undocking"
             ],
             "title": "Type"
           },
@@ -2730,6 +2778,34 @@
               }
             ],
             "title": "Attempt Id"
+          },
+          "campaign_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{16}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Campaign Id"
+          },
+          "game_mode": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "CAREER",
+                  "SCIENCE_SANDBOX",
+                  "SANDBOX"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Game Mode"
           },
           "vessel_name": {
             "anyOf": [
@@ -3630,6 +3706,34 @@
             ],
             "title": "Attempt Id"
           },
+          "campaign_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{16}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Campaign Id"
+          },
+          "game_mode": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "CAREER",
+                  "SCIENCE_SANDBOX",
+                  "SANDBOX"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Game Mode"
+          },
           "vessel_name": {
             "anyOf": [
               {
@@ -4230,7 +4334,9 @@
               "splashdown",
               "orbit",
               "staging",
-              "crash"
+              "crash",
+              "docking",
+              "undocking"
             ],
             "title": "Kind"
           },

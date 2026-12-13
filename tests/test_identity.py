@@ -1,0 +1,155 @@
+"""Vessel and campaign identity through docking, undocking and reverts.
+
+The game behaviour itself (which id survives a docking, whether a revert
+restores the launch id) is checked in real play: guides/REAL-PLAY-TESTS.md.
+These tests pin down what the server does with whatever ids arrive.
+"""
+
+from datetime import datetime, timedelta, timezone
+import json
+from pathlib import Path
+import tempfile
+import time
+import unittest
+from uuid import uuid4
+
+from pydantic import ValidationError
+
+from collector.identity import Identity
+from pato.demo import fixture
+from pato.model import Sample
+from pato.store import Store
+
+CAMPAIGN = "0123456789abcdef"
+
+
+class Identities(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.s = Store(Path(self.tmp.name) / "pato.db", stock=True)
+        self.t = int(time.time())
+
+    def tearDown(self):
+        self.s.close()
+        self.tmp.cleanup()
+
+    def fly(self, ticks, change=lambda i: {}):
+        for i in ticks:
+            edits = dict(campaign_id=CAMPAIGN, game_mode="CAREER", **change(i))
+            self.s.ingest("p1", fixture("p1", i, self.t).model_copy(update=edits), self.t + i)
+
+    def events(self):
+        return [(e["type"], e.get("vessel_id")) for e in reversed(self.s.history()["events"])]
+
+    def test_events_carry_campaign_and_mode(self):
+        self.fly(range(80))
+        for e in self.s.history()["events"]:
+            self.assertEqual((e["campaign_id"], e["game_mode"]), (CAMPAIGN, "CAREER"))
+
+    def test_campaign_must_be_a_hash_not_a_save_name(self):
+        base = fixture("p1", 1, self.t).model_dump()
+        for bad in ("Kariera Buły", "0123", "0123456789ABCDEF"):
+            with self.assertRaises(ValidationError):
+                Sample(**{**base, "campaign_id": bad})
+        with self.assertRaises(ValidationError):
+            Sample(**{**base, "game_mode": "MISSION"})
+
+    def test_docking_in_orbit_changes_id_without_a_false_launch(self):
+        # Docked to a station: the game now flies the merged vessel under its id and name.
+        docked = lambda i: dict(vessel_id="station", vessel_name="ISS-PATO") if i >= 40 else {}
+        self.fly(range(80), docked)
+        self.assertEqual(self.events(), [("launch", "demo-p1"), ("orbit", "demo-p1"),
+                                         ("landing", "station")])
+
+    def test_undocked_lander_lands_under_its_own_id(self):
+        lander = lambda i: dict(vessel_id="lander", vessel_name="Kaczor Lądownik") if i >= 45 else {}
+        self.fly(range(80), lander)
+        self.assertEqual([t for t, _ in self.events()], ["launch", "orbit", "landing"])
+        self.assertEqual(self.events()[-1], ("landing", "lander"))
+
+    def test_revert_keeps_the_vessel_id_and_drops_only_that_attempt(self):
+        first, second = uuid4(), uuid4()
+        self.fly(range(20), lambda i: dict(attempt_id=first))
+        self.assertTrue(self.s.revert("p1", str(first)))
+        # Reverted to launch: same vessel, mission clock back to zero, new attempt.
+        for i in range(30):
+            sample = fixture("p1", i, self.t).model_copy(update=dict(
+                attempt_id=second, sequence=100 + i, campaign_id=CAMPAIGN,
+                observed_at_utc=datetime.fromtimestamp(self.t + 100 + i, timezone.utc)))
+            self.s.ingest("p1", sample, self.t + 100 + i)
+        launches = [e for e in self.s.history()["events"] if e["type"] == "launch"]
+        self.assertEqual(sorted((e["attempt_id"], e.get("reverted", False)) for e in launches),
+                         sorted([(str(first), True), (str(second), False)]))
+        self.assertEqual({e["vessel_id"] for e in launches}, {"demo-p1"})
+
+
+class ChronicleFacts(Identities):
+    def test_docking_and_undocking_are_recorded_once(self):
+        from pato.flight_plan import Change
+        self.fly(range(40))
+        dock = Change(id=uuid4(), kind="dock", first="Kaczor I", second="ISS-PATO", ut=918300)
+        for _ in range(3):  # the same change arrives in several forecasts
+            self.s.coupling("p1", dock, self.t + 41)
+        self.s.coupling("p1", Change(id=uuid4(), kind="undock", first="Kaczor I", second="ISS-PATO",
+                                     ut=918400), self.t + 42)
+        self.s.coupling("p1", Change(id=uuid4(), kind="separate", first="Kaczor I", second="Debris",
+                                     ut=918410), self.t + 43)
+        couplings = [e for e in self.s.history()["events"] if e["type"] in ("docking", "undocking")]
+        self.assertEqual(sorted(e["type"] for e in couplings), ["docking", "undocking"])
+        for e in couplings:
+            self.assertEqual((e["other_vessel"], e["body"], e["campaign_id"]), ("ISS-PATO", "Kerbin", CAMPAIGN))
+
+    def test_landing_records_whether_it_was_hard(self):
+        self.fly(range(80))
+        landing = next(e for e in self.s.history()["events"] if e["type"] == "landing")
+        # The fixture comes down far too fast: a hard landing by any measure.
+        self.assertGreater(landing["touchdown_m_s"], 8)
+        self.assertTrue(landing["hard"])
+
+
+class Collector(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.dir = Path(self.tmp.name) / "GameData/PatoFlightPhotos/PluginData"
+        self.dir.mkdir(parents=True)
+        self.now = datetime.now(timezone.utc)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def snapshot(self, **edits):
+        snap = dict(observed_utc=self.now.isoformat(), vessel_id="8d2f9a6e-1c3b-4e8a-9f00-2b7c5d1e4a90",
+                    vessel_name="Kaczor I", body="Kerbin", campaign_id=CAMPAIGN, game_mode="CAREER")
+        snap.update(edits)
+        (self.dir / "Identity.json").write_text(json.dumps(snap), encoding="utf-8")
+
+    def attach(self, **reading):
+        r = dict(quality="flight", vessel_name="Kaczor I", body="Kerbin", **reading)
+        Identity(self.tmp.name).attach(r, self.now)
+        return r
+
+    def test_matching_snapshot_adds_identity(self):
+        self.snapshot()
+        r = self.attach()
+        self.assertEqual((r["vessel_id"], r["campaign_id"], r["game_mode"]),
+                         ("8d2f9a6e-1c3b-4e8a-9f00-2b7c5d1e4a90", CAMPAIGN, "CAREER"))
+
+    def test_other_vessel_stale_or_broken_snapshot_adds_nothing(self):
+        for edits in (dict(vessel_name="Inny"), dict(body="Mun"),
+                      dict(observed_utc=(self.now - timedelta(seconds=10)).isoformat()),
+                      dict(vessel_id="nie-guid")):
+            self.snapshot(**edits)
+            self.assertNotIn("vessel_id", self.attach(), edits)
+        (self.dir / "Identity.json").write_text("{", encoding="utf-8")
+        self.assertNotIn("vessel_id", self.attach())
+
+    def test_odd_campaign_or_mode_is_left_out(self):
+        self.snapshot(campaign_id="Moja kariera", game_mode="MISSION")
+        r = self.attach()
+        self.assertIn("vessel_id", r)
+        self.assertNotIn("campaign_id", r)
+        self.assertNotIn("game_mode", r)
+
+
+if __name__ == "__main__":
+    unittest.main()

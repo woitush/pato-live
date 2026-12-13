@@ -1,0 +1,32 @@
+# Real-play test plan
+
+Nothing below has been confirmed in a real game yet. Fly these together, with
+both collectors running and the PATO page open. After each step, note what the
+chronicle (Kronika) shows. Each check names the question it answers. Achievements and
+missions that depend on a check stay inactive until it passes.
+
+Before you start: install the KSP add-on built from this version
+(`ksp-photos/build.ps1`, which now includes `PatoIdentity.cs`). Set
+`ksp_photo_folder` in each collector's config. The private launcher's collector
+must attach `collector/identity.py` the same way `collector/collect.py` does.
+
+| # | Do this in the game | Expected in PATO | Answers |
+|---|---|---|---|
+| 1 | Sit on the pad for 30 s | No event. `PluginData/Identity.json` exists and refreshes | Add-on writes identity |
+| 2 | Launch, climb past 15 m | One **launch**, with `vessel_id`, `campaign_id`, `game_mode` | Identity reaches the chronicle |
+| 3 | Reach a stable Kerbin orbit | One **orbit** | Orbit rule on real numbers |
+| 4 | Stage during ascent | **staging** event(s), no extra launch | Staging rule |
+| 5 | Quickload, then fly on | No duplicate launch | Revert/quickload guard |
+| 6 | Revert to launch (if Luna allows) | Old launch marked as reverted; new launch counts | Attempt ids + revert marker |
+| 7 | Rendezvous and dock two vessels | One **docking** event; no launch or landing at the moment of docking | Docking in the chronicle; which `vessel_id` survives |
+| 8 | Undock, switch to the lander, land on the Mun | One **undocking**; then a **landing** on the Mun under the lander's `vessel_id` | Undocked vessel gets its own id |
+| 9 | Land gently (< 2 m/s) and hard (> 8 m/s) once each | `touchdown_m_s` filled; `hard` true only on the hard one | Touchdown speed in real play |
+| 10 | Splash down in the ocean | One **splashdown** | Splashdown rule |
+| 11 | Switch to another vessel already in orbit, then back | No launch or landing from switching | Vessel switch guard |
+| 12 | Open the map view and the chat during a flight | Telemetry and photos continue; no extra events | Map/chat do not break readings |
+| 13 | Time warp ×1000 in orbit, then back to ×1 | No events during rails warp | Warp guard |
+| 14 | Both pilots fly at once in Luna | Each event under the right pilot; `campaign_id` the same or different for both (note which) | Shared campaign under Luna |
+| 15 | Start a sandbox save and launch | `game_mode` = SANDBOX, `campaign_id` different from the career | Tests vs career |
+
+For every failed check, keep the time and the vessel name. PATO keeps the last
+120 s of readings with each event, which is enough to reproduce the case in a test.
