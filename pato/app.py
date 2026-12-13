@@ -281,7 +281,8 @@ def make_app(*, demo_mode=False, db_path=None, secrets=None, stock=False, names=
         store = app.state.store
         if store.db is None:
             raise HTTPException(503)
-        age = time.time() - incident.at.timestamp()
+        # Checked on the server's clock: a PC clock running fast is not a reason to lose the crash.
+        age = time.time() - store.crash_time(player, incident)
         if not -60 <= age <= 86400:
             raise HTTPException(422, "Crash timestamp is outside the accepted window")
         eid = store.crash(player, incident)

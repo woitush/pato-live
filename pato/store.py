@@ -60,6 +60,9 @@ class Store:
             self.path.parent.mkdir(parents=True, exist_ok=True)
             self.db = sqlite3.connect(self.path, timeout=0.15)
             self.db.row_factory = sqlite3.Row
+            # SQLite's lower() knows only ASCII: "łabędź" would not find "Łabędź 1".
+            self.db.create_function("fold", 1, lambda s: s.casefold() if isinstance(s, str) else s,
+                                    deterministic=True)
             version = self.db.execute("PRAGMA user_version").fetchone()[0]
             if version not in (0, 1, 2, 3, 4, 5, 6):
                 raise RuntimeError("Nieobsługiwana wersja schematu")
@@ -372,14 +375,23 @@ class Store:
             problem=self.problem or (None if self.reserve else "low_disk"),
         )
 
+    def crash_time(self, player, incident):
+        """Moment of a reported loss on the server's clock.
+
+        The launcher stamps it with the PC clock, like the readings of the
+        same session, so it takes the same correction.
+        """
+        ts = incident.at.timestamp()
+        known, offset = self.clock.get(player, (None, 0))
+        if incident.session_id and known == str(incident.session_id):
+            ts += offset
+        return ts
+
     def crash(self, player, incident):
         """Attach only the pilot's readings immediately preceding the confirmed loss."""
         eid = f"{player}.{incident.id}.crash"
         sid = str(incident.session_id) if incident.session_id else None
-        ts = incident.at.timestamp()
-        known, offset = self.clock.get(player, (None, 0))
-        if sid and known == sid:
-            ts += offset
+        ts = self.crash_time(player, incident)
 
         def match(d):
             return (d.get("quality") == "flight" and d.get("vessel_name") == incident.vessel_name
@@ -477,7 +489,7 @@ class Store:
         filters = [
             ("player=?", player),
             ("json_extract(data,'$.type')=?", kind),
-            ("instr(lower(json_extract(data,'$.vessel_name')),lower(?))>0", vessel),
+            ("instr(fold(json_extract(data,'$.vessel_name')),fold(?))>0", vessel),
         ]
         where = " AND ".join(sql for sql, value in filters if value) or "1"
         args = tuple(value for _, value in filters if value)

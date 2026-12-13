@@ -144,6 +144,12 @@ class Flight(unittest.TestCase):
             self.send(i)
         self.assertNotIn("orbit", [e["type"] for e in self.s.history()["events"]])
 
+    def test_vessel_search_ignores_case_of_polish_letters(self):
+        for i in range(80):
+            self.send(i, vessel_name="Łabędź Ż")
+        for query in ("łabędź ż", "ŁABĘDŹ", "Łabędź Ż"):
+            self.assertEqual(len(self.s.history(kind="launch", vessel=query)["events"]), 1, query)
+
     def test_filter_and_migration(self):
         for i in range(80):
             self.send(i)
@@ -240,16 +246,34 @@ class Chronicle_(unittest.TestCase):
         self.assertEqual(self.kinds(), ["launch"])
 
     def test_lost_readings_keep_the_launch_and_the_landing(self):
-        self.fly([("PRELAUNCH", 72)] * 3)
+        pad = 70  # the ground under the pad; heights above it come with each reading
+        self.fly([dict(situation="PRELAUNCH", alt_m=72, agl_m=72 - pad)] * 3)
         self.i += 7  # the collector lost the server just as the rocket left the pad
-        self.fly([("FLYING", 72 + 40 * k) for k in range(1, 4)])
+        self.fly([dict(situation="FLYING", alt_m=72 + 40 * k, agl_m=72 + 40 * k - pad) for k in range(1, 4)])
         self.assertEqual(self.kinds(), ["launch"])
         self.i += 30
-        self.fly([("LANDED", 75)] * 2)
+        self.fly([dict(situation="LANDED", alt_m=75, agl_m=0)] * 2)
         self.assertEqual(self.kinds(), ["launch", "landing"])
         self.i += 200  # too long a silence proves nothing about the next flight
         self.fly([("FLYING", 300), ("FLYING", 400), ("FLYING", 500)])
         self.assertEqual(self.kinds(), ["launch", "landing"])
+
+    def test_rover_climbing_during_lost_readings_does_not_launch(self):
+        mun = dict(body="Mun", vessel_name="Rover")
+        self.fly([dict(situation="LANDED", alt_m=1000, agl_m=0)] * 3, **mun)
+        self.i += 60  # readings lost while the rover drives 40 m uphill
+        self.fly([dict(situation="FLYING", alt_m=1040, agl_m=0.5),
+                  dict(situation="FLYING", alt_m=1040.5, agl_m=0.8),
+                  dict(situation="LANDED", alt_m=1040, agl_m=0)], **mun)
+        self.assertEqual(self.kinds(), [])
+
+    def test_touchdown_across_lost_readings_is_a_landing(self):
+        mun = dict(body="Mun", vessel_name="Lander")
+        self.fly([dict(situation="FLYING", alt_m=700 - 100 * k, agl_m=600 - 100 * k) for k in range(4)], **mun)
+        self.fly([dict(situation="LANDED", alt_m=100, agl_m=0)], **mun)
+        self.i += 8  # the second reading on the ground arrives after a break
+        self.fly([dict(situation="LANDED", alt_m=100, agl_m=0)], **mun)
+        self.assertEqual(self.kinds(), ["landing"])
 
     def test_wrong_pc_clock_does_not_age_the_signal(self):
         for skew in (-19, -16, -6, 8):

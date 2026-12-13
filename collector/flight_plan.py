@@ -69,15 +69,17 @@ class FlightPlanBridge:
             dropped = sound(plan)
             if dropped:
                 body = json.dumps(plan).encode()
-            self.report("pominięte części planu: " + ", ".join(dropped) if dropped else None)
             with self.transport.open(Request(self.url, body, self.headers), timeout=1.5):
                 self.last = stamp
+            # Only after the outcome: a note cleared before each upload made every refusal new.
+            self.report("pominięte części planu: " + ", ".join(dropped) if dropped else None)
         except FileNotFoundError:
             pass
         except HTTPError as error:
             # The server answered and refused: say so once, or the forecast vanishes without a trace.
             self.last = stamp if error.code in (400, 413, 422) else self.last
-            self.report(f"serwer odrzucił plan lotu ({error.code})" if error.code != 429 else None)
+            if error.code != 429:
+                self.report(f"serwer odrzucił plan lotu ({error.code})")
         except (OSError, URLError, ValueError, KeyError, TypeError, AttributeError) as error:
             logging.debug("PATO flight plan unavailable: %s", type(error).__name__)
 

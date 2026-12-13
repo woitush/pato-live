@@ -182,12 +182,19 @@ class Detector:
         ):
             self.reset()
             return None
-        if not linked and not (bridged and self.state in ("ground", "leaving", "air")):
+        if not linked and not (bridged and self.state is not None):
             # What came before proves nothing about how the vessel got here.
             # Across a short break it does: the vessel was on the ground or in
             # the air, and that is enough to tell a launch or a landing.
             self.reset()
         down = sit in GROUND
+        if not linked and not down and self.state in ("ground", "leaving"):
+            # A rover may have driven uphill while the readings were lost, so
+            # the resting place from before the break says nothing. Measure the
+            # climb from the ground under the vessel now, when the game gives it.
+            height = s.get("agl_m")
+            ground = alt - height if alt is not None and height is not None else None
+            self.state, self.base = "leaving", ground
         if self.state is None:
             self.state = "ground" if down else "air"
             self.base = alt if down else None
