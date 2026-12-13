@@ -132,13 +132,14 @@
     host.tabIndex = 0;
     host.setAttribute("role", "application");
     host.innerHTML =
-      '<canvas class="at-canvas" aria-hidden="true"></canvas><div class="at-overlay"></div><div class="at-card" hidden></div><div class="at-tools"></div>';
+      '<canvas class="at-canvas" aria-hidden="true"></canvas><div class="at-overlay"></div><div class="at-card" hidden></div>';
     const canvas = host.querySelector(".at-canvas"),
       ctx = canvas.getContext("2d"),
       overlay = host.querySelector(".at-overlay"),
       card = host.querySelector(".at-card"),
-      tools = host.querySelector(".at-tools");
+      tools = ui.tools;
     const root = host.closest(".trmap") || host;
+    tools.hidden = false;
     let W = 0,
       H = 0,
       dpr = 1;
@@ -665,12 +666,6 @@
         polyline([[ox, Y(lat)], [ox + mw, Y(lat)]], lat === 0 ? "rgba(231,237,246,0.3)" : "rgba(231,237,246,0.12)", 1);
         if (Math.abs(lat) < 90 && Y(lat) > 20 && Y(lat) < H - 20) ctx.fillText(lat === 0 ? "0°" : Math.abs(lat) + "°" + (lat > 0 ? "N" : "S"), Math.max(4, ox) + 3, Y(lat) - 3);
       }
-      // Said on the map itself, not only in the legend: the texture is not terrain.
-      ctx.fillStyle = "rgba(231,237,246,0.55)";
-      ctx.font = "11px Bahnschrift, 'Segoe UI', sans-serif";
-      ctx.textAlign = "right";
-      ctx.fillText(t("notTerrain"), Math.min(W - 8, ox + mw - 6), Math.max(14, oy + 14));
-      ctx.textAlign = "start";
       surfaceMarks((lat, lon) => [X(lon), Y(lat)], sites, objs, pls);
       return t("scaleSurface");
     }
@@ -852,7 +847,7 @@
           `<button type="button" class="tb" data-at="in" aria-label="${esc(t("zoomIn"))}" title="${esc(t("zoomIn"))}">+</button>` +
           `<button type="button" class="tb" data-at="out" aria-label="${esc(t("zoomOut"))}" title="${esc(t("zoomOut"))}">−</button>` +
           (st.level === "surface" ? `<button type="button" class="tb wide" data-at="globe" aria-pressed="${st.globe}">${esc(st.globe ? t("map") : t("globe"))}</button>` : "") +
-          `<button type="button" class="tb wide" data-at="profile" title="${esc(t("profile"))}" aria-label="${esc(t("profile") + ": " + P().name)}">${P().name}</button>` +
+          `<button type="button" class="tb wide" data-at="profile">${esc(t("profile") + ": " + P().name)}</button>` +
           `<button type="button" class="tb" data-at="full" aria-label="${esc(t("fullscreen"))}" title="${esc(t("fullscreen"))}">⛶</button>`,
       );
       // Time: every position is drawn for one game time; say whose, and who is elsewhere in time.
@@ -898,7 +893,7 @@
       const rows = W0.bodies.filter((x) => x.body === id),
         n = (k) => rows.filter((x) => x.kind === k).reduce((s, x) => s + x.n, 0);
       const first = rows.slice().sort((a, c) => a.first_ts - c.first_ts)[0];
-      const fleet = W0.fleet.filter((o) => o.body === id),
+      const fleet = objects().filter((o) => o.body === id && o.source === "luna"),
         nf2 = (k) => fleet.filter((o) => o.type === k).length;
       const row = (k, v) => `<div><dt>${esc(k)}</dt><dd>${v}</dd></div>`;
       const per = b.orbit ? K.period(b.orbit, cat.get(b.parent).gm) : NaN;
@@ -1091,11 +1086,20 @@
         invalidate();
       },
       follow,
+      selectObject(key) {
+        const object = objects().find((o) => o.key === key);
+        if (!object) return;
+        stopFollowing();
+        go("orbit", object.body);
+        st.sel = { t: "obj", id: key };
+        invalidate();
+      },
       frame: () => (frame(), placeOverlay(), chrome()),
       zoomBy,
       go,
       destroy() {
         ro.disconnect();
+        tools.hidden = true;
         root.removeEventListener("click", onClick);
         ui.layers?.removeEventListener("click", onClick);
       },

@@ -22,14 +22,15 @@ import random
 import re
 import tomllib
 
+from .media import SATIRE_ANGLES, History, MediaRequest, moods_for
+
 log = logging.getLogger("pato.press")
 ROOT = Path(__file__).with_name("newsroom")
 LANGS = ("pl", "en")
 VOICES = {"official": "PATO Official", "times": "The Kerbin Times"}
 PRINTED = ("launch", "orbit", "landing", "splashdown")
-# Incidents the paper will cover once the collector detects them reliably.
-# Their texts are in the library, but no edition is written about them unless
-# a Press is built with experimental=True, which only tests and the simulator do.
+# Crash reports have a confirmed source. The other incident families are
+# available only to the tests and simulator through experimental=True.
 EXPERIMENTAL = ("crash", "deorbit", "docking", "fuel_out", "rescue")
 # Each category falls back on its parent's fragments.
 PARENT = {
@@ -51,7 +52,7 @@ PARENT = {
 }
 # What the context may say about an event. Fragments select on these.
 TAGS = frozenset(
-    """kerbin other_body first_pilot new_name repeat_session jubilee
+    """ground_impact kerbin other_body first_pilot new_name repeat_session jubilee
     first_pilot_body first_agency_body hard soft normal unmeasured record_soft
     repeat_hard returned first_return mission_first mission_complete callback
     name_callback first_pilot_splash solo duo tie no_landing has_orbit has_landing
@@ -204,11 +205,12 @@ def number(x, lang, digits=1):
 
 
 class Press:
-    def __init__(self, names, library=None, experimental=False):
+    def __init__(self, names, library=None, experimental=False, media=None):
+        self.media = media
         self.names = names
         self.lib = library or Library()
         self.failed = set()
-        self.kinds = PRINTED + (EXPERIMENTAL if experimental else ())
+        self.kinds = PRINTED + (EXPERIMENTAL if experimental else ("crash",))
         # Events before this moment all have editions (or failed, and wait for
         # a restart). The first pass after a start looks at the whole chronicle.
         self.since = None
@@ -222,7 +224,7 @@ class Press:
         (migration 004), so the cost follows the matching events, not the
         whole chronicle; `exists` stops at the first one.
         """
-        sql, args = [], []
+        sql, args = ["coalesce(json_extract(data,'$.reverted'),0)=0"], []
         if "type" in fields:
             sql.append("json_extract(data,'$.type')=?")
             args.append(fields.pop("type"))
@@ -261,7 +263,8 @@ class Press:
         start = db.execute(
             """SELECT max(ts) FROM events WHERE player=? AND sid=? AND ts<=?
             AND json_extract(data,'$.type')='launch' AND json_extract(data,'$.body')='Kerbin'
-            AND json_extract(data,'$.vessel_name')=?""",
+            AND json_extract(data,'$.vessel_name')=?
+            AND coalesce(json_extract(data,'$.reverted'),0)=0""",
             (p, e["session_id"], ts, name),
         ).fetchone()[0]
         if start is None:
@@ -272,28 +275,15 @@ class Press:
         )
 
     def launches(self, db, ts):
-        """The agency's launches before ts: carried on from the last launch's
-        edition, so the count does not grow more expensive with the archive."""
-        row = db.execute(
-            """SELECT json_extract(d.data,'$.context.facts.total'), d.ts FROM editions d
-            WHERE d.category IN ('launch','launch_first','launch_repeat') AND d.ts<?
-            ORDER BY d.ts DESC LIMIT 1""",
-            (ts,),
-        ).fetchone()
-        if row and row[0] is not None:
-            later = db.execute(
-                """SELECT count(*) FROM events WHERE json_extract(data,'$.type')='launch'
-                AND ts>? AND ts<?""",
-                (row[1], ts),
-            ).fetchone()[0]
-            return row[0] + later
+        """The agency's launches before ts that still count in the career."""
         return self.prior(db, ts, type="launch")
 
     def vessel_prior(self, db, ts, vessel, **fields):
         """Whether this vessel has an earlier event that matches."""
         if not vessel:
             return 0
-        sql, args = [vessel[0].format(t=""), "ts < ?"], [*vessel[1], ts]
+        sql = [vessel[0].format(t=""), "ts < ?", "coalesce(json_extract(data,'$.reverted'),0)=0"]
+        args = [*vessel[1], ts]
         for key, value in fields.items():
             sql.append(f"json_extract(data,'$.{key}')=?")
             args.append(value)
@@ -308,6 +298,8 @@ class Press:
             ship=name, body=body,
         )
         tags = set()
+        if kind == "crash" and e.get("analysis", {}).get("cause") == "terrain":
+            tags.add("ground_impact")
         if body:
             tags.add("kerbin" if body == "Kerbin" else "other_body")
         vessel = self.same_vessel(db, ts, p, e)
@@ -315,7 +307,7 @@ class Press:
             row = db.execute(
                 "SELECT d.issue FROM editions d JOIN events ev ON ev.id=d.key WHERE "
                 + vessel[0].format(t="ev.")
-                + " AND ev.ts<? AND d.tier!='folded' ORDER BY d.issue DESC LIMIT 1",
+                + " AND ev.ts<? AND coalesce(json_extract(ev.data,'$.reverted'),0)=0 AND d.tier!='folded' ORDER BY d.issue DESC LIMIT 1",
                 [*vessel[1], ts],
             ).fetchone()
             if row:
@@ -324,8 +316,10 @@ class Press:
         if name and "callback" not in tags:
             # The same name earlier, but nothing says it is the same vessel.
             row = db.execute(
-                """SELECT issue FROM editions WHERE player=? AND ship=? AND ts<?
-                AND tier NOT IN ('folded','summary') ORDER BY ts DESC LIMIT 1""",
+                """SELECT d.issue FROM editions d JOIN events e ON e.id=d.event_id
+                WHERE d.player=? AND d.ship=? AND d.ts<?
+                AND coalesce(json_extract(e.data,'$.reverted'),0)=0
+                AND d.tier NOT IN ('folded','summary') ORDER BY d.ts DESC LIMIT 1""",
                 (p, name, ts),
             ).fetchone()
             if row:
@@ -376,7 +370,8 @@ class Press:
                     tags.add("first_agency_body")
             hard = """SELECT e.id, d.issue FROM events e INDEXED BY events_hard LEFT JOIN editions d ON d.key=e.id
                 WHERE json_extract(e.data,'$.type')='landing' AND e.player=? AND e.ts<?
-                AND json_extract(e.data,'$.touchdown_m_s')>=? ORDER BY e.ts DESC"""
+                AND json_extract(e.data,'$.touchdown_m_s')>=?
+                AND coalesce(json_extract(e.data,'$.reverted'),0)=0 ORDER BY e.ts DESC"""
             before = db.execute(hard, (p, ts, HARD_M_S)).fetchall()
             if "hard" in tags:
                 facts["hard_n"] = len(before) + 1
@@ -388,7 +383,8 @@ class Press:
                 # Softest landing on this body so far, read in index order:
                 # the cost does not grow with the number of landings.
                 where = """json_extract(data,'$.type')='landing' AND json_extract(data,'$.body')=?
-                    AND json_extract(data,'$.touchdown_m_s') IS NOT NULL AND ts<?"""
+                    AND json_extract(data,'$.touchdown_m_s') IS NOT NULL AND ts<?
+                    AND coalesce(json_extract(data,'$.reverted'),0)=0"""
                 low = db.execute(
                     f"""SELECT json_extract(data,'$.touchdown_m_s') FROM events INDEXED BY events_touchdown WHERE {where}
                     ORDER BY json_extract(data,'$.touchdown_m_s') LIMIT 1""",
@@ -409,12 +405,14 @@ class Press:
                 since = "AND ts>=" + repr(float(mission[0]))
                 mine = db.execute(
                     f"""SELECT EXISTS(SELECT 1 FROM events WHERE json_extract(data,'$.type')='landing'
-                    AND player=? AND ts<? {since} AND json_extract(data,'$.body')='Mun')""",
+                    AND player=? AND ts<? {since} AND json_extract(data,'$.body')='Mun'
+                    AND coalesce(json_extract(data,'$.reverted'),0)=0)""",
                     (p, ts),
                 ).fetchone()[0]
                 theirs = db.execute(
                     f"""SELECT EXISTS(SELECT 1 FROM events WHERE json_extract(data,'$.type')='landing'
-                    AND player=? AND ts<? {since} AND json_extract(data,'$.body')='Mun')""",
+                    AND player=? AND ts<? {since} AND json_extract(data,'$.body')='Mun'
+                    AND coalesce(json_extract(data,'$.reverted'),0)=0)""",
                     (other, ts),
                 ).fetchone()[0]
                 if not mine:
@@ -438,15 +436,19 @@ class Press:
         if tier not in ("news", "brief"):
             return tier
         again = db.execute(
-            """SELECT 1 FROM editions WHERE player=? AND category=? AND ts>?
-            AND tier NOT IN ('folded','summary') LIMIT 1""",
+            """SELECT 1 FROM editions d JOIN events e ON e.id=d.event_id
+            WHERE d.player=? AND d.category=? AND d.ts>?
+            AND coalesce(json_extract(e.data,'$.reverted'),0)=0
+            AND d.tier NOT IN ('folded','summary') LIMIT 1""",
             (player, category, ts - SAME_STORY_S),
         ).fetchone()
         if again:
             tier = "brief" if tier == "news" else "folded"
         lately = db.execute(
-            "SELECT count(*), max(CASE WHEN tier='brief' THEN ts END) FROM editions "
-            "WHERE ts>? AND tier IN ('news','brief')",
+            """SELECT count(*), max(CASE WHEN d.tier='brief' THEN d.ts END)
+            FROM editions d JOIN events e ON e.id=d.event_id
+            WHERE d.ts>? AND d.tier IN ('news','brief')
+            AND coalesce(json_extract(e.data,'$.reverted'),0)=0""",
             (ts - HOUR,),
         ).fetchone()
         if lately[0] >= NEWS_PER_HOUR:
@@ -499,11 +501,12 @@ class Press:
         return "landing", 12 if "kerbin" in tags else 30
 
     def summary_context(self, db, start, end):
-        rows = db.execute(
-            """SELECT player, json_extract(data,'$.type') FROM events
-            WHERE ts>? AND ts<=? AND json_extract(data,'$.type')!='staging'""",
+        entries = db.execute(
+            """SELECT player, json_extract(data,'$.type'), json_extract(data,'$.reverted')
+            FROM events WHERE ts>? AND ts<=? AND json_extract(data,'$.type') NOT IN ('staging','crash','docking','undocking')""",
             (start, end),
         ).fetchall()
+        rows = [(player, kind) for player, kind, reverted in entries if not reverted]
         counts = {k: sum(1 for _, t in rows if t == k) for k in PRINTED}
         per = {p: sum(1 for q, _ in rows if q == p) for p in self.names}
         launches = {p: sum(1 for q, t in rows if q == p and t == "launch") for p in self.names}
@@ -512,6 +515,7 @@ class Press:
         ).fetchone()[0]
         facts = dict(
             type="summary",
+            reverted_events=len(entries) - len(rows),
             s_launch=counts["launch"],
             s_orbit=counts["orbit"],
             s_landing=counts["landing"],
@@ -537,8 +541,10 @@ class Press:
         tags.add("busy" if len(rows) >= 10 else "quiet" if len(rows) <= 4 else "normal")
         tags.discard("normal")
         best = db.execute(
-            """SELECT issue FROM editions WHERE ts>? AND ts<=? AND tier IN ('feature','special')
-            AND category!='summary' ORDER BY score DESC, issue LIMIT 1""",
+            """SELECT d.issue FROM editions d JOIN events e ON e.id=d.event_id
+            WHERE d.ts>? AND d.ts<=? AND d.tier IN ('feature','special')
+            AND coalesce(json_extract(e.data,'$.reverted'),0)=0
+            ORDER BY d.score DESC, d.issue LIMIT 1""",
             (start, end),
         ).fetchone()
         if best:
@@ -548,16 +554,25 @@ class Press:
         folded = Counter(
             PARENT.get(c, c)
             for (c,) in db.execute(
-                "SELECT category FROM editions WHERE ts>? AND ts<=? AND tier='folded'", (start, end)
+                """SELECT d.category FROM editions d JOIN events e ON e.id=d.event_id
+                WHERE d.ts>? AND d.ts<=? AND d.tier='folded'
+                AND coalesce(json_extract(e.data,'$.reverted'),0)=0""", (start, end)
             )
         )
         digest = {k: folded[k] for k in PRINTED if folded[k]}
+        # Bodies the evening's flights reached: a summary's picture shows one of them.
+        bodies = {
+            b for (b,) in db.execute(
+                """SELECT DISTINCT json_extract(data,'$.body') FROM events WHERE ts>? AND ts<=?
+                AND coalesce(json_extract(data,'$.reverted'),0)=0""", (start, end)
+            ) if b
+        }
         if digest:
             tags.add("has_digest")
             facts["digest"] = digest
         return dict(
             facts=facts, tags=tags, category="summary", tier="summary", score=0,
-            total=len(rows), counts=counts, digest=digest,
+            total=len(rows), counts=counts, digest=digest, bodies=bodies,
         )
 
     def digest(self, lang, counts):
@@ -702,7 +717,7 @@ class Press:
             column |= f.motifs
             picked[slot] = f
         open_, close, dash = QUOTE[lang]
-        blocks, extras, refs = [], [], set()
+        blocks, extras, refs, ads = [], [], set(), []
         for slot, f in picked.items():
             text = self.render(f.text, v, lang)
             for key in ("prev_issue", "hard_issue", "name_issue"):
@@ -710,6 +725,8 @@ class Press:
                     refs.add(ctx["facts"][key])
             if slot in ("notice", "ad"):
                 extras.append(dict(format=slot, title=self.render(f.title or "", v, lang), text=text))
+                if slot == "ad":
+                    ads.append((extras[-1], self.subject(f, lang, extras[-1]["title"] + " " + text)))
             elif slot == "quote":
                 text = text.translate(INNER[lang])
                 speaker = self.lib.institutions[f.inst][lang]["speaker"]
@@ -717,7 +734,18 @@ class Press:
             elif slot != "headline":
                 blocks.append(dict(role=slot, text=text))
         headline = picked.get("headline")
+        topics, insts = set(), set()
+        for f in picked.values():
+            if f.slot not in ("notice", "ad"):
+                t, i = self.subject(f, lang)
+                topics |= t
+                insts |= i
         return dict(
+            topics=topics,
+            insts=insts,
+            angle=headline.angle if headline else None,
+            head_insts=self.subject(headline, lang)[1] if headline else set(),
+            ads=ads,
             satire=self.render(headline.text, v, lang) if headline else "",
             paragraphs=[b["text"] for b in blocks],
             blocks=blocks,
@@ -728,6 +756,53 @@ class Press:
             refs=refs,
             fallback=fallback,
         )
+
+    def subject(self, f, lang, text=None):
+        """Topics and institutions a fragment is about: its motifs and angle,
+        and every institution it names or quotes."""
+        text = (text or f.text + " " + (f.title or "")).lower()
+        insts = f.refers | ({f.inst} if f.inst else set()) | {
+            i for i, inst in self.lib.institutions.items() if inst[lang]["name"].lower() in text
+        }
+        return set(f.motifs) | ({f.angle} if f.angle else set()), insts
+
+    def illustrate(self, db, ctx, facts, key, voice, text, taken, history):
+        """Pictures of one column, and whether it leads with the game's own frame.
+
+        A report on a flight, a success or an incident leads with the authentic
+        photo when the add-on sent one; a column about the agency's
+        institutions, a scandal or an interview leads with an illustration.
+        """
+        pl, en = text["pl"], text["en"]
+        satire = bool(pl["head_insts"] or en["head_insts"]) or bool({pl["angle"], en["angle"]} & SATIRE_ANGLES)
+        kind = facts.get("type") or ctx["category"]
+        req = MediaRequest(
+            kind=kind, category=ctx["category"], bodies=ctx.get("bodies") or {facts.get("body")},
+            ship=facts.get("vessel_name") or "", moods=moods_for(kind, ctx["category"], ctx["tags"]),
+            voice=voice, topics=pl["topics"] | en["topics"], institutions=pl["insts"] | en["insts"],
+            focus="satire" if satire else "event", seed=f"{key}/{voice}",
+        )
+        fields = dict(media_lead=req.lead)
+        if not self.media:
+            return fields
+        long = ctx["tier"] in ("feature", "special", "summary") and voice == "times"
+        found = self.media.pick(db, req, 2 if long else 1, taken, history)
+        if found:
+            fields.update(media_id=found[0].id, media_digest=found[0].digest)
+        if found[1:]:
+            fields["media_more"] = [dict(media_id=m.id, media_digest=m.digest) for m in found[1:]]
+        taken.extend(m.id for m in found)
+        figures = list(taken)  # the two languages may print the same advertisement
+        for lang in LANGS:
+            for extra, (topics, insts) in text[lang]["ads"]:
+                ad = MediaRequest(kind=kind, category=ctx["category"], voice=voice, topics=topics,
+                                  institutions=insts, role="ad", moods=req.moods, seed=f"{key}/{lang}/ad")
+                art = self.media.pick(db, ad, 1, figures, history)
+                if art:
+                    extra.update(media_id=art[0].id, media_digest=art[0].digest)
+                    if art[0].id not in taken:
+                        taken.append(art[0].id)
+        return fields
 
     # ---------- editions ----------
 
@@ -764,6 +839,8 @@ class Press:
         )
         if tier != "folded":
             used, motifs = self.recent(db)
+            history = History(db) if self.media else None
+            taken = []
             voices = (self.brief_voice(db),) if tier == "brief" else tuple(VOICES)
             layout = LAYOUT["summary" if ctx["category"] == "summary" else tier]
             all_used, all_motifs = [], {lang: [] for lang in LANGS}
@@ -788,8 +865,10 @@ class Press:
                 if not pl["paragraphs"] or not en["paragraphs"]:
                     raise RuntimeError(f"Empty column for {key}")
                 refs = sorted(pl["refs"] | en["refs"])
+                media_fields = self.illustrate(db, ctx, facts, key, voice, text, taken, history)
                 data["articles"].append(
                     dict(
+                        **media_fields,
                         event_id=event_id,
                         editorial_voice=VOICES[voice],
                         facts=facts,
@@ -812,6 +891,8 @@ class Press:
                 )
             data["used"] = all_used
             data["motifs"] = {lang: sorted(m) for lang, m in all_motifs.items()}
+            if taken:
+                data["media"] = taken
             for frag in set(all_used):
                 db.execute(
                     """INSERT INTO press_usage VALUES(?,?,1) ON CONFLICT(frag)
@@ -832,6 +913,7 @@ class Press:
         rows = db.execute(
             f"""SELECT e.id, e.ts, e.data FROM events e LEFT JOIN editions d ON d.key=e.id
             WHERE e.ts>? AND d.key IS NULL AND json_extract(e.data,'$.type') IN ({kinds})
+            AND coalesce(json_extract(e.data,'$.reverted'),0)=0
             ORDER BY e.ts, e.id LIMIT ?""",
             (since, limit),
         ).fetchall()

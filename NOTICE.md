@@ -27,3 +27,7 @@ The collector reads data from Telemachus Reborn, a mod you install yourself from
 See [UPSTREAM.md](UPSTREAM.md) for the versions and roles of external projects.
 
 Kerbal Space Program is a trademark of its owner. PATO LIVE is an unofficial fan project, not affiliated with or endorsed by the makers of Kerbal Space Program, Telemachus or Luna Multiplayer.
+
+## Operator-supplied media
+
+Local [PATO Media Packs](guides/MEDIA-PACKS.md) have their own rights and provenance. The PATO software license does not grant rights to operator-supplied images or authentic gameplay photos.

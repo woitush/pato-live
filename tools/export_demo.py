@@ -12,17 +12,26 @@ from html import escape
 from pato.demo import LOOP, NAMES, WARMUP, frame
 from pato.press import QUIET_S
 from pato.store import Store
+from pato.media import MediaPacks, check_public_web
+from pato.press import Press
 
 
 def build(out):
     web = ROOT / "pato/web"
+    check_public_web(web)
+    media = MediaPacks(web=web)
     with tempfile.TemporaryDirectory() as tmp:
-        store = Store(Path(tmp) / "fiction.db", "demo", True, names=NAMES)
+        store = Store(
+            Path(tmp) / "fiction.db", "demo", True, names=NAMES, press=Press(NAMES, media=media)
+        )
         frames = []
         archives = []
         series = {}
         replays = {}
         epoch = 1796745600
+        # The portable demo replays a fixed fictional week on every machine.
+        with store.db:
+            store.db.execute("UPDATE progression SET value=? WHERE key='activated'", (str(epoch),))
         # One finished loop fills the chronicle. The next one is what the file plays.
         for t in range(WARMUP + LOOP):
             frame(store, t, epoch)
@@ -34,7 +43,9 @@ def build(out):
                 # Sessions and vessels tick with every sample. The rest of the
                 # chronicle changes only with an event, so it is stored once.
                 moving = {k: history.pop(k) for k in ("sessions", "vessels")}
-                if not archives or archives[-1] != history:
+                previous = archives[-1] if archives else None
+                if previous is None or any(previous.get(k) != v for k, v in history.items()):
+                    history["achievements"] = store.achievements(epoch + t)
                     archives.append(history)
                 live = store.live(epoch + t)
                 for player, row in live["players"].items():
@@ -89,8 +100,19 @@ def build(out):
         ),
         parse_float=lambda text: round(float(text), 3),
     )
+    used = {
+        article["media_id"]
+        for archive in archives for article in archive["articles"] + archive["summaries"]
+        if article.get("media_id")
+    }
+    artwork = {}
+    for key in sorted(used):
+        asset = media.assets[key]
+        contents = asset.bytes()
+        if contents:
+            artwork[key] = "data:" + asset.mime + ";base64," + base64.b64encode(contents).decode("ascii")
     data = json.dumps(
-        dict(slim, illustration="data:image/jpeg;base64," + illustration),
+        dict(slim, artwork=artwork, illustration="data:image/jpeg;base64," + illustration),
         separators=(",", ":"),
     ).replace("<", "\\u003c")
     script = (

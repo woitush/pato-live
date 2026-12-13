@@ -1,11 +1,27 @@
 # PATO Flight Photos for KSP 1
 
 The add-on captures the rendered KSP window once for each confirmed launch,
-orbit insertion or landing. Screenshots are optional and have no periodic
+orbit insertion, landing or splashdown. Screenshots are optional and have no periodic
 capture loop. The game checks a local request directory during flight. PATO
 asks for a frame only after recording the event. The frame may therefore be
 a few seconds later than the initial liftoff or surface contact. If the player
 has switched vessel, body or game time in the meantime, the add-on skips it.
+
+The add-on never changes what is on screen. While the map view or the pause
+menu is open it holds the request for up to 20 seconds and takes the frame
+once the flight view is back; after that the event stays without a photo.
+A crash in the map view gets no frame. The frame shows the game as the
+player sees it: the flight interface (navball, staging) and any window left
+open, such as the Luna Multiplayer chat, are part of the picture.
+
+For a crash, KSP captures at most one frame on the destruction event of the
+active vessel. A frame waits briefly in a private local directory. The
+collector uploads it only after confirming the same loss in the KSP/Luna log
+and matching the vessel ID and timestamp. There is no frame buffer. The
+Chronicle and newspaper use the same JPEG; the photo takes precedence over
+editorial art for that crash. A scene change can leave the event without a
+photo.
+
 
 ## Install for the permanent PATO server
 
@@ -13,7 +29,7 @@ has switched vessel, body or game time in the meantime, the add-on skips it.
    for a normal PATO update. Update the server to the version that provides
    the photo API and install its requirements.
 2. Set `PATO_PHOTO_DIR` in the server configuration to a dedicated private
-   directory writable by PATO, for example `/var/lib/pato/photos`. Restart PATO.
+   directory outside Git and writable by PATO, for example `/var/lib/pato/photos`. Restart PATO.
    The proxy example permits 300,000-byte photo requests. If an existing
    proxy caps uploads at 4 KiB, update its PATO configuration and reload after
    validating it. Keep the existing private HTTPS endpoint.
@@ -35,6 +51,29 @@ photos when the filesystem is near its free-space reserve. Telemetry and
 replays are stored separately. Include the photo directory separately if
 you want image backups. Backup copies have their own storage budget.
 
+## Flight forecast
+
+The same DLL writes a small forecast for the flown vessel every four seconds
+to `GameData/PatoFlightPhotos/PluginData/FlightPlan.json`. The collector
+uploads it when `ksp_photo_folder` is set, and the Broadcast view shows it
+while that pilot is online:
+
+- After an undocking or a decoupling of two crewed or probe-controlled
+  vessels: the lander and the orbiter, and while both are in orbit around the
+  same body their closest approach (time, distance, relative speed).
+- On a Kerbin-Mun-Kerbin trajectory: the flyby, and whether the current
+  course returns into Kerbin's atmosphere, misses it, stays in orbit around
+  the Mun or meets its surface. A return leg carries its periapsis over
+  Kerbin, so a "free return" can be judged by how deep it enters.
+
+The forecast follows the game's own patched conics on the current course. A
+planned manoeuvre node ends it at the node.
+
+The pair and the fact that the vessel has been to the Mun are kept in
+`PluginData/FlightPlanState.txt`, so they survive a quickload, a visit to the
+space centre or a switch to a distant vessel. The file holds vessel
+identifiers and game times only. Delete it to forget a pair.
+
 ## Build from source
 
 Use your licensed KSP 1.12.5 installation to supply assembly references.
@@ -43,3 +82,14 @@ The build produces only the PATO DLL and does not redistribute game assemblies.
 ```powershell
 .\ksp-photos\build.ps1 -KspFolder 'C:\Games\Kerbal Space Program' -PackageFolder '.\photo-build'
 ```
+
+## Vessel and save identity
+
+The same DLL writes `GameData/PatoFlightPhotos/PluginData/Identity.json` every
+half second in flight. It holds the active vessel's id, name and body, the game
+mode (CAREER, SCIENCE_SANDBOX or SANDBOX) and a 16-character hash of the save
+folder and seed. The save's name never leaves the PC. The collector attaches
+these values to a reading only while the file is at most three seconds old and
+names the same vessel and body. Otherwise PATO falls back to the vessel name.
+Dockings and undockings that the forecast reports are kept in the chronicle as
+`docking` and `undocking` events. See [the real-play test plan](../guides/REAL-PLAY-TESTS.md).

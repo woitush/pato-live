@@ -2,9 +2,11 @@ import os
 import tempfile
 import time
 import unittest
+from datetime import datetime, timezone
 from io import BytesIO
 from pathlib import Path
 from secrets import token_urlsafe
+from uuid import uuid4
 
 from fastapi.testclient import TestClient
 from PIL import Image
@@ -53,6 +55,35 @@ class FlightPhotosTest(unittest.TestCase):
                 app.state.photos.path(eids[0]).unlink()
                 self.assertEqual(client.get(path, auth=viewer).status_code, 404)
                 self.assertEqual(client.get(event_path + "/replay", auth=viewer).status_code, 200)
+
+    def test_crash_receipt_allows_one_private_photo(self):
+        keys = {f"{p}_{role}": token_urlsafe(34) for p in ("p1", "p2") for role in ("view", "ingest")}
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            app = make_app(db_path=root / "flight.db", photo_dir=root / "photos", secrets=keys)
+            with TestClient(app) as client:
+                token = {"Authorization": "Bearer " + keys["p1_ingest"]}
+                report = dict(id=str(uuid4()), vessel_name="Capsule", vessel_id=str(uuid4()),
+                              at=datetime.now(timezone.utc).isoformat(), body="Kerbin", cause="water")
+                receipt = client.post("/api/v1/crashes", headers=token, json=report)
+                self.assertEqual(receipt.status_code, 204)
+                eid = receipt.headers["X-Pato-Event-Id"]
+                self.assertTrue(eid.endswith(".crash"))
+                photo = BytesIO()
+                Image.new("RGB", (480, 270), "navy").save(photo, "JPEG")
+                path = f"/api/v1/events/{eid}/photo"
+                headers = {**token, "Content-Type": "image/jpeg"}
+                other = {**headers, "Authorization": "Bearer " + keys["p2_ingest"]}
+                self.assertEqual(client.put(path, headers=other, content=photo.getvalue()).status_code, 404)
+                self.assertEqual(client.put(path, headers=headers, content=photo.getvalue()).status_code, 204)
+                viewer = ("p2", keys["p2_view"])
+                self.assertEqual(client.get(path).status_code, 401)
+                self.assertEqual(client.get(path, auth=viewer).status_code, 200)
+                chronicle = client.get("/api/v1/events?kind=crash", auth=viewer).json()
+                self.assertEqual(chronicle["events"][0]["id"], eid)
+                self.assertTrue(chronicle["events"][0]["has_photo"])
+                self.assertEqual({article["event_id"] for article in chronicle["articles"]}, {eid})
+                self.assertEqual(len(list((root / "photos").glob("*.jpg"))), 1)
 
     def test_photo_budget_evicts_oldest_managed_image(self):
         with tempfile.TemporaryDirectory() as tmp:

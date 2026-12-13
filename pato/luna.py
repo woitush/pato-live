@@ -4,6 +4,7 @@ import asyncio
 from datetime import UTC, datetime
 import json
 import math
+from pathlib import Path
 from urllib.parse import urlsplit
 from urllib.request import build_opener, HTTPRedirectHandler, ProxyHandler
 
@@ -85,3 +86,20 @@ async def poll_fleet(url, state):
         except (OSError, ValueError, AttributeError, KeyError, TypeError):
             state["status"] = "stale" if state["observed_at"] else "offline"
         await asyncio.sleep(30)
+
+
+def world_snapshot(path):
+    """Read the optional local file exported from Luna's save, never stale tracks."""
+    blank = dict(status="offline", observed_at=None, vessels=[], truncated=False, subspaces=[])
+    try:
+        with Path(path).open("rb") as stream:
+            raw = stream.read(512_001)
+        if len(raw) > 512_000:
+            return blank
+        data = json.loads(raw)
+        age = (datetime.now(UTC) - datetime.fromisoformat(data["observed_at"])).total_seconds()
+        if not -10 <= age <= 150:
+            return {**blank, "status": "stale", "observed_at": data["observed_at"]}
+        return data
+    except (OSError, ValueError, TypeError, KeyError):
+        return blank

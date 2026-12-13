@@ -9,3 +9,22 @@ __pycache__/
 *.log.*
 *.stop
 collector/config.json
+# Private files that must never reach the public repository
+*.pato
+launcher.dat
+.env.*
+!.env.example
+*.sqlite
+*.zip
+*.tar
+*.b64
+private_*.py
+photos/
+media/
+pato/web/media/private/
+luna-fleet.json
+photo-build/
+build/
+dist/
+venv/
+.claude/
