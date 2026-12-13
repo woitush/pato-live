@@ -7,6 +7,13 @@ asks for a frame only after recording the event. The frame may therefore be
 a few seconds later than the initial liftoff or surface contact. If the player
 has switched vessel, body or game time in the meantime, the add-on skips it.
 
+The add-on never changes what is on screen. While the map view or the pause
+menu is open it holds the request for up to 20 seconds and takes the frame
+once the flight view is back; after that the event stays without a photo.
+A crash in the map view gets no frame. The frame shows the game as the
+player sees it: the flight interface (navball, staging) and any window left
+open, such as the Luna Multiplayer chat, are part of the picture.
+
 For a crash, KSP captures at most one frame on the destruction event of the
 active vessel. A frame waits briefly in a private local directory. The
 collector uploads it only after confirming the same loss in the KSP/Luna log

@@ -381,6 +381,18 @@ const L = {
   fFall: ["Opadanie przed kontaktem", "Descent before contact"],
   toRecord: ["Zapis lotu w Kronice", "Flight record in the chronicle"],
   illustration: ["Ilustracja redakcyjna", "Editorial illustration"],
+  photoBadge: ["Zdjęcie z gry", "In-game photo"],
+  artBadge: ["Ilustracja · fikcja", "Illustration · fiction"],
+  photoNote: [(who, at) => `Autentyczny kadr z rozgrywki · ${who} · ${at}`, (who, at) => `Authentic frame from the game · ${who} · ${at}`],
+  artNote: ["Ilustracja redakcyjna. Scena fikcyjna, nie zapis lotu.", "Editorial illustration. A fictional scene, not a flight record."],
+  adBadge: ["Reklama", "Advertisement"],
+  summaryKind: ["Podsumowanie wieczoru", "Evening summary"],
+  summaryLead: ["Wydanie zbiorcze · z kroniki wieczoru", "Round-up edition · from the evening's chronicle"],
+  summaryCounts: ["Zdarzenia wieczoru", "The evening's events"],
+  summaryPlayers: ["Piloci", "Pilots"],
+  summaryPhotos: ["Kadry wieczoru", "Frames of the evening"],
+  "o.summary": ["Komunikat uroczysty na zakończenie wieczoru", "Ceremonial statement at the close of the evening"],
+  "t.summary": ["Wieczór w skrócie!", "The evening in brief!"],
   firstEdition: ["Pierwsze wydanie ukaże się po potwierdzonym zdarzeniu.", "The first edition comes out after a confirmed event."],
   undated: ["bez daty", "undated"],
   seal: ["PATO SPACE AGENCY ★ BIURO PRASOWE ★", "PATO SPACE AGENCY ★ PRESS OFFICE ★"],
@@ -2255,25 +2267,82 @@ function showReplay(e) {
 }
 
 /* ---------- newspapers ---------- */
-function paper(article, event, figure = "") {
+// An authentic frame from the game and an editorial illustration never look
+// alike: the frame carries a "photo" badge and who flew, the drawing says it
+// is fiction. The server decides what each column leads with (media_lead).
+const PHOTO_KINDS = new Set(["launch", "orbit", "landing", "splashdown", "crash"]);
+const LONG_TIERS = new Set(["feature", "special", "summary"]);
+function artUrl(id, digest) {
+  if (!id || !digest) return null;
+  return packet ? packet.artwork?.[id] || null : `/api/v1/press/media/${encodeURIComponent(id)}/${encodeURIComponent(digest)}`;
+}
+function figureText(kind, event) {
+  return kind === "photo"
+    ? { badge: t("photoBadge"), caption: t("photoNote", pname(event.player_id), when(event.real_timestamp)), alt: t("photoBadge") + " · " + ship(event) }
+    : { badge: t("artBadge"), caption: t("artNote"), alt: t("illustration") };
+}
+function pressFigure(kind, url, event, fallback = null, small = false) {
+  if (!url) return "";
+  const own = figureText(kind, event),
+    alt = fallback ? figureText(fallback[0], fallback[2] || event) : null;
+  return h`<figure class="press-figure ${kind === "photo" ? "is-photo" : "is-art"}${small ? " small" : ""}"><span class="media-badge">${own.badge}</span><img class="pack-image" alt="${own.alt}" loading="lazy" decoding="async"
+    src="${url}" data-fallback-src="${fallback?.[1] || ""}" data-fallback-kind="${fallback?.[0] || ""}" data-fallback-badge="${alt?.badge || ""}"
+    data-fallback-caption="${alt?.caption || ""}" data-fallback-alt="${alt?.alt || ""}"><figcaption>${own.caption}</figcaption></figure>`;
+}
+function extrasBlock(text) {
+  return (text.extras || []).map((x) => {
+    const art = x.format === "ad" ? artUrl(x.media_id, x.media_digest) : null;
+    return h`<aside class="press-extra ${x.format}">${x.format === "ad" ? h`<span class="extra-badge">${t("adBadge")}</span>` : ""}${
+      art ? h`<img class="pack-image ad-image" alt="${t("adBadge") + " · " + x.title}" loading="lazy" decoding="async" src="${art}" data-fallback-src="">` : ""
+    }${x.title ? h`<b>${x.title}</b>` : ""}<p>${x.text}</p></aside>`;
+  });
+}
+function paper(article, event, figures = []) {
   const official = article.editorial_voice === "PATO Official",
     v = official ? "o." : "t.",
-    text = articleText(article);
+    text = articleText(article),
+    [lead, ...gallery] = figures.filter(Boolean),
+    paragraphs = text.paragraphs.map((p) => h`<p>${p}</p>`);
+  // Extra pictures of a long story sit between its paragraphs, not on top of each other.
+  if (gallery.length) paragraphs.splice(Math.min(2, paragraphs.length), 0, h`<div class="press-gallery">${gallery}</div>`);
   return h`<section class="press-column ${official ? "official" : "times"}">
     <div class="mastblock">${official ? h`<svg class="crest" viewBox="0 0 64 64" aria-hidden="true"><use href="#duck"/></svg>` : ""}<h2 class="masthead">${article.editorial_voice}</h2><div class="tagline">${t(v + "tagline")}</div></div>
     <div class="dateline"><span>${(event.body || "Kerbin") + ", " + (event.real_timestamp ? day(event.real_timestamp) : t("undated"))}</span><span class="tag-satire">${t(v + "satire")}</span></div>
     <div class="kicker">${L[v + event.type] ? t(v + event.type) : ""}</div>
-    <h3>${text.satire}</h3>${figure}${text.paragraphs.map((p) => h`<p>${p}</p>`)}
+    <h3>${text.satire}</h3>${lead || ""}${paragraphs}${extrasBlock(text)}
     ${official ? h`<svg class="seal" viewBox="0 0 120 120" aria-hidden="true">${new Raw(SEAL(t("seal")))}</svg>` : ""}<div class="signoff">${t(v + "foot")}</div></section>`;
 }
-function pressImageChoices(issue, art, photo, crash) {
-  if (crash && photo) return [["flightPhoto", photo], ...(art ? [["illustration", art]] : [])];
-  // Both papers use the same issue number, which stays fixed as the archive grows.
-  if (!packet && issue % 3 === 0 && issue > 0) return [];
-  const illustration = ["illustration", art];
-  const flight = ["flightPhoto", photo];
-  const choices = !packet && issue % 3 === 1 ? [flight, illustration] : [illustration, flight];
-  return choices.filter(([, url]) => url);
+// Pictures for each column of one edition. A report on a flight leads with the
+// game's own frame, put in the agency's bulletin first; a column about the
+// agency's institutions leads with its illustration. Long stories get more.
+function columnFigures(cols, event, photo) {
+  const times = cols.find((a) => a.editorial_voice === "The Kerbin Times");
+  const tier = cols[0]?.tier;
+  const long = LONG_TIERS.has(tier);
+  const lead = (a) => (event.type === "crash" ? "photo" : a.media_lead || (PHOTO_KINDS.has(event.type) ? "photo" : "illustration"));
+  // Older editions stored one picture for both columns: it stays in the Times.
+  const own = (a) => (a === times || !times || a.media_id !== times.media_id ? artUrl(a.media_id, a.media_digest) : null);
+  const order = [...cols].sort((a, b) => (a.editorial_voice === "PATO Official" ? -1 : 0) - (b.editorial_voice === "PATO Official" ? -1 : 0));
+  const photoAt = photo ? order.find((a) => lead(a) === "photo") : null;
+  const out = new Map();
+  for (const a of cols) {
+    const art = own(a),
+      figs = [];
+    if (a === photoAt) {
+      figs.push(pressFigure("photo", photo, event, art ? ["art", art] : null));
+      if (long && art) figs.push(pressFigure("art", art, event, null, true));
+    } else if (art) {
+      figs.push(pressFigure("art", art, event, photo && !photoAt && !long && a === (times || cols[0]) ? ["photo", photo] : null));
+    }
+    for (const m of a.media_more || []) figs.push(pressFigure("art", artUrl(m.media_id, m.media_digest), event, null, true));
+    out.set(a, figs.filter(Boolean));
+  }
+  if (photo && !photoAt) {
+    // No column leads with the frame: the Times still prints it, after its own picture.
+    const figs = out.get(times || cols[0]);
+    if (figs && (!figs.length || long)) figs.push(pressFigure("photo", photo, event, null, figs.length > 0));
+  }
+  return out;
 }
 function crashAnalysis(event) {
   const a = event.analysis;
@@ -2293,21 +2362,18 @@ function crashAnalysis(event) {
     ${rows.length ? h`<dl>${rows.map(([label, value]) => h`<div><dt>${label}</dt><dd>${value}</dd></div>`)}</dl>` : ""}
     <small>${a.sample_at ? t("crashSample", when(a.sample_at), a.sample_count) : t("crashNoSample")}</small></section>`;
 }
+// The public demo draws its own picture when an edition carries none.
+function demoPicture(cols, figures, kind) {
+  const lead = cols.find((a) => a.editorial_voice === "The Kerbin Times") || cols[0];
+  if (!packet || !lead || cols.some((a) => figures.get(a)?.length)) return;
+  const shown = L["cap." + kind] ? kind : "orbit";
+  figures.set(lead, [h`<figure class="press-figure is-art">${crop(shown, t("cap." + shown))}<figcaption>${t("illustration")}</figcaption></figure>`]);
+}
 function spread(event) {
   known.set(event.id, event);
   const cols = archive.articles.filter((a) => a.event_id === event.id);
-  const media = cols.find((a) => a.media_id && a.media_digest);
-  const art = media && (packet
-    ? packet.artwork?.[media.media_id]
-    : `/api/v1/press/media/${encodeURIComponent(media.media_id)}/${encodeURIComponent(media.media_digest)}`);
-  const [picture, fallback] = pressImageChoices(cols[0]?.issue, art, eventPhotoUrl(event), event.type === "crash");
-  const figure = picture
-    ? h`<figure class="press-figure"><img class="pack-image" alt="${t(picture[0])}" loading="lazy"
-        src="${picture[1]}" data-fallback-src="${fallback?.[1]}" data-fallback-caption="${fallback?.[0]}"><figcaption>${t(picture[0])}</figcaption></figure>`
-    : packet
-      ? h`<figure class="press-figure">${crop(event.type, t("cap." + event.type))}<figcaption>${t("illustration")}</figcaption></figure>`
-      : "";
-  const leadColumn = Math.max(0, cols.findIndex((a) => a.editorial_voice === "The Kerbin Times"));
+  const figures = columnFigures(cols, event, eventPhotoUrl(event));
+  demoPicture(cols, figures, event.type);
   const facts = [
     [t("fPilot"), pname(event.player_id)],
     [t("fPlace"), event.body],
@@ -2321,31 +2387,78 @@ function spread(event) {
     <dl class="facts">${facts.map(([a, b]) => h`<div><dt>${a}</dt><dd>${b}</dd></div>`)}</dl>
     <button type="button" class="link" data-act="replay" data-id="${event.id}" data-fk="${"p" + event.id}">${t("toRecord")}</button></div></header>
     ${event.type === "crash" ? crashAnalysis(event) : ""}
-    <div class="press-columns">${cols.map((a, i) => paper(a, event, i === leadColumn ? figure : ""))}</div></article>`;
+    <div class="press-columns">${cols.map((a) => paper(a, event, figures.get(a)))}</div></article>`;
+}
+const eventSeconds = (e) => (e.real_timestamp ? Date.parse(e.real_timestamp) / 1000 : NaN);
+// Evening summaries, one per edition number, with the window they cover.
+function summaryEditions() {
+  const by = new Map();
+  for (const a of archive.summaries || []) {
+    if (!a.facts?.id) continue;
+    if (!by.has(a.facts.id)) by.set(a.facts.id, []);
+    by.get(a.facts.id).push(a);
+  }
+  return [...by.values()].map((cols) => ({ id: cols[0].facts.id, end: cols[0].facts.end, start: cols[0].facts.start, cols }));
+}
+function summarySpread(edition) {
+  const f = edition.cols[0].facts;
+  const event = { id: edition.id, type: "summary", real_timestamp: Number.isFinite(f.end) ? new Date(f.end * 1000).toISOString() : null };
+  // The evening's own frames: authentic photos of the flights it sums up.
+  const frames = archive.events
+    .filter((e) => !e.reverted && e.has_photo && eventSeconds(e) >= f.start - 120 && eventSeconds(e) <= f.end + 120)
+    .slice(0, 3);
+  const figures = columnFigures(edition.cols, event, null);
+  demoPicture(edition.cols, figures, "summary");
+  const counts = [["launches", "launch"], ["orbits", "orbit"], ["landings", "landing"], ["splashdowns", "splashdown"]]
+    .map(([label, k]) => [t(label), f.counts?.[k] ?? 0]);
+  return h`<article class="press-spread summary" id="${"ed-" + edition.id}">
+    <header class="press-dispatch"><span class="tl-node summary-node" aria-hidden="true">☾</span><div class="dispatch-text"><div class="tag-fact">${t("summaryLead")}</div><h2><span>${t("summaryKind")}</span> · ${event.real_timestamp ? day(event.real_timestamp) : t("undated")}</h2>
+    <dl class="facts">${counts.map(([a, b]) => h`<div><dt>${a}</dt><dd>${String(b)}</dd></div>`)}${
+      f.players?.length ? h`<div><dt>${t("summaryPlayers")}</dt><dd>${f.players.join(", ")}</dd></div>` : ""
+    }</dl></div></header>
+    ${frames.length ? h`<section class="press-frames" aria-label="${t("summaryPhotos")}"><h3>${t("summaryPhotos")}</h3><div class="press-gallery">${frames.map((e) => pressFigure("photo", eventPhotoUrl(e), e, null, true))}</div></section>` : ""}
+    <div class="press-columns">${edition.cols.map((a) => paper(a, event, figures.get(a)))}</div></article>`;
 }
 $("press").addEventListener("error", ({ target }) => {
   if (!(target instanceof HTMLImageElement) || !target.classList.contains("pack-image")) return;
-  const { fallbackSrc, fallbackCaption } = target.dataset;
-  if (!fallbackSrc) {
-    target.closest("figure").remove();
+  const d = target.dataset;
+  const figure = target.closest("figure, .press-extra");
+  if (!d.fallbackSrc) {
+    if (figure?.tagName === "FIGURE") figure.remove();
+    else target.remove();
     return;
   }
-  delete target.dataset.fallbackSrc;
-  delete target.dataset.fallbackCaption;
-  target.alt = t(fallbackCaption);
-  put(target.nextElementSibling, target.alt);
-  target.src = fallbackSrc;
+  const src = d.fallbackSrc;
+  figure.classList.toggle("is-photo", d.fallbackKind === "photo");
+  figure.classList.toggle("is-art", d.fallbackKind !== "photo");
+  put(figure.querySelector(".media-badge"), d.fallbackBadge);
+  put(figure.querySelector("figcaption"), d.fallbackCaption);
+  target.alt = d.fallbackAlt;
+  for (const key of ["fallbackSrc", "fallbackKind", "fallbackBadge", "fallbackCaption", "fallbackAlt"]) delete d[key];
+  target.src = src;
 }, true);
 function drawNews() {
   if (!archive) return;
   // A stage separation is a chronicle entry without an edition of its own.
   const printed = archive.events.filter((e) => !e.reverted && archive.articles.some((a) => a.event_id === e.id));
-  if (!changed("press", [lang, printed.map((e) => [e.id, e.has_photo]), archive.articles.map((a) => a.media_digest)])) return;
-  setHTML($("press"), printed.length ? h`${printed.map(spread)}` : h`<p class="subtle">${t("firstEdition")}</p>`);
+  const evenings = summaryEditions();
+  if (!changed("press", [lang, printed.map((e) => [e.id, e.has_photo]), archive.articles.map((a) => a.media_digest), evenings.map((s) => s.id)])) return;
+  // Summaries stand in the stream where their evening ended, within this page.
+  const times = printed.map(eventSeconds).filter(Number.isFinite);
+  const oldest = times.length ? Math.min(...times) : -Infinity,
+    newest = times.length ? Math.max(...times) : Infinity;
+  const shown = evenings.filter((s) => !times.length || (s.end >= oldest && (page === 0 || s.end <= newest)));
+  const items = [
+    ...printed.map((e) => ({ at: eventSeconds(e), e })),
+    ...shown.map((s) => ({ at: s.end, s })),
+  ].sort((a, b) => (b.at || 0) - (a.at || 0));
+  setHTML($("press"), items.length ? h`${items.map((i) => (i.s ? summarySpread(i.s) : spread(i.e)))}` : h`<p class="subtle">${t("firstEdition")}</p>`);
   setHTML(
     $("pressindex"),
-    h`${printed.map(
-      (e) => h`<button type="button" class="indexchip ${e.player_id}" data-act="edition" data-id="${e.id}" data-fk="${"i" + e.id}">${kindIcon(e.type)}<span>${kindName(e.type) + " · " + ship(e)}</span><small>${clock(e.real_timestamp)}</small></button>`,
+    h`${items.map((i) =>
+      i.s
+        ? h`<button type="button" class="indexchip summary" data-act="edition" data-id="${i.s.id}" data-fk="${"i" + i.s.id}"><span class="summary-icon" aria-hidden="true">☾</span><span>${t("summaryKind")}</span><small>${clock(new Date(i.s.end * 1000).toISOString())}</small></button>`
+        : h`<button type="button" class="indexchip ${i.e.player_id}" data-act="edition" data-id="${i.e.id}" data-fk="${"i" + i.e.id}">${kindIcon(i.e.type)}<span>${kindName(i.e.type) + " · " + ship(i.e)}</span><small>${clock(i.e.real_timestamp)}</small></button>`,
     )}`,
   );
 }

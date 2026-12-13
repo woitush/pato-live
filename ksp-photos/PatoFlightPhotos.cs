@@ -21,6 +21,8 @@ public sealed class PatoFlightPhotos : MonoBehaviour
     private float lastCrashAt;
     private float nextPoll;
     private bool capturing;
+    // A request stays this long in the queue. The collector waits as long.
+    private static readonly TimeSpan RequestLife = TimeSpan.FromSeconds(20);
 
     private void Start()
     {
@@ -43,6 +45,9 @@ public sealed class PatoFlightPhotos : MonoBehaviour
         if (vessel.isEVA || vessel.vesselType == VesselType.Debris || vessel.vesselType == VesselType.Flag
             || vessel.vesselType == VesselType.SpaceObject || vessel.situation == Vessel.Situations.PRELAUNCH)
             return;
+        // In the map view the screen shows orbits, not the crash: no frame then.
+        if (!ShowsFlight())
+            return;
         float now = Time.realtimeSinceStartup;
         if (lastCrashVessel == vessel.id && now - lastCrashAt < 5f)
             return;
@@ -59,7 +64,9 @@ public sealed class PatoFlightPhotos : MonoBehaviour
         if (capturing || crashPending || Time.realtimeSinceStartup < nextPoll)
             return;
         nextPoll = Time.realtimeSinceStartup + 0.25f;
-        if (!Directory.Exists(queue))
+        // The map view and the pause menu would fill the frame. The request
+        // waits for the flight view instead; nothing on screen is changed.
+        if (!ShowsFlight() || !Directory.Exists(queue))
             return;
         try
         {
@@ -69,7 +76,7 @@ public sealed class PatoFlightPhotos : MonoBehaviour
                 if (!Guid.TryParseExact(Path.GetFileNameWithoutExtension(file), "N", out id))
                     continue;
                 CaptureRequest request = null;
-                if (DateTime.UtcNow - File.GetLastWriteTimeUtc(file) < TimeSpan.FromSeconds(6)
+                if (DateTime.UtcNow - File.GetLastWriteTimeUtc(file) < RequestLife
                     && new FileInfo(file).Length <= 1024)
                     request = JsonUtility.FromJson<CaptureRequest>(File.ReadAllText(file));
                 File.Delete(file);
@@ -84,6 +91,12 @@ public sealed class PatoFlightPhotos : MonoBehaviour
         {
             Debug.LogWarning("[PATO Flight Photos] " + error.GetType().Name);
         }
+    }
+
+    // The flight scene is on screen: no map view and no pause menu over it.
+    private static bool ShowsFlight()
+    {
+        return HighLogic.LoadedSceneIsFlight && !MapView.MapIsEnabled && !FlightDriver.Pause;
     }
 
     private static bool Matches(CaptureRequest request)
@@ -104,8 +117,8 @@ public sealed class PatoFlightPhotos : MonoBehaviour
         RenderTexture previous = RenderTexture.active;
         try
         {
-            if (crash ? !HighLogic.LoadedSceneIsFlight || Time.frameCount > requestedFrame + 1
-                      : crashPending || !Matches(request))
+            if (crash ? !ShowsFlight() || Time.frameCount > requestedFrame + 1
+                      : crashPending || !ShowsFlight() || !Matches(request))
                 yield break;
             frame = ScreenCapture.CaptureScreenshotAsTexture();
             if (frame == null)

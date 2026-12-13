@@ -22,6 +22,8 @@ import random
 import re
 import tomllib
 
+from .media import SATIRE_ANGLES, History, MediaRequest, moods_for
+
 log = logging.getLogger("pato.press")
 ROOT = Path(__file__).with_name("newsroom")
 LANGS = ("pl", "en")
@@ -558,12 +560,19 @@ class Press:
             )
         )
         digest = {k: folded[k] for k in PRINTED if folded[k]}
+        # Bodies the evening's flights reached: a summary's picture shows one of them.
+        bodies = {
+            b for (b,) in db.execute(
+                """SELECT DISTINCT json_extract(data,'$.body') FROM events WHERE ts>? AND ts<=?
+                AND coalesce(json_extract(data,'$.reverted'),0)=0""", (start, end)
+            ) if b
+        }
         if digest:
             tags.add("has_digest")
             facts["digest"] = digest
         return dict(
             facts=facts, tags=tags, category="summary", tier="summary", score=0,
-            total=len(rows), counts=counts, digest=digest,
+            total=len(rows), counts=counts, digest=digest, bodies=bodies,
         )
 
     def digest(self, lang, counts):
@@ -708,7 +717,7 @@ class Press:
             column |= f.motifs
             picked[slot] = f
         open_, close, dash = QUOTE[lang]
-        blocks, extras, refs = [], [], set()
+        blocks, extras, refs, ads = [], [], set(), []
         for slot, f in picked.items():
             text = self.render(f.text, v, lang)
             for key in ("prev_issue", "hard_issue", "name_issue"):
@@ -716,6 +725,8 @@ class Press:
                     refs.add(ctx["facts"][key])
             if slot in ("notice", "ad"):
                 extras.append(dict(format=slot, title=self.render(f.title or "", v, lang), text=text))
+                if slot == "ad":
+                    ads.append((extras[-1], self.subject(f, lang, extras[-1]["title"] + " " + text)))
             elif slot == "quote":
                 text = text.translate(INNER[lang])
                 speaker = self.lib.institutions[f.inst][lang]["speaker"]
@@ -723,7 +734,18 @@ class Press:
             elif slot != "headline":
                 blocks.append(dict(role=slot, text=text))
         headline = picked.get("headline")
+        topics, insts = set(), set()
+        for f in picked.values():
+            if f.slot not in ("notice", "ad"):
+                t, i = self.subject(f, lang)
+                topics |= t
+                insts |= i
         return dict(
+            topics=topics,
+            insts=insts,
+            angle=headline.angle if headline else None,
+            head_insts=self.subject(headline, lang)[1] if headline else set(),
+            ads=ads,
             satire=self.render(headline.text, v, lang) if headline else "",
             paragraphs=[b["text"] for b in blocks],
             blocks=blocks,
@@ -734,6 +756,53 @@ class Press:
             refs=refs,
             fallback=fallback,
         )
+
+    def subject(self, f, lang, text=None):
+        """Topics and institutions a fragment is about: its motifs and angle,
+        and every institution it names or quotes."""
+        text = (text or f.text + " " + (f.title or "")).lower()
+        insts = f.refers | ({f.inst} if f.inst else set()) | {
+            i for i, inst in self.lib.institutions.items() if inst[lang]["name"].lower() in text
+        }
+        return set(f.motifs) | ({f.angle} if f.angle else set()), insts
+
+    def illustrate(self, db, ctx, facts, key, voice, text, taken, history):
+        """Pictures of one column, and whether it leads with the game's own frame.
+
+        A report on a flight, a success or an incident leads with the authentic
+        photo when the add-on sent one; a column about the agency's
+        institutions, a scandal or an interview leads with an illustration.
+        """
+        pl, en = text["pl"], text["en"]
+        satire = bool(pl["head_insts"] or en["head_insts"]) or bool({pl["angle"], en["angle"]} & SATIRE_ANGLES)
+        kind = facts.get("type") or ctx["category"]
+        req = MediaRequest(
+            kind=kind, category=ctx["category"], bodies=ctx.get("bodies") or {facts.get("body")},
+            ship=facts.get("vessel_name") or "", moods=moods_for(kind, ctx["category"], ctx["tags"]),
+            voice=voice, topics=pl["topics"] | en["topics"], institutions=pl["insts"] | en["insts"],
+            focus="satire" if satire else "event", seed=f"{key}/{voice}",
+        )
+        fields = dict(media_lead=req.lead)
+        if not self.media:
+            return fields
+        long = ctx["tier"] in ("feature", "special", "summary") and voice == "times"
+        found = self.media.pick(db, req, 2 if long else 1, taken, history)
+        if found:
+            fields.update(media_id=found[0].id, media_digest=found[0].digest)
+        if found[1:]:
+            fields["media_more"] = [dict(media_id=m.id, media_digest=m.digest) for m in found[1:]]
+        taken.extend(m.id for m in found)
+        figures = list(taken)  # the two languages may print the same advertisement
+        for lang in LANGS:
+            for extra, (topics, insts) in text[lang]["ads"]:
+                ad = MediaRequest(kind=kind, category=ctx["category"], voice=voice, topics=topics,
+                                  institutions=insts, role="ad", moods=req.moods, seed=f"{key}/{lang}/ad")
+                art = self.media.pick(db, ad, 1, figures, history)
+                if art:
+                    extra.update(media_id=art[0].id, media_digest=art[0].digest)
+                    if art[0].id not in taken:
+                        taken.append(art[0].id)
+        return fields
 
     # ---------- editions ----------
 
@@ -770,8 +839,8 @@ class Press:
         )
         if tier != "folded":
             used, motifs = self.recent(db)
-            media = self.media.choose(db, ctx["category"], facts) if self.media else None
-            media_fields = dict(media_id=media.id, media_digest=media.digest) if media else {}
+            history = History(db) if self.media else None
+            taken = []
             voices = (self.brief_voice(db),) if tier == "brief" else tuple(VOICES)
             layout = LAYOUT["summary" if ctx["category"] == "summary" else tier]
             all_used, all_motifs = [], {lang: [] for lang in LANGS}
@@ -796,6 +865,7 @@ class Press:
                 if not pl["paragraphs"] or not en["paragraphs"]:
                     raise RuntimeError(f"Empty column for {key}")
                 refs = sorted(pl["refs"] | en["refs"])
+                media_fields = self.illustrate(db, ctx, facts, key, voice, text, taken, history)
                 data["articles"].append(
                     dict(
                         **media_fields,
@@ -821,6 +891,8 @@ class Press:
                 )
             data["used"] = all_used
             data["motifs"] = {lang: sorted(m) for lang, m in all_motifs.items()}
+            if taken:
+                data["media"] = taken
             for frag in set(all_used):
                 db.execute(
                     """INSERT INTO press_usage VALUES(?,?,1) ON CONFLICT(frag)

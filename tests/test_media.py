@@ -139,3 +139,93 @@ class TestMediaPacks(unittest.TestCase):
             data["assets"][0]["distribution"] = "approved"
             manifest.write_text(json.dumps(data), encoding="utf-8")
             self.assertFalse(MediaPacks(root).assets)
+
+
+def tagged_pack(root, rows):
+    """A private pack whose assets carry the given editorial tags."""
+    folder = root / "tags"
+    folder.mkdir(parents=True)
+    records = []
+    for n, row in enumerate(rows):
+        file = f"{row['id']}.png"
+        Image.new("RGB", (16, 9), (n * 9 % 255, 80, 120)).save(folder / file, "PNG")
+        records.append(dict(file=file, kind="private", distribution="restricted", characters=[],
+                            provenance=dict(source="fixture", credit="tests"), **{
+                                k: [] for k in ("events", "categories", "locations")} | row))
+    (folder / "manifest.json").write_text(json.dumps(dict(version=1, id="tags", assets=records)), encoding="utf-8")
+
+
+class TestEditorialChoice(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+
+    def packs(self, rows):
+        tagged_pack(self.root / "media", rows)
+        return MediaPacks(self.root / "media")
+
+    def store(self, packs=None):
+        store = Store(self.root / "flight.db", stock=True, press=Press({"p1": "One", "p2": "Two"}, media=packs))
+        self.addCleanup(store.close)
+        return store
+
+    def test_never_shows_another_body_mission_or_character(self):
+        from pato.media import MediaRequest
+        packs = self.packs([
+            dict(id="mun-flag", events=["landing"], locations=["Mun"], moods=["triumph", "routine"]),
+            dict(id="duna-1-crew", events=["landing"], missions=["Duna-1"], moods=["triumph"]),
+            dict(id="wreck", events=["landing", "crash"], moods=["mishap", "disaster"]),
+            dict(id="field", events=["landing"], moods=["routine", "homecoming"]),
+        ])
+        db = self.store().db
+        pick = lambda **kw: [m.id.split(":")[1] for m in packs.pick(db, MediaRequest(kind="landing", **kw), 4)]
+        self.assertEqual(set(pick(category="landing", bodies={"Minmus"})), {"field"})
+        self.assertIn("mun-flag", pick(category="landing", bodies={"Mun"}))
+        self.assertIn("duna-1-crew", pick(category="landing_first", bodies={"Duna"}, ship="Duna 1",
+                                          moods={"triumph"}))
+        self.assertNotIn("duna-1-crew", pick(category="landing_first", bodies={"Duna"}, ship="Kaczor",
+                                             moods={"triumph"}))
+        hard = pick(category="landing_hard", bodies={"Mun"}, moods={"mishap"})
+        self.assertEqual(hard, ["wreck"])
+
+    def test_columns_get_their_own_pictures_and_satire_needs_its_subject(self):
+        from pato.media import MediaRequest
+        packs = self.packs([
+            dict(id="hq", events=["launch"], voices=["official"]),
+            dict(id="panic", events=["launch"], voices=["times"]),
+            dict(id="insurer", roles=["ad", "figure"], topics=["insurance", "ads"], institutions=["insurer"]),
+        ])
+        db = self.store().db
+        for voice, expected in (("official", "hq"), ("times", "panic")):
+            found = packs.pick(db, MediaRequest(kind="launch", category="launch", voice=voice), 3)
+            self.assertEqual([m.id for m in found], [f"tags:{expected}"])
+        report = MediaRequest(kind="launch", category="launch", institutions={"insurer"}, voice="times")
+        self.assertNotIn("tags:insurer", [m.id for m in packs.pick(db, report, 3)])
+        report.focus = "satire"
+        self.assertIn("tags:insurer", [m.id for m in packs.pick(db, report, 3)])
+        self.assertEqual(report.lead, "illustration")
+        ad = MediaRequest(kind="launch", category="launch", role="ad", topics={"ads", "advertising"})
+        self.assertEqual(packs.pick(db, ad), [])
+        ad.topics = frozenset({"insurance"})
+        self.assertEqual([m.id for m in packs.pick(db, ad)], ["tags:insurer"])
+
+    def test_editions_rotate_pictures_and_never_repeat_one_back_to_back(self):
+        packs = self.packs([dict(id=f"pad-{n}", events=["launch", "orbit", "landing"], group="pad" if n < 2 else "")
+                            for n in range(5)])
+        store = self.store(packs)
+        for tick in range(240):
+            frame(store, tick, 1796745600)
+        editions = [json.loads(d) for (d,) in store.db.execute(
+            "SELECT data FROM editions WHERE tier!='folded' ORDER BY issue")]
+        shown = [set(e.get("media", [])) for e in editions]
+        flights = [s for e, s in zip(editions, shown) if e["context"]["facts"]["type"] in ("launch", "orbit", "landing")]
+        self.assertTrue(flights and all(flights))
+        self.assertFalse([n for n, (a, b) in enumerate(zip(shown, shown[1:])) if a & b])
+        for edition in editions:
+            columns = edition["articles"]
+            ids = [a["media_id"] for a in columns if a.get("media_id")]
+            self.assertEqual(len(ids), len(set(ids)), "two columns of one edition share a picture")
+            self.assertTrue(all(a["media_lead"] in ("photo", "illustration") for a in columns))
+            self.assertLessEqual(len({i for i in ids if i.startswith("tags:pad-") and int(i[-1]) < 2}), 1)
+        self.assertEqual(len(set().union(*shown)), 5)

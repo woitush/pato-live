@@ -2371,9 +2371,7 @@ body[data-view="broadcast"] main,
   font-stretch: normal;
 }
 .times .press-figure {
-  float: right;
-  width: 46%;
-  margin: 4px 0 10px 22px;
+  margin: 6px 0 14px;
 }
 .times .press-crop {
   border: 4px solid #111;
@@ -2802,7 +2800,126 @@ body[data-view="broadcast"] main,
   }
 }
 
+/* Newspaper pictures: an authentic frame from the game and an editorial
+   illustration must never be mistaken for each other. */
+.press-figure {
+  position: relative;
+  margin: 6px 0 14px;
+}
 .press-figure .pack-image { display: block; width: 100%; height: auto; }
+.press-figure .media-badge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 1;
+  padding: 3px 8px;
+  border-radius: 3px;
+  font: 700 11px/1.3 var(--sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.press-figure.is-photo .pack-image {
+  border: 5px solid #0b0f14;
+  box-shadow: 0 0 0 1px #46505c;
+}
+.press-figure.is-photo .media-badge {
+  background: #0b0f14;
+  color: #fff;
+}
+.press-figure.is-photo .media-badge::before {
+  content: "● ";
+  color: #ff4b3e;
+}
+.press-figure.is-photo figcaption {
+  font: 600 12px/1.4 var(--sans);
+  font-style: normal;
+}
+.press-figure.is-art .pack-image {
+  border: 1px solid rgba(0, 0, 0, 0.35);
+  filter: saturate(0.92);
+}
+.press-figure.is-art .media-badge {
+  background: rgba(245, 238, 218, 0.94);
+  color: #6b4a12;
+  border: 1px dashed #6b4a12;
+}
+.press-figure.small .media-badge {
+  top: 5px;
+  left: 5px;
+  font-size: 9.5px;
+}
+.press-figure.small figcaption {
+  font-size: 11px;
+}
+.press-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  margin: 14px 0;
+}
+.press-gallery .press-figure {
+  margin: 0;
+}
+.press-extra {
+  clear: both;
+  margin: 18px 0 6px;
+  padding: 12px 14px;
+  border: 2px solid currentColor;
+  font: 400 15px/1.45 var(--news);
+  text-transform: none;
+  letter-spacing: normal;
+}
+.press-extra.ad {
+  border-style: double;
+  border-width: 4px;
+}
+.press-extra b {
+  display: block;
+  font: 700 15px/1.3 var(--sans);
+}
+.press-extra p {
+  margin-top: 6px;
+  font-size: 15px;
+}
+.press-extra .extra-badge {
+  display: inline-block;
+  margin-bottom: 6px;
+  font: 700 10.5px/1 var(--sans);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.press-extra .ad-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-bottom: 8px;
+}
+.press-frames {
+  margin-top: 18px;
+  padding: 12px 18px;
+  border: 1px solid var(--line2);
+  border-radius: var(--r);
+  background: var(--panel);
+}
+.press-frames h3 {
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.press-frames figcaption {
+  color: var(--dim);
+}
+.press-frames .press-gallery {
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+}
+.summary-node {
+  display: grid;
+  place-items: center;
+  font-size: 26px;
+}
+.press-spread.summary .press-dispatch {
+  border-left-color: var(--accent);
+}
 
 .flight-environment { margin-block: .7rem; }
 .flight-environment-readings {
