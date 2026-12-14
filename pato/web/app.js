@@ -210,6 +210,48 @@ const L = {
   recentEntries: ["z wpisów na tej stronie kroniki", "from entries on this chronicle page"],
   allTime: ["od początku kroniki", "since the chronicle began"],
   noRecords: ["Pierwsze naszywki czekają na pierwszy start.", "The first patches are waiting for the first launch."],
+  // Fun Lab: the safety board, the passport, the away desk and the duck
+  safetyHead: ["Tu pracuje się bezpiecznie", "A safe workplace"],
+  safetyDays: [
+    (n) => n === 1 ? "dzień bez katastrofy" : "dni bez katastrofy",
+    (n) => n === 1 ? "day without a crash" : "days without a crash",
+  ],
+  safetyNone: ["katastrof w kronice", "crashes in the chronicle"],
+  safetyWaiting: ["Licznik ruszy z pierwszym startem.", "The counter starts with the first launch."],
+  safetyLast: [(ship, who, d) => `Ostatnia: ${ship} · ${who} · ${d}`, (ship, who, d) => `Last one: ${ship} · ${who} · ${d}`],
+  safetyCount: [(n) => `Katastrof w kronice: ${n}`, (n) => `Crashes in the chronicle: ${n}`],
+  safetyFact: ["fakt z kroniki", "chronicle fact"],
+  safetyQuip: [
+    [
+      "Licznik zeruje ręcznie Dział BHP. Ostatnio zrobił to z wyraźną ulgą, że ktoś w ogóle lata.",
+      "Tablicę zamówiono z zapasem cyfr. Dział Zakupów uznał to za nieuzasadniony optymizm.",
+      "Kask obowiązkowy także przy oglądaniu powtórek.",
+      "Rekord bezpieczeństwa najłatwiej pobić, nie latając. Dyrekcja nie wyklucza tej strategii.",
+      "Dział BHP przypomina: grawitacja nie bierze urlopu, nawet gdy piloci biorą.",
+    ],
+    [
+      "The safety office resets the counter by hand. Last time it did so with visible relief that anyone was flying at all.",
+      "The board was ordered with spare digits. Procurement called it unjustified optimism.",
+      "Helmets are mandatory when watching replays, too.",
+      "The easiest way to break the safety record is not to fly. The board has not ruled this out.",
+      "Health and safety reminds everyone that gravity does not take holidays, even when pilots do.",
+    ],
+  ],
+  safetyToday: ["Licznik wyzerowano dziś. Dział BHP prosi o minutę ciszy i o protokół.", "The counter was reset today. Health and safety asks for a minute of silence and a report."],
+  safetyClean: ["Tablica czeka na pierwszą okazję. Dział BHP też, choć oficjalnie się nie przyznaje.", "The board awaits its first occasion. So does the safety office, though it will not say so."],
+  passport: ["Paszport agencji", "Agency passport"],
+  passportFirst: [(kind, who, d) => `${kind}: ${who} · ${d}`, (kind, who, d) => `${kind}: ${who} · ${d}`],
+  passportUnplanned: ["wizyta nieplanowana", "unplanned visit"],
+  awayTally: ["Bilans przerwy", "While you were gone"],
+  awayHeadline: ["Nagłówek przerwy", "The headline you missed"],
+  awayArchive: ["Z archiwum na dziś", "From the archive, today"],
+  awayArchiveNote: ["Codziennie inny numer z archiwum gazety.", "A different issue from the archive each day."],
+  readInPaper: ["Czytaj w Gazecie", "Read in the papers"],
+  pressSays: ["Co na to prasa", "What the papers said"],
+  duckDenial: [
+    "Biuro Prasowe dementuje: kaczka nie wykonała beczki. Był to manewr orientacyjny, zaplanowany od początku.",
+    "The Press Office denies that the duck did a barrel roll. It was an orientation manoeuvre, planned from the start.",
+  ],
   // missions
   missionsTitle: ["Misje agencji", "Agency missions"],
   missionsLede: ["Wspólne cele obu pilotów. Zaliczają je tylko potwierdzone zdarzenia z kroniki.", "Shared goals for both pilots. Only confirmed chronicle events count."],
@@ -579,6 +621,7 @@ const day = (x, weekday) =>
     year: "numeric",
     ...(weekday ? { weekday: "long" } : {}),
   });
+const shortDay = (x) => new Date(x).toLocaleDateString(loc(), { timeZone: "UTC", day: "numeric", month: "short", year: "numeric" });
 const two = (n) => String(n).padStart(2, "0");
 const degrees = (x, plus, minus) => nf(Math.abs(x), 1) + "° " + (x >= 0 ? plus : minus);
 const latlon = (s) =>
@@ -1356,7 +1399,7 @@ function drawAway(away) {
     h`<div class="awayhead"><h2>${since ? t("away") : t("awayFirst")}</h2>${since ? h`<span class="lbl">${t("awaySince", when(since))}</span>` : ""}<span class="awaycount">${since ? t("awayCount", fresh2.length) : ""}</span></div>
     <p class="subtle">${t("bothOffline")}</p>
     <div class="awaygrid">
-      <div class="awayevents">${fresh2.length ? fresh2.slice(0, 6).map((e) => eventRow(e)) : h`<p class="empty">${t("awayNone")}</p>`}</div>
+      <div class="awayevents">${fresh2.length ? h`${awayTally(fresh2)}${awayStory(fresh2, false)}${fresh2.slice(0, 4).map((e) => eventRow(e))}` : h`<p class="subtle">${t("awayNone")}</p>${awayStory(null, true)}`}</div>
       <div class="awayside">
         <h3 class="lbl">${t("lastSeenAt")}</h3>
         ${PLAYERS.map((id) => {
@@ -1367,6 +1410,38 @@ function drawAway(away) {
       </div>
     </div>`,
   );
+}
+// What the break added up to, by kind of event: facts only.
+function awayTally(events) {
+  const counts = new Map();
+  for (const e of events) if (e.type !== "staging") counts.set(e.type, (counts.get(e.type) || 0) + 1);
+  if (!counts.size) return "";
+  return h`<div class="tally"><span class="lbl">${t("awayTally")}</span>${[...counts].map(
+    ([k, n]) => h`<button type="button" class="tallychip${k === "crash" ? " bad" : ""}" data-act="kind-history" data-kind="${k}" data-fk="${"tally" + k}">${kindIcon(k)}${kindName(k)} <b>×${n}</b></button>`,
+  )}</div>`;
+}
+// One newspaper column worth reading: the newest one of the break, or, when
+// nothing happened, one picked from the archive for the day.
+function awayStory(events, archived) {
+  const live = (archive?.articles || []).filter((a) => archive.events.some((e) => e.id === a.event_id && !e.reverted));
+  let pool = events ? live.filter((a) => events.some((e) => e.id === a.event_id)) : live;
+  if (!pool.length) return "";
+  const times = pool.filter((a) => a.editorial_voice === "The Kerbin Times");
+  if (times.length) pool = times;
+  // The break's headline is its biggest story: the desk's own tier decides, then the newest.
+  const rank = (x) => ["special", "feature", "news", "brief"].indexOf(x.tier) >>> 0;
+  const a = archived ? pool[Math.floor(Date.now() / 86400000) % pool.length] : pool.reduce((best, x) => (rank(x) < rank(best) ? x : best));
+  const e = archive.events.find((x) => x.id === a.event_id);
+  known.set(e.id, e);
+  const text = articleText(a);
+  return h`<article class="awaystory">
+    <span class="lbl">${archived ? t("awayArchive") : t("awayHeadline")}</span>
+    <div class="mast">${a.editorial_voice}<small>${t("t.satire")}</small></div>
+    <h3>${text.satire}</h3>
+    <p class="subtle">${[kindName(e.type), ship(e), pname(e.player_id), day(e.real_timestamp)].join(" · ")}</p>
+    <div class="act"><button type="button" class="btn small" data-act="press" data-id="${e.id}" data-fk="${"as" + e.id}">${t("readInPaper")}</button>${replayBtn(e)}</div>
+    ${archived ? h`<small class="subtle">${t("awayArchiveNote")}</small>` : ""}
+  </article>`;
 }
 function drawMissionCard() {
   const m = mission?.mission,
@@ -1407,23 +1482,84 @@ function drawClip() {
 }
 function drawRecord() {
   if (!archive) return;
-  const total = (kind) => (archive.totals || []).filter((r) => r.kind === kind).reduce((n, r) => n + r.n, 0);
-  const bodies = [...new Set(archive.events.map((e) => e.body).filter(Boolean))];
-  const soft = archive.events.filter((e) => !e.reverted && e.type === "landing" && Number.isFinite(e.touchdown_m_s)).sort((a, b) => a.touchdown_m_s - b.touchdown_m_s)[0];
   const any = (archive.totals || []).length;
+  const soft = archive.events.filter((e) => !e.reverted && e.type === "landing" && Number.isFinite(e.touchdown_m_s)).sort((a, b) => a.touchdown_m_s - b.touchdown_m_s)[0];
   setHTML(
     $("ov-record"),
     any
-      ? h`<div class="ach">${[
+      ? h`${safetyBoard()}<div class="ach">${[
           reading({ label: t("launches"), value: String(total("launch")), unit: "", sub: t("allTime") }),
           reading({ label: t("orbits"), value: String(total("orbit")), unit: "" }),
           reading({ label: t("landings"), value: String(total("landing")), unit: "" }),
           reading({ label: t("splashdowns"), value: String(total("splashdown")), unit: "" }),
-          soft ? reading({ label: t("softest"), ...velo(soft.touchdown_m_s), sub: pname(soft.player_id) + " · " + ship(soft) }) : "",
+          // The softest landing is looked up among the entries loaded, so it says so.
+          soft ? reading({ label: t("softest"), ...velo(soft.touchdown_m_s), sub: pname(soft.player_id) + " · " + ship(soft) + " · " + t("recentEntries") }) : "",
         ]}</div>
-        <div class="stamp"><span class="lbl">${t("bodiesVisited")}</span>${bodies.map((b) => h`<span class="got">${b}</span>`)}</div>`
-      : h`<p class="empty">${t("noRecords")}</p>`,
+        ${passport()}`
+      : h`${safetyBoard()}<p class="empty">${t("noRecords")}</p>`,
   );
+}
+const total = (kind) => (archive?.totals || []).filter((r) => r.kind === kind).reduce((n, r) => n + r.n, 0);
+
+/* ---------- Fun Lab: the safety board ---------- */
+// A factory-floor sign: days since the last confirmed crash. The number and the
+// line under it are chronicle facts; the quip below is the paper's satire.
+let lastCrash = null,
+  crashLookup = null;
+function findLastCrash() {
+  const seen = (archive?.events || []).find((e) => e.type === "crash" && !e.reverted);
+  if (seen && (!lastCrash || Date.parse(seen.real_timestamp) >= Date.parse(lastCrash.real_timestamp))) lastCrash = seen;
+  // Older than the loaded page: ask the chronicle for its crashes once.
+  if (!lastCrash && !packet && total("crash") && !crashLookup)
+    crashLookup = get("/api/v1/events?kind=crash&scope=career")
+      .then((d) => {
+        lastCrash = d.events.find((e) => !e.reverted) || null;
+        if (view === "overview") drawRecord();
+      })
+      .catch(() => (crashLookup = null));
+  return lastCrash;
+}
+function safetyBoard() {
+  if (!archive) return "";
+  const crashes = total("crash"),
+    started = (archive.totals || []).length > 0,
+    last = crashes ? findLastCrash() : null;
+  const days = last ? Math.max(0, Math.floor((Date.now() - Date.parse(last.real_timestamp)) / 86400000)) : null;
+  const quips = t("safetyQuip");
+  const quip = !started ? "" : !crashes ? t("safetyClean") : days === 0 ? t("safetyToday") : quips[Math.floor(Date.now() / 86400000) % quips.length];
+  const digits = !started ? "—" : !crashes ? "0" : days === null ? "…" : String(days);
+  return h`<figure class="safety${crashes && days === 0 ? " reset" : ""}">
+    <figcaption class="safety-head">${t("safetyHead")}</figcaption>
+    <div class="safety-count"><b class="safety-digits num">${digits}</b><span>${!started ? t("safetyWaiting") : crashes ? t("safetyDays", days) : t("safetyNone")}</span></div>
+    ${crashes
+      ? h`<p class="safety-fact"><span class="lbl">${t("safetyFact")}</span> ${last ? t("safetyLast", ship(last), pname(last.player_id), day(last.real_timestamp)) + " · " : ""}${t("safetyCount", crashes)}</p>`
+      : ""}
+    ${quip ? h`<p class="safety-quip">${quip}</p>` : ""}
+  </figure>`;
+}
+
+/* ---------- Fun Lab: the agency passport ---------- */
+// One stamp per body, with the agency's first visit of the best kind there.
+// archive.bodies counts the whole chronicle, not just the loaded page.
+const VISA_ORDER = ["landing", "splashdown", "orbit", "launch", "crash"];
+function passport() {
+  const rows = archive?.bodies?.length
+    ? archive.bodies
+    : (archive?.events || []).filter((e) => e.body && !e.reverted).map((e) => ({ body: e.body, kind: e.type, first_ts: Date.parse(e.real_timestamp) / 1000, first_player: e.player_id }));
+  const best = new Map();
+  for (const r of rows) {
+    const rank = VISA_ORDER.indexOf(r.kind);
+    if (rank < 0) continue;
+    const had = best.get(r.body);
+    if (!had || rank < had.rank || (rank === had.rank && r.first_ts < had.first_ts)) best.set(r.body, { ...r, rank });
+  }
+  if (!best.size) return "";
+  const stamps = [...best.values()].sort((a, b) => a.first_ts - b.first_ts);
+  return h`<div class="passport"><span class="lbl">${t("passport")}</span><div class="visas">${stamps.map((s) => {
+    const unplanned = s.kind === "crash";
+    const when2 = Number.isFinite(s.first_ts) ? shortDay(s.first_ts * 1000) : "";
+    return h`<span class="visa${unplanned ? " unplanned" : ""}"><b>${s.body}</b><small>${unplanned ? t("passportUnplanned") : kindName(s.kind)}</small><small>${[s.first_player ? pname(s.first_player) : "", when2].filter(Boolean).join(" · ")}</small></span>`;
+  })}</div></div>`;
 }
 
 /* ---------- tracker ---------- */
@@ -2204,6 +2340,10 @@ function eventCard(e) {
     ${e.reverted ? h`<span class="tag warn">${t("revertedAttempt")}</span>` : ""}
     ${photo ? h`<a class="event-photo" href="${photo}" target="_blank" rel="noopener"><img src="${photo}" loading="lazy" decoding="async" alt="${t("flightPhoto")} · ${ship(e)}"></a>` : ""}
     <div class="tl-actions"><button type="button" class="replaybtn" data-act="replay" data-id="${e.id}" data-fk="${e.id}">${t("replay")}</button>${
+      !e.reverted && archive?.articles?.some((a) => a.event_id === e.id)
+        ? h`<button type="button" class="replaybtn pressbtn" data-act="press" data-id="${e.id}" data-fk="${"pr" + e.id}">${icon("news")} ${t("pressSays")}</button>`
+        : ""
+    }${
       reactive()
         ? h`<span class="reactions">${EMOJI.map(
             (emoji) =>
@@ -2696,7 +2836,20 @@ document.addEventListener("click", (ev) => {
   } else if (act === "sheet") {
     $("tr").classList.toggle("open");
     drawTracker();
-  } else if (act === "press") go("news");
+  } else if (act === "press") {
+    // Open the paper at this event's edition when it is printed on the loaded
+    // page; show() draws it at once, so it can be found straight away.
+    const target = () => el.dataset.id && document.getElementById("ed-" + el.dataset.id);
+    if (location.hash !== "#news") history.pushState(null, "", "#news");
+    show("news", false);
+    if (target()) flashIssue(target(), true);
+    else scrollTo(0, 0);
+  } else if (act === "kind-history") {
+    $("who").value = "";
+    $("ship").value = "";
+    $("kind").value = el.dataset.kind;
+    go("history");
+  }
   else if (act === "edition") document.getElementById("ed-" + el.dataset.id)?.scrollIntoView({ behavior: "smooth", block: "start" });
   else if (act === "paper") {
     const spreadEl = document.getElementById("ed-" + el.dataset.id);
@@ -2716,6 +2869,23 @@ document.addEventListener("click", (ev) => {
     }
   }
 });
+// Fun Lab: five quick taps on the patch and the duck does a barrel roll,
+// which the Press Office then denies. Nothing is stored.
+{
+  let taps = [];
+  document.querySelector(".brand").addEventListener("click", () => {
+    const now2 = Date.now();
+    taps = [...taps.filter((x) => now2 - x < 2500), now2];
+    if (taps.length < 5) return;
+    taps = [];
+    const patch = document.querySelector(".brand .patch");
+    patch.classList.remove("roll");
+    void patch.getBoundingClientRect();
+    patch.classList.add("roll");
+    setTimeout(() => notice(t("duckDenial"), "duck"), 900);
+    setTimeout(() => $("notice").className === "duck" && notice(""), 9000);
+  });
+}
 $("tr-list-btn").onclick = () => $("tr").classList.toggle("lists");
 $("bc-full").onclick = () => {
   if (document.fullscreenElement) document.exitFullscreen();
