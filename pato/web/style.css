@@ -3573,3 +3573,46 @@ body[data-view="broadcast"] main,
     transform: rotate(360deg);
   }
 }
+
+.scan-panel {
+  width: min(100%, 74rem);
+  margin-inline: auto;
+}
+.scan-legend {
+  display: flex;
+  gap: .55rem;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: .75rem 0;
+}
+.scan-overlap i { background: #d8abff; }
+#scan-map {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2 / 1;
+  background: #132231;
+  image-rendering: pixelated;
+  border: 1px solid var(--line);
+}
+.scan-note { margin-bottom: 0; }
+
+#view-missions, #view-history, #view-news { max-width: 100rem; margin-inline: auto; }
+.mission-layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 1.25rem; align-items: start; }
+.mission-layout .agency-mission { max-width: none; }
+.mission-brief { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between; }
+.mission-progress { display: grid; justify-items: start; }
+.mission-progress b { font-size: clamp(32px, 3.2vw, 48px); line-height: 1; color: var(--brand); }
+.mission-progress span, .mission-pilot small, .safety-time { color: var(--dim); }
+#mission-pilots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+.mission-pilot { display: grid; justify-items: start; gap: .4rem; border: 1px solid var(--line); padding: .8rem; }
+.mission-prep ul { padding-inline-start: 1.1rem; line-height: 1.55; }
+.mission-prep li + li { margin-block-start: .5rem; }
+.safety-time { display: block; margin-block: .35rem; }
+.visa-crash { color: var(--alert); }
+@media (max-width: 800px) { .mission-layout { grid-template-columns: 1fr; } }
+@media (max-width: 480px) { #mission-pilots { grid-template-columns: 1fr; } }
+
+.scan-scale { margin-block: .4rem; }
+.scan-legend .p1 i { background: #63b6ff; }
+.scan-legend .p2 i { background: #ffbe56; }

@@ -17,6 +17,8 @@ One process listens on `127.0.0.1:8790`. Viewers use HTTP Basic with the user na
 | GET /api/v1/science | Viewer. Select a planet or moon with `body`. Returns known science subjects, catalogue opportunities and recent credited results by pilot. |
 | POST /api/v1/science | Collector. Idempotent report of locally credited science. The token determines the pilot. |
 | PUT /api/v1/science/catalog | Collector. Upload the game's science experiment and biome catalogue. Up to 64 KiB. |
+| GET /api/v1/scans | Viewer. Select the body using the optional query parameter. Returns the body list and the coverage saved for each pilot. |
+| PUT /api/v1/scans | Collector. Accepts one body and its fixed-size coverage mask, up to 64 KiB. Coverage is merged with the pilot's previous mask, so retries and late uploads cannot erase cells. |
 | GET /api/v1/events | Viewer. `page` from 0, 50 events a page, newest first. Filters `player`, `kind`, `vessel` (part of the name), and `scope` (`all`, `career`, or `reverted`). Returns events, sessions, vessels, records, totals, articles, the 20 latest evening summaries, and atlas summaries `bodies` and `places`. |
 | GET /api/v1/press/summaries | Viewer. Evening summaries, newest first. `before` (edition number) and `limit` (1–50, default 20) page through older ones. |
 | GET /api/v1/press/media/{id}/{digest} | Viewer. Local editorial artwork referenced by a published article, or 404 when missing or changed. |
@@ -143,3 +145,19 @@ read-only view of Luna's save and refresh the file atomically. PATO stops
 displaying its orbital inventory when the snapshot is over 150 seconds old.
 The map can infer the last observed pilot from a vessel ID or an unambiguous
 matching name and body. Luna's saved vessel list does not contain ownership.
+
+## Scan coverage
+
+The mask is base64 for 24,300 bytes. It contains three consecutive 8,100-byte
+bitmaps (biomes, elevation, optical imagery), each 360 columns by 180 rows. The
+first row is the southernmost, the first column starts at -180 degrees, and bits
+within a byte are least significant first. An update carries one body. The
+collector's token supplies pilot identity. The browser combines masks with a
+union for total coverage and an intersection for overlapping cells.
+
+The KSP bridge observes SCANsat 22.3 during an active scan pass in a Luna session.
+Pre-existing data from the save, background vessels and spectating are excluded
+from pilot attribution. The bridge writes only its bounded local coverage
+files, and the API writes only PATO's SQLite database. Schema migration 008
+creates the coverage table. This feature requires an updated add-on and
+collector to contribute; older clients can continue sending telemetry.

@@ -18,7 +18,7 @@ from fastapi.responses import HTMLResponse, JSONResponse, Response, StreamingRes
 from fastapi.security import HTTPBasic, HTTPBearer
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
-from . import __version__, demo, science
+from . import __version__, demo, scans, science
 from .crash import CrashReport
 from .flight_plan import FlightPlan
 from .contracts import Article, Chronicle, Live, Reading, Receipt
@@ -50,7 +50,7 @@ class BodyLimit:
         if scope["type"] == "http" and scope["method"] in ("POST", "PUT"):
             photo = scope["method"] == "PUT" and scope["path"].startswith("/api/v1/events/") and scope["path"].endswith("/photo")
             path = scope["path"]
-            extended = path in ("/api/v1/science/catalog", "/api/v1/flight-plan")
+            extended = path in ("/api/v1/science/catalog", "/api/v1/flight-plan", "/api/v1/scans")
             limit = PHOTO_BYTES if photo else 65536 if extended else 4096
             body = bytearray()
             while True:
@@ -104,6 +104,7 @@ def make_app(*, demo_mode=False, db_path=None, secrets=None, stock=False, names=
                 "four different ASCII secrets of at least 32 characters. "
                 "Create them with: python ops.py init-env .env"
             )
+    scan_fixture = scans.demo_coverage('Mun') if demo_mode else None
     quota = defaultdict(deque)
     flight_plans = {}
     viewers = 0
@@ -402,6 +403,25 @@ def make_app(*, demo_mode=False, db_path=None, secrets=None, stock=False, names=
             raise HTTPException(503)
         with db:
             db.execute("INSERT OR REPLACE INTO science_catalog VALUES (1,?)", (catalog.model_dump_json(),))
+
+    @app.get("/api/v1/scans", dependencies=[Depends(viewer)])
+    async def scan_coverage(body: str = Query("Mun", pattern=scans.BODY_PATTERN)):
+        if demo_mode:
+            return scan_fixture
+        db = app.state.store.db
+        if db is None:
+            raise HTTPException(503, "Chronicle unavailable")
+        return scans.coverage(db, body)
+
+    @app.put("/api/v1/scans", status_code=204)
+    async def scan_upload(data: scans.ScanUpload, player=Depends(collector)):
+        db = app.state.store.db
+        if db is None:
+            raise HTTPException(503, "Chronicle unavailable")
+        try:
+            scans.record(db, player, data, time.time())
+        except ValueError as error:
+            raise HTTPException(422, str(error)) from error
 
     @app.get("/api/v1/fleet", dependencies=[Depends(viewer)])
     async def fleet():

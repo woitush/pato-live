@@ -277,6 +277,7 @@ class Place(BaseModel):
 
 class Chronicle(BaseModel):
     events: list[Event]
+    last_crash: Event | None = None
     reverted_count: int = 0
     has_more: bool = False
     sessions: list[Session]

@@ -643,6 +643,84 @@
         ]
       }
     },
+    "/api/v1/scans": {
+      "get": {
+        "summary": "Scan Coverage",
+        "operationId": "scan_coverage_api_v1_scans_get",
+        "security": [
+          {
+            "HTTPBasic": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "body",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9 ._-]{0,47}$",
+              "default": "Mun",
+              "title": "Body"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "summary": "Scan Upload",
+        "operationId": "scan_upload_api_v1_scans_put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScanUpload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/fleet": {
       "get": {
         "summary": "Fleet",
@@ -1503,6 +1581,16 @@
             },
             "type": "array",
             "title": "Events"
+          },
+          "last_crash": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Event"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "reverted_count": {
             "type": "integer",
@@ -4386,6 +4474,28 @@
           "quality"
         ],
         "title": "Sample"
+      },
+      "ScanUpload": {
+        "properties": {
+          "body": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9 ._-]{0,47}$",
+            "title": "Body"
+          },
+          "mask": {
+            "type": "string",
+            "maxLength": 32400,
+            "minLength": 32400,
+            "title": "Mask"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "body",
+          "mask"
+        ],
+        "title": "ScanUpload"
       },
       "Series": {
         "properties": {

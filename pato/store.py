@@ -65,7 +65,7 @@ class Store:
             self.db.create_function("fold", 1, lambda s: s.casefold() if isinstance(s, str) else s,
                                     deterministic=True)
             version = self.db.execute("PRAGMA user_version").fetchone()[0]
-            if version not in (0, 1, 2, 3, 4, 5, 6, 7):
+            if version not in (0, 1, 2, 3, 4, 5, 6, 7, 8):
                 raise RuntimeError("Nieobsługiwana wersja schematu")
             self.db.execute("PRAGMA journal_mode=WAL")
             if version == 0:
@@ -109,6 +109,10 @@ class Store:
                 with self.db:
                     # Achievements count from now on, never from older history.
                     achievements.activated(self.db, time.time())
+            if version < 8:
+                self.db.executescript(
+                    Path(__file__).with_name("migrations").joinpath("008.sql").read_text()
+                )
             self.problem = None
             self.write_press()
         except (sqlite3.Error, OSError):
@@ -648,8 +652,13 @@ class Store:
             AND json_extract(data,'$.lon_deg') IS NOT NULL
             ORDER BY ts DESC LIMIT 100""")
         ]
+        last_crash = self.select(
+            """SELECT data FROM events WHERE json_extract(data,'$.type')='crash'
+            AND coalesce(json_extract(data,'$.reverted'),0)=0 ORDER BY ts DESC,id DESC LIMIT 1"""
+        )
         return dict(
             events=events,
+            last_crash=json.loads(last_crash[0][0]) if last_crash else None,
             reverted_count=reverted_count,
             has_more=has_more,
             sessions=sessions,

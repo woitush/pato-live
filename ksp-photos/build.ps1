@@ -11,7 +11,7 @@ $references = @('Assembly-CSharp', 'UnityEngine.CoreModule', 'UnityEngine.JSONSe
     'UnityEngine.ScreenCaptureModule', 'UnityEngine.ImageConversionModule', 'UnityEngine.UI')
 $arguments = $references | ForEach-Object { '/reference:' + (Join-Path $managed "$_.dll") }
 $output = '/out:' + (Join-Path $dest 'PatoFlightPhotos.dll')
-$sources = @('PatoFlightPhotos.cs', 'PatoFlightPlan.cs', 'FlightDynamics.cs', 'FlightPlanJson.cs', 'PatoIdentity.cs') |
+$sources = @('PatoFlightPhotos.cs', 'PatoFlightPlan.cs', 'FlightDynamics.cs', 'FlightPlanJson.cs', 'PatoIdentity.cs', 'PatoScanCoverage.cs') |
     ForEach-Object { Join-Path $PSScriptRoot $_ }
 & $compiler /nologo /target:library /optimize+ $output @arguments @sources
 if ($LASTEXITCODE -ne 0) { throw 'Could not compile the KSP add-on.' }
