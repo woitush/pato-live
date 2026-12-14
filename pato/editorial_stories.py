@@ -573,7 +573,7 @@ STORIES = {
                 ],
                 [
                     "?pilot_bodies|To już {pilot_bodies}. ciało niebieskie z lądowaniem w karcie lotów tego pilota. Dział Kartografii prosi o nieco wolniejsze tempo, bo kończą mu się pinezki w kolorze agencji.",
-                    "?other_recent|Gratulacje przesłał też drugi pilot, {other_pilot}, który latał tego samego wieczoru. Ściślej: przesłało je Biuro Prasowe w imieniu pilota, bo piloci w tej gazecie nie zabierają głosu. Biuro zapewnia, że gratulacje były szczere, i dołączyło do nich wykres.",
+                    "?other_recent|Gratulacje nadeszły też od drugiej osoby, która latała tego samego wieczoru: {other_pilot}. Ściślej: przesłało je Biuro Prasowe w imieniu pilota, bo piloci w tej gazecie nie zabierają głosu. Biuro zapewnia, że gratulacje były szczere, i dołączyło do nich wykres.",
                 ],
                 ["Gratulacje dla pilota. Jeszcze wczoraj ta rubryka kroniki była pusta. Dziś jest w niej fakt, do którego żaden rzecznik nie musi dopisywać przymiotników."],
             ],

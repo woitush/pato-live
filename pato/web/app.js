@@ -13,6 +13,21 @@ const L = {
   demoScience: ["Przykładowe badania z fikcyjnej kariery.", "Sample experiments from the fictional campaign."],
   views: ["Widoki", "Views"],
   language: ["Język", "Language"],
+  scanTab: ["Pokrycie skanów", "Scan coverage"],
+  scanLayer: ["Warstwa", "Layer"],
+  scanBiome: ["Biomy", "Biomes"],
+  scanTerrain: ["Wysokość terenu", "Terrain elevation"],
+  scanVisual: ["Obraz powierzchni", "Surface imagery"],
+  scanGrid: ["Procent komórek mapy · tło poglądowe", "Share of map cells · illustrative basemap"],
+  scanShared: ["Razem", "Combined"],
+  scanBoth: ["Obaj piloci", "Both pilots"],
+  scanMapLabel: ["Mapa pokrycia skanów SCANsat", "SCANsat coverage map"],
+  scanWaiting: ["Czekamy na pierwszy skan z aktywnego statku w Lunie.", "Waiting for a first scan from an actively flown vessel in Luna."],
+  scanError: ["Nie udało się odczytać pokrycia skanów.", "Scan coverage could not be loaded."],
+  scanNote: ["Kolory pokazują nowe obszary zeskanowane przez każdego pilota. Wcześniejsze mapy z zapisu i skany w tle nie są przypisywane.", "Colours show new areas scanned by each pilot. Imported maps and background scans are excluded."],
+  scanEmpty: ["Brak pokrycia w tej warstwie.", "No coverage in this layer."],
+  scanSample: ["Fikcyjne skany demonstracyjne", "Fictional demo scans"],
+  scanLoading: ["Wczytywanie pokrycia…", "Loading coverage…"],
   scienceTab: ["Nauka", "Science"],
   scienceMap: ["Mapa", "Map"],
   scienceAllBiomes: ["Wszystkie biomy", "All biomes"],
@@ -191,6 +206,7 @@ const L = {
   awayFirst: ["Ostatnio w agencji", "Lately at the agency"],
   awaySince: [(d) => `od ${d}`, (d) => `since ${d}`],
   awayNone: ["Od Twojej ostatniej wizyty w kronice nie przybyło żadnych zdarzeń.", "No new chronicle events since your last visit."],
+  awayAtLeast: [(n) => "Co najmniej " + n + " zdarzeń", (n) => "At least " + n + " events"],
   awayCount: [
     (n) => n === 1 ? "1 nowe zdarzenie" : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? `${n} nowe zdarzenia` : `${n} nowych zdarzeń`,
     (n) => n === 1 ? "1 new event" : `${n} new events`,
@@ -210,6 +226,57 @@ const L = {
   recentEntries: ["z wpisów na tej stronie kroniki", "from entries on this chronicle page"],
   allTime: ["od początku kroniki", "since the chronicle began"],
   noRecords: ["Pierwsze naszywki czekają na pierwszy start.", "The first patches are waiting for the first launch."],
+  // Fun Lab: the safety board, the passport, the away desk and the duck
+  safetyHead: ["Tu pracuje się bezpiecznie", "A safe workplace"],
+  safetyDays: [
+    (n) => n === 1 ? "dzień bez katastrofy" : "dni bez katastrofy",
+    (n) => n === 1 ? "day without a crash" : "days without a crash",
+  ],
+  safetyNone: ["katastrof w kronice", "crashes in the chronicle"],
+  safetyWaiting: ["Licznik ruszy z pierwszym startem.", "The counter starts with the first launch."],
+  safetyLast: [(ship, who, d) => `Ostatnia: ${ship} · ${who} · ${d}`, (ship, who, d) => `Last one: ${ship} · ${who} · ${d}`],
+  safetyCount: [(n) => `Katastrof w kronice: ${n}`, (n) => `Crashes in the chronicle: ${n}`],
+  safetyFact: ["fakt z kroniki", "chronicle fact"],
+  safetyQuip: [
+    [
+      "Licznik zeruje ręcznie Dział BHP. Ostatnio zrobił to z wyraźną ulgą, że ktoś w ogóle lata.",
+      "Tablicę zamówiono z zapasem cyfr. Dział Zakupów uznał to za nieuzasadniony optymizm.",
+      "Kask obowiązkowy także przy oglądaniu powtórek.",
+      "Rekord bezpieczeństwa najłatwiej pobić, nie latając. Dyrekcja nie wyklucza tej strategii.",
+      "Dział BHP przypomina: grawitacja nie bierze urlopu, nawet gdy piloci biorą.",
+    ],
+    [
+      "The safety office resets the counter by hand. Last time it did so with visible relief that anyone was flying at all.",
+      "The board was ordered with spare digits. Procurement called it unjustified optimism.",
+      "Helmets are mandatory when watching replays, too.",
+      "The easiest way to break the safety record is not to fly. The board has not ruled this out.",
+      "Health and safety reminds everyone that gravity does not take holidays, even when pilots do.",
+    ],
+  ],
+  safetyToday: ["Od katastrofy minęło mniej niż 24 godziny. Dział BHP czeka na protokół.", "The crash was less than 24 hours ago. Health and safety is waiting for the report."],
+  safetyClean: ["Tablica czeka na pierwszą okazję. Dział BHP też, choć oficjalnie się nie przyznaje.", "The board awaits its first occasion. So does the safety office, though it will not say so."],
+  passport: ["Paszport agencji", "Agency passport"],
+  passportFirst: [(kind, who, d) => `${kind}: ${who} · ${d}`, (kind, who, d) => `${kind}: ${who} · ${d}`],
+  realDays: ["Pełne doby po 24 h · czas rzeczywisty", "Full 24-hour days · real time"],
+  passportScope: ["Pieczątki z potwierdzonych zdarzeń. Same przeloty nie mają jeszcze wpisów w Kronice.", "Stamps come from confirmed events. Flybys do not have their own Chronicle entries yet."],
+  missionPreparation: ["Przed startem", "Before launch"],
+  missionStep1: ["Ustalcie osobne miejsca lądowania na Munie.", "Pick a landing site for each pilot on the Mun."],
+  missionStep2: ["Włączcie telemetrię PATO. Zaliczamy dwa potwierdzone lądowania po starcie misji.", "Enable PATO telemetry. Two confirmed landings after the mission starts complete the goal."],
+  missionAtlas: ["Otwórz Atlas", "Open the Atlas"],
+  missionTwoPilots: ["Lądowania pilotów", "Pilot landings"],
+  missionNoStart: ["Do zaliczenia po starcie misji", "Counts after the mission starts"],
+  missionHostHint: ["Gospodarz uruchamia misję. Oboje możecie wcześniej zaplanować lot.", "The host starts the mission. Both pilots can plan the flight now."],
+  passportUnplanned: ["wizyta nieplanowana", "unplanned visit"],
+  awayTally: ["Bilans przerwy", "While you were gone"],
+  awayHeadline: ["Nagłówek przerwy", "The headline you missed"],
+  awayArchive: ["Z archiwum na dziś", "From the archive, today"],
+  awayArchiveNote: ["Codziennie inny numer z archiwum gazety.", "A different issue from the archive each day."],
+  readInPaper: ["Czytaj w Gazecie", "Read in the papers"],
+  pressSays: ["Co na to prasa", "What the papers said"],
+  duckDenial: [
+    "Biuro Prasowe dementuje: kaczka nie wykonała beczki. Był to manewr orientacyjny, zaplanowany od początku.",
+    "The Press Office denies that the duck did a barrel roll. It was an orientation manoeuvre, planned from the start.",
+  ],
   // missions
   missionsTitle: ["Misje agencji", "Agency missions"],
   missionsLede: ["Wspólne cele obu pilotów. Zaliczają je tylko potwierdzone zdarzenia z kroniki.", "Shared goals for both pilots. Only confirmed chronicle events count."],
@@ -579,6 +646,7 @@ const day = (x, weekday) =>
     year: "numeric",
     ...(weekday ? { weekday: "long" } : {}),
   });
+const shortDay = (x) => new Date(x).toLocaleDateString(loc(), { timeZone: "UTC", day: "numeric", month: "short", year: "numeric" });
 const two = (n) => String(n).padStart(2, "0");
 const degrees = (x, plus, minus) => nf(Math.abs(x), 1) + "° " + (x >= 0 ? plus : minus);
 const latlon = (s) =>
@@ -1340,23 +1408,25 @@ function drawOverview() {
   }
   fit($("ov-map"), (W, H) => mapSVG(W, H, op?.id || followed, "system", true));
   setHTML($("ov-legend"), h`${tag("live", t("tagLive"))}${tag("stale", t("tagStale"))}${tag("schem", t("tagSchematic"))}`);
-  setHTML($("ov-events"), feed.length ? h`${feed.slice(0, 5).map((e) => eventRow(e))}` : h`<p class="empty">${t("noConfirmedDot")}</p>`);
+  const visibleEvents = away && since ? feed.filter((e) => Date.parse(e.real_timestamp) <= since) : feed;
+  $("ov-events").parentElement.hidden = away && !!since && !visibleEvents.length;
+  setHTML($("ov-events"), visibleEvents.length ? h`${visibleEvents.slice(0, 5).map((e) => eventRow(e))}` : h`<p class="empty">${t("noConfirmedDot")}</p>`);
   drawClip();
   drawRecord();
 }
 function drawAway(away) {
   const box = $("away");
-  box.hidden = !away || !archive;
+  box.hidden = !away || !archive || !feed.length;
   if (box.hidden) return;
-  const fresh2 = since ? feed.filter((e) => Date.parse(e.real_timestamp) > since) : feed.slice(0, 5);
+  const fresh2 = since ? feed.filter((e) => Date.parse(e.real_timestamp) > since) : [];
   const latest = {};
   for (const v of archive.vessels) if (!latest[v.player_id]) latest[v.player_id] = v;
   setHTML(
     box,
-    h`<div class="awayhead"><h2>${since ? t("away") : t("awayFirst")}</h2>${since ? h`<span class="lbl">${t("awaySince", when(since))}</span>` : ""}<span class="awaycount">${since ? t("awayCount", fresh2.length) : ""}</span></div>
+    h`<div class="awayhead"><h2>${since ? t("away") : t("awayFirst")}</h2>${since ? h`<span class="lbl">${t("awaySince", when(since))}</span>` : ""}<span class="awaycount">${since ? t(archive.has_more && fresh2.length === feed.length ? "awayAtLeast" : "awayCount", fresh2.length) : ""}</span></div>
     <p class="subtle">${t("bothOffline")}</p>
     <div class="awaygrid">
-      <div class="awayevents">${fresh2.length ? fresh2.slice(0, 6).map((e) => eventRow(e)) : h`<p class="empty">${t("awayNone")}</p>`}</div>
+      <div class="awayevents">${fresh2.length ? h`${awayTally(fresh2)}${awayStory(fresh2, false)}${fresh2.slice(0, 2).map((e) => eventRow(e))}` : h`<p class="subtle">${t("awayNone")}</p>${awayStory(null, true)}`}</div>
       <div class="awayside">
         <h3 class="lbl">${t("lastSeenAt")}</h3>
         ${PLAYERS.map((id) => {
@@ -1367,6 +1437,38 @@ function drawAway(away) {
       </div>
     </div>`,
   );
+}
+// What the break added up to, by kind of event: facts only.
+function awayTally(events) {
+  const counts = new Map();
+  for (const e of events) if (e.type !== "staging") counts.set(e.type, (counts.get(e.type) || 0) + 1);
+  if (!counts.size) return "";
+  return h`<div class="tally"><span class="lbl">${t("awayTally")}</span>${[...counts].map(
+    ([k, n]) => h`<button type="button" class="tallychip${k === "crash" ? " bad" : ""}" data-act="kind-history" data-kind="${k}" data-fk="${"tally" + k}">${kindIcon(k)}${kindName(k)} <b>×${n}</b></button>`,
+  )}</div>`;
+}
+// One newspaper column worth reading: the newest one of the break, or, when
+// nothing happened, one picked from the archive for the day.
+function awayStory(events, archived) {
+  const live = (archive?.articles || []).filter((a) => archive.events.some((e) => e.id === a.event_id && !e.reverted));
+  let pool = events ? live.filter((a) => events.some((e) => e.id === a.event_id)) : live;
+  if (!pool.length) return "";
+  const times = pool.filter((a) => a.editorial_voice === "The Kerbin Times");
+  if (times.length) pool = times;
+  // The break's headline is its biggest story: the desk's own tier decides, then the newest.
+  const rank = (x) => ["special", "feature", "news", "brief"].indexOf(x.tier) >>> 0;
+  const a = archived ? pool[Math.floor(Date.now() / 86400000) % pool.length] : pool.reduce((best, x) => (rank(x) < rank(best) ? x : best));
+  const e = archive.events.find((x) => x.id === a.event_id);
+  known.set(e.id, e);
+  const text = articleText(a);
+  return h`<article class="awaystory">
+    <span class="lbl">${archived ? t("awayArchive") : t("awayHeadline")}</span>
+    <div class="mast">${a.editorial_voice}<small>${t("t.satire")}</small></div>
+    <h3>${text.satire}</h3>
+    <p class="subtle">${[kindName(e.type), ship(e), pname(e.player_id), day(e.real_timestamp)].join(" · ")}</p>
+    <div class="act"><button type="button" class="btn small" data-act="press" data-id="${e.id}" data-fk="${"as" + e.id}">${t("readInPaper")}</button>${replayBtn(e)}</div>
+    ${archived ? h`<small class="subtle">${t("awayArchiveNote")}</small>` : ""}
+  </article>`;
 }
 function drawMissionCard() {
   const m = mission?.mission,
@@ -1390,13 +1492,16 @@ function drawMissionCard() {
   setHTML(
     $("ov-mission"),
     h`<svg class="ring" viewBox="0 0 54 54" aria-hidden="true"><circle cx="27" cy="27" r="22" class="ringbg"/><circle cx="27" cy="27" r="22" class="ringfg" stroke-dasharray="${(C * frac).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 27 27)"/><text x="27" y="32" text-anchor="middle">${done}/${total}</text></svg>
-    <div><b>${t("missionLabel")}: ${t("munMission")}</b><span class="subtle">${status}${m ? " · " + PLAYERS.map((id) => pname(id) + (m.landings?.[id] ? " ✓" : " …")).join(", ") : ""}</span></div>
+    <div><b>${t("missionLabel")}: ${t("munMission")}</b><span class="subtle">${status}${m ? " · " + PLAYERS.map((id) => pname(id) + " " + (m.landings?.[id] ? "✓" : "○")).join(", ") : ""}</span></div>
     <button type="button" class="btn small ghost" data-go="missions" data-fk="mopen">${t("mOpen")}</button>`,
   );
 }
 function drawClip() {
   const articles = archive?.articles.filter((a) => archive.events.some((e) => e.id === a.event_id && !e.reverted));
-  const a = articles?.find((x) => x.editorial_voice === "The Kerbin Times") || articles?.[0];
+  const highlighted = !$("away").hidden ? $("away").querySelector(".awaystory [data-act='press']")?.dataset.id : null;
+  const available = articles?.filter((a) => a.event_id !== highlighted);
+  const a = available?.find((x) => x.editorial_voice === "The Kerbin Times") || available?.[0];
+  $("ov-press").parentElement.hidden = !!highlighted && !a;
   if (!a) return setHTML($("ov-press"), h`<p class="empty">${t("firstEdition")}</p>`);
   const e = archive.events.find((x) => x.id === a.event_id) || a.facts,
     text = articleText(a);
@@ -1407,23 +1512,70 @@ function drawClip() {
 }
 function drawRecord() {
   if (!archive) return;
-  const total = (kind) => (archive.totals || []).filter((r) => r.kind === kind).reduce((n, r) => n + r.n, 0);
-  const bodies = [...new Set(archive.events.map((e) => e.body).filter(Boolean))];
-  const soft = archive.events.filter((e) => !e.reverted && e.type === "landing" && Number.isFinite(e.touchdown_m_s)).sort((a, b) => a.touchdown_m_s - b.touchdown_m_s)[0];
   const any = (archive.totals || []).length;
+  const soft = archive.events.filter((e) => !e.reverted && e.type === "landing" && Number.isFinite(e.touchdown_m_s)).sort((a, b) => a.touchdown_m_s - b.touchdown_m_s)[0];
   setHTML(
     $("ov-record"),
     any
-      ? h`<div class="ach">${[
+      ? h`${safetyBoard()}<div class="ach">${[
           reading({ label: t("launches"), value: String(total("launch")), unit: "", sub: t("allTime") }),
           reading({ label: t("orbits"), value: String(total("orbit")), unit: "" }),
           reading({ label: t("landings"), value: String(total("landing")), unit: "" }),
           reading({ label: t("splashdowns"), value: String(total("splashdown")), unit: "" }),
-          soft ? reading({ label: t("softest"), ...velo(soft.touchdown_m_s), sub: pname(soft.player_id) + " · " + ship(soft) }) : "",
+          // The softest landing is looked up among the entries loaded, so it says so.
+          soft ? reading({ label: t("softest"), ...velo(soft.touchdown_m_s), sub: pname(soft.player_id) + " · " + ship(soft) + " · " + t("recentEntries") }) : "",
         ]}</div>
-        <div class="stamp"><span class="lbl">${t("bodiesVisited")}</span>${bodies.map((b) => h`<span class="got">${b}</span>`)}</div>`
-      : h`<p class="empty">${t("noRecords")}</p>`,
+        ${passport()}`
+      : h`${safetyBoard()}<p class="empty">${t("noRecords")}</p>`,
   );
+}
+const total = (kind) => (archive?.totals || []).filter((r) => r.kind === kind).reduce((n, r) => n + r.n, 0);
+
+/* ---------- Fun Lab: the safety board ---------- */
+// A factory-floor sign: days since the last confirmed crash. The number and the
+// line under it are chronicle facts; the quip below is the paper's satire.
+function safetyBoard() {
+  if (!archive) return "";
+  const crashes = total("crash"),
+    started = (archive.totals || []).length > 0,
+    last = crashes ? archive.last_crash : null;
+  const sampled = Object.values(nowData?.players || {}).map((row) => Date.parse(row.sample?.received_at)).filter(Number.isFinite);
+  const realNow = packet && sampled.length ? Math.max(...sampled) : Date.now();
+  const days = last ? Math.max(0, Math.floor((realNow - Date.parse(last.real_timestamp)) / 86400000)) : null;
+  const quips = t("safetyQuip");
+  const quip = !started ? "" : !crashes ? t("safetyClean") : days === 0 ? t("safetyToday") : quips[Math.floor(Date.now() / 86400000) % quips.length];
+  const digits = !started ? "—" : !crashes ? "0" : days === null ? "—" : String(days);
+  return h`<figure class="safety${crashes && days === 0 ? " reset" : ""}">
+    <figcaption class="safety-head">${t("safetyHead")}</figcaption>
+    <div class="safety-count"><b class="safety-digits num">${digits}</b><span>${!started ? t("safetyWaiting") : crashes ? days === null ? t("safetyFact") : t("safetyDays", days) : t("safetyNone")}</span></div>
+    ${crashes
+      ? h`<p class="safety-fact"><span class="lbl">${t("safetyFact")}</span> ${last ? t("safetyLast", ship(last), pname(last.player_id), day(last.real_timestamp)) + " · " : ""}${t("safetyCount", crashes)}</p>`
+      : ""}
+    ${last ? h`<small class="safety-time">${t("realDays")}</small>` : ""}
+    ${quip ? h`<p class="safety-quip">${quip}</p>` : ""}
+  </figure>`;
+}
+
+/* ---------- Fun Lab: the agency passport ---------- */
+// One stamp per body, with the agency's first visit of the best kind there.
+// archive.bodies counts the whole chronicle, not just the loaded page.
+const VISA_ORDER = ["landing", "splashdown", "orbit", "flyby", "crash"];
+function passport() {
+  const groups = new Map();
+  for (const row of archive?.bodies || []) {
+    if (!VISA_ORDER.includes(row.kind)) continue;
+    if (!groups.has(row.body)) groups.set(row.body, []);
+    groups.get(row.body).push(row);
+  }
+  if (!groups.size) return "";
+  return h`<div class="passport"><span class="lbl">${t("passport")}</span><div class="visas">${[...groups].map(([body, rows]) => {
+    const ordered = rows.sort((a, b) => VISA_ORDER.indexOf(a.kind) - VISA_ORDER.indexOf(b.kind));
+    const accident = ordered.every((row) => row.kind === "crash");
+    return h`<section class="visa${accident ? " unplanned" : ""}"><b>${body}</b>${ordered.map((row) => h`<small class="${row.kind === "crash" ? "visa-crash" : ""}">${[
+      kindName(row.kind), row.first_player && pname(row.first_player),
+      Number.isFinite(row.first_ts) ? shortDay(row.first_ts * 1000) : "",
+    ].filter(Boolean).join(" · ")}</small>`)}</section>`;
+  })}</div><small class="subtle">${t("passportScope")}</small></div>`;
 }
 
 /* ---------- tracker ---------- */
@@ -1563,7 +1715,7 @@ function drawAtlas() {
   atlas.draw(atlasWorld());
   if (pick) atlas.follow();
 }
-let scienceOpen = false, scienceData = null, scienceRequest = 0;
+let atlasTab = 'map', scienceData = null, scienceRequest = 0;
 const SCI_SITUATIONS = ["SrfLanded", "SrfSplashed", "FlyingLow", "FlyingHigh", "InSpaceLow", "InSpaceHigh"];
 const SCI_LABELS = [
   ["Na powierzchni", "Landed"], ["Na wodzie", "Splashed"], ["Niski lot", "Flying low"],
@@ -1606,7 +1758,7 @@ function drawScience() {
     <b>+${fmt(award.points)}</b></li>`)}</ul>` : h`<p class="subtle">${t("scienceNoAwards")}</p>`);
 }
 async function loadScience() {
-  if (!scienceOpen) return;
+  if (atlasTab !== 'science') return;
   const req = ++scienceRequest;
   const body = $("science-body").value || "Kerbin";
   if (packet) {
@@ -1623,23 +1775,86 @@ async function loadScience() {
     if (req === scienceRequest) put($("science-status"), t("scienceError"));
   }
 }
-function selectScience(open) {
-  scienceOpen = open;
-  $("science-panel").hidden = !open;
-  $("tr").hidden = open;
-  $("atlas-science").setAttribute("aria-pressed", String(open));
-  $("atlas-map").setAttribute("aria-pressed", String(!open));
-  if (open) loadScience();
-  else drawTracker();
+let scanData = null, scanRequest = 0;
+const SCAN_WIDTH = 360, SCAN_HEIGHT = 180, SCAN_LAYER_BYTES = SCAN_WIDTH * SCAN_HEIGHT / 8;
+function drawScans() {
+  if (!scanData) return;
+  const bodies = scanData.bodies.length ? scanData.bodies : [scanData.body];
+  setHTML($("scan-body"), h`${bodies.map((body) => h`<option value="${body}">${body}</option>`)}`);
+  $("scan-body").value = scanData.body;
+  const layer = Number($("scan-layer").value) * SCAN_LAYER_BYTES;
+  const masks = PLAYERS.map((id) => scanData.players[id] ? atob(scanData.players[id].mask) : "");
+  const canvas = $("scan-map"), context = canvas.getContext("2d");
+  if (!context) return;
+  canvas.width = SCAN_WIDTH;
+  canvas.height = SCAN_HEIGHT;
+  const atlasAsset = window.Atlas;
+  const body = atlasAsset?.catalog("stock").get(scanData.body);
+  const texture = body && !body.unknown ? atlasAsset.textures.textureCanvas(atlasAsset.textures.texture(body.look.recipe, 256)) : null;
+  if (texture) context.drawImage(texture, 0, 0, SCAN_WIDTH, SCAN_HEIGHT);
+  const grid = context.getImageData(0, 0, SCAN_WIDTH, SCAN_HEIGHT);
+  const counts = [0, 0, 0, 0];
+  const colours = [[19, 34, 49], [99, 182, 255], [255, 190, 86], [216, 171, 255]];
+  for (let y = 0; y < SCAN_HEIGHT; y++) {
+    for (let x = 0; x < SCAN_WIDTH; x++) {
+      const i = y * SCAN_WIDTH + x, bit = 1 << (i % 8), offset = layer + (i >> 3);
+      const group = (masks[0].charCodeAt(offset) & bit ? 1 : 0) +
+        (masks[1].charCodeAt(offset) & bit ? 2 : 0);
+      counts[group]++;
+      const pixel = ((SCAN_HEIGHT - 1 - y) * SCAN_WIDTH + x) * 4;
+      const graticule = group === 0 && (x % 30 === 0 || y % 30 === 0) ? 18 : 0;
+      const relief = texture ? grid.data[pixel] * (group ? .13 : .22) : 0;
+      const colour = colours[group];
+      grid.data[pixel] = colour[0] + graticule + relief;
+      grid.data[pixel + 1] = colour[1] + graticule + relief;
+      grid.data[pixel + 2] = colour[2] + graticule + relief;
+      grid.data[pixel + 3] = 255;
+    }
+  }
+  context.putImageData(grid, 0, 0);
+  const pct = (n) => nf(n * 100 / (SCAN_WIDTH * SCAN_HEIGHT), 1) + "%";
+  setHTML($("scan-legend"), h`
+    <strong>${t("scanShared")} · ${pct(counts[1] + counts[2] + counts[3])}</strong>
+    <span class="chip p1"><i></i>${pname("p1")} · ${pct(counts[1] + counts[3])}</span>
+    <span class="chip p2"><i></i>${pname("p2")} · ${pct(counts[2] + counts[3])}</span>
+    <span class="chip scan-overlap"><i></i>${t("scanBoth")} · ${pct(counts[3])}</span>`);
+  put($("scan-status"), packet || nowData?.source === "demo" ? t("scanSample") :
+    !scanData.bodies.length ? t("scanWaiting") : counts[0] === SCAN_WIDTH * SCAN_HEIGHT ? t("scanEmpty") : "");
 }
-$("atlas-science").onclick = () => selectScience(true);
-$("atlas-map").onclick = () => selectScience(false);
+async function loadScans() {
+  if (atlasTab !== "scans") return;
+  const req = ++scanRequest, body = $("scan-body").value || "Mun";
+  try {
+    const data = packet?.scans || await get("/api/v1/scans?body=" + encodeURIComponent(body));
+    if (req !== scanRequest || atlasTab !== "scans") return;
+    scanData = data;
+    drawScans();
+  } catch {
+    if (req === scanRequest) put($("scan-status"), t("scanError"));
+  }
+}
+function selectAtlasTab(tab) {
+  atlasTab = tab;
+  $("science-panel").hidden = tab !== "science";
+  $("scan-panel").hidden = tab !== "scans";
+  $("tr").hidden = tab !== "map";
+  for (const id of ["map", "science", "scans"]) $("atlas-" + id).setAttribute("aria-pressed", String(id === tab));
+  if (tab === "science") loadScience();
+  else if (tab === "scans") {
+    if (!scanData) put($("scan-status"), t("scanLoading"));
+    loadScans();
+  } else drawTracker();
+}
+for (const tab of ["map", "science", "scans"]) $("atlas-" + tab).onclick = () => selectAtlasTab(tab);
+$("scan-body").onchange = loadScans;
+$("scan-layer").onchange = drawScans;
 $("science-body").onchange = () => { $("science-biome").value = ""; loadScience(); };
 $("science-biome").onchange = drawScience;
 $("science-left").onchange = drawScience;
 function drawTracker() {
   $("atlas-tabs").hidden = Boolean(packet && !packet.science);
-  if (scienceOpen) return;
+  if (atlasTab === "scans") return;
+  if (atlasTab === "science") { drawScience(); return; }
   if (!nowData) return;
   const row = nowData.players[followed],
     s = row.sample || {},
@@ -1978,13 +2193,18 @@ function drawMissions() {
   const { mission: m, can_start } = mission;
   $("mission-start").hidden = !can_start || (!!m && !m.complete);
   put($("mission-start"), packet ? t("mShowSample") : m?.complete ? t("mStartAgain") : t("mStart"));
+  const completed = PLAYERS.filter((id) => m?.landings?.[id]).length;
+  put($("mission-count"), completed + " / " + PLAYERS.length);
+  $("mission-ready").hidden = !!m || can_start || !!packet;
   put($("mission-status"), packet ? (m ? t("mSample") : t("mPreview")) : m?.complete ? t("mComplete") : m ? t("mInProgress") : can_start ? t("mReady") : t("mWaitHost"));
   setHTML(
     $("mission-pilots"),
     h`${PLAYERS.map((id) => {
       const landing = m?.landings?.[id];
       if (landing) known.set(landing.id, landing);
-      return h`<p class="${id}"><b class="pc">${pname(id)}</b> · ${landing ? t("mLanded") : t("mWaiting")} ${landing ? replayBtn(landing) : ""}</p>`;
+      return h`<article class="mission-pilot ${id}"><b class="pc">${pname(id)}</b>
+        <span>${landing ? t("mLanded") : m ? t("mWaiting") : t("missionNoStart")}</span>
+        ${landing ? h`<small>${ship(landing)} · ${when(landing.real_timestamp)}</small>${replayBtn(landing)}` : ""}</article>`;
     })}`,
   );
 }
@@ -2204,6 +2424,10 @@ function eventCard(e) {
     ${e.reverted ? h`<span class="tag warn">${t("revertedAttempt")}</span>` : ""}
     ${photo ? h`<a class="event-photo" href="${photo}" target="_blank" rel="noopener"><img src="${photo}" loading="lazy" decoding="async" alt="${t("flightPhoto")} · ${ship(e)}"></a>` : ""}
     <div class="tl-actions"><button type="button" class="replaybtn" data-act="replay" data-id="${e.id}" data-fk="${e.id}">${t("replay")}</button>${
+      !e.reverted && archive?.articles?.some((a) => a.event_id === e.id)
+        ? h`<button type="button" class="replaybtn pressbtn" data-act="press" data-id="${e.id}" data-fk="${"pr" + e.id}">${icon("news")} ${t("pressSays")}</button>`
+        : ""
+    }${
       reactive()
         ? h`<span class="reactions">${EMOJI.map(
             (emoji) =>
@@ -2625,7 +2849,7 @@ function show(id, scroll = true) {
   drawView();
   loadHistory();
   if (id === "missions" || id === "overview") loadMission();
-  if (id === "tracker") loadScience();
+  if (id === "tracker") { loadScience(); loadScans(); }
   if (id === "history") loadAchievements();
 }
 function go(id) {
@@ -2696,7 +2920,20 @@ document.addEventListener("click", (ev) => {
   } else if (act === "sheet") {
     $("tr").classList.toggle("open");
     drawTracker();
-  } else if (act === "press") go("news");
+  } else if (act === "press") {
+    // Open the paper at this event's edition when it is printed on the loaded
+    // page; show() draws it at once, so it can be found straight away.
+    const target = () => el.dataset.id && document.getElementById("ed-" + el.dataset.id);
+    if (location.hash !== "#news") history.pushState(null, "", "#news");
+    show("news", false);
+    if (target()) flashIssue(target(), true);
+    else scrollTo(0, 0);
+  } else if (act === "kind-history") {
+    $("who").value = "";
+    $("ship").value = "";
+    $("kind").value = el.dataset.kind;
+    go("history");
+  }
   else if (act === "edition") document.getElementById("ed-" + el.dataset.id)?.scrollIntoView({ behavior: "smooth", block: "start" });
   else if (act === "paper") {
     const spreadEl = document.getElementById("ed-" + el.dataset.id);
@@ -2716,6 +2953,24 @@ document.addEventListener("click", (ev) => {
     }
   }
 });
+// Fun Lab: five quick taps on the patch and the duck does a barrel roll,
+// which the Press Office then denies. Nothing is stored.
+{
+  let taps = [];
+  document.querySelector(".brand").addEventListener("click", () => {
+    const now2 = Date.now();
+    taps = [...taps.filter((x) => now2 - x < 2500), now2];
+    if (taps.length < 5) return;
+    taps = [];
+    const patch = document.querySelector(".brand .patch");
+    patch.classList.remove("roll");
+    void patch.getBoundingClientRect();
+    patch.classList.add("roll");
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) notice(t("duckDenial"), "duck");
+    else setTimeout(() => notice(t("duckDenial"), "duck"), 900);
+    setTimeout(() => $("notice").className === "duck" && notice(""), 9000);
+  });
+}
 $("tr-list-btn").onclick = () => $("tr").classList.toggle("lists");
 $("bc-full").onclick = () => {
   if (document.fullscreenElement) document.exitFullscreen();
@@ -2765,7 +3020,7 @@ function setLang(l, keep) {
   document.title = "PATO LIVE · " + t("v." + view);
   drawView();
   if (replay.length) scrub();
-  if (scienceOpen && view === "tracker") drawScience();
+  if (view === "tracker" && atlasTab === "scans") drawScans();
 }
 const THEMES = { control: "Mission Control", retro: "Retro" };
 function setTheme(name, keep) {
@@ -2936,4 +3191,4 @@ applyStatic();
 show(location.hash.slice(1) || "overview", false);
 start();
 
-setInterval(() => { if (!document.hidden && view === "tracker") loadScience(); }, 12000);
+setInterval(() => { if (!document.hidden && view === "tracker") { loadScience(); loadScans(); } }, 12000);

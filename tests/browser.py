@@ -188,7 +188,7 @@ def flows(browser, demo_file):
         page.locator("#ov-mission").get_by_role("button", name="Open missions").click()
         page.wait_for_function("!document.getElementById('view-missions').hidden")
         page.locator("#mission-start").click()
-        pilots = page.locator("#mission-pilots p")
+        pilots = page.locator("#mission-pilots .mission-pilot")
         assert pilots.count() == 2
         assert pilots.nth(1).get_by_role("button", name="Replay").count() == 1
         # Broadcast and map follow whoever is picked.
@@ -208,6 +208,14 @@ def flows(browser, demo_file):
         visit(page, "tracker")
         page.locator("#tr-zoom").get_by_role("button", name="Orbit").click()
         page.locator("#tr-legend").get_by_text("true scale").wait_for()
+        page.locator("#atlas-scans").click()
+        page.locator("#scan-legend .scan-overlap").wait_for()
+        assert "Mewa" in page.locator("#scan-legend .p1").inner_text()
+        assert "Bocian" in page.locator("#scan-legend .p2").inner_text()
+        assert page.locator("#scan-legend .scan-overlap").inner_text() != "Both pilots · 0%"
+        page.locator("#scan-layer").select_option("1")
+        check_layout(page, f"{width}px scan coverage")
+        page.locator("#atlas-map").click()
         # Chronicle: filter, replay, scrub.
         visit(page, "history")
         page.locator("#who").select_option("p1")
@@ -473,12 +481,12 @@ def away(browser, tmp):
             band.get_by_role("heading", name="Podczas Twojej nieobecności").wait_for()
             # The band comes first on the page, above the operation panel.
             assert band.bounding_box()["y"] < page.locator("#ov-op").bounding_box()["y"]
-            assert band.locator(".ev").count() >= 4
+            assert band.locator(".ev").count() == 2
             assert page.locator("#ov-op").get_by_text("Ostatni lot w kronice").count() == 1
             check_layout(page, f"{width}px away")
             band.get_by_role("button", name="Misje").click()
             page.wait_for_function("!document.getElementById('view-missions').hidden")
-            page.locator("#mission-pilots p").first.wait_for()
+            page.locator("#mission-pilots .mission-pilot").first.wait_for()
             visit(page, "overview")
             band.get_by_role("button", name="Powtórka").first.click()
             page.wait_for_function("!document.getElementById('view-history').hidden")

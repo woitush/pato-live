@@ -17,6 +17,7 @@ from uuid import uuid4
 from flight_photos import FlightPhotos
 from flight_plan import FlightPlanBridge
 from identity import Identity
+from scan_coverage import start_scan_coverage
 
 from mod import (
     FIELDS,
@@ -55,6 +56,7 @@ def run(address, backend, token, stop_file, *, transport=None, report=None, ksp_
     identity = Identity(ksp_folder) if ksp_folder else None
     plan = FlightPlanBridge(ksp_folder, backend, token, transport or http) if ksp_folder else None
     if ksp_folder:
+        start_scan_coverage(ksp_folder, backend, token, transport or http, stop_file)
         try:
             photos = FlightPhotos(ksp_folder, backend, token, transport or http, stop_file)
         except (OSError, ValueError) as error:

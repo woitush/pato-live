@@ -1,3 +1,4 @@
+from base64 import b64decode, b64encode
 import json
 from pathlib import Path
 import tempfile
@@ -7,6 +8,7 @@ from unittest.mock import patch
 from uuid import uuid4
 from fastapi.testclient import TestClient
 from pato.app import make_app
+from pato.scans import MASK_BYTES
 from pato.demo import fixture
 from pato.contracts import Chronicle, Live
 from pato.store import Store, Ignored
@@ -163,7 +165,7 @@ class Flight(unittest.TestCase):
         self.s.db.execute("PRAGMA user_version=1")
         self.s.close()
         self.s = Store(self.path)
-        self.assertEqual(self.s.db.execute("PRAGMA user_version").fetchone()[0], 7)
+        self.assertEqual(self.s.db.execute("PRAGMA user_version").fetchone()[0], 8)
         self.assertEqual(len(self.s.history()["events"]), 3)
 
     def test_rotation(self):
@@ -519,6 +521,28 @@ class API(unittest.TestCase):
         for p in ("p1", "p2"):
             self.assertEqual(d["players"][p]["sample"]["player_id"], p)
         self.assertEqual(self.post(s).status_code, 409)
+
+    def test_scan_coverage_merges_only_under_the_authenticated_pilot(self):
+        path = "/api/v1/scans"
+        first, later = (bytes([bits]) + bytes(MASK_BYTES - 1) for bits in (1, 2))
+        p1 = {"Authorization": "Bearer " + self.k["p1_ingest"]}
+        p2 = {"Authorization": "Bearer " + self.k["p2_ingest"]}
+
+        def upload(mask, body="Mun"):
+            return dict(body=body, mask=b64encode(mask).decode())
+
+        self.assertEqual(self.c.get(path).status_code, 401)
+        self.assertEqual(self.c.put(path, json=upload(first), auth=self.auth).status_code, 401)
+        self.assertEqual(self.c.put(path, json=dict(upload(first), player="p2"), headers=p1).status_code, 422)
+        self.assertEqual(self.c.put(path, json=dict(body="Mun", mask="!" * 32400), headers=p1).status_code, 422)
+        for mask, token in ((first, p1), (later, p1), (first, p1), (first, p2)):
+            self.assertEqual(self.c.put(path, json=upload(mask), headers=token).status_code, 204)
+        self.assertEqual(self.c.put(path, json=upload(first, "Minmus"), headers=p2).status_code, 204)
+        result = self.c.get(path + "?body=Mun", auth=self.auth).json()
+        self.assertEqual(result["bodies"], ["Minmus", "Mun"])
+        self.assertEqual(b64decode(result["players"]["p1"]["mask"])[0], 3)
+        self.assertEqual(b64decode(result["players"]["p2"]["mask"])[0], 1)
+        self.assertEqual(set(self.c.get(path + "?body=Minmus", auth=self.auth).json()["players"]), {"p2"})
 
     def test_player_names(self):
         page = self.c.get("/", auth=self.auth).text
