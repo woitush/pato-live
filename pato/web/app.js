@@ -1007,12 +1007,13 @@ function labeller(W, H) {
 const series = (rows, pick) => {
   if (!rows.length) return [];
   const end = Date.parse(rows[rows.length - 1].observed_at_utc);
-  return rows.map((r, i) => ({ t: (Date.parse(r.observed_at_utc) - end) / 1000, v: pick(r, i, rows), stage: r.stage }));
+  return rows.map((r, i) => ({ t: (Date.parse(r.observed_at_utc) - end) / 1000, v: pick(r, i, rows),
+    stage: r.stage, disconnected: r.break_before }));
 };
 const sinking = (r, i, rows) => {
   if (Number.isFinite(r.vspeed_m_s)) return r.vspeed_m_s;
   const b = rows[i - 1];
-  return b && r.game_ut > b.game_ut ? (r.alt_m - b.alt_m) / (r.game_ut - b.game_ut) : NaN;
+  return b && !r.break_before && r.game_ut > b.game_ut ? (r.alt_m - b.alt_m) / (r.game_ut - b.game_ut) : NaN;
 };
 // Which line a flight phase is drawn with, and the reference it is measured against.
 function chartSpec(row, phase) {
@@ -1089,7 +1090,7 @@ function chartSVG(W, H, trace, spec, who, big, cursor) {
   const runs = [];
   let run = null, previous;
   for (const p of pts) {
-    if (p.t - previous >= 15) run = null;
+    if (p.disconnected || p.t - previous >= 15) run = null;
     previous = p.t;
     if (!Number.isFinite(p.v)) {
       run = null;
@@ -1111,7 +1112,7 @@ function chartSVG(W, H, trace, spec, who, big, cursor) {
   const ground = spec.ground && lo <= 0 ? h`<line class="groundline" x1="${ml}" x2="${W - mr}" y1="${Y(0).toFixed(1)}" y2="${Y(0).toFixed(1)}"/>` : "";
   const last = [...pts].reverse().find((p) => Number.isFinite(p.v));
   const dot = last ? h`<circle cx="${X(last.t).toFixed(1)}" cy="${Y(last.v).toFixed(1)}" r="${big ? 7 : 5}" class="now ${who}"/>` : "";
-  const stages = big ? pts.filter((p, i) => i > 0 && p.t - pts[i - 1].t < 15 && Number.isInteger(p.stage)
+  const stages = big ? pts.filter((p, i) => i > 0 && !p.disconnected && p.t - pts[i - 1].t < 15 && Number.isInteger(p.stage)
     && Number.isInteger(pts[i - 1].stage) && p.stage !== pts[i - 1].stage) : [];
   const stageTicks = stages.map((p) => h`<line class="review-stage" x1="${X(p.t)}" x2="${X(p.t)}" y1="${mt}" y2="${H - mb}">
     <title>${t("stage")} ${p.stage}</title></line>`);

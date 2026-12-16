@@ -56,3 +56,26 @@ class FlightAssistTests(unittest.TestCase):
         self.assertEqual(sound(plan), ["braking"])
         self.assertIsNone(plan["braking"])
         self.assertEqual(plan["maneuver"]["ut"], 1010)
+
+    def test_trace_keeps_a_gap_and_clears_on_vessel_change(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from pato.store import Store
+
+        session = str(uuid4())
+        readings = [
+            {"quality": "flight", "session_id": session, "vessel_name": name, "body": "Mun",
+             "game_ut": 100 + n, "stage": 2 - n}
+            for n, name in enumerate(("Fixture", "Fixture", "Replacement"))
+        ]
+        with TemporaryDirectory() as work:
+            store = Store(Path(work) / "fixture.db")
+            try:
+                first, second, replacement = readings
+                store.trace_sample("p1", None, first, False)
+                store.trace_sample("p1", first, second, False)
+                self.assertEqual(list(store.review_trace["p1"]), [(first, True), (second, True)])
+                store.trace_sample("p1", second, replacement, False)
+                self.assertEqual(list(store.review_trace["p1"]), [(replacement, True)])
+            finally:
+                store.close()

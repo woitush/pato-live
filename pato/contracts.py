@@ -50,6 +50,7 @@ class TracePoint(BaseModel):
     throttle: float | None = None
     hot_part_temp_k: float | None = None
     hot_part_ratio: float | None = None
+    break_before: bool = False
 
 
 class Touchdown(BaseModel):

@@ -77,7 +77,7 @@ Collectors omit unsupported readings.
 
 Rules. `PRELAUNCH` is `pad`; `LANDED` and `SPLASHED` are `touchdown` after an observed contact and `surface` otherwise. A landing begins when an airborne vessel descends faster than 1 m/s and is below 30 km above terrain or less than 180 s from it at the current rate, so the descending half of an orbit does not count. `insertion` is suborbital flight with periapsis rising faster than 20 m/s; after the game reports `ORBITING` it lasts while the engine burns or periapsis changes faster than 5 m/s. Phases the game itself reports take effect at once. The others must hold for three consecutive readings, and leaving a landing or an insertion for five, so a reading at a boundary does not flip the view. A change of vessel or a mission clock running backwards resets the state. A gap longer than 15 s or game time going backwards clears the history: after the signal returns the phase follows the current reading and no contact is invented. Rates use game time, so time warp does not inflate them. A change of body clears the height and periapsis history.
 
-`trace` holds time, altitude, speed and periapsis for up to 120 s of the active flight segment. Stage, throttle and hottest-part telemetry are included when the collector reports them. The viewer can freeze a copy of the trace while the live instruments continue.
+`trace` holds time, altitude, speed and periapsis for up to 120 s of the active flight, with breaks marked when readings are disconnected. Stage, throttle and hottest-part telemetry are included when the collector reports them. The viewer can freeze a copy of the trace while the live instruments continue.
 
 ## Events
 

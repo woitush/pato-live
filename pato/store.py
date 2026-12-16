@@ -6,7 +6,7 @@ from pathlib import Path
 import shutil
 import sqlite3
 import time
-from .model import Detector, Encounter, connected, orbit, resumed, staging, stamp
+from .model import Detector, Encounter, connected, orbit, resumed, same_flight, staging, stamp
 from .phase import Tracker
 from . import achievements, missions
 from .press import HARD_M_S, PRINTED, Press
@@ -44,6 +44,7 @@ class Store:
         self.problem = None
         self.latest = {}
         self.samples = {p: deque(maxlen=245) for p in PLAYERS}
+        self.review_trace = {p: deque(maxlen=245) for p in PLAYERS}
         # The last readings of one flight, short breaks included. Reaching orbit is read from them.
         self.arc = {p: deque(maxlen=3) for p in PLAYERS}
         self.crash_tail = {p: deque(maxlen=45) for p in PLAYERS}
@@ -174,6 +175,7 @@ class Store:
             except sqlite3.Error:
                 self.fail()
         linked = connected(prev, data)
+        self.trace_sample(player, prev, data, linked)
         bridged = not linked and resumed(prev, data)
         if not linked:
             buf.clear()
@@ -213,6 +215,16 @@ class Store:
             "interval_s": 1 if self.reserve and self.db else 5,
             "photo_event_id": event_id if self.db else None,
         }
+
+    def trace_sample(self, player, previous, reading, linked):
+        review = self.review_trace[player]
+        if not same_flight(previous, reading) or any(
+            previous.get(key) is not None and reading.get(key) is not None and reading[key] < previous[key]
+            for key in ("game_ut", "met_s")
+        ):
+            review.clear()
+        if reading["quality"] == "flight":
+            review.append((reading, not linked))
 
     def update_achievements(self, now):
         """Store unlocks the chronicle now supports, withdraw reverted ones."""
@@ -448,8 +460,8 @@ class Store:
                 resources=self.tank(p, s, now),
                 flight=self.track[p].view(),
                 trace=[
-                    {k: r.get(k) for k in TRACE}
-                    for r in self.samples[p]
+                    {**{k: r.get(k) for k in TRACE}, "break_before": disconnected}
+                    for r, disconnected in self.review_trace[p]
                     if now - stamp(r["received_at"]) <= 120
                 ],
             )

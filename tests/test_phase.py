@@ -222,7 +222,7 @@ class Scene(unittest.TestCase):
         self.assertAlmostEqual(p1["resources"]["fuel_pct"], 41, delta=1)
         self.assertEqual(
             sorted(k for k in p1["trace"][0]),
-            ["agl_m", "alt_m", "game_ut", "hot_part_ratio", "hot_part_temp_k", "observed_at_utc",
+            ["agl_m", "alt_m", "break_before", "game_ut", "hot_part_ratio", "hot_part_temp_k", "observed_at_utc",
              "pe_m", "speed_m_s", "stage", "throttle", "vspeed_m_s"],
         )
         history = self.s.history()
