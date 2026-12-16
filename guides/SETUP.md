@@ -24,6 +24,7 @@
 | `PATO_PORT` | Port on `127.0.0.1`, 8790 by default. `run.py --port` overrides it. |
 | `PATO_DB` | SQLite file, `pato.db` by default. |
 | `PATO_STOCK_KERBIN` | `1` counts an orbit of Kerbin when periapsis stays above 70 km. `0` turns orbit events off at Kerbin, for games where Kerbin is not stock. Orbits of other bodies are recorded either way. |
+| `PATO_MISSION_CAMPAIGN` | Optional 16-character career hash reported by the identity add-on. Use a confirmed hash common to both pilots. Without a configured hash, each new expedition follows its first qualifying career event. |
 
 The four secrets must be different ASCII strings of at least 32 characters, or the server does not start. `python ops.py rotate .env PATO_P1_VIEW` replaces one of them; restart the server afterwards.
 

@@ -293,6 +293,7 @@ const L = {
   missionCompleteStep: ["Etap zaliczony", "Step confirmed"],
   missionWaitingStep: ["Oczekuje na zdarzenie", "Awaiting an event"],
   missionRevertedStep: ["Cofnięto lot. Etap czeka na kolejny wynik.", "Flight reverted. A replacement result is needed."],
+  missionStockRequired: ["Na tym serwerze rejestrowanie orbit Kerbinu jest wyłączone.", "Kerbin orbit events are disabled on this server."],
   missionWaitingCampaign: ["PATO czeka na identyfikację kampanii w telemetrii pilota.", "PATO is waiting for the pilot's telemetry to identify the campaign."],
   missionLegacy: ["Wyprawa rozpoczęta przed powiązaniem misji z kampanią.", "Expedition started before campaign matching was introduced."],
   missionCoverage: [(pct) => `Wspólne pokrycie komórek · ${pct}`, (pct) => `Shared cell coverage · ${pct}`],
@@ -2328,7 +2329,7 @@ function drawMissions() {
   put($("mission-objective-title"), missionTitle(target.kind));
   put($("mission-objective-rule"), MISSION_LABELS[target.kind] ? t(MISSION_LABELS[target.kind][1]) : "");
   const status = packet ? (active ? t("mSample") : t("mPreview"))
-    : active ? t(m.complete ? "mComplete" : "mInProgress") : t(target.can_start ? "mReady" : "mWaitHost");
+    : active ? t(m.complete ? "mComplete" : "mInProgress") : t(target.stock_required ? "mUnavailable" : target.can_start ? "mReady" : "mWaitHost");
   put($("mission-status"), status);
   put($("mission-count"), done + " / " + steps.length);
   $("mission-bar").max = Math.max(1, steps.length);
@@ -2339,6 +2340,7 @@ function drawMissions() {
   abandon.hidden = !(locked && m.can_abandon);
   const hint = locked && m.campaign_state === "waiting" ? t("missionWaitingCampaign")
     : active && m.campaign_state === "legacy" ? t("missionLegacy")
+    : !locked && target.stock_required ? t("missionStockRequired")
     : !locked && !target.can_start ? t("missionHostHint") : "";
   $("mission-ready").hidden = !hint;
   put($("mission-ready"), hint);

@@ -5,6 +5,8 @@
 - The public presentation and offline demo now introduce PATO as a multiplayer campaign companion.
 - Improved newspaper reading on phones, structured long columns and links between episodes of recurring stories.
 - Added editorial stories grounded in campaign history, achievements and the shared Mun mission.
+- Added a solo Kerbin orbit and a two-pilot Minmus expedition. New missions use career and campaign evidence, reflect reverts, and link to recent results, Science and SCANsat.
+- Added pilot passport filters and conservative, continuous-observation flyby stamps.
 
 ## Public 1.2 line
 

@@ -325,4 +325,7 @@ def frame(store, tick, epoch):
     if tick == 0:
         prologue(store, epoch)
     for player in PLAYERS:
-        store.ingest(player, scene(player, tick, epoch), epoch + tick)
+        reading = scene(player, tick, epoch).model_copy(
+            update={"game_mode": "CAREER", "campaign_id": "0000000000000001"},
+        )
+        store.ingest(player, reading, epoch + tick)

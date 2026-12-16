@@ -30,7 +30,7 @@ Each collector reads the local game and sends telemetry to one PATO server. The 
 | **Mission Control** | Follow both pilots, switch instruments with the flight phase, inspect telemetry and open a full-screen Broadcast. The optional KSP add-on supplies rendezvous and Kerbin–Mun–Kerbin forecasts for the current trajectory. |
 | **Universe Atlas** | Explore planets, moons, orbits and landing sites, and follow active flights and the shared fleet. |
 | **Flight Chronicle & Black Box** | Revisit recorded events, replay flight readings and see a shared record of missions. |
-| **Missions & Achievements** | Start a shared Mun landing mission and collect pilot and agency achievements earned after activation. |
+| **Missions & Achievements** | Pick a solo Kerbin orbit or a shared Mun or Minmus expedition. See each pilot's evidence, get ideas from the Atlas and collect pilot and agency achievements. |
 | **Science Atlas** | Browse recorded science and remaining opportunities by body and biome when the server has a science catalogue. Import and live attribution require their respective data sources. |
 | **Flight Photography** | Capture optional in-game frames at confirmed milestones and attach them to the Chronicle and newspapers. |
 | **PATO Official & The Kerbin Times** | Read the agency's version and the satirical counterpoint. Selected stories use flight history, mission results and achievements. Running stories link back to earlier editions. |
@@ -63,7 +63,7 @@ Sign in as `p1` or `p2` with that player's viewer password from `.env`. Follow t
 ## Project status
 
 - **Available today:** two player slots, English and Polish, a portable fictional demo, self-hosting and a persistent flight archive.
-- **Early features:** flight forecasts, docking, science attribution and event photography depend on their data sources and still need broader playtesting. The [real-game checklist](guides/REAL-PLAY-TESTS.md) records what to verify.
+- **Early features:** flight forecasts, docking, science attribution, flyby stamps and event photography depend on their data sources and still need broader playtesting. The [real-game checklist](guides/REAL-PLAY-TESTS.md) records what to verify.
 - **Windows launcher:** the community host-and-guest prototype is available [as source](launcher/). The project's private launcher and pilot profiles are not distributed here.
 - **Roadmap:** more mission types, stronger science and flight identity verification, a broader range of editorial stories, and campaign retrospectives and records. See [the project ideas](guides/IDEAS.md) and [the changelog](CHANGELOG.md).
 

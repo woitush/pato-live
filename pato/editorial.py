@@ -281,7 +281,7 @@ def assignment(db, e, ts, tags, facts, unlocks):
         pick = dict(key="conference")
     if pick is None:
         return None
-    if "series" not in pick and _ran_lately(db, pick["key"], p, ts):
+    if pick["key"] not in ("mission", "minmus_mission") and "series" not in pick and _ran_lately(db, pick["key"], p, ts):
         return None
     pick.setdefault("refs", [])
     return pick

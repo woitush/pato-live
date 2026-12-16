@@ -17,6 +17,9 @@ One process listens on `127.0.0.1:8790`. Viewers use HTTP Basic with the user na
 | GET /api/v1/science | Viewer. Select a planet or moon with `body`. Returns known science subjects, catalogue opportunities and recent credited results by pilot. |
 | POST /api/v1/science | Collector. Idempotent report of locally credited science. The token determines the pilot. |
 | PUT /api/v1/science/catalog | Collector. Upload the game's science experiment and biome catalogue. Up to 64 KiB. |
+| GET /api/v1/mission | Viewer. Returns the active or last expedition, catalogue, recent completed expeditions and Atlas suggestions. |
+| POST /api/v1/mission | Viewer with `X-Pato-Intent: mission`. The host can start shared goals. Either viewer can start the solo goal. |
+| POST /api/v1/mission/abandon | Owner or host with `X-Pato-Intent: mission`. Body contains the expected mission `id`. |
 | GET /api/v1/scans | Viewer. Select the body using the optional query parameter. Returns the body list and the coverage saved for each pilot. |
 | PUT /api/v1/scans | Collector. Accepts one body and its fixed-size coverage mask, up to 64 KiB. Coverage is merged with the pilot's previous mask, so retries and late uploads cannot erase cells. |
 | GET /api/v1/events | Viewer. `page` from 0, 50 events a page, newest first. Filters `player`, `kind`, `vessel` (part of the name), and `scope` (`all`, `career`, or `reverted`). Returns events, sessions, vessels, records, totals, articles, the 20 latest evening summaries, and atlas summaries `bodies` and `places`. |
@@ -125,6 +128,43 @@ The textures are original procedural artwork, not surface maps, and the map says
 ## Storage
 
 A new database runs the migrations in `pato/migrations/` in order. An unknown newer schema stops the start. While SQLite is failing the server keeps the live view in memory, answers `archived: false` and reports 503 on `/readyz`. Periodic readings expire after 30 days; events stay.
+
+## Expeditions and pilot passport
+
+The catalogue currently includes `kerbin-orbit`, `minmus-expedition` and
+`mun-landing`. Only one expedition is active for this two-player agency.
+The Kerbin orbit belongs to the viewer who starts it and requires stock Kerbin
+orbit events to be enabled. Minmus requires an orbit
+by P1 and a landing by P2. The Mun goal requires a landing from both pilots.
+Steps can be completed in separate sessions. A start can carry a client-generated
+`request_id` UUID to make a retry safe even after completion. Abandoning an
+expedition requires its current ID so a stale tab cannot cancel the next one.
+
+New expeditions count only matching flight events after their start, with
+`game_mode=CAREER` and a valid campaign hash from the identity add-on. An
+operator may set `PATO_MISSION_CAMPAIGN` to a confirmed common hash. Otherwise
+the first matching career event fixes the campaign, including if that attempt
+is later reverted. Open legacy expeditions accept older entries without
+identity, but exclude explicit sandbox modes and conflicting known campaigns.
+A confirmed revert removes the affected evidence from progress. The Chronicle
+retains replays. A new Mun or Minmus finale is omitted from the paper if one
+of its supporting entries is subsequently reverted.
+
+The board suggests a Science Atlas experiment and a layer on Mun's shared
+SCANsat map. Experiment availability depends on researched parts and in-flight
+equipment. Scan coverage measures grid cells. A missing mask has unknown
+coverage. Suggestions are planning shortcuts; this release has no automatic
+science or scan mission credit.
+
+The Chronicle's `passport` groups visits by pilot, body and category.
+`verified` distinguishes identified career entries from older telemetry.
+Explicit sandbox and reverted entries are excluded from the passport.
+A flyby needs a continuously observed entry and escape back to the previous
+sphere of influence by the same vessel and attempt, with advancing game time.
+A trajectory prediction, vessel switch, sample gap or rails warp cannot provide
+the evidence. Unsupported or missed encounters remain unrecorded.
+Validate the common Luna identity and real flight cases in
+[the flight checklist](REAL-PLAY-TESTS.md) before relying on them.
 
 ## Science Atlas
 

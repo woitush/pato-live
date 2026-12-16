@@ -94,17 +94,21 @@ def may_abandon(row, player):
     return player == "p1" or player == row["owner"]
 
 
-def board(db, player):
+def board(db, player, *, kerbin_orbits=True):
     mission = current(db)
     busy = bool(mission and not mission["complete"])
     if mission:
         owner = db.execute("SELECT owner FROM missions WHERE id=?", (mission["id"],)).fetchone()
         mission["can_abandon"] = busy and may_abandon(owner, player)
-    catalog = [
-        {"kind": kind, "steps": [{"player": p, "type": event, "body": body} for p, event, body in steps(kind, player)],
-         "can_start": not busy and (kind == "kerbin-orbit" or player == "p1")}
-        for kind in KINDS
-    ]
+    catalog = []
+    for kind in KINDS:
+        stock_required = kind == "kerbin-orbit" and not kerbin_orbits
+        catalog.append({
+            "kind": kind,
+            "steps": [{"player": p, "type": event, "body": body} for p, event, body in steps(kind, player)],
+            "can_start": not (busy or stock_required) and (kind == "kerbin-orbit" or player == "p1"),
+            "stock_required": stock_required,
+        })
     recent = []
     for row in db.execute("SELECT * FROM missions WHERE abandoned IS NULL ORDER BY id DESC LIMIT 12"):
         if mission and row["id"] == mission["id"]:
@@ -136,7 +140,7 @@ def opportunities(db):
     rows = db.execute("SELECT mask FROM scans WHERE body='Mun'").fetchall()
     covered = scans.shared_cells((mask for (mask,) in rows), "biomes")
     size = scans.WIDTH * scans.HEIGHT
-    surface = {"body": "Mun", "layer": "biomes", "coverage": round(100 * covered / size, 1) if rows else None}
+    surface = {"body": "Mun", "layer": scans.LAYERS.index("biomes"), "coverage": round(100 * covered / size, 1) if rows else None}
     return {"science": suggestion, "scans": surface if covered < size else None}
 
 
@@ -156,7 +160,7 @@ def article_status(db, event, ts):
 
 def passport(db):
     slots = ",".join("?" for _ in VISITS)
-    return [dict(row) for row in db.execute(
+    return [{**dict(row), "verified": bool(row["verified"])} for row in db.execute(
         f"""SELECT body,kind,player,event_id,ts,vessel,verified FROM (
             SELECT json_extract(data,'$.body') AS body, json_extract(data,'$.type') AS kind,
                    player, id AS event_id, ts, json_extract(data,'$.vessel_name') AS vessel,

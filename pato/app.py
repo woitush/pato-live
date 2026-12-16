@@ -450,7 +450,7 @@ def make_app(*, demo_mode=False, db_path=None, secrets=None, stock=False, names=
         store = app.state.store
         if not store.db:
             raise HTTPException(503)
-        return missions.board(store.db, player)
+        return missions.board(store.db, player, kerbin_orbits=store.stock)
 
     @app.post("/api/v1/mission")
     async def choose_mission(request: Request, choice: MissionChoice, player=Depends(viewer)):
@@ -459,10 +459,12 @@ def make_app(*, demo_mode=False, db_path=None, secrets=None, stock=False, names=
         store = app.state.store
         if not store.db or not store.reserve:
             raise HTTPException(503)
+        if choice.kind == "kerbin-orbit" and not store.stock:
+            raise HTTPException(422, "Kerbin orbit events are disabled")
         current = store.start_mission(choice.kind, time.time(), player, mission_campaign, choice.request_id)
         if current["kind"] != choice.kind:
             raise HTTPException(409, "Another expedition is active")
-        return missions.board(store.db, player)
+        return missions.board(store.db, player, kerbin_orbits=store.stock)
 
     @app.post("/api/v1/mission/abandon")
     async def abandon_mission(request: Request, choice: MissionAbandon, player=Depends(viewer)):
@@ -476,7 +478,7 @@ def make_app(*, demo_mode=False, db_path=None, secrets=None, stock=False, names=
             raise HTTPException(403)
         if result == "stale":
             raise HTTPException(409, "This expedition is no longer active")
-        return missions.board(store.db, player)
+        return missions.board(store.db, player, kerbin_orbits=store.stock)
 
     @app.post("/api/v1/events/{eid}/reaction")
     async def reaction(

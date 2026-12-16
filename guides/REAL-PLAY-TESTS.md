@@ -27,6 +27,9 @@ must attach `collector/identity.py` the same way `collector/collect.py` does.
 | 13 | Time warp ×1000 in orbit, then back to ×1 | No events during rails warp | Warp guard |
 | 14 | Both pilots fly at once in Luna | Each event under the right pilot; `campaign_id` the same or different for both (note which) | Shared campaign under Luna |
 | 15 | Start a sandbox save and launch | `game_mode` = SANDBOX, `campaign_id` different from the career | Tests vs career |
+| 16 | Start a shared expedition and complete its assigned steps in separate Luna sessions | Both matching career events count, with a replay per pilot. A matching sandbox attempt or different known campaign cannot complete the goal | Shared identity, campaign binding and mission roles |
+| 17 | Make an unpowered Mun encounter and escape back to Kerbin's SOI with continuous readings at ×1 | One Mun flyby on escape. A warp or vessel switch across either SOI boundary earns no stamp | Observed flyby and replay |
+| 18 | Credit an experiment and run an active SCANsat pass on each PC | The Science Atlas attributes each credited result, the scan map shows distinct masks and shared coverage, and the Mission panel links to the relevant Atlas views | Real source data behind suggestions |
 
 For every failed check, keep the time and the vessel name. PATO keeps the last
 120 s of readings with each event, which is enough to reproduce the case in a test.

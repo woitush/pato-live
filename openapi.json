@@ -325,7 +325,8 @@
                 "staging",
                 "crash",
                 "docking",
-                "undocking"
+                "undocking",
+                "flyby"
               ],
               "type": "string",
               "default": "",
@@ -792,6 +793,47 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/MissionChoice"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBasic": []
+          }
+        ]
+      }
+    },
+    "/api/v1/mission/abandon": {
+      "post": {
+        "summary": "Abandon Mission",
+        "operationId": "abandon_mission_api_v1_mission_abandon_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MissionAbandon"
               }
             }
           },
@@ -1458,7 +1500,8 @@
               "staging",
               "crash",
               "docking",
-              "undocking"
+              "undocking",
+              "flyby"
             ],
             "title": "Kind"
           },
@@ -1638,6 +1681,14 @@
             "title": "Bodies",
             "default": []
           },
+          "passport": {
+            "items": {
+              "$ref": "#/components/schemas/PassportStamp"
+            },
+            "type": "array",
+            "title": "Passport",
+            "default": []
+          },
           "places": {
             "items": {
               "$ref": "#/components/schemas/Place"
@@ -1693,7 +1744,8 @@
               "staging",
               "crash",
               "docking",
-              "undocking"
+              "undocking",
+              "flyby"
             ],
             "title": "Kind"
           },
@@ -1977,7 +2029,8 @@
               "staging",
               "crash",
               "docking",
-              "undocking"
+              "undocking",
+              "flyby"
             ],
             "title": "Type"
           },
@@ -2339,7 +2392,8 @@
               "staging",
               "crash",
               "docking",
-              "undocking"
+              "undocking",
+              "flyby"
             ],
             "title": "Type"
           },
@@ -2685,12 +2739,41 @@
         "title": "MediaRef",
         "description": "A further illustration of a longer edition, fixed at publication."
       },
+      "MissionAbandon": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "title": "MissionAbandon"
+      },
       "MissionChoice": {
         "properties": {
           "kind": {
             "type": "string",
-            "const": "mun-landing",
+            "enum": [
+              "kerbin-orbit",
+              "minmus-expedition",
+              "mun-landing"
+            ],
             "title": "Kind"
+          },
+          "request_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Request Id"
           }
         },
         "type": "object",
@@ -2785,6 +2868,71 @@
         "additionalProperties": false,
         "type": "object",
         "title": "PairTracks"
+      },
+      "PassportStamp": {
+        "properties": {
+          "body": {
+            "type": "string",
+            "title": "Body"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "launch",
+              "landing",
+              "splashdown",
+              "orbit",
+              "staging",
+              "crash",
+              "docking",
+              "undocking",
+              "flyby"
+            ],
+            "title": "Kind"
+          },
+          "player": {
+            "type": "string",
+            "enum": [
+              "p1",
+              "p2"
+            ],
+            "title": "Player"
+          },
+          "event_id": {
+            "type": "string",
+            "title": "Event Id"
+          },
+          "ts": {
+            "type": "number",
+            "title": "Ts"
+          },
+          "vessel": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vessel"
+          },
+          "verified": {
+            "type": "boolean",
+            "title": "Verified"
+          }
+        },
+        "type": "object",
+        "required": [
+          "body",
+          "kind",
+          "player",
+          "event_id",
+          "ts",
+          "vessel",
+          "verified"
+        ],
+        "title": "PassportStamp"
       },
       "Place": {
         "properties": {
@@ -4600,7 +4748,8 @@
               "staging",
               "crash",
               "docking",
-              "undocking"
+              "undocking",
+              "flyby"
             ],
             "title": "Kind"
           },
