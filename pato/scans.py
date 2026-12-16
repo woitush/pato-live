@@ -60,6 +60,14 @@ def coverage(db, body):
     })
 
 
+def shared_cells(masks, layer):
+    start = LAYERS.index(layer) * LAYER_BYTES
+    shared = 0
+    for mask in masks:
+        shared |= int.from_bytes(mask[start:start + LAYER_BYTES], "little")
+    return shared.bit_count()
+
+
 def demo_coverage(body):
     """Two fictional surveys. The live demo and the standalone demo use these same cells."""
     if body != "Mun":

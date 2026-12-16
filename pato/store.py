@@ -6,9 +6,9 @@ from pathlib import Path
 import shutil
 import sqlite3
 import time
-from .model import Detector, connected, orbit, resumed, staging, stamp
+from .model import Detector, Encounter, connected, orbit, resumed, staging, stamp
 from .phase import Tracker
-from . import achievements
+from . import achievements, missions
 from .press import HARD_M_S, PRINTED, Press
 
 log = logging.getLogger("pato.store")
@@ -48,6 +48,7 @@ class Store:
         self.crash_tail = {p: deque(maxlen=45) for p in PLAYERS}
         self.track = {p: Tracker() for p in PLAYERS}
         self.detect = {p: Detector() for p in PLAYERS}
+        self.encounters = {p: Encounter() for p in PLAYERS}
         self.clock = {}
         self.tanks = {}
         self.next_history = {}
@@ -65,7 +66,7 @@ class Store:
             self.db.create_function("fold", 1, lambda s: s.casefold() if isinstance(s, str) else s,
                                     deterministic=True)
             version = self.db.execute("PRAGMA user_version").fetchone()[0]
-            if version not in (0, 1, 2, 3, 4, 5, 6, 7, 8):
+            if version not in range(10):
                 raise RuntimeError("Nieobsługiwana wersja schematu")
             self.db.execute("PRAGMA journal_mode=WAL")
             if version == 0:
@@ -112,6 +113,10 @@ class Store:
             if version < 8:
                 self.db.executescript(
                     Path(__file__).with_name("migrations").joinpath("008.sql").read_text()
+                )
+            if version < 9:
+                self.db.executescript(
+                    Path(__file__).with_name("migrations").joinpath("009.sql").read_text()
                 )
             self.problem = None
             self.write_press()
@@ -185,12 +190,13 @@ class Store:
         kind = self.detect[player].feed(data, len(buf) > 1, bridged)
         if not kind and orbit(list(arc), self.stock):
             kind = "orbit"
-        kind = kind or staging(list(buf)[-2:])
+        visit = self.encounters[player].observe(prev, data)
+        kind = kind or ("flyby" if visit else staging(list(buf)[-2:]))
         event_id = None
         if self.db:
             try:
                 with self.db:
-                    event_id = self.persist(player, data, ts, now, kind)
+                    event_id = self.persist(player, data, ts, now, kind, visit=visit if kind == "flyby" else None)
                 self.problem = None
             except (sqlite3.Error, OSError):
                 self.fail()
@@ -262,7 +268,7 @@ class Store:
         self.clock[player] = (sid, offset)
         return ts + offset
 
-    def persist(self, player, d, ts, now, kind):
+    def persist(self, player, d, ts, now, kind, *, visit=None):
         if now >= self.next_cleanup:
             self.reserve = shutil.disk_usage(self.path.parent).free > 128 * 1024**2
             self.db.execute(
@@ -317,8 +323,12 @@ class Store:
                 "SELECT 1 FROM reverted_attempts WHERE player=? AND attempt=?", (player, attempt)
             ).fetchone():
                 event["reverted"] = True
-        # Where it happened, from the same reading: the map marks landing sites with it.
-        event.update({k: d[k] for k in ("lat_deg", "lon_deg") if d.get(k) is not None})
+        replay = list(self.samples[player]) if visit is None else visit
+        if visit:
+            event.update(body=visit[1]["body"], alt_m=visit[-2].get("alt_m"))
+        else:
+            # The map marks landing sites using their actual coordinates.
+            event.update({k: d[k] for k in ("lat_deg", "lon_deg") if d.get(k) is not None})
         event.update(
             id=eid,
             schema_version=1,
@@ -326,7 +336,7 @@ class Store:
             real_timestamp=d["observed_at_utc"],
             dedup_key=eid,
             **self.detail(player, d, kind),
-            evidence_refs=[x["sequence"] for x in list(self.samples[player])[-3:]],
+            evidence_refs=[x["sequence"] for x in (visit or replay[-3:])],
             severity="info",
             confidence="high",
             confirmed=True,
@@ -339,7 +349,7 @@ class Store:
                 sid,
                 ts,
                 json.dumps(event),
-                json.dumps(list(self.samples[player])),
+                json.dumps(replay),
             ),
         )
         return eid
@@ -534,30 +544,37 @@ class Store:
         return True
 
     def mission(self):
-        rows = self.select("SELECT id,started,kind FROM missions ORDER BY id DESC LIMIT 1")
-        if not rows:
-            return None
-        mission = dict(rows[0])
-        landings = {}
-        for player in PLAYERS:
-            hits = self.select(
-                """SELECT data FROM events WHERE player=? AND ts>=?
-                   AND json_extract(data,'$.type')='landing'
-                   AND json_extract(data,'$.body')='Mun'
-                   AND coalesce(json_extract(data,'$.reverted'),0)=0
-                   ORDER BY ts,id LIMIT 1""",
-                (player, mission["started"]),
-            )
-            landings[player] = json.loads(hits[0][0]) if hits else None
-        return {**mission, "landings": landings, "complete": all(landings.values())}
+        return missions.current(self.db) if self.db else None
 
-    def start_mission(self, kind, now):
-        current = self.mission()
-        if current and not current["complete"]:
-            return current
+    def start_mission(self, kind, now, player="p1", campaign=None, request_id=None):
         with self.db:
-            self.db.execute("INSERT INTO missions(started,kind) VALUES (?,?)", (now, kind))
-        return self.mission()
+            self.db.execute("BEGIN IMMEDIATE")
+            if request_id:
+                previous = self.db.execute(
+                    "SELECT * FROM missions WHERE owner=? AND request_id=?", (player, str(request_id))
+                ).fetchone()
+                if previous:
+                    return missions.describe(self.db, previous)
+            current = self.mission()
+            if current and not current["complete"]:
+                return current
+            self.db.execute(
+                "INSERT INTO missions(started,kind,owner,campaign,strict,request_id) VALUES (?,?,?,?,1,?)",
+                (now, kind, player, campaign, str(request_id) if request_id else None),
+            )
+            return self.mission()
+
+    def abandon_mission(self, now, player, expected_id):
+        with self.db:
+            self.db.execute("BEGIN IMMEDIATE")
+            row = self.db.execute("SELECT * FROM missions ORDER BY id DESC LIMIT 1").fetchone()
+            if not row or row["id"] != expected_id:
+                return "stale"
+            if not missions.may_abandon(row, player):
+                return "forbidden"
+            if row["abandoned"] is None and not missions.describe(self.db, row)["complete"]:
+                self.db.execute("UPDATE missions SET abandoned=? WHERE id=?", (now, row["id"]))
+            return "accepted"
 
     def history(self, page=0, player="", kind="", vessel="", scope="all"):
         filters = [
@@ -579,6 +596,8 @@ class Store:
             )
             reverted_count = count[0][0] if count else 0
             where += f" AND {reverted}={int(scope == 'reverted')}"
+            if scope == "career":
+                where += f" AND {missions.CAREER_OR_LEGACY}"
         events = [
             json.loads(r[0])
             for r in self.select(
@@ -623,7 +642,12 @@ class Store:
         if kept:
             marks = ",".join("?" * len(kept))
             for (data,) in self.select(
-                f"SELECT data FROM editions WHERE event_id IN ({marks})",
+                f"""SELECT d.data FROM editions d WHERE event_id IN ({marks})
+                    AND NOT EXISTS (
+                        SELECT 1 FROM json_each(d.data,'$.context.facts.mission_evidence') witness
+                        JOIN events e ON e.id=witness.value
+                        WHERE coalesce(json_extract(e.data,'$.reverted'),0)=1
+                    )""",
                 tuple(e["id"] for e in kept),
             ):
                 for a in json.loads(data)["articles"]:
@@ -633,21 +657,21 @@ class Store:
         # where the most recent landings were.
         bodies = [
             dict(r)
-            for r in self.select("""SELECT json_extract(data,'$.body') AS body,
+            for r in self.select(f"""SELECT json_extract(data,'$.body') AS body,
             json_extract(data,'$.type') AS kind, count(*) AS n, min(ts) AS first_ts,
             player AS first_player, json_extract(data,'$.vessel_name') AS first_vessel
             FROM events WHERE json_extract(data,'$.body') IS NOT NULL
-            AND coalesce(json_extract(data,'$.reverted'),0)=0 GROUP BY body,kind""")
+            AND {missions.KEPT} AND {missions.CAREER_OR_LEGACY} GROUP BY body,kind""")
         ]
         places = [
             dict(r)
-            for r in self.select("""SELECT id, player AS player_id,
+            for r in self.select(f"""SELECT id, player AS player_id,
             json_extract(data,'$.type') AS type, json_extract(data,'$.body') AS body,
             json_extract(data,'$.vessel_name') AS vessel_name,
             json_extract(data,'$.real_timestamp') AS real_timestamp,
             json_extract(data,'$.lat_deg') AS lat_deg, json_extract(data,'$.lon_deg') AS lon_deg
             FROM events WHERE json_extract(data,'$.type') IN ('landing','splashdown')
-            AND coalesce(json_extract(data,'$.reverted'),0)=0
+            AND {missions.KEPT} AND {missions.CAREER_OR_LEGACY}
             AND json_extract(data,'$.lat_deg') IS NOT NULL
             AND json_extract(data,'$.lon_deg') IS NOT NULL
             ORDER BY ts DESC LIMIT 100""")
@@ -666,6 +690,7 @@ class Store:
             records=stats,
             totals=totals,
             bodies=bodies,
+            passport=missions.passport(self.db) if self.db else [],
             places=places,
             articles=[a for e in events for a in printed.get(e["id"], [])],
             summaries=self.summaries(),
@@ -679,7 +704,7 @@ class Store:
                 SELECT count(*) FROM events e
                 WHERE e.ts > json_extract(d.data,'$.articles[0].facts.start')
                 AND e.ts <= d.ts
-                AND json_extract(e.data,'$.type') NOT IN ('staging','crash','docking','undocking')
+                AND json_extract(e.data,'$.type') NOT IN ('staging','crash','docking','undocking','flyby')
                 AND json_extract(e.data,'$.reverted') = 1
             )
             ORDER BY d.issue DESC LIMIT ?""",

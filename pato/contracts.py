@@ -5,7 +5,7 @@ from pydantic import AwareDatetime, BaseModel, ConfigDict
 from .model import Sample
 
 Player = Literal["p1", "p2"]
-Kind = Literal["launch", "landing", "splashdown", "orbit", "staging", "crash", "docking", "undocking"]
+Kind = Literal["launch", "landing", "splashdown", "orbit", "staging", "crash", "docking", "undocking", "flyby"]
 Phase = Literal[
     "idle",
     "pad",
@@ -275,6 +275,16 @@ class Place(BaseModel):
     lon_deg: float
 
 
+class PassportStamp(BaseModel):
+    body: str
+    kind: Kind
+    player: Player
+    event_id: str
+    ts: float
+    vessel: str | None
+    verified: bool
+
+
 class Chronicle(BaseModel):
     events: list[Event]
     last_crash: Event | None = None
@@ -285,6 +295,7 @@ class Chronicle(BaseModel):
     records: list[SessionCount]
     totals: list[Count]
     bodies: list[BodyCount] = []
+    passport: list[PassportStamp] = []
     places: list[Place] = []
     articles: list[Article]
     summaries: list[Article] = []

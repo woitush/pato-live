@@ -162,10 +162,11 @@ class Flight(unittest.TestCase):
         self.assertFalse(self.s.history(player="p2")["events"])
         self.s.db.execute("DROP TABLE reactions")
         self.s.db.execute("DROP INDEX event_session")
+        self.s.db.execute("DROP TABLE missions")
         self.s.db.execute("PRAGMA user_version=1")
         self.s.close()
         self.s = Store(self.path)
-        self.assertEqual(self.s.db.execute("PRAGMA user_version").fetchone()[0], 8)
+        self.assertEqual(self.s.db.execute("PRAGMA user_version").fetchone()[0], 9)
         self.assertEqual(len(self.s.history()["events"]), 3)
 
     def test_rotation(self):
@@ -448,7 +449,8 @@ class API(unittest.TestCase):
                 ("first", "p1", 1, "Mun"),
                 ("duplicate", "p1", 2, "Mun"),
             ):
-                event = json.dumps(dict(id=ident, type="landing", body=body))
+                event = json.dumps(dict(id=ident, type="landing", body=body,
+                                        game_mode="CAREER", campaign_id="0123456789abcdef"))
                 db.execute("INSERT INTO events VALUES(?,?,?,?,?,?)",
                            (ident, player, "s", first["started"] + offset, event, "[]"))
         active = self.c.get(path, auth=guest).json()["mission"]
@@ -458,7 +460,8 @@ class API(unittest.TestCase):
         with closing(sqlite3.connect(Path(self.tmp.name) / "x.db")) as db, db:
             db.execute("INSERT INTO events VALUES(?,?,?,?,?,?)", (
                 "second", "p2", "s", first["started"] + 3,
-                json.dumps(dict(id="second", type="landing", body="Mun")), "[]"))
+                json.dumps(dict(id="second", type="landing", body="Mun",
+                                game_mode="CAREER", campaign_id="0123456789abcdef")), "[]"))
         self.assertTrue(self.c.get(path, auth=guest).json()["mission"]["complete"])
 
     def test_revert_keeps_replay_and_updates_mission_for_only_the_owner(self):
@@ -472,7 +475,8 @@ class API(unittest.TestCase):
         with closing(sqlite3.connect(Path(self.tmp.name) / "x.db")) as db, db:
             for player in ("p1", "p2"):
                 event = dict(id=player + ".landing", player_id=player, type="landing", body="Mun",
-                             attempt_id=attempt, lat_deg=1, lon_deg=2)
+                             attempt_id=attempt, lat_deg=1, lon_deg=2,
+                             game_mode="CAREER", campaign_id="0123456789abcdef")
                 db.execute("INSERT INTO events VALUES(?,?,?,?,?,?)", (
                     event["id"], player, "s", mission["started"] + 1,
                     json.dumps(event), '[{"alt_m":1}]',

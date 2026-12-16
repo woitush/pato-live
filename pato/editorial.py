@@ -256,6 +256,8 @@ def assignment(db, e, ts, tags, facts, unlocks):
     pick = None
     if "mission_complete" in tags and named:
         pick = dict(key="mission")
+    elif "minmus_complete" in tags and named:
+        pick = dict(key="minmus_mission")
     if pick is None and named and any(u["id"] == "hard_5" for u in unlocks):
         pick = _badge(db, e, ts, facts, [u for u in unlocks if u["id"] == "hard_5"])
     if pick is None and named:

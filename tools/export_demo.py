@@ -14,7 +14,7 @@ from pato.press import QUIET_S
 from pato.store import Store
 from pato.media import MediaPacks, check_public_web
 from pato.press import Press
-from pato import scans, science
+from pato import missions, scans, science
 
 
 def demo_science(store):
@@ -95,6 +95,12 @@ def build(out):
                             )[0][0]
                         )
         science_sample = demo_science(store)
+        mission_sample = missions.board(store.db, "p1")
+        mission_sample["opportunities"]["scans"]["coverage"] = round(
+            100 * scans.shared_cells(
+                (base64.b64decode(player["mask"]) for player in scans.demo_coverage("Mun")["players"].values()), "biomes"
+            ) / (scans.WIDTH * scans.HEIGHT), 1
+        )
         store.close()
     html = (
         (web / "index.html")
@@ -140,7 +146,7 @@ def build(out):
         if contents:
             artwork[key] = "data:" + asset.mime + ";base64," + base64.b64encode(contents).decode("ascii")
     data = json.dumps(
-        dict(slim, science=science_sample, scans=scans.demo_coverage('Mun'), artwork=artwork, illustration="data:image/jpeg;base64," + illustration),
+        dict(slim, missions=mission_sample, science=science_sample, scans=scans.demo_coverage('Mun'), artwork=artwork, illustration="data:image/jpeg;base64," + illustration),
         separators=(",", ":"),
     ).replace("<", "\\u003c")
     script = (

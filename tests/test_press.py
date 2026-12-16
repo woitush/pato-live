@@ -303,6 +303,8 @@ class Desk(unittest.TestCase):
         with self.s.db:
             self.s.db.execute("DROP TABLE editions")
             self.s.db.execute("DROP TABLE press_usage")
+            self.s.db.execute("DROP TABLE missions")
+            self.s.db.execute("CREATE TABLE missions (id INTEGER PRIMARY KEY, started REAL NOT NULL, kind TEXT NOT NULL)")
             self.s.db.execute("PRAGMA user_version=3")
         self.s.close()
         self.s = Store(self.path, names=NAMES)

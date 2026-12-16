@@ -120,8 +120,10 @@ def resumed(a, b):
 
 
 def connected(a, b):
-    if not same_flight(a, b):
-        return False
+    return same_flight(a, b) and consecutive(a, b)
+
+
+def consecutive(a, b):
     elapsed = stamp(b["observed_at_utc"]) - stamp(a["observed_at_utc"])
     if not 0 < elapsed <= 6 or b["sequence"] != a["sequence"] + 1:
         return False
@@ -140,6 +142,41 @@ def connected(a, b):
         and b.get("game_ut") is not None
         and 0 < b["game_ut"] - a["game_ut"] <= elapsed * (max(rates) + 1) + 1
     )
+
+
+class Encounter:
+    """A continuous, observed visit that returns to the preceding SOI on escape."""
+
+    def __init__(self):
+        self.entry = None
+
+    def observe(self, previous, reading):
+        identity = ("session_id", "vessel_id", "attempt_id", "campaign_id", "subspace")
+        if (not previous or previous["quality"] != "flight" or reading["quality"] != "flight"
+                or previous.get("game_mode") != "CAREER" or reading.get("game_mode") != "CAREER"
+                or not all(reading.get(field) for field in ("vessel_id", "attempt_id", "campaign_id", "body"))
+                or any(previous.get(field) != reading.get(field) for field in identity)
+                or not previous.get("body") or not consecutive(previous, reading)):
+            self.entry = None
+            return None
+
+        if previous["body"] == reading["body"]:
+            if reading.get("situation") in ("ORBITING", *GROUND):
+                self.entry = None
+            return None
+
+        entry = self.entry
+        self.entry = None
+        if entry and reading["body"] == entry[0]["body"]:
+            entered = entry[1]
+            if (previous["body"] == entered["body"] and previous["sequence"] > entered["sequence"]
+                    and (previous.get("situation") == "ESCAPING" or (previous.get("ecc") or 0) >= 1)):
+                return [*entry, previous, reading]
+            return None
+
+        if reading.get("situation") not in ("ORBITING", *GROUND):
+            self.entry = (previous, reading)
+        return None
 
 
 GROUND = ("PRELAUNCH", "LANDED", "SPLASHED")

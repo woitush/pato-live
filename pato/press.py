@@ -23,7 +23,7 @@ import re
 import tomllib
 
 from .media import SATIRE_ANGLES, History, MediaRequest, moods_for
-from . import editorial
+from . import editorial, missions
 
 log = logging.getLogger("pato.press")
 ROOT = Path(__file__).with_name("newsroom")
@@ -399,25 +399,14 @@ class Press:
                 if best[1] >= 2 and speed < best[0] and "soft" in tags:
                     tags.add("record_soft")
                     facts["record_prev"] = best[0]
-            mission = db.execute(
-                "SELECT started FROM missions WHERE started<=? ORDER BY id DESC LIMIT 1", (ts,)
-            ).fetchone()
-            if mission and body == "Mun":
-                since = "AND ts>=" + repr(float(mission[0]))
-                mine = db.execute(
-                    f"""SELECT EXISTS(SELECT 1 FROM events WHERE json_extract(data,'$.type')='landing'
-                    AND player=? AND ts<? {since} AND json_extract(data,'$.body')='Mun'
-                    AND coalesce(json_extract(data,'$.reverted'),0)=0)""",
-                    (p, ts),
-                ).fetchone()[0]
-                theirs = db.execute(
-                    f"""SELECT EXISTS(SELECT 1 FROM events WHERE json_extract(data,'$.type')='landing'
-                    AND player=? AND ts<? {since} AND json_extract(data,'$.body')='Mun'
-                    AND coalesce(json_extract(data,'$.reverted'),0)=0)""",
-                    (other, ts),
-                ).fetchone()[0]
-                if not mine:
-                    tags.add("mission_complete" if theirs else "mission_first")
+        if kind in ("landing", "orbit") and (status := missions.article_status(db, e, ts)):
+            mission_kind, complete, evidence = status
+            if mission_kind == "mun-landing":
+                tags.add("mission_complete" if complete else "mission_first")
+            elif mission_kind == "minmus-expedition" and complete:
+                tags.add("minmus_complete")
+            if complete and mission_kind != "kerbin-orbit":
+                facts["mission_evidence"] = evidence
         category, score = self.classify(kind, tags, facts)
         tier = self.policy(db, ts, p, category, score)
         # A whole story when the chronicle supports one: a running affair, a
@@ -510,7 +499,7 @@ class Press:
     def summary_context(self, db, start, end):
         entries = db.execute(
             """SELECT player, json_extract(data,'$.type'), json_extract(data,'$.reverted')
-            FROM events WHERE ts>? AND ts<=? AND json_extract(data,'$.type') NOT IN ('staging','crash','docking','undocking')""",
+            FROM events WHERE ts>? AND ts<=? AND json_extract(data,'$.type') NOT IN ('staging','crash','docking','undocking','flyby')""",
             (start, end),
         ).fetchall()
         rows = [(player, kind) for player, kind, reverted in entries if not reverted]

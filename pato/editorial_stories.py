@@ -784,6 +784,37 @@ STORIES = {
         },
     },
     # ---------------------------------------------------------- the joint mission
+    "minmus_mission": {
+        "tier": "special", "topics": ["congrats", "mission", "investigation"], "institutions": ["leaks"],
+        "official": {
+            "pl": [
+                ["Minmus odhaczony po obu stronach konsoli"],
+                ["Kronika potwierdza orbitę i lądowanie w ramach wspólnej wyprawy na Minmus. Ostatni etap zapisał statek „{ship}”, za sterami: {pilot}."],
+                ["Plan rozdzielał zadania między pilotów. Dzięki temu tablica gotowości mogła mieć dwie kolumny i po raz pierwszy żadnej z nich nie trzeba było dopisywać kredą na ścianie."],
+                ["Dział planowania przekaże zapiski kolejnej załodze, gdy tylko rozstrzygnie, do którego segregatora należy pusty kubek znaleziony między nimi."],
+            ],
+            "en": [
+                ["Minmus checked off on both sides of the console"],
+                ["The Chronicle confirms an orbit and a landing on the joint Minmus expedition. The final step was recorded by {ship}, flown by {pilot}."],
+                ["The plan split the work between the pilots. Operations could finally use a two-column readiness board without chalking the second column onto the wall."],
+                ["Planning will pass the notes to the next crew as soon as it decides which binder should contain the empty mug found between them."],
+            ],
+        },
+        "times": {
+            "pl": [
+                ["Jedna orbita, jedno lądowanie. Minmus nie zgłosił uwag"],
+                ["Agencja ukończyła wyprawę na Minmus, zaliczając orbitę i lądowanie. Etap domykający zapisał statek „{ship}”. Za sterami: {pilot}."],
+                ["Redakcja miała gotową okładkę o niedopasowanych kalendarzach. Teraz prosi o jej zwrot z drukarni, najlepiej zanim ktokolwiek zdąży sprawdzić, ile kosztowała."],
+                ["Obu pilotom gratulujemy. Dział księgowości prosimy o zachowanie tej informacji do najbliższego protokołu, bo drugi raz nam się to nie przytrafi."],
+            ],
+            "en": [
+                ["One orbit, one landing. Minmus lodged no objection"],
+                ["The agency completed its Minmus expedition with both an orbit and a landing. The last step was recorded by {ship}, with {pilot} at the controls."],
+                ["Our cover about incompatible calendars is already at the printers. We are asking for it back before anyone has time to check what it cost."],
+                ["Congratulations to both pilots. Accounts should keep this for the next set of minutes, as we may never say it twice."],
+            ],
+        },
+    },
     "mission": {
         "tier": "special", "topics": ["congrats", "mission", "investigation"], "institutions": ["leaks"],
         "times": {

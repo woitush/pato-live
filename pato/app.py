@@ -5,6 +5,7 @@ import hmac
 from html import escape
 import json
 import os
+import re
 from pathlib import Path
 import tempfile
 import time
@@ -18,7 +19,7 @@ from fastapi.responses import HTMLResponse, JSONResponse, Response, StreamingRes
 from fastapi.security import HTTPBasic, HTTPBearer
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
-from . import __version__, demo, scans, science
+from . import __version__, demo, missions, scans, science
 from .crash import CrashReport
 from .flight_plan import FlightPlan
 from .contracts import Article, Chronicle, Live, Reading, Receipt
@@ -39,7 +40,12 @@ class Reaction(BaseModel):
 
 
 class MissionChoice(BaseModel):
-    kind: Literal["mun-landing"]
+    kind: Literal["kerbin-orbit", "minmus-expedition", "mun-landing"]
+    request_id: UUID | None = None
+
+
+class MissionAbandon(BaseModel):
+    id: int
 
 
 class BodyLimit:
@@ -105,6 +111,9 @@ def make_app(*, demo_mode=False, db_path=None, secrets=None, stock=False, names=
                 "Create them with: python ops.py init-env .env"
             )
     scan_fixture = scans.demo_coverage('Mun') if demo_mode else None
+    mission_campaign = None if demo_mode else os.getenv("PATO_MISSION_CAMPAIGN") or None
+    if mission_campaign and not re.fullmatch(r"[0-9a-f]{16}", mission_campaign):
+        raise RuntimeError("PATO_MISSION_CAMPAIGN requires a 16-character campaign hash")
     quota = defaultdict(deque)
     flight_plans = {}
     viewers = 0
@@ -328,7 +337,7 @@ def make_app(*, demo_mode=False, db_path=None, secrets=None, stock=False, names=
     async def history(
         page: int = Query(0, ge=0, le=1000000),
         player: Literal["", "p1", "p2"] = "",
-        kind: Literal["", "launch", "landing", "splashdown", "orbit", "staging", "crash", "docking", "undocking"] = "",
+        kind: Literal["", "launch", "landing", "splashdown", "orbit", "staging", "crash", "docking", "undocking", "flyby"] = "",
         vessel: str = Query("", max_length=120),
         scope: Literal["all", "career", "reverted"] = "all",
     ):
@@ -438,16 +447,36 @@ def make_app(*, demo_mode=False, db_path=None, secrets=None, stock=False, names=
 
     @app.get("/api/v1/mission")
     async def mission(player=Depends(viewer)):
-        return {"mission": app.state.store.mission(), "can_start": player == "p1"}
+        store = app.state.store
+        if not store.db:
+            raise HTTPException(503)
+        return missions.board(store.db, player)
 
     @app.post("/api/v1/mission")
     async def choose_mission(request: Request, choice: MissionChoice, player=Depends(viewer)):
-        if player != "p1" or request.headers.get("X-Pato-Intent") != "mission":
+        if (player != "p1" and choice.kind != "kerbin-orbit") or request.headers.get("X-Pato-Intent") != "mission":
             raise HTTPException(403)
         store = app.state.store
         if not store.db or not store.reserve:
             raise HTTPException(503)
-        return {"mission": store.start_mission(choice.kind, time.time()), "can_start": True}
+        current = store.start_mission(choice.kind, time.time(), player, mission_campaign, choice.request_id)
+        if current["kind"] != choice.kind:
+            raise HTTPException(409, "Another expedition is active")
+        return missions.board(store.db, player)
+
+    @app.post("/api/v1/mission/abandon")
+    async def abandon_mission(request: Request, choice: MissionAbandon, player=Depends(viewer)):
+        if request.headers.get("X-Pato-Intent") != "mission":
+            raise HTTPException(403)
+        store = app.state.store
+        if not store.db or not store.reserve:
+            raise HTTPException(503)
+        result = store.abandon_mission(time.time(), player, choice.id)
+        if result == "forbidden":
+            raise HTTPException(403)
+        if result == "stale":
+            raise HTTPException(409, "This expedition is no longer active")
+        return missions.board(store.db, player)
 
     @app.post("/api/v1/events/{eid}/reaction")
     async def reaction(
