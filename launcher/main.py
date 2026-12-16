@@ -15,6 +15,7 @@ import session
 import windows
 import internet
 from collect import run as collect
+from pato import __version__
 
 
 class Launcher:
@@ -33,7 +34,7 @@ class Launcher:
         ttk.Label(f, text="PATO LIVE", font=("Segoe UI", 22, "bold")).grid(
             row=0, column=0, sticky="w"
         )
-        ttk.Label(f, text="Kerbal Space Program 1 · Windows").grid(
+        ttk.Label(f, text=f"Kerbal Space Program 1 · Windows · {__version__}").grid(
             row=1, column=0, sticky="w"
         )
         ttk.Label(f, text="Folder gry").grid(row=2, column=0, sticky="w", pady=(14, 0))

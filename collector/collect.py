@@ -17,6 +17,7 @@ from uuid import uuid4
 from flight_photos import FlightPhotos
 from flight_plan import FlightPlanBridge
 from identity import Identity
+from version import VERSION
 from scan_coverage import start_scan_coverage
 
 from mod import (
@@ -135,9 +136,17 @@ def run(address, backend, token, stop_file, *, transport=None, report=None, ksp_
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
+    parser.add_argument("--version", action="version", version=VERSION)
     parser.add_argument("config", type=Path)
     args = parser.parse_args()
-    cfg = json.loads(args.config.read_text(encoding="utf-8-sig"))
+    try:
+        cfg = json.loads(args.config.read_text(encoding="utf-8-sig"))
+        if not isinstance(cfg, dict) or not all(isinstance(cfg.get(k), str) and cfg[k] for k in ("mod", "backend")):
+            raise ValueError("Both mod and backend must be nonempty URLs.")
+    except FileNotFoundError:
+        raise SystemExit("Collector config missing. Copy config.example.json to config.json first.")
+    except (OSError, ValueError):
+        raise SystemExit("Could not read the collector config. Check the JSON and its mod and backend URLs.")
     logging.basicConfig(
         handlers=[
             RotatingFileHandler(

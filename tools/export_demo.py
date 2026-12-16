@@ -9,6 +9,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from html import escape
+from pato import __version__
 from pato.demo import LOOP, NAMES, WARMUP, frame
 from pato.press import QUIET_S
 from pato.store import Store
@@ -111,6 +112,7 @@ def build(out):
         )
     )
     names = " ".join(f'data-{p}="{escape(n, quote=True)}"' for p, n in NAMES.items())
+    html = html.replace("__PATO_VERSION__", __version__)
     html = html.replace('<html lang="pl">', f'<html lang="pl" {names}>', 1)
     icon = base64.b64encode((web / "duck.svg").read_bytes()).decode("ascii")
     html = html.replace(

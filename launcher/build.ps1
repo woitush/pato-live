@@ -24,6 +24,10 @@ $pluginFiles = @('--add-data', "$twisted/__init__.py;twisted",
 & $Python -m PyInstaller --noconfirm --clean --onedir --windowed --name PATO @pluginFiles --paths $repo --paths "$repo/collector" --add-data "$repo/pato/web;pato/web" --add-data "$repo/pato/migrations;pato/migrations" --add-data "$repo/pato/newsroom;pato/newsroom" --add-data "$nvx/_utf8validator.c;autobahn/nvx" --add-data "$nvx/_xormasker.c;autobahn/nvx" --collect-submodules uvicorn --collect-data certifi --copy-metadata magic-wormhole --copy-metadata autobahn --hidden-import twisted.internet.selectreactor --exclude-module wormhole_mailbox_server --exclude-module wormhole_transit_relay --distpath $dist --workpath "$BuildDir/cache" --specpath $BuildDir "$PSScriptRoot/main.py"
 if ($LASTEXITCODE) { throw 'PyInstaller failed' }
 $bundle = Join-Path $dist 'PATO'
+$version = & $Python (Join-Path $repo 'collector/collect.py') --version
+if ($LASTEXITCODE -ne 0 -or -not $version) { throw 'Could not read the PATO release version' }
+Set-Content -LiteralPath "$bundle/PATO-VERSION.txt" -Value $version -Encoding ASCII
+Copy-Item -LiteralPath (Join-Path $repo 'NOTICE.md') -Destination $bundle -Force
 Copy-Item -LiteralPath $ModZip -Destination "$bundle/Telemachus-1.12.0.zip" -Force
 Copy-Item -LiteralPath "$PSScriptRoot/START.txt" -Destination $bundle -Force
 Copy-Item -LiteralPath "$repo/LICENSE" -Destination $bundle -Force

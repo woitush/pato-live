@@ -1,1 +1,1 @@
-__version__ = "1.2.0"
+from collector.version import VERSION as __version__

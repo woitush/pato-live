@@ -2,6 +2,7 @@ import argparse
 import os
 from pathlib import Path
 import uvicorn
+from pato import __version__
 from pato.app import make_app
 
 
@@ -19,6 +20,7 @@ def load_env(path):
 if __name__ == "__main__":
     load_env(Path(__file__).with_name(".env"))
     p = argparse.ArgumentParser()
+    p.add_argument("--version", action="version", version=__version__)
     p.add_argument("--demo", action="store_true")
     p.add_argument("--port", type=int, default=int(os.getenv("PATO_PORT") or 8790))
     a = p.parse_args()

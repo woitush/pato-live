@@ -1,8 +1,13 @@
+import argparse
 import os, subprocess, sys, time, tempfile, zipfile
 from pathlib import Path
 import win32gui, win32process, win32con
 
-archive = Path(sys.argv[1]).resolve()
+parser = argparse.ArgumentParser()
+parser.add_argument("archive", type=Path)
+parser.add_argument("--gui-only", action="store_true", help="Skip the public Magic Wormhole relay smoke test")
+args = parser.parse_args()
+archive = args.archive.resolve()
 with tempfile.TemporaryDirectory(prefix="net-smoke-") as tmp:
     folder = Path(tmp)
     with zipfile.ZipFile(archive) as z:
@@ -10,9 +15,16 @@ with tempfile.TemporaryDirectory(prefix="net-smoke-") as tmp:
             "_internal/autobahn/nvx/_utf8validator.c",
             "_internal/autobahn/nvx/_xormasker.c",
             "PATO.exe",
+            "PATO-VERSION.txt",
             "LICENSE",
+            "NOTICE.md",
         ):
             assert name in z.namelist(), name
+        expected = subprocess.check_output(
+            [sys.executable, str(Path(__file__).resolve().parents[1] / "collector/collect.py"), "--version"],
+            text=True,
+        ).strip()
+        assert z.read("PATO-VERSION.txt").decode("ascii").strip() == expected
         z.extractall(folder)
     env = {**os.environ, "LOCALAPPDATA": str(folder / "profile")}
     for k in ("PYTHONPATH", "PYTHONHOME", "VIRTUAL_ENV", "SSL_CERT_FILE"):
@@ -73,6 +85,8 @@ with tempfile.TemporaryDirectory(prefix="net-smoke-") as tmp:
         if p.poll() is None:
             p.terminate()
             p.wait()
+    if args.gui_only:
+        sys.exit(0)
     p = spawn(["--check-internet"])
     try:
         out, err = p.communicate(timeout=150)

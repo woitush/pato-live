@@ -13,5 +13,20 @@ $arguments = $references | ForEach-Object { '/reference:' + (Join-Path $managed 
 $output = '/out:' + (Join-Path $dest 'PatoFlightPhotos.dll')
 $sources = @('PatoFlightPhotos.cs', 'PatoFlightPlan.cs', 'FlightDynamics.cs', 'FlightPlanJson.cs', 'PatoIdentity.cs', 'PatoScanCoverage.cs') |
     ForEach-Object { Join-Path $PSScriptRoot $_ }
-& $compiler /nologo /target:library /optimize+ $output @arguments @sources
-if ($LASTEXITCODE -ne 0) { throw 'Could not compile the KSP add-on.' }
+$versionSource = Join-Path (Split-Path $PSScriptRoot) 'collector/version.py'
+$version = [regex]::Match((Get-Content -LiteralPath $versionSource -Raw), 'VERSION = "([0-9]+\.[0-9]+\.[0-9]+(?:-[a-zA-Z0-9.]+)?)"').Groups[1].Value
+if (-not $version) { throw 'Could not read the PATO release version.' }
+$numeric = ($version -split '-')[0] + '.0'
+$assemblyInfo = Join-Path ([IO.Path]::GetTempPath()) "pato-$([guid]::NewGuid()).cs"
+try {
+    @"
+using System.Reflection;
+[assembly: AssemblyVersion("$numeric")]
+[assembly: AssemblyFileVersion("$numeric")]
+[assembly: AssemblyInformationalVersion("$version")]
+"@ | Set-Content -LiteralPath $assemblyInfo -Encoding ASCII
+    & $compiler /nologo /target:library /optimize+ $output @arguments @sources $assemblyInfo
+    if ($LASTEXITCODE -ne 0) { throw 'Could not compile the KSP add-on.' }
+} finally {
+    Remove-Item -LiteralPath $assemblyInfo
+}

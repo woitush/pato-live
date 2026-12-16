@@ -258,7 +258,7 @@ def make_app(*, demo_mode=False, db_path=None, secrets=None, stock=False, names=
     async def index():
         # The page learns the players' names from attributes of its root element.
         attrs = " ".join(f'data-{p}="{escape(names[p], quote=True)}"' for p in PLAYERS)
-        page = (WEB / "index.html").read_text(encoding="utf-8")
+        page = (WEB / "index.html").read_text(encoding="utf-8").replace("__PATO_VERSION__", __version__)
         return HTMLResponse(
             page.replace('<html lang="pl">', f'<html lang="pl" {attrs}>', 1)
         )
