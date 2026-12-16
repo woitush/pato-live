@@ -158,7 +158,8 @@
             </div>
             <div class="bcside">
               <div class="bcwho" id="bc-who" role="group" data-i18n-aria="followPilot"></div>
-              <label class="auto"><input id="auto" type="checkbox" /> <span data-i18n="autoFollow"></span></label>
+              <label class="auto" id="bc-auto"><input id="auto" type="checkbox" /> <span data-i18n="autoFollow"></span></label>
+              <button type="button" class="btn small ghost" id="bc-operator" aria-pressed="false" data-i18n="operatorMode"></button>
               <button type="button" class="iconbtn" id="bc-full" data-i18n-title="fullscreen"><svg class="i" aria-hidden="true"><use href="#i-full" /></svg><span class="sr" data-i18n="fullscreen"></span></button>
             </div>
             <div class="met"><span class="lbl" data-i18n="missionTime"></span><b class="num" id="bc-met"></b><span id="bc-fresh"></span></div>
@@ -228,12 +229,22 @@
 
       <section id="view-missions" class="view" hidden>
         <header class="viewhead"><h2 class="viewtitle" data-i18n="missionsTitle"></h2></header>
+        <section class="mission-today panel" aria-labelledby="mission-today-title">
+          <h3 id="mission-today-title" data-i18n="missionToday"></h3>
+          <div class="mission-today-grid">
+            <div id="mission-today-flight"></div>
+            <div class="mission-today-options">
+              <h4 data-i18n="missionTodaySolo"></h4>
+              <div id="mission-suggestions"></div>
+            </div>
+          </div>
+        </section>
         <section class="mission-picker" aria-labelledby="mission-choose">
           <h3 id="mission-choose" data-i18n="missionChoose"></h3>
           <div id="mission-goals" class="mission-goals" role="group" aria-labelledby="mission-choose"></div>
         </section>
         <div class="mission-layout">
-          <article class="agency-mission panel">
+          <article class="agency-mission panel" id="mission-briefing" aria-labelledby="mission-objective-title" tabindex="-1">
             <div class="mission-brief">
               <div class="mission-objective">
                 <p id="mission-status" role="status" data-i18n="mReading"></p>
@@ -253,16 +264,10 @@
             <p class="subtle" id="mission-ready" hidden></p>
             <div id="mission-pilots"></div>
           </article>
-          <aside class="mission-planning">
-            <section class="mission-prep panel">
-              <h3 data-i18n="missionExplore"></h3>
-              <div id="mission-suggestions"></div>
-            </section>
-            <section id="mission-recent-panel" class="mission-prep panel" hidden>
-              <h3 data-i18n="missionRecent"></h3>
-              <div id="mission-recent"></div>
-            </section>
-          </aside>
+          <section id="mission-recent-panel" class="mission-prep panel" hidden>
+            <h3 data-i18n="missionRecent"></h3>
+            <div id="mission-recent"></div>
+          </section>
         </div>
       </section>
 

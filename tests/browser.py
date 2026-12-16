@@ -187,7 +187,19 @@ def flows(browser, demo_file):
         # The mission card opens a working Missions panel.
         page.locator("#ov-mission").get_by_role("button", name="Open missions").click()
         page.wait_for_function("!document.getElementById('view-missions').hidden")
+        today = page.locator(".mission-today")
+        today.get_by_role("heading", name="What are we flying today?").wait_for()
+        assert today.get_by_text("No active mission", exact=True).is_visible()
+        assert today.locator("[data-tab=science]").is_visible()
+        today.get_by_role("button", name="Go to objectives").click()
+        assert page.locator("#mission-goals [aria-pressed=true]:focus").count() == 1
         page.locator("#mission-start").click()
+        assert "Bocian" in page.locator("#mission-today-latest").text_content()
+        assert "Mewa" in page.locator("#mission-today-next").text_content()
+        assert page.locator("#mission-today-latest [data-act=replay]").count() == 1
+        today.get_by_role("button", name="Open briefing").click()
+        assert page.locator("#mission-briefing:focus").count() == 1
+        check_layout(page, f"{width}px daily mission board")
         pilots = page.locator("#mission-pilots .mission-pilot")
         assert pilots.count() == 2
         assert pilots.nth(1).get_by_role("button", name="Replay").count() == 1
@@ -215,6 +227,24 @@ def flows(browser, demo_file):
             assert caption in page.locator("#bc-map-note").inner_text()
             assert page.locator("#bc-map svg").count() == 1
         assert not page.get_by_text("To the surface").count()
+        operator = page.locator("#bc-operator")
+        operator.click()
+        assert operator.get_attribute("aria-pressed") == "true"
+        assert page.locator("#bc-auto").is_hidden()
+        page.locator("#bc-kicker").get_by_text("Pinned pilot · Mewa").wait_for()
+        assert 1 <= page.locator("#bc-gauges .m").count() <= 3
+        page.locator("#bc-who").get_by_role("button", name="Bocian").click()
+        page.locator("#bc-gauges").get_by_text("Above terrain", exact=True).wait_for()
+        assert "Bocian" in page.locator("#clock-ut").inner_text()
+        assert page.locator("#bc-gauges").get_by_text("Height margin", exact=True).count() == 1
+        check_layout(page, f"{width}px Operator landing")
+        visit(page, "overview")
+        visit(page, "broadcast")
+        page.reload()
+        page.locator("#bc-kicker").get_by_text("Pinned pilot · Bocian").wait_for()
+        operator.click()
+        assert operator.get_attribute("aria-pressed") == "false"
+        assert page.locator("#bc-auto").is_visible()
         visit(page, "tracker")
         page.locator("#tr-zoom").get_by_role("button", name="Orbit").click()
         page.locator("#tr-legend").get_by_text("true scale").wait_for()
@@ -391,7 +421,7 @@ def live(browser, tmp):
 def flight_plan(browser, tmp):
     with server(Path(tmp) / "flight-plan.db") as (url, keys):
         bearer = {"Authorization": "Bearer " + keys["PATO_P1_INGEST"], "Content-Type": "application/json"}
-        s = fixture("p1", 9, int(time.time()) - 9).model_dump(mode="json")
+        s = fixture("p1", 29, int(time.time()) - 29).model_dump(mode="json")
         vessel_id = uuid4().hex
         s["vessel_id"] = vessel_id
 
@@ -435,7 +465,7 @@ def flight_plan(browser, tmp):
             for width in (1440, 390):
                 ctx = browser.new_context(
                     viewport={"width": width, "height": HEIGHTS[width]},
-                    http_credentials={"username": "p1", "password": keys["PATO_P1_VIEW"]},
+                    http_credentials={"username": "p2", "password": keys["PATO_P2_VIEW"]},
                 )
                 contexts.append(ctx)
                 page = ctx.new_page()
@@ -448,6 +478,15 @@ def flight_plan(browser, tmp):
                 assert panel.locator("#plan-approach-map polyline").count() == 2
                 for label in ("Najbliższe podejście", "Odległość przy minięciu", "Prędkość względna", "Rozłączenie"):
                     assert panel.get_by_text(label, exact=True).count() == 1
+                page.locator("#bc-who [data-p=p1]").click()
+                page.locator("#bc-operator").click()
+                gauges = page.locator("#bc-gauges")
+                gauges.get_by_text("Najbliższe podejście", exact=True).wait_for()
+                assert gauges.locator(".m").count() == 3
+                page.locator("#bc-who [data-p=p2]").click()
+                gauges.get_by_text("Oczekiwanie na telemetrię przypiętego pilota.").wait_for()
+                assert panel.is_hidden()
+                page.locator("#bc-who [data-p=p1]").click()
                 panel.scroll_into_view_if_needed()
                 check_layout(page, f"{width}px flight forecast")
                 assert not errors, errors
@@ -531,7 +570,7 @@ def run(args):
     print(
         f"PASS: {checked} view checks (1920/1440/1024/390 px, both themes, EN/PL) without overflow or "
         "overlapping text, zero external requests, English demo with PL/EN switch, mission card to Missions, "
-        "broadcast and map follow, replay, press in both languages, atlas geometry, levels, atlas page and "
+        "broadcast and map follow, browser-only Operator, replay, press in both languages, atlas geometry, levels, atlas page and "
         "SVG fallback, away band with Missions/Chronicle/replays, "
         "authenticated SSE, reaction, HTML treated as text"
     )

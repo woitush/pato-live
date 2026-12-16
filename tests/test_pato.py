@@ -38,6 +38,16 @@ class Flight(unittest.TestCase):
         data = fixture("p1", i, self.t).model_copy(update=edits)
         return self.s.ingest("p1", data, self.t + i)
 
+    def test_known_campaign_change_breaks_flight_without_filling_unknown_campaign(self):
+        career = "0123456789abcdef"
+        for tick in range(8):
+            self.send(tick, campaign_id=career, game_mode="CAREER")
+        self.send(8, campaign_id=None, game_mode="CAREER")
+        self.assertNotIn("campaign_id", self.s.latest["p1"])
+        self.send(9, campaign_id=career, game_mode="CAREER")
+        self.send(10, campaign_id="fedcba9876543210", game_mode="CAREER")
+        self.assertEqual(len(self.s.samples["p1"]), 1)
+
     def test_confirmed_and_evidence(self):
         for i in range(80):
             self.send(i)

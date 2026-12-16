@@ -12,6 +12,10 @@ An open-source, self-hosted multiplayer companion for **Kerbal Space Program 1**
 
 The public demo follows two fictional pilots. Open **Broadcast** for live-style instruments, **Tracking** to explore the system, or **Newspapers** to see how the same flight reaches two very different front pages. The [downloadable HTML demo](docs/index.html) also runs offline without KSP or an account.
 
+In **Broadcast**, turn on **Operator** to pin a pilot and see the readings that matter for their current flight phase. The browser remembers the pin. An observer can open the same view in their browser while the pilot flies.
+
+In **Missions**, **What are we flying today?** shows the last confirmed expedition step, the next pilot and objective, and solo ideas from the Science and Scan Coverage tabs.
+
 ## How it works
 
 ```text

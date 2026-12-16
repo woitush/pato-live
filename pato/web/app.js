@@ -29,7 +29,6 @@ const L = {
   scanSample: ["Fikcyjne skany demonstracyjne", "Fictional demo scans"],
   scanLoading: ["Wczytywanie pokrycia…", "Loading coverage…"],
   scienceTab: ["Nauka", "Science"],
-  scienceMap: ["Mapa", "Map"],
   scienceAllBiomes: ["Wszystkie biomy", "All biomes"],
   scienceBiome: ["Biom", "Biome"],
   scienceLeft: ["Pokaż tylko pozostałe badania", "Show remaining research only"],
@@ -264,7 +263,6 @@ const L = {
   passportScope: ["Pierwszy potwierdzony wpis każdego rodzaju na danym ciele.", "The first confirmed entry of each kind on each body."],
   passportLegacy: ["Wcześniejsze wpisy bez rozpoznanej kampanii znajdziesz w Kronice.", "Earlier entries without an identified campaign are in the Chronicle."],
   missionAtlas: ["Otwórz mapę", "Open the map"],
-  missionExplore: ["Cele do rozpoznania", "Explore in the Atlas"],
   missionScience: ["Sprawdź badania", "Check science"],
   missionScans: ["Sprawdź skany", "Check scan coverage"],
   missionNoStart: ["Do zaliczenia po starcie misji", "Counts after the mission starts"],
@@ -282,6 +280,15 @@ const L = {
   ],
   // missions
   missionsTitle: ["Misje agencji", "Agency missions"],
+  missionToday: ["Co dziś lecimy?", "What are we flying today?"],
+  missionTodaySolo: ["Pomysły na lot solo", "Solo flight ideas"],
+  missionTodayNext: ["Do zrobienia", "Next up"],
+  missionTodayLatest: ["Ostatni zaliczony etap", "Latest confirmed step"],
+  missionTodayNoGoal: ["Wybierz cel na ten wieczór. Możecie lecieć osobno i dokończyć wyprawę w kolejnej sesji.", "Pick a goal for tonight. You can fly separately and finish the expedition in another session."],
+  missionTodayConfirmed: [(done, total) => `Zaliczone etapy: ${done} / ${total}`, (done, total) => `Confirmed steps: ${done} / ${total}`],
+  missionTodayBrief: ["Otwórz odprawę", "Open briefing"],
+  missionTodayChoose: ["Przejdź do wyboru celu", "Go to objectives"],
+  missionTodayNoIdeas: ["Atlas nie podpowiada jeszcze konkretnego celu. Możesz przejrzeć badania i skany.", "The Atlas has no specific suggestion yet. You can still browse science and scan coverage."],
   missionChoose: ["Wybierz cel wyprawy", "Choose an objective"],
   missionStages: ["Zaliczone etapy", "Completed steps"],
   missionSolo: ["Solo", "Solo"],
@@ -298,8 +305,6 @@ const L = {
   missionLegacy: ["Wyprawa rozpoczęta przed powiązaniem misji z kampanią.", "Expedition started before campaign matching was introduced."],
   missionCoverage: [(pct) => `Wspólne pokrycie komórek · ${pct}`, (pct) => `Shared cell coverage · ${pct}`],
   missionFirstScan: ["Pierwszy skan. Czekamy na dane.", "First scan. Waiting for data."],
-  missionNoScience: ["Wybierz biom i sprawdź, które badania wciąż dają punkty.", "Choose a biome and look for experiments with science left to earn."],
-  missionNoScans: ["Sprawdź pokrycie albo przygotuj pierwszą wyprawę skanującą.", "Check coverage or plan the first scanning flight."],
   kerbinMission: ["Pierwsza orbita Kerbinu", "First Kerbin orbit"],
   kerbinMissionRule: ["Wejdź na orbitę Kerbinu po rozpoczęciu misji. PATO zaliczy potwierdzony wpis w Kronice.", "Enter Kerbin orbit after starting the mission. A confirmed Chronicle entry counts."],
   minmusMission: ["Wyprawa na Minmusa", "Minmus expedition"],
@@ -428,6 +433,12 @@ const L = {
   missionLog: ["Dziennik misji", "Mission log"],
   noNotes: ["Jeszcze bez zdarzeń w tym locie.", "No events in this flight yet."],
   autoFollow: ["Autośledzenie", "Auto-follow"],
+  operatorMode: ["Operator", "Operator"],
+  operatorPinned: [(pilot) => `Przypięty pilot · ${pilot}`, (pilot) => `Pinned pilot · ${pilot}`],
+  operatorNoSignal: ["Oczekiwanie na telemetrię przypiętego pilota.", "Waiting for telemetry from the pinned pilot."],
+  operatorStale: ["Sygnał nieaktualny. Odczyty wrócą z nową telemetrią.", "Signal is stale. Flight readings will resume with fresh telemetry."],
+  operatorNoReadings: ["Brakuje odczytów dla tej fazy lotu.", "No readings are available for this flight phase."],
+  operatorNoBrake: ["Za mały ciąg", "Insufficient thrust"],
   followPilot: ["Śledzony pilot", "Followed pilot"],
   fullscreen: ["Pełny ekran", "Full screen"],
   chartWindow: [(x, s) => `${x} · ostatnie ${s} s`, (x, s) => `${x} · last ${s} s`],
@@ -1043,8 +1054,10 @@ const niceStep = (span2) => {
 function chartTrace(rows, spec, cursor) {
   const points = series(rows, spec.pick).filter((p) => p.t >= -120);
   const oldest = points.find((p) => Number.isFinite(p.v));
-  // Use 15-second steps so the axis stays steady while each reading arrives.
-  const seconds = Math.max(30, Math.ceil(-Math.min(oldest?.t ?? 0, cursor ?? 0) / 15) * 15);
+  // The axis starts at the oldest reading, so a fresh flight fills the chart instead
+  // of leaving it half empty. Whole seconds while short, then 15-second steps to keep it steady.
+  const back = -Math.min(oldest?.t ?? 0, cursor ?? 0);
+  const seconds = back > 30 ? Math.ceil(back / 15) * 15 : Math.max(10, Math.ceil(back));
   return { seconds, points: points.filter((p) => p.t >= -seconds) };
 }
 function chartSVG(W, H, trace, spec, who, big, cursor) {
@@ -1083,7 +1096,7 @@ function chartSVG(W, H, trace, spec, who, big, cursor) {
     (v, i) => h`<line class="grid" x1="${ml}" x2="${W - mr}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}"/>`,
   );
   ticks.forEach((v, i) => lab.add(ml - 8, Y(v) + 4, tickText[i], { anchor: "end" }));
-  const middle = Math.floor(seconds / 10) * 5;
+  const middle = seconds % 10 ? Math.round(seconds / 2) : Math.floor(seconds / 10) * 5;
   for (const [tt, text] of [[-seconds, "−" + seconds + " s"], [-middle, "−" + middle + " s"], [0, t("now")]])
     lab.add(X(tt), H - 7, text, { anchor: tt === 0 ? "end" : tt === -seconds ? "start" : "middle" });
   // Break at missing readings and at a gap long enough for the signal to be stale.
@@ -1273,14 +1286,19 @@ function systemSVG(W, H, focus, players, lab, compact) {
   const moons = Object.keys(BODIES).filter((b) => BODIES[b][2] === planet);
   const cx = W * (compact ? 0.5 : 0.46),
     cy = H * 0.52,
-    sc = Math.min(W, H * 1.4),
-    pr = Math.max(14, sc * 0.07),
-    flat = 0.62;
+    sc = Math.min(W, H * 1.4);
+  // A wide, low panel spreads the moons sideways on flatter orbits, so they keep
+  // clear of the planet and of each other's labels.
+  const flat = compact ? Math.min(0.62, Math.max(0.34, H / W)) : 0.62,
+    reach = compact ? Math.min(W * 0.42, (H * 0.42) / flat) : sc * 0.46,
+    pr = compact ? Math.max(12, Math.min(H * 0.1, reach * 0.12)) : Math.max(14, sc * 0.07);
   const out = [];
   const spot = {};
   spot[planet] = [cx, cy, pr];
   moons.forEach((m, i) => {
-    const rx = sc * (0.2 + i * (0.26 / Math.max(1, moons.length - 1 || 1))),
+    const rx = compact
+        ? reach * (moons.length > 1 ? 0.5 + (i * 0.5) / (moons.length - 1) : 0.7)
+        : sc * (0.2 + i * (0.26 / Math.max(1, moons.length - 1 || 1))),
       ang = -0.55 + i * 2.6;
     out.push(h`<ellipse class="track" cx="${cx}" cy="${cy}" rx="${rx.toFixed(1)}" ry="${(rx * flat).toFixed(1)}"/>`);
     const x = cx + Math.cos(ang) * rx,
@@ -1367,9 +1385,11 @@ function drawTop() {
   const demo = nowData?.source === "demo" || !!packet;
   put($("mode"), nowData ? (demo ? t("demoBadge") : t("privateBadge")) : t("connecting"));
   $("mode").className = "mode" + (nowData ? (demo ? " demo" : " private") : "");
-  // The world clock follows the freshest game clock. Each player keeps an own one.
+  // Pilots have independent game clocks. Operator mode uses the pinned pilot's clock.
+  const pinned = view === "broadcast" && operatorPilot;
   let best = null;
   for (const [id, row] of Object.entries(nowData?.players || {})) {
+    if (pinned && (id !== pinned || stateOf(row) !== "online")) continue;
     const ut = row.sample?.game_ut;
     if (Number.isFinite(ut) && (!best || (age(row) ?? 1e9) < (age(best.row) ?? 1e9))) best = { id, row, ut };
   }
@@ -1457,7 +1477,8 @@ function drawOverview() {
     );
   }
   fit($("ov-map"), (W, H) => mapSVG(W, H, op?.id || followed, "system", true));
-  setHTML($("ov-legend"), h`${tag("live", t("tagLive"))}${tag("stale", t("tagStale"))}${tag("schem", t("tagSchematic"))}`);
+  const looks = Object.values(nowData?.players || {}).filter((row) => row.sample?.body).map(stateOf);
+  setHTML($("ov-legend"), h`${looks.includes("online") ? tag("live", t("tagLive")) : ""}${looks.some((s) => s !== "online") ? tag("stale", t("tagStale")) : ""}${tag("schem", t("tagSchematic"))}`);
   const visibleEvents = away && since ? feed.filter((e) => Date.parse(e.real_timestamp) <= since) : feed;
   $("ov-events").parentElement.hidden = away && !!since && !visibleEvents.length;
   setHTML($("ov-events"), visibleEvents.length ? h`${visibleEvents.slice(0, 5).map((e) => eventRow(e))}` : h`<p class="empty">${t("noConfirmedDot")}</p>`);
@@ -2000,6 +2021,37 @@ function drawTracker() {
 /* ---------- broadcast ---------- */
 const ASCENT = ["pad", "ascent", "coast", "insertion", "orbit"],
   DESCENT = ["orbit", "landing", "touchdown", "surface"];
+let operatorPilot = null;
+try {
+  const saved = localStorage.getItem("pato-operator-pilot");
+  if (PLAYERS.includes(saved)) operatorPilot = saved;
+} catch {}
+const broadcastPilot = () => operatorPilot || followed;
+
+function pinOperator(id) {
+  operatorPilot = id;
+  try {
+    if (id) localStorage.setItem("pato-operator-pilot", id);
+    else localStorage.removeItem("pato-operator-pilot");
+  } catch {}
+  if (id) clearLaunch();
+}
+
+$("bc-operator").onclick = () => {
+  if (!nowData) return;
+  pinOperator(operatorPilot ? null : followed);
+  drawView();
+  loadFlightPlan(broadcastPilot());
+};
+
+function selectBroadcastPilot(id) {
+  if (operatorPilot) pinOperator(id);
+  else {
+    followed = id;
+    chosen = true;
+    zoom = null;
+  }
+}
 // Only confirmed, new Chronicle events can start a shot. The first page of
 // history establishes the baseline, so opening the broadcast never replays it.
 let launchBaseline = false, launchTimer = 0, launchQueue = [];
@@ -2011,13 +2063,13 @@ function clearLaunch() {
   launchTimer = 0;
   launchQueue = [];
   if (document.activeElement === $("bc-launch-skip") && view === "broadcast" && !document.hidden)
-    $("auto").focus({ preventScroll: true });
+    $(operatorPilot ? "bc-operator" : "auto").focus({ preventScroll: true });
   launchShot.hidden = true;
 }
 
 function nextLaunch() {
   const event = launchQueue.shift();
-  if (!event || view !== "broadcast" || document.hidden) {
+  if (!event || operatorPilot || view !== "broadcast" || document.hidden) {
     clearLaunch();
     return;
   }
@@ -2033,7 +2085,7 @@ function nextLaunch() {
 
 function detectLaunchShots(events) {
   const launch = events.filter((event) => event.type === "launch" && !event.reverted);
-  if (launchBaseline && view === "broadcast" && !document.hidden) {
+  if (launchBaseline && view === "broadcast" && !operatorPilot && !document.hidden) {
     const fresh = launch.filter((event) =>
       !seenLaunches.has(event.id) && (packet || Math.abs(Date.now() - Date.parse(event.real_timestamp)) <= 20000)
     );
@@ -2067,7 +2119,11 @@ async function loadFlightPlan(id) {
     flightPlans.delete(id);
   } finally {
     pendingPlans.delete(id);
-    if (view === "broadcast" && followed === id && nowData) drawFlightPlan(id, nowData.players[id]);
+    if (view === "broadcast" && broadcastPilot() === id && nowData) {
+      const row = nowData.players[id], plan = activeBroadcastPlan(id, row);
+      drawFlightPlan(id, row, plan);
+      if (operatorPilot) drawBroadcastGauges(row, phaseOf(row), plan);
+    }
   }
 }
 
@@ -2212,12 +2268,12 @@ function drawTraceControls(rows, review, idle) {
 }
 
 $("bc-cursor").oninput = (event) => {
-  const row = nowData?.players[followed];
+  const pilot = broadcastPilot(), row = nowData?.players[pilot];
   if (!row) return;
   if (!broadcastReview) {
     const rows = row.trace || [];
     if (!rows.length) return;
-    broadcastReview = { pilot: followed, vessel: ship(row.sample), row, phase: phaseOf(row), rows: rows.slice() };
+    broadcastReview = { pilot, vessel: ship(row.sample), row, phase: phaseOf(row), rows: rows.slice() };
   }
   broadcastReview.index = Math.min(Number(event.target.value), broadcastReview.rows.length - 1);
   drawBroadcast();
@@ -2227,16 +2283,21 @@ $("bc-review-live").onclick = () => {
   drawBroadcast();
 };
 
-function drawFlightPlan(id, row) {
+function activeBroadcastPlan(id, row) {
+  if (stateOf(row) !== "online") return null;
+  const candidate = packet ? demoFlightAssist(id, row) : flightPlans.get(id);
+  if (!candidate) return null;
+  const sample = row.sample || {}, sampleId = sample.vessel_id?.replaceAll("-", "");
+  const same = /^[0-9a-f]{32}$/i.test(sampleId)
+    ? candidate.active.id?.replaceAll("-", "") === sampleId.toLowerCase()
+    : candidate.active.name === sample.vessel_name && candidate.active.body === sample.body;
+  return same ? candidate : null;
+}
+
+function drawFlightPlan(id, row, plan) {
   const panel = $("bc-flight-plan"),
     jump = $("bc-plan-jump"),
-    candidate = packet ? demoFlightAssist(id, row) : flightPlans.get(id),
     sample = row.sample || {},
-    sampleId = sample.vessel_id?.replaceAll("-", ""),
-    same = candidate && (/^[0-9a-f]{32}$/i.test(sampleId)
-      ? candidate.active.id.replaceAll("-", "") === sampleId.toLowerCase()
-      : candidate.active.name === sample.vessel_name && candidate.active.body === sample.body),
-    plan = same && stateOf(row) === "online" ? candidate : null,
     route = plan?.route,
     approach = plan?.approach,
     pairTracks = approach || plan?.pair_tracks,
@@ -2323,9 +2384,41 @@ function drawFlightPlan(id, row) {
 $("bc-chart-mode").onchange = drawBroadcast;
 $("bc-map-mode").onchange = drawBroadcast;
 
+function drawBroadcastGauges(row, phase, plan) {
+  const state = stateOf(row), gauges = $("bc-gauges");
+  if (!operatorPilot) {
+    setHTML(gauges, state === "offline" || phase === "idle" ? h`` : h`${gaugesFor(row, phase).map((r, i) => reading(r, { accent: i === 0 }))}`);
+    return;
+  }
+  if (state !== "online" || phase === "idle") {
+    setHTML(gauges, h`<p class="operator-wait">${t(state === "stale" ? "operatorStale" : "operatorNoSignal")}</p>`);
+    return;
+  }
+  let priority = hero(row, phase);
+  const approach = plan?.approach,
+    nowUt = Math.max(plan?.ut ?? NaN, row.sample?.game_ut ?? NaN);
+  if (phase === "orbit" && approach?.ut >= nowUt) {
+    priority = [
+      { label: t("planClosest"), value: span(approach.ut - nowUt) },
+      { label: t("planDistance"), ...dist(approach.separation_m) },
+      { label: t("planRelativeSpeed"), ...velo(approach.speed_m_s) },
+    ];
+  }
+  const estimate = plan && brakingEstimate(plan, row);
+  if (estimate) {
+    priority[2] = estimate.margin === null
+      ? { label: t("brakeTitle"), value: t("operatorNoBrake"), warn: true }
+      : { label: t("brakeMargin"), ...dist(estimate.margin), warn: estimate.margin <= 0 };
+  }
+  const available = priority.filter((r) => r && r.value !== "—");
+  setHTML(gauges, available.length
+    ? h`${available.map((r, i) => reading(r, { accent: i === 0 }))}`
+    : h`<p class="operator-wait">${t("operatorNoReadings")}</p>`);
+}
+
 function drawBroadcast() {
   if (!nowData) return;
-  const id = followed,
+  const id = broadcastPilot(),
     row = nowData.players[id],
     s = row.sample || {},
     f = row.flight || {},
@@ -2333,9 +2426,12 @@ function drawBroadcast() {
     idle = phase === "idle" || stateOf(row) === "offline",
     // The readings stopped in mid-flight. That is a lost signal, not the end of the flight.
     lost = phase !== "idle" && stateOf(row) === "offline" && age(row) < 600;
-  drawFlightPlan(id, row);
-  $("bc").className = "bc " + id + (idle ? " idle" : "");
-  put($("bc-kicker"), t("broadcastOf", pname(id)));
+  const plan = activeBroadcastPlan(id, row);
+  drawFlightPlan(id, row, plan);
+  $("bc").className = "bc " + id + (idle ? " idle" : "") + (operatorPilot ? " operator" : "");
+  $("bc-operator").setAttribute("aria-pressed", String(Boolean(operatorPilot)));
+  $("bc-auto").hidden = Boolean(operatorPilot);
+  put($("bc-kicker"), t(operatorPilot ? "operatorPinned" : "broadcastOf", pname(id)));
   put($("bc-title"), idle && !lost ? t("noFlight") : ship(s));
   put($("bc-context"), lost ? t("signalLost") : idle ? "" : [phaseLabel(row, phase), s.body].filter(Boolean).join(" · "));
   const notesCodes = (f.notes || []).map((n) => n.code);
@@ -2346,7 +2442,7 @@ function drawBroadcast() {
   setHTML($("bc-fresh"), fresh(row));
   setHTML(
     $("bc-who"),
-    h`${PLAYERS.map((p) => h`<button type="button" class="${p}" data-act="follow" data-p="${p}" data-fk="${"b" + p}" aria-pressed="${p === id}">${pname(p)}</button>`)}`,
+    h`${PLAYERS.map((p) => h`<button type="button" class="${p}" data-act="broadcast-follow" data-p="${p}" data-fk="${"b" + p}" aria-pressed="${p === id}">${pname(p)}</button>`)}`,
   );
   const chartMode = $("bc-chart-mode");
   if (broadcastReview && broadcastReview.pilot !== id) broadcastReview = null;
@@ -2387,9 +2483,9 @@ function drawBroadcast() {
     orow ? h`<b class="${other} pc">${pname(other)}</b> ${fresh(orow)}
       ${otherActive ? h`<span>${[ship(orow.sample), phaseLabel(orow, ophase), orow.sample?.body, otherReading && words(otherReading)].filter(Boolean).join(" · ")}</span>` : ""}` : "",
   );
-  setHTML($("bc-gauges"), idle ? "" : h`${gaugesFor(row, phase).map((r, i) => reading(r, { accent: i === 0 }))}`);
+  drawBroadcastGauges(row, phase, plan);
   const instruments = $("bc-instruments");
-  if (idle) {
+  if (idle || (operatorPilot && stateOf(row) !== "online")) {
     setHTML(instruments, h`<p class="bc-panel quiet">${t("bcUnavailable")}</p>`);
     return;
   }
@@ -2466,24 +2562,54 @@ function missionEvidence(event) {
   known.set(event.id, event);
   return h`<span class="mission-evidence"><small>${[ship(event), event.real_timestamp && when(event.real_timestamp)].filter(Boolean).join(" · ")}</small>${replayBtn(event)}</span>`;
 }
-function drawMissionSuggestions(body, opportunities = {}) {
-  const science = opportunities.science, scans = opportunities.scans;
-  const coverage = scans?.coverage;
-  const layer = ["scanBiome", "scanTerrain", "scanVisual"][scans?.layer];
-  const scanDetails = scans
-    ? [layer && t(layer), coverage == null ? t("missionFirstScan") : t("missionCoverage", nf(coverage, 1) + "%")].filter(Boolean).join(" · ")
-    : t("missionNoScans");
-  setHTML($("mission-suggestions"), h`<ul class="mission-suggestions">
-    <li><div><b>${body}</b><small>${t("scienceMap")}</small></div>
-      <button type="button" class="btn small ghost" data-act="mission-atlas" data-tab="map" data-body="${body}">${t("missionAtlas")}</button></li>
-    <li><div><b>${science?.title || t("scienceTab")}</b>
-      <small>${science ? [science.body, science.biome, SCI_LABELS[SCI_SITUATIONS.indexOf(science.situation)]?.[lang === "en" ? 1 : 0]].filter(Boolean).join(" · ") : t("missionNoScience")}</small></div>
-      <button type="button" class="btn small ghost" data-act="mission-atlas" data-tab="science" data-body="${science?.body || body}" data-biome="${science?.biome || ""}">${t("missionScience")}</button></li>
-    <li><div><b>${scans?.body ? scans.body + " · " + t("scanTab") : t("scanTab")}</b>
-      <small>${scanDetails}</small></div>
-      <button type="button" class="btn small ghost" data-act="mission-atlas" data-tab="scans" data-body="${scans?.body || body}" data-layer="${scans?.layer ?? 0}">${t("missionScans")}</button></li>
-  </ul>`);
+function drawMissionSuggestions(opportunities) {
+  const { science, scans } = opportunities;
+  const layer = scans && ["scanBiome", "scanTerrain", "scanVisual"][scans.layer];
+  const scanDetails = scans && [layer && t(layer), scans.coverage == null
+    ? t("missionFirstScan") : t("missionCoverage", nf(scans.coverage, 1) + "%")].filter(Boolean).join(" · ");
+  setHTML($("mission-suggestions"), h`
+    ${!science && !scans ? h`<p class="subtle">${t("missionTodayNoIdeas")}</p>` : ""}
+    <ul class="mission-suggestions">
+      <li><div><b>${science?.title || t("scienceTab")}</b>
+        ${science ? h`<small>${[science.body, science.biome, SCI_LABELS[SCI_SITUATIONS.indexOf(science.situation)]?.[lang === "en" ? 1 : 0]].filter(Boolean).join(" · ")}</small>` : ""}</div>
+        <button type="button" class="btn small ghost" data-act="mission-atlas" data-tab="science" data-fk="today-science"
+          data-body="${science?.body || "Kerbin"}" data-biome="${science?.biome || ""}">${t("missionScience")}</button></li>
+      <li><div><b>${scans ? scans.body + " · " + t("scanTab") : t("scanTab")}</b>
+        ${scanDetails ? h`<small>${scanDetails}</small>` : ""}</div>
+        <button type="button" class="btn small ghost" data-act="mission-atlas" data-tab="scans" data-fk="today-scans"
+          data-body="${scans?.body || "Mun"}" data-layer="${scans?.layer ?? 0}">${t("missionScans")}</button></li>
+    </ul>`);
 }
+
+function drawMissionToday(m, body) {
+  const steps = m ? missionSteps(m) : [], done = steps.filter((step) => step.event);
+  const latest = done.reduce((last, step) => {
+    const time = (item) => Date.parse(item.event.real_timestamp || "") || 0;
+    return !last || time(step) >= time(last) ? step : last;
+  }, null);
+  const next = steps.find((step) => !step.event);
+  const stepText = (step) => h`<strong class="${step.player} pc">${pname(step.player)}</strong> · ${missionStepTitle(step)}`;
+  setHTML($("mission-today-flight"), h`
+    <h4>${m ? missionTitle(m.kind) : t("mNone")}</h4>
+    <p class="subtle">${m ? t("missionTodayConfirmed", done.length, steps.length) : t("missionTodayNoGoal")}</p>
+    ${latest ? h`<div class="mission-today-step" id="mission-today-latest">
+      <span class="lbl">${t("missionTodayLatest")}</span>
+      <p>${stepText(latest)}</p>${missionEvidence(latest.event)}
+    </div>` : ""}
+    ${next ? h`<div class="mission-today-step" id="mission-today-next">
+      <span class="lbl">${t("missionTodayNext")}</span>
+      <p>${stepText(next)}</p>
+      ${next.reverted ? h`<small class="subtle">${t("missionRevertedStep")}</small>` : ""}
+    </div>` : ""}
+    <div class="mission-today-actions">
+      <button type="button" class="btn small ghost" data-act="mission-focus" data-fk="today-focus"
+        data-target="${m && !m.complete ? "briefing" : "objectives"}">${t(m && !m.complete ? "missionTodayBrief" : "missionTodayChoose")}</button>
+      <button type="button" class="btn small ghost" data-act="mission-atlas" data-tab="map"
+        data-body="${next?.body || body}" data-fk="today-map">${t("missionAtlas")}</button>
+    </div>`);
+  drawMissionSuggestions(mission.opportunities || {});
+}
+
 function drawMissions() {
   if (!mission) return;
   const m = mission.mission, locked = m && !m.complete;
@@ -2528,7 +2654,7 @@ function drawMissions() {
       <small>${t(step.event ? "missionCompleteStep" : step.reverted ? "missionRevertedStep" : active ? "missionWaitingStep" : "missionNoStart")}</small>
       ${missionEvidence(step.event)}
     </article>`)}`);
-  drawMissionSuggestions(body, mission.opportunities || {});
+  drawMissionToday(m, body);
   const recent = mission.recent || [];
   $("mission-recent-panel").hidden = !recent.length;
   setHTML($("mission-recent"), h`<ul class="mission-recent">${recent.map((entry) => h`<li>
@@ -3190,6 +3316,7 @@ function show(id, scroll = true) {
   if (id === "missions" || id === "overview") loadMission();
   if (id === "tracker") { loadScience(); loadScans(); }
   if (id === "history") loadAchievements();
+  if (id === "broadcast" && nowData) loadFlightPlan(broadcastPilot());
 }
 function go(id) {
   if (location.hash !== "#" + id) history.pushState(null, "", "#" + id);
@@ -3219,20 +3346,23 @@ document.addEventListener("click", (ev) => {
   const act = el.dataset.act,
     p = el.dataset.p;
   if (act === "plan-save" || act === "plan-clear") {
-    const row = nowData?.players[followed];
+    const pilot = broadcastPilot(), row = nowData?.players[pilot];
     if (!row) return;
-    if (act === "plan-clear") savedCourses.delete(followed);
-    else {
-      const current = packet ? demoFlightAssist(followed, row) : flightPlans.get(followed);
-      if (current && stateOf(row) === "online") savedCourses.set(followed, current);
-    }
-    drawFlightPlan(followed, row);
+    const plan = activeBroadcastPlan(pilot, row);
+    if (act === "plan-clear") savedCourses.delete(pilot);
+    else if (plan) savedCourses.set(pilot, plan);
+    drawFlightPlan(pilot, row, plan);
   } else if (act === "replay") {
     const e = known.get(el.dataset.id);
     if (e) view === "history" ? openReplay(e) : showReplay(e);
   } else if (act === "react") {
     const e = known.get(el.dataset.id);
     if (e) react(e, el.dataset.emoji);
+  } else if (act === "mission-focus") {
+    const target = el.dataset.target === "briefing" ? $("mission-briefing")
+      : $("mission-goals").querySelector('[aria-pressed="true"]');
+    target?.focus({ preventScroll: true });
+    target?.scrollIntoView({ block: "start" });
   } else if (act === "mission-pick") {
     missionChoice = el.dataset.kind;
     drawMissions();
@@ -3263,9 +3393,12 @@ document.addEventListener("click", (ev) => {
     chosen = true;
     zoom = null;
     drawView();
+  } else if (act === "broadcast-follow") {
+    selectBroadcastPilot(p);
+    drawView();
+    loadFlightPlan(p);
   } else if (act === "watch") {
-    followed = p;
-    chosen = true;
+    selectBroadcastPilot(p);
     go("broadcast");
   } else if (act === "mapof") {
     followed = p;
@@ -3437,7 +3570,7 @@ async function loadHistory() {
     const top = feed[0];
     if (top && lastEvent && lastEvent !== top.id && Date.now() - lastNotify > 15000) {
       lastNotify = Date.now();
-      if ($("auto").checked) followed = top.player_id;
+      if ($("auto").checked && !(view === "broadcast" && operatorPilot)) followed = top.player_id;
       notice(kindName(top.type) + " · " + pname(top.player_id) + (top.vessel_name ? " · " + top.vessel_name : ""), "event " + top.player_id);
     }
     if (!filtered) {
@@ -3536,7 +3669,7 @@ setInterval(() => {
   if (view === "history" && !document.hidden) loadAchievements();
 }, 6000);
 setInterval(() => {
-  if (view === "broadcast" && nowData) loadFlightPlan(followed);
+  if (view === "broadcast" && nowData) loadFlightPlan(broadcastPilot());
 }, 3500);
 setInterval(() => {
   if (!packet && !document.hidden && view === "tracker") loadLunaFleet();
