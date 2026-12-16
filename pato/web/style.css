@@ -3706,6 +3706,17 @@ body[data-view="broadcast"] main,
 .mission-evidence { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
 .mission-recent li { padding-top: 8px; border-top: 1px solid var(--line); }
 .mission-recent li > div { margin-block-start: 6px; }
+/* The Press Office slip: paper and the satire pen, like the safety board quip. */
+.mission-memo {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: var(--r);
+  background: var(--paper);
+  color: #1b1813;
+}
+.mission-memo .lbl { color: #6b5d45; }
+.mission-memo p { margin-top: 4px; font: italic 15px/1.45 var(--news); }
+.mission-memo p::before { content: "✎ "; font-style: normal; color: #b3261a; }
 .passport-filters { display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0; }
 .passport-filters button[aria-pressed="true"] { color: var(--pc, var(--brand)); border-color: currentColor; }
 .passport-legacy { display: block; margin-top: 6px; }

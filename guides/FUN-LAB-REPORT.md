@@ -70,6 +70,14 @@ Pięć szybkich kliknięć w naszywkę PATO: kaczka robi beczkę, a pasek komuni
 ### G. Fikstur do przeglądu (commit 7e1ec17)
 `tools/fun_lab_fixture.py`: fikcyjna kampania (Mewa i Bocian, te same zmyślone imiona co w demo) rozegrana przez prawdziwy `Store`, z katastrofami, w folderze tymczasowym kasowanym przy wyjściu. Nie czyta żadnego prawdziwego zapisu, bazy ani sekretu. Sekrety są losowe dla każdego uruchomienia i nigdzie się nie wyświetlają; fikstur sam loguje lokalne zapytania, więc nie trzeba hasła.
 
+### H. Misje (gałąź `experiment/pato-fun-lab-missions`, baza `caf00a0`)
+Na `main` widok Misji ma już własny projekt: wybór celu, kartę zadania z mapą, pasek etapów, karty pilotów z dowodem (statek, czas, „Powtórka”), podpowiedzi z Atlasu i ostatnie wyprawy. Przeniosłem z wcześniejszego eksperymentu tylko to, czego tam brakowało, w komponentach i stylu `main`:
+- **„Co na to prasa” przy zaliczonym etapie** (commit 5221d1c): ten sam przycisk co w Kronice, obok „Powtórki”, gdy redakcja napisała o tym zdarzeniu. Otwiera Gazetę na właściwym numerze. Cofnięta próba nie dostaje linku.
+- **Komunikat Biura Prasowego** (commit 132c20f): kartka pod etapami, oznaczona piórem satyry ✎ jak tablica BHP. Komentuje misję, nigdy pilota: brak misji, start, część etapów, przestój po tygodniu (tylko gdy serwer podał datę startu, więc nigdy w demie statycznym) i sukces. Cel bierze z pierwszego etapu misji (Mun, Minmus, Kerbin).
+- Demo przebudowane w commicie b5ebb6b.
+
+Pominięte, bo `main` już to ma: status misji na Przeglądzie (✓/○ przy pilotach), uczciwy podpis etapów (etapy pochodzą teraz z serwera i dowodów kampanii, a nie z wczytanej strony kroniki, a misje sprzed powiązania z kampanią mają własny komunikat), paszport i pieczątki w Misjach (`main` ma już paszport agencji w panelu „Dorobek agencji” na Przeglądzie, obok tablicy BHP, więc drugi w Misjach byłby powtórką).
+
 ## 3. Odrzucone (i dlaczego)
 
 | Pomysł | Dlaczego nie |

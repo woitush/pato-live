@@ -4,6 +4,7 @@ const SVG = "http://www.w3.org/2000/svg";
 
 /* ---------- language ---------- */
 // Every visible string lives here in both languages. A function takes the values it needs.
+const theBody = (body) => (body === "Mun" ? "the Mun" : body);
 const L = {
   demoHeading: ["Wejdź do kontroli lotów", "Explore mission control"],
   demoDescription: ["Fikcyjna załoga, przykładowa telemetria i wydania Gazety.", "A fictional crew with sample telemetry and newspaper editions."],
@@ -266,6 +267,29 @@ const L = {
   missionScience: ["Sprawdź badania", "Check science"],
   missionScans: ["Sprawdź skany", "Check scan coverage"],
   missionNoStart: ["Do zaliczenia po starcie misji", "Counts after the mission starts"],
+  // The Press Office memo is satire about the mission, never a fact about a pilot.
+  // English says "the Mun", as the mission rule does; other bodies take no article.
+  mMemo: ["Komunikat Biura Prasowego", "Press Office statement"],
+  mMemoReady: [
+    "Biuro Prasowe ma już gotowy komunikat o sukcesie misji. Brakuje mu tylko misji.",
+    "The Press Office has its mission success statement ready. All it lacks is a mission.",
+  ],
+  mMemoFresh: [
+    (body) => `Dział Planowania potwierdza: ${body} jest na swoim miejscu i czeka. Cierpliwie, jak to ciała niebieskie.`,
+    (body) => `Planning confirms that ${theBody(body)} is where it should be, and waiting. Patiently, as celestial bodies do.`,
+  ],
+  mMemoStalled: [
+    (n, body) => `Misja trwa już ${n} dni. Komisja Terminów ogłasza, że termin od początku był orientacyjny, a ${body} nigdzie się nie wybiera.`,
+    (n, body) => `The mission has been running for ${n} days. The Deadlines Committee says the deadline was always indicative, and ${theBody(body)} is not going anywhere.`,
+  ],
+  mMemoPart: [
+    "Część etapów jest już w kronice. Dział Finansowy na wszelki wypadek zaksięgował całość.",
+    "Some steps are already in the chronicle. Finance has booked the whole thing, just in case.",
+  ],
+  mMemoDone: [
+    "Misja zaliczona. Biuro Prasowe przez chwilę nie wiedziało, co napisać, więc napisało prawdę.",
+    "Mission complete. For a moment the Press Office did not know what to write, so it wrote the truth.",
+  ],
   missionHostHint: ["Gospodarz uruchamia misję. Oboje możecie wcześniej zaplanować lot.", "The host starts the mission. Both pilots can plan the flight now."],
   passportUnplanned: ["wizyta nieplanowana", "unplanned visit"],
   awayTally: ["Bilans przerwy", "While you were gone"],
@@ -2560,7 +2584,11 @@ function missionPreview(body) {
 function missionEvidence(event) {
   if (!event?.id) return "";
   known.set(event.id, event);
-  return h`<span class="mission-evidence"><small>${[ship(event), event.real_timestamp && when(event.real_timestamp)].filter(Boolean).join(" · ")}</small>${replayBtn(event)}</span>`;
+  // A step the papers covered links to that edition, as the chronicle does.
+  const printed = !event.reverted && archive?.articles?.some((a) => a.event_id === event.id);
+  return h`<span class="mission-evidence"><small>${[ship(event), event.real_timestamp && when(event.real_timestamp)].filter(Boolean).join(" · ")}</small>${replayBtn(event)}${
+    printed ? h`<button type="button" class="btn small ghost" data-act="press" data-id="${event.id}" data-fk="${"mp" + event.id}">${icon("news")} ${t("pressSays")}</button>` : ""
+  }</span>`;
 }
 function drawMissionSuggestions(opportunities) {
   const { science, scans } = opportunities;
@@ -2649,6 +2677,13 @@ function drawMissions() {
     : !locked && !target.can_start ? t("missionHostHint") : "";
   $("mission-ready").hidden = !hint;
   put($("mission-ready"), hint);
+  // Days only when the server gave a start; the demo has none and never stalls.
+  const days = active && Number.isFinite(m.started) ? Math.floor((Date.now() / 1000 - m.started) / 86400) : 0;
+  put($("mission-memo-text"), !active ? t("mMemoReady")
+    : m.complete ? t("mMemoDone")
+    : done ? t("mMemoPart")
+    : days >= 7 ? t("mMemoStalled", days, body)
+    : t("mMemoFresh", body));
   setHTML($("mission-pilots"), h`${steps.map((step) => h`<article class="mission-pilot ${step.player}" data-landed="${Boolean(step.event)}">
       <b class="pc">${pname(step.player)}</b><strong>${missionStepTitle(step)}</strong>
       <small>${t(step.event ? "missionCompleteStep" : step.reverted ? "missionRevertedStep" : active ? "missionWaitingStep" : "missionNoStart")}</small>
