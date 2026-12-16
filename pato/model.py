@@ -81,9 +81,13 @@ def same_flight(a, b):
         return False
     if not b.get("body") or not (b.get("vessel_id") or b.get("vessel_name")):
         return False
+    # A missed identity can continue a flight, but conflicting known values cannot.
+    fields = ("vessel_id", "campaign_id", "game_mode")
+    if any(a.get(k) and b.get(k) and a[k] != b[k] for k in fields):
+        return False
     return all(
         a.get(k) == b.get(k)
-        for k in ("session_id", "vessel_id", "vessel_name", "body", "subspace", "attempt_id")
+        for k in ("session_id", "vessel_name", "body", "subspace", "attempt_id")
     )
 
 

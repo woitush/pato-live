@@ -12,13 +12,17 @@ FRESH_S = 3
 class Identity:
     def __init__(self, ksp_folder):
         self.path = Path(ksp_folder) / "GameData/PatoFlightPhotos/PluginData/Identity.json"
+        # The vessel the last matching snapshot named.
+        self.vessel = None
 
     def attach(self, reading, now=None):
         """Add vessel_id, campaign_id and game_mode when the add-on's snapshot
         is fresh and names the same vessel and body as this reading.
 
         Anything else leaves the reading as it was: the server then falls back
-        to the vessel's name, as before the add-on.
+        to the vessel's name, as before the add-on. Right after a sphere of
+        influence change the snapshot can still name the old body; the vessel
+        followed until then keeps its identity.
         """
         if reading.get("quality") != "flight":
             return
@@ -28,9 +32,13 @@ class Identity:
             age = ((now or datetime.now(timezone.utc)) - seen).total_seconds()
             if not -1 <= age <= FRESH_S:
                 return
-            if snap.get("vessel_name") != reading.get("vessel_name") or snap.get("body") != reading.get("body"):
+            vessel = str(UUID(snap["vessel_id"]))
+            if snap.get("vessel_name") != reading.get("vessel_name"):
                 return
-            reading["vessel_id"] = str(UUID(snap["vessel_id"]))
+            if snap.get("body") != reading.get("body") and vessel != self.vessel:
+                return
+            self.vessel = vessel
+            reading["vessel_id"] = vessel
             campaign = snap.get("campaign_id")
             if isinstance(campaign, str) and len(campaign) == 16 and all(c in "0123456789abcdef" for c in campaign):
                 reading["campaign_id"] = campaign

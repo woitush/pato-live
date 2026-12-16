@@ -110,8 +110,18 @@ The build produces only the PATO DLL and does not redistribute game assemblies.
 The same DLL writes `GameData/PatoFlightPhotos/PluginData/Identity.json` every
 half second in flight. It holds the active vessel's id, name and body, the game
 mode (CAREER, SCIENCE_SANDBOX or SANDBOX) and a 16-character hash of the save
-folder and seed. The save's name never leaves the PC. The collector attaches
-these values to a reading only while the file is at most three seconds old and
-names the same vessel and body. Otherwise PATO falls back to the vessel name.
+folder and seed. The save's name never leaves the PC. Under Luna Multiplayer the
+game gets a new random seed on every connection. Instead, the add-on hashes
+the connected server's IP address, port and game mode. Both pilots should
+connect to the same endpoint. An address or port change starts a new identity
+and two different universes hosted at the same endpoint share an identity. If
+Luna's connection is unavailable, the add-on leaves the campaign unknown. The
+raw server address is kept on the PC.
+The collector attaches these values to a reading only while the file is at most
+three seconds old and names the same vessel and body. Right after a sphere of
+influence change the file can still name the old body; the vessel the collector
+followed until then keeps its id. A reading that still gets no identity
+continues its flight on the server under the vessel's name and keeps the
+flight's id and campaign.
 Dockings and undockings that the forecast reports are kept in the chronicle as
 `docking` and `undocking` events. See [the real-play test plan](../guides/REAL-PLAY-TESTS.md).

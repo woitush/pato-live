@@ -61,7 +61,8 @@ class Flight(unittest.TestCase):
             dict(body="Mun"),
             dict(subspace="B"),
             dict(met_s=0),
-            dict(vessel_id=None),
+            # Another vessel of the same name. A reading without an id is not one.
+            dict(vessel_id="other-vessel"),
         ):
             self.s.close()
             self.path = Path(self.tmp.name) / (uuid4().hex + ".db")
@@ -431,6 +432,29 @@ class API(unittest.TestCase):
             headers={"Authorization": "Bearer " + self.k[p + "_ingest"]},
         )
 
+    def test_forecast_records_its_dockings_and_updates_achievements_once(self):
+        from datetime import datetime, timezone
+        t = int(time.time())
+        for i in range(3):
+            self.assertEqual(self.post(fixture("p1", i, t).model_dump(mode="json")).status_code, 200)
+        craft = dict(id=uuid4().hex, name="Kaczor I", body="Kerbin", situation="ORBITING",
+                     altitude_m=90000, active=True)
+        changes = [dict(id=uuid4().hex, ut=900000 + i, kind=("dock", "undock")[i % 2],
+                        first="Kaczor I", second="ISS-PATO") for i in range(3)]
+        plan = dict(version=1, observed_utc=datetime.now(timezone.utc).isoformat(), ut=900010,
+                    active=craft, events=changes)
+        store = self.app.state.store
+        refreshes = []
+        update = store.update_achievements
+        store.update_achievements = lambda now: refreshes.append(now) or update(now)
+        reply = self.c.post("/api/v1/flight-plan", json=plan,
+                            headers={"Authorization": "Bearer " + self.k["p1_ingest"]})
+        self.assertEqual(reply.status_code, 204)
+        self.assertEqual(len(refreshes), 1)
+        events = self.c.get("/api/v1/events", auth=self.auth).json()["events"]
+        kinds = [e["type"] for e in events if e["type"] in ("docking", "undocking")]
+        self.assertEqual(sorted(kinds), ["docking", "docking", "undocking"])
+
     def test_shared_mission_counts_only_new_mun_landings_once(self):
         from contextlib import closing
         import json
@@ -448,9 +472,12 @@ class API(unittest.TestCase):
                 ("wrong-body", "p2", 1, "Minmus"),
                 ("first", "p1", 1, "Mun"),
                 ("duplicate", "p1", 2, "Mun"),
+                ("other-career", "p2", 2, "Mun"),
             ):
                 event = json.dumps(dict(id=ident, type="landing", body=body,
-                                        game_mode="CAREER", campaign_id="0123456789abcdef"))
+                                        game_mode="CAREER", campaign_id=(
+                                            "fedcba9876543210" if ident == "other-career" else "0123456789abcdef"
+                                        )))
                 db.execute("INSERT INTO events VALUES(?,?,?,?,?,?)",
                            (ident, player, "s", first["started"] + offset, event, "[]"))
         active = self.c.get(path, auth=guest).json()["mission"]

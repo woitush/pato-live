@@ -318,8 +318,10 @@ def make_app(*, demo_mode=False, db_path=None, secrets=None, stock=False, names=
         if previous and now - previous[0] < 2:
             raise HTTPException(429)
         flight_plans[player] = (now, plan)
-        for change in plan.events:
-            app.state.store.coupling(player, change, time.time())
+        store = app.state.store
+        added = [store.coupling(player, change, time.time(), refresh=False) for change in plan.events]
+        if any(added):
+            store.update_achievements(time.time())
         return Response(status_code=204)
 
     @app.get("/api/v1/flight-plan", dependencies=[Depends(viewer)])

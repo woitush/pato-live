@@ -35,7 +35,7 @@ class Identities(unittest.TestCase):
 
     def fly(self, ticks, change=lambda i: {}):
         for i in ticks:
-            edits = dict(campaign_id=CAMPAIGN, game_mode="CAREER", **change(i))
+            edits = {**dict(campaign_id=CAMPAIGN, game_mode="CAREER"), **change(i)}
             self.s.ingest("p1", fixture("p1", i, self.t).model_copy(update=edits), self.t + i)
 
     def events(self):
@@ -94,10 +94,29 @@ class ChronicleFacts(Identities):
                                      ut=918400), self.t + 42)
         self.s.coupling("p1", Change(id=uuid4(), kind="separate", first="Kaczor I", second="Debris",
                                      ut=918410), self.t + 43)
+        refreshed = []
+        self.s.update_achievements = refreshed.append
+        self.s.coupling("p1", dock, self.t + 44)
+        self.assertEqual(refreshed, [], "a change already recorded unlocks nothing")
         couplings = [e for e in self.s.history()["events"] if e["type"] in ("docking", "undocking")]
         self.assertEqual(sorted(e["type"] for e in couplings), ["docking", "undocking"])
         for e in couplings:
             self.assertEqual((e["other_vessel"], e["body"], e["campaign_id"]), ("ISS-PATO", "Kerbin", CAMPAIGN))
+
+    def test_a_reading_without_identity_loses_no_event(self):
+        # The collector can miss the add-on's snapshot for one reading. Whichever
+        # reading it is, the flight goes on with its identity and campaign.
+        for gap in (9, 26, 73):
+            with self.subTest(gap=gap):
+                self.s.close()
+                self.s = Store(Path(self.tmp.name) / f"gap{gap}.db", stock=True)
+                missing = dict(vessel_id=None, campaign_id=None, game_mode=None)
+                self.fly(range(80), lambda i: missing if i == gap else {})
+                events = self.s.history()["events"]
+                self.assertEqual(sorted(e["type"] for e in events), ["landing", "launch", "orbit"])
+                for e in events:
+                    self.assertEqual((e["vessel_id"], e["campaign_id"], e["game_mode"]),
+                                     ("demo-p1", CAMPAIGN, "CAREER"))
 
     def test_landing_records_whether_it_was_hard(self):
         self.fly(range(80))
@@ -142,6 +161,20 @@ class Collector(unittest.TestCase):
             self.assertNotIn("vessel_id", self.attach(), edits)
         (self.dir / "Identity.json").write_text("{", encoding="utf-8")
         self.assertNotIn("vessel_id", self.attach())
+
+    def test_followed_vessel_keeps_its_identity_across_a_sphere_of_influence(self):
+        identity = Identity(self.tmp.name)
+        self.snapshot()
+        identity.attach(dict(quality="flight", vessel_name="Kaczor I", body="Kerbin"), self.now)
+        # The reading has reached the Mun, the add-on's snapshot still says Kerbin.
+        r = dict(quality="flight", vessel_name="Kaczor I", body="Mun")
+        identity.attach(r, self.now)
+        self.assertEqual(r["vessel_id"], "8d2f9a6e-1c3b-4e8a-9f00-2b7c5d1e4a90")
+        # Another vessel of the same name elsewhere is not the one followed.
+        self.snapshot(vessel_id="0f2f9a6e-1c3b-4e8a-9f00-2b7c5d1e4a91")
+        r = dict(quality="flight", vessel_name="Kaczor I", body="Mun")
+        identity.attach(r, self.now)
+        self.assertNotIn("vessel_id", r)
 
     def test_odd_campaign_or_mode_is_left_out(self):
         self.snapshot(campaign_id="Moja kariera", game_mode="MISSION")

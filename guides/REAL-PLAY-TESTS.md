@@ -25,7 +25,8 @@ must attach `collector/identity.py` the same way `collector/collect.py` does.
 | 11 | Switch to another vessel already in orbit, then back | No launch or landing from switching | Vessel switch guard |
 | 12 | Open the map view and the chat during a flight | Telemetry and photos continue; no extra events | Map/chat do not break readings |
 | 13 | Time warp ×1000 in orbit, then back to ×1 | No events during rails warp | Warp guard |
-| 14 | Both pilots fly at once in Luna | Each event under the right pilot; `campaign_id` the same or different for both (note which) | Shared campaign under Luna |
+| 14 | Both pilots fly at once in Luna, then one reconnects and flies again | Each event under the right pilot; the same `campaign_id` for both pilots and after the reconnect | Shared campaign under Luna |
+| 14a | Connect one pilot to a separate Luna career on a second address or port | The second server has a different campaign and its event cannot count toward the first server's expedition | Campaign isolation |
 | 15 | Start a sandbox save and launch | `game_mode` = SANDBOX, `campaign_id` different from the career | Tests vs career |
 | 16 | Start a shared expedition and complete its assigned steps in separate Luna sessions | Both matching career events count, with a replay per pilot. A matching sandbox attempt or different known campaign cannot complete the goal | Shared identity, campaign binding and mission roles |
 | 17 | Make an unpowered Mun encounter and escape back to Kerbin's SOI with continuous readings at ×1 | One Mun flyby on escape. A warp or vessel switch across either SOI boundary earns no stamp | Observed flyby and replay |

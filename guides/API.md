@@ -141,8 +141,10 @@ Steps can be completed in separate sessions. A start can carry a client-generate
 expedition requires its current ID so a stale tab cannot cancel the next one.
 
 New expeditions count only matching flight events after their start, with
-`game_mode=CAREER` and a valid campaign hash from the identity add-on. An
-operator may set `PATO_MISSION_CAMPAIGN` to a confirmed common hash. Otherwise
+`game_mode=CAREER` and a valid campaign hash from the identity add-on. Under
+Luna Multiplayer pilots connected to the same IP address and port in career
+mode send the same hash, including after reconnecting. Different endpoints
+or game modes have separate identities. An operator may set `PATO_MISSION_CAMPAIGN` to a confirmed common hash. Otherwise
 the first matching career event fixes the campaign, including if that attempt
 is later reverted. Open legacy expeditions accept older entries without
 identity, but exclude explicit sandbox modes and conflicting known campaigns.

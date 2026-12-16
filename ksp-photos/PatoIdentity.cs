@@ -1,5 +1,7 @@
 using System;
 using System.IO;
+using System.Net;
+using System.Reflection;
 using System.Security.Cryptography;
 using System.Text;
 using UnityEngine;
@@ -8,7 +10,9 @@ using UnityEngine;
 // Every half second in flight it writes the active vessel's id and a
 // fingerprint of the save to PluginData/Identity.json. The collector
 // attaches them to a reading only when name and body match that reading.
-// The save's name never leaves the PC: only a hash of it.
+// The save's name never leaves the PC: only a hash of it. Under Luna
+// Multiplayer every pilot gets a fresh local game with a random seed on each
+// connection, so the agency's Luna server counts as one campaign for all.
 [KSPAddon(KSPAddon.Startup.Flight, false)]
 public sealed class PatoIdentity : MonoBehaviour
 {
@@ -25,14 +29,48 @@ public sealed class PatoIdentity : MonoBehaviour
 
     private string path;
     private float next;
-    private string campaign;
+    private PropertyInfo lunaClient, lunaConnection, lunaStatus, lunaEndpoint;
 
     private void Start()
     {
         path = Path.Combine(KSPUtil.ApplicationRootPath, "GameData/PatoFlightPhotos/PluginData/Identity.json");
-        Game game = HighLogic.CurrentGame;
-        if (game != null)
-            campaign = Fingerprint(HighLogic.SaveFolder + "|" + game.Seed);
+        if (HighLogic.SaveFolder != "LunaMultiplayer") return;
+        // Discover the optional Luna client without making it a dependency for solo KSP.
+        foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies())
+        {
+            var network = assembly.GetType("LmpClient.Network.NetworkMain");
+            if (network == null) continue;
+            lunaClient = network.GetProperty("ClientConnection", BindingFlags.Public | BindingFlags.Static);
+            lunaConnection = lunaClient == null ? null : lunaClient.PropertyType.GetProperty("ServerConnection");
+            if (lunaConnection != null)
+            {
+                lunaStatus = lunaConnection.PropertyType.GetProperty("Status");
+                lunaEndpoint = lunaConnection.PropertyType.GetProperty("RemoteEndPoint");
+            }
+            break;
+        }
+    }
+
+    private string Campaign(Game game)
+    {
+        if (HighLogic.SaveFolder != "LunaMultiplayer")
+            return Fingerprint(HighLogic.SaveFolder + "|" + game.Seed);
+        if (lunaEndpoint == null || lunaStatus == null) return null;
+        try
+        {
+            var client = lunaClient.GetValue(null, null);
+            var connection = client == null ? null : lunaConnection.GetValue(client, null);
+            if (connection == null || !Equals(lunaStatus.GetValue(connection, null).ToString(), "Connected"))
+                return null;
+            var endpoint = lunaEndpoint.GetValue(connection, null) as IPEndPoint;
+            if (endpoint == null || endpoint.Port == 0) return null;
+            var address = endpoint.Address;
+            if (address.IsIPv4MappedToIPv6) address = address.MapToIPv4();
+            // The address bytes exclude the locally assigned IPv6 interface scope.
+            return Fingerprint("LunaMultiplayer|" + game.Mode + "|" +
+                Convert.ToBase64String(address.GetAddressBytes()) + "|" + endpoint.Port);
+        }
+        catch (TargetInvocationException) { return null; }
     }
 
     private static string Fingerprint(string text)
@@ -59,7 +97,7 @@ public sealed class PatoIdentity : MonoBehaviour
             vessel_id = vessel.id.ToString(),
             vessel_name = vessel.vesselName,
             body = vessel.mainBody.bodyName,
-            campaign_id = campaign,
+            campaign_id = Campaign(game),
             game_mode = game.Mode.ToString(),
         };
         try

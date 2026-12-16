@@ -174,6 +174,14 @@ class Store:
                     raise Ignored("Zakończona sesja")
             except sqlite3.Error:
                 self.fail()
+        if same_flight(prev, data):
+            # The add-on's identity can miss a reading. The flight it continues keeps its own.
+            # A reported mode without a campaign is an explicit unknown, for
+            # example when Luna's connected endpoint is temporarily unavailable.
+            fields = ("vessel_id",) if data.get("game_mode") else ("vessel_id", "game_mode", "campaign_id")
+            for key in fields:
+                if prev.get(key) and not data.get(key):
+                    data[key] = prev[key]
         linked = connected(prev, data)
         self.trace_sample(player, prev, data, linked)
         bridged = not linked and resumed(prev, data)
@@ -377,12 +385,14 @@ class Store:
             return {"touchdown_m_s": speed, "hard": speed is not None and speed >= HARD_M_S}
         return {}
 
-    def coupling(self, player, change, now):
+    def coupling(self, player, change, now, refresh=True):
         """Record a docking or an undocking the KSP add-on saw, once per change.
 
         The add-on names both vessels; the chronicle keeps the change's own id,
         so the same change sent in several forecasts is one event. Decoupling a
-        stage is staging's business, not this.
+        stage is staging's business, not this. With refresh off the caller
+        updates achievements itself; the result then says whether the change
+        was new.
         """
         kinds = {"dock": "docking", "undock": "undocking"}
         if change.kind not in kinds or not self.db:
@@ -403,12 +413,16 @@ class Store:
                 event[key] = sample[key]
         try:
             with self.db:
-                self.db.execute("INSERT OR IGNORE INTO events VALUES(?,?,?,?,?,?)",
-                                (eid, player, event["session_id"], now, json.dumps(event), "[]"))
+                added = self.db.execute("INSERT OR IGNORE INTO events VALUES(?,?,?,?,?,?)",
+                                        (eid, player, event["session_id"], now, json.dumps(event), "[]")).rowcount
         except sqlite3.Error:
             self.fail()
             return None
-        self.update_achievements(now)
+        # Every forecast repeats the flight's recent changes. Only a new one can unlock anything.
+        if not refresh:
+            return eid if added else None
+        if added:
+            self.update_achievements(now)
         return eid
 
     def tank(self, player, sample, now):
