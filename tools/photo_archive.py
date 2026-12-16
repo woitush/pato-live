@@ -30,6 +30,7 @@ import random
 import re
 import shutil
 import sys
+import tempfile
 import unicodedata
 
 SCHEMA = "pato-photo-archive/1"
@@ -545,7 +546,7 @@ function open(i) {
     const o = i.origin, r = i.rights;
     meta += "<dl>" + row("Id", esc(i.id)) + row("Opis", esc(i.description)) + row("Rodzaj", esc(i.kind_label))
       + row("Kategorie", i.categories) + row("Tagi", i.tags) + row("Pojazdy", i.vehicle_types) + row("Ciała niebieskie", i.bodies)
-      + row("Postacie", i.characters) + row("Humor (0–3)", i.humor ?? "") + row("Nastrój", esc(i.mood))
+      + row("Postacie", i.characters) + row("Humor (0–3)", esc(i.humor ?? "")) + row("Nastrój", esc(i.mood))
       + row("Przydatność", i.fit && Object.keys(i.fit).length ? esc(`PATO Official ${i.fit.official ?? "?"}/3 · The Kerbin Times ${i.fit.times ?? "?"}/3`) : "")
       + row("Incydent na obrazie", i.depicts_incident ? "tak: nie ilustruje zwykłych zdarzeń" : "")
       + row("Status praw", `<span class="badge s-${esc(r.status)}">${esc(r.status)}</span> ${esc(r.reason)}`)
@@ -584,19 +585,120 @@ render();
 
 
 # ---------------------------------------------------------------- export
+ASSET_ID = re.compile(r"pato-[0-9a-f]{12}")
+EXPORTED_FILE = re.compile(r"(web|thumb)/(pato-[0-9a-f]{12})--[a-z0-9][a-z0-9-]{0,47}\.webp")
+# What a public manifest may say about a picture: what the press engine and
+# select() read, and what attribution needs. Never source file names, notes,
+# the reasoning behind a rights decision or ids of pictures left out.
+PUBLIC_ASSET = ("id", "slug", "review", "title", "description", "alt", "categories", "tags",
+                "vehicle_types", "bodies", "characters", "humor", "mood", "fit", "kind", "kind_label",
+                "depicts_incident", "incident", "best", "sha256", "encode_version")
+PUBLIC_ORIGIN = ("type", "tool", "source_url", "author", "license", "attribution")
+PUBLIC_RIGHTS = ("status", "ksp_ip", "third_party_marks", "watermark", "public_ok")
+PUBLIC_FILE = ("path", "width", "height", "bytes")
+
+
+def contained(base, rel, key, aid):
+    """base/rel when rel is the expected name of the picture's file and stays inside base."""
+    match = EXPORTED_FILE.fullmatch(rel) if isinstance(rel, str) else None
+    if not match or match.group(1) != key or match.group(2) != aid:
+        raise ValueError(f"{aid}: unexpected {key} path {rel!r}")
+    base = Path(base).resolve()
+    path = (base / rel).resolve()
+    if not path.is_relative_to(base):
+        raise ValueError(f"{aid}: {key} path leaves {base}")
+    return path
+
+
+def public_asset(a, exported, files):
+    out = {k: a.get(k) for k in PUBLIC_ASSET}
+    out["origin"] = {k: a["origin"].get(k) for k in PUBLIC_ORIGIN}
+    out["rights"] = {k: a["rights"].get(k) for k in PUBLIC_RIGHTS}
+    out["variant_of"] = a.get("variant_of") if a.get("variant_of") in exported else None
+    out["similar_to"] = [i for i in a.get("similar_to") or [] if i in exported and i != a["id"]]
+    out["files"] = files
+    return out
+
+
+def earlier_export(dest):
+    """Whether dest holds nothing but what export writes, so it may be replaced."""
+    if not dest.is_dir():
+        return False
+    for path in dest.rglob("*"):
+        rel = path.relative_to(dest).as_posix()
+        if path.is_symlink():
+            return False
+        if path.is_dir():
+            if rel not in ("web", "thumb"):
+                return False
+        elif rel != "manifest.json" and not EXPORTED_FILE.fullmatch(rel):
+            return False
+    manifest = dest / "manifest.json"
+    if manifest.exists():
+        try:
+            return json.loads(manifest.read_text("utf-8")).get("schema") == SCHEMA
+        except (ValueError, AttributeError):
+            return False
+    return True
+
+
 def export(manifest, root, dest):
-    """Copy only PUBLIC_APPROVED pictures and a manifest of them, for public use."""
-    root, dest = Path(root), Path(dest)
+    """Copy only PUBLIC_APPROVED pictures and a manifest of them, for public use.
+
+    The export is built in a new folder beside dest and then takes its place,
+    so a picture no longer approved disappears from it. dest must be empty, new
+    or an earlier export, and outside the archive.
+    """
+    root, dest = Path(root).resolve(), Path(dest).resolve()
+    if dest == root or root in dest.parents or dest in root.parents:
+        raise ValueError("--to must be outside the archive")
+    if dest.exists() and not earlier_export(dest):
+        raise ValueError(f"{dest} holds files that export did not write; choose a new or empty folder")
     keep = [a for a in manifest["assets"] if a["rights"]["status"] == "PUBLIC_APPROVED" and not a["rights"]["ksp_ip"]]
     for a in keep:
-        for key in ("web", "thumb"):
-            target = dest / a["files"][key]["path"]
-            target.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(root / a["files"][key]["path"], target)
-    public = dict(manifest, assets=[dict(a, files={k: v for k, v in a["files"].items() if k != "original"}) for a in keep],
-                  external=[], problems=[])
-    save(dest / "manifest.json", public)
+        if not isinstance(a.get("id"), str) or not ASSET_ID.fullmatch(a["id"]):
+            raise ValueError(f"unexpected asset id {a.get('id')!r}")
+    exported = {a["id"] for a in keep}
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    stage = Path(tempfile.mkdtemp(prefix=f".{dest.name}.export-", dir=dest.parent))
+    try:
+        assets = []
+        for a in keep:
+            files = {}
+            for key in ("web", "thumb"):
+                info = a["files"][key]
+                source = contained(root, info["path"], key, a["id"])
+                target = contained(stage, info["path"], key, a["id"])
+                target.parent.mkdir(exist_ok=True)
+                shutil.copy2(source, target)
+                files[key] = {k: info.get(k) for k in PUBLIC_FILE}
+            assets.append(public_asset(a, exported, files))
+        public = {k: manifest.get(k) for k in ("schema", "generated_at", "encode", "categories", "statuses",
+                                                "kinds", "moods", "press_map")}
+        public.update(assets=assets, external=[], problems=[])
+        save(stage / "manifest.json", public)
+        replace_folder(stage, dest)
+    except BaseException:
+        shutil.rmtree(stage, ignore_errors=True)
+        raise
     return len(keep)
+
+
+def replace_folder(new, dest):
+    """Put the folder new in place of dest; dest is left as it was if that fails."""
+    if not dest.exists():
+        os.replace(new, dest)
+        return
+    old = dest.with_name(f".{dest.name}.old-{os.getpid()}-{random.randrange(1 << 32):08x}")
+    os.replace(dest, old)
+    try:
+        os.replace(new, dest)
+    except BaseException:
+        os.replace(old, dest)
+        raise
+    shutil.rmtree(old, ignore_errors=True)
+    if old.exists():
+        print(f"uwaga: nie udało się usunąć {old}; usuń go ręcznie", file=sys.stderr)
 
 
 def main():
@@ -639,7 +741,10 @@ def main():
         if not args.to:
             ap.error("--to is required")
         m = load(Path(args.archive) / "manifest.json", None)
-        print("wyeksportowano:", export(m, args.archive, args.to))
+        try:
+            print("wyeksportowano:", export(m, args.archive, args.to))
+        except ValueError as error:
+            sys.exit(f"eksport przerwany: {error}")
 
 
 if __name__ == "__main__":

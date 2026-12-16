@@ -107,8 +107,9 @@ The build produces only the PATO DLL and does not redistribute game assemblies.
 
 ## Vessel and save identity
 
-The same DLL writes `GameData/PatoFlightPhotos/PluginData/Identity.json` every
-half second in flight. It holds the active vessel's id, name and body, the game
+The same DLL writes `GameData/PatoFlightPhotos/PluginData/Identity.json` in
+flight whenever its content changes, and rewrites it about once a second
+otherwise, so it never looks stale to the collector. It holds the active vessel's id, name and body, the game
 mode (CAREER, SCIENCE_SANDBOX or SANDBOX) and a 16-character hash of the save
 folder and seed. The save's name never leaves the PC. Under Luna Multiplayer the
 game gets a new random seed on every connection. Instead, the add-on hashes
@@ -123,5 +124,35 @@ influence change the file can still name the old body; the vessel the collector
 followed until then keeps its id. A reading that still gets no identity
 continues its flight on the server under the vessel's name and keeps the
 flight's id and campaign.
-Dockings and undockings that the forecast reports are kept in the chronicle as
-`docking` and `undocking` events. See [the real-play test plan](../guides/REAL-PLAY-TESTS.md).
+Dockings and undockings that the forecast reports are recorded as `docking` and
+`undocking` events. The Chronicle shows them only with `PATO_SHOW_DOCKING=1`,
+once real play has confirmed the detection. See [the real-play test plan](../guides/REAL-PLAY-TESTS.md).
+
+## SCANsat coverage
+
+In a Luna Multiplayer session with SCANsat installed, the DLL observes each
+scan pass of the vessel the pilot is flying and records only the map cells
+that pass newly set. Maps inherited from the save, background vessels and
+spectating earn nothing. If SCANsat, Harmony or the Luna client is missing or
+has an unexpected shape, `KSP.log` gets one line starting with `[PATO] SCANsat
+coverage off` and the observer is not tried again until KSP restarts.
+
+The masks hold only what was scanned during the current Luna connection: a
+new connection starts them empty. They are written, one file per body, every
+20 seconds while they change and when the flight scene ends, to
+`GameData/PatoFlightPhotos/PluginData/ScanCoverage/<campaign>/`, where
+`<campaign>` is the hash `Identity.json` carries.
+
+The server keeps every uploaded cell for good, so the collector uploads only:
+
+- files in the folder of the campaign that a fresh `Identity.json` names
+  during this collector run, and
+- files written since the collector started (two seconds of clock tolerance).
+
+Without a fresh `Identity.json` since the collector started, nothing is
+uploaded. Files from an earlier session, from another campaign, and the flat
+`ScanCoverage/<body>.json` files of earlier add-on versions stay on the PC and
+can be deleted. Campaign folders keep the collector from resending another
+campaign's local files. The receiving PATO instance still pools the scans it
+receives into one agency map. Send scans only to the PATO instance for the
+Luna server you are playing on.

@@ -93,6 +93,19 @@ changed in the catalog; the engine stores ids, never paths.
   property) is PRIVATE_ONLY at most, however it was made.
 - A new picture is RIGHTS_UNVERIFIED until a person describes it in the catalog.
 - `export` copies PUBLIC_APPROVED pictures without game assets, and never the originals.
+  It builds the export in a new folder beside `--to` and then puts it in
+  place of the old one, so a picture that lost its approval disappears on the
+  next export. `--to` must be new, empty or an earlier export (only
+  `manifest.json`, `web/` and `thumb/`), and outside the archive; anything
+  else is refused. Every file path must have the form
+  `web|thumb/<id>--<slug>.webp` of its own picture and stay inside the archive.
+- The exported `manifest.json` keeps only what the engine and attribution
+  need: the picture fields of the manifest above without `notes`,
+  `dhash` and `duplicate_files`; `origin` with `type`, `tool`, `source_url`,
+  `author`, `license` and `attribution`; `rights` without `reason`; `web` and
+  `thumb` files. `similar_to` and `variant_of` name only exported pictures.
+  Source file names, the origin statement and the reasons for rights
+  decisions stay in the private archive.
 
 ## Engine
 

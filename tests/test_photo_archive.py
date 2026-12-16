@@ -130,6 +130,84 @@ class ArchiveTest(unittest.TestCase):
         self.assertNotIn("original", public["assets"][0]["files"])
         self.assertFalse(any(press in p.name for p in out.rglob("*")))
 
+    def public_and_private(self, launch_entry=None):
+        def entries(launch, press):
+            return {
+                launch: dict({"description": "x", "categories": ["launch"], "rights": {"status": "PUBLIC_APPROVED"}},
+                             **(launch_entry or {})),
+                press: {"description": "x", "categories": ["launch"], "rights": {"status": "PRIVATE_ONLY"}},
+            }
+
+        return self.catalogued(entries)
+
+    def test_a_demoted_picture_leaves_the_export(self):
+        m, launch, _ = self.public_and_private()
+        out = Path(self.tmp.name) / "public"
+        self.assertEqual(pa.export(m, self.root, out), 1)
+        self.assertTrue(any(launch in p.name for p in out.rglob("*.webp")))
+        catalog = json.loads((self.root / "catalog" / "catalog.json").read_text("utf-8"))
+        catalog[launch]["rights"]["status"] = "PRIVATE_ONLY"
+        (self.root / "catalog" / "catalog.json").write_text(json.dumps(catalog), "utf-8")
+        m = pa.Archive(self.root).build()
+        self.assertEqual(pa.export(m, self.root, out), 0)
+        self.assertEqual([p.name for p in out.rglob("*") if p.is_file()], ["manifest.json"])
+        self.assertEqual(json.loads((out / "manifest.json").read_text("utf-8"))["assets"], [])
+        # Nothing of the old export or the build is left beside it.
+        self.assertEqual(sorted(p.name for p in out.parent.iterdir()), ["archive", "in", "public"])
+
+    def test_the_public_manifest_names_only_allowed_fields(self):
+        m, launch, press = self.public_and_private({
+            "notes": "tajna uwaga", "variant_of": None,
+            "origin": {"statement": "prywatna deklaracja", "author": "Autor", "license": "CC-BY-4.0"},
+            "rights": {"status": "PUBLIC_APPROVED", "reason": "prywatne uzasadnienie"},
+        })
+        a = next(a for a in m["assets"] if a["id"] == launch)
+        a["similar_to"], a["variant_of"] = [press], press
+        out = Path(self.tmp.name) / "public"
+        pa.export(m, self.root, out)
+        text = (out / "manifest.json").read_text("utf-8")
+        for secret in ("tajna uwaga", "prywatna deklaracja", "prywatne uzasadnienie", "Launch Day", press,
+                       "source_files", "ingested_at", "original"):
+            self.assertNotIn(secret, text)
+        public = json.loads(text)["assets"][0]
+        self.assertEqual(set(public), set(pa.PUBLIC_ASSET) | {"origin", "rights", "variant_of", "similar_to", "files"})
+        self.assertEqual(set(public["origin"]), set(pa.PUBLIC_ORIGIN))
+        self.assertEqual(set(public["rights"]), set(pa.PUBLIC_RIGHTS))
+        self.assertEqual((public["similar_to"], public["variant_of"]), ([], None))
+        self.assertEqual((public["origin"]["author"], public["origin"]["license"]), ("Autor", "CC-BY-4.0"))
+        self.assertEqual(set(public["files"]), {"web", "thumb"})
+        # select() still works on the public manifest.
+        self.assertEqual(pa.select(json.loads(text), "launch", "official")["id"], launch)
+
+    def test_export_paths_must_stay_inside_and_match_the_picture(self):
+        m, launch, press = self.public_and_private()
+        out = Path(self.tmp.name) / "public"
+        a = next(a for a in m["assets"] if a["id"] == launch)
+        good = a["files"]["web"]["path"]
+        outside = Path(self.tmp.name) / "secret.webp"
+        outside.write_bytes(b"x")
+        for bad in ("../secret.webp", "web/../../secret.webp", str(outside), "web/" + press + "--x.webp",
+                    "thumb/" + Path(good).name, "web/" + launch + "--x.png"):
+            a["files"]["web"]["path"] = bad
+            with self.assertRaises(ValueError, msg=bad):
+                pa.export(m, self.root, out)
+            self.assertFalse(out.exists(), bad)
+        self.assertEqual(sorted(p.name for p in out.parent.iterdir()), ["archive", "in", "secret.webp"])
+        a["files"]["web"]["path"] = good
+        with self.assertRaises(ValueError):  # never into the archive itself
+            pa.export(m, self.root, self.root / "public")
+        with self.assertRaises(ValueError):  # never over a folder of other files
+            (out / "notes").mkdir(parents=True)
+            pa.export(m, self.root, out)
+        self.assertTrue((out / "notes").is_dir())
+
+    def test_the_gallery_escapes_humor(self):
+        arch, _, _, _ = self.scan()
+        arch.build()
+        page = (self.root / "galeria.html").read_text("utf-8")
+        self.assertIn('row("Humor (0–3)", esc(i.humor ?? ""))', page)
+        self.assertNotIn('row("Humor (0–3)", i.humor', page)
+
     def test_problems_name_unsafe_rights(self):
         def entries(launch, press):
             return {launch: {"description": "x", "categories": ["launch", "bogus"],

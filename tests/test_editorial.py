@@ -156,6 +156,15 @@ class Stories(unittest.TestCase):
         later = self.record("launch", name="Kaczor", sid="s4")
         self.assertNotEqual(story(self.edition(later)[2]), "colony")
 
+    def test_a_lander_seen_again_without_its_id_is_no_colony(self):
+        self.record("landing", name="Duna Dream", body="Duna", touchdown=4.0, alt=0, vessel_id="lander-1")
+        self.t += DAY
+        # The next launch came without the add-on's identity, under the same name.
+        self.record("launch", name="Duna Dream", body="Duna", sid="s3", alt=100)
+        self.t += 9 * DAY
+        eid = self.record("launch", name="Kaczor", sid="s2")
+        self.assertNotIn(story(self.edition(eid)[2]), ("colony", "colony_end"))
+
 
 if __name__ == "__main__":
     unittest.main()

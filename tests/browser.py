@@ -264,6 +264,12 @@ def flows(browser, demo_file):
         page.locator("#scrub").fill("0")
         # The newspapers print in English, and switch to Polish with the rest of the page.
         visit(page, "news")
+        # Before a reader chooses, every edition with a picture shows one, on a phone too.
+        unseen = page.evaluate("""() => [...document.querySelectorAll('.press-spread')]
+            .filter(s => s.querySelector('.press-columns figure')
+                && ![...s.querySelectorAll('.press-columns figure')].some(f => f.getClientRects().length))
+            .map(s => s.id)""")
+        assert not unseen, f"{width}px: editions without a visible picture: {unseen}"
         check_newspaper(page, has_image=True)
         english = page.locator(".times h3").first.inner_text()
         page.get_by_role("button", name="PL", exact=True).click()
@@ -325,6 +331,18 @@ def atlas(browser, demo_file):
     page.wait_for_function(
         "b => document.querySelector('.at-tools [data-at=profile]').textContent !== b", arg=before
     )
+    # After the atlas the Missions panel still follows the chosen goal.
+    visit(page, "missions")
+    goals = page.locator("#mission-goals .mission-goal")
+    assert goals.count() > 1
+    for i in reversed(range(goals.count())):
+        name = goals.nth(i).locator("strong").text_content().strip()
+        goals.nth(i).click()
+        page.wait_for_function(
+            "n => document.getElementById('mission-objective-title').textContent.trim() === n", arg=name
+        )
+        assert goals.nth(i).get_attribute("aria-pressed") == "true"
+    assert page.locator("#mission-goals [aria-pressed=false]").count() == goals.count() - 1
     assert not errors, errors
     page.close()
     # The atlas modules did not load (here: they cannot add to a frozen namespace): the SVG map.
@@ -531,6 +549,10 @@ def away(browser, tmp):
             # The band comes first on the page, above the operation panel.
             assert band.bounding_box()["y"] < page.locator("#ov-op").bounding_box()["y"]
             assert band.locator(".ev").count() == 2
+            # Each tally chip names a kind the Chronicle filter can show.
+            assert page.evaluate("""() => [...document.querySelectorAll('#away [data-act=kind-history]')]
+                .every(b => [...document.getElementById('kind').options].some(o => o.value === b.dataset.kind))""")
+            assert page.locator("#kind option[value=docking]").count() == 1
             assert page.locator("#ov-op").get_by_text("Ostatni lot w kronice").count() == 1
             check_layout(page, f"{width}px away")
             band.get_by_role("button", name="Misje").click()
@@ -554,6 +576,18 @@ def away(browser, tmp):
             band.get_by_text("Od Twojej ostatniej wizyty", exact=False).wait_for()
             assert not errors, errors
             ctx.close()
+        # A first visit has no earlier one to compare with.
+        ctx = browser.new_context(
+            viewport={"width": 1440, "height": HEIGHTS[1440]},
+            http_credentials={"username": "p2", "password": keys["PATO_P2_VIEW"]},
+        )
+        page = ctx.new_page()
+        page.goto(url, wait_until="domcontentloaded")
+        band = page.locator("#away")
+        band.get_by_role("heading", name="Ostatnio w agencji").wait_for()
+        band.get_by_text("Pierwsza wizyta w kronice", exact=False).wait_for()
+        assert not band.get_by_text("Od Twojej ostatniej wizyty", exact=False).count()
+        ctx.close()
 
 
 def run(args):
@@ -571,7 +605,8 @@ def run(args):
         f"PASS: {checked} view checks (1920/1440/1024/390 px, both themes, EN/PL) without overflow or "
         "overlapping text, zero external requests, English demo with PL/EN switch, mission card to Missions, "
         "broadcast and map follow, browser-only Operator, replay, press in both languages, atlas geometry, levels, atlas page and "
-        "SVG fallback, away band with Missions/Chronicle/replays, "
+        "SVG fallback, mission goals after the atlas, a picture in every illustrated edition on a phone, "
+        "away band with Missions/Chronicle/replays and a first visit, "
         "authenticated SSE, reaction, HTML treated as text"
     )
 

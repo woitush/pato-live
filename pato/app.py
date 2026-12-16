@@ -131,6 +131,7 @@ def make_app(*, demo_mode=False, db_path=None, secrets=None, stock=False, names=
                 else db_path or os.getenv("PATO_DB") or "pato.db",
                 source="demo" if demo_mode else "telemachus",
                 stock=demo_mode or stock,
+                dockings=not demo_mode and os.getenv("PATO_SHOW_DOCKING") == "1",
                 names=names,
                 press=Press(names, media=media),
             )
@@ -456,7 +457,8 @@ def make_app(*, demo_mode=False, db_path=None, secrets=None, stock=False, names=
 
     @app.post("/api/v1/mission")
     async def choose_mission(request: Request, choice: MissionChoice, player=Depends(viewer)):
-        if (player != "p1" and choice.kind != "kerbin-orbit") or request.headers.get("X-Pato-Intent") != "mission":
+        # A demo visitor is no pilot: the fictional agency's missions stay as they are.
+        if demo_mode or (player != "p1" and choice.kind != "kerbin-orbit") or request.headers.get("X-Pato-Intent") != "mission":
             raise HTTPException(403)
         store = app.state.store
         if not store.db or not store.reserve:
@@ -470,7 +472,7 @@ def make_app(*, demo_mode=False, db_path=None, secrets=None, stock=False, names=
 
     @app.post("/api/v1/mission/abandon")
     async def abandon_mission(request: Request, choice: MissionAbandon, player=Depends(viewer)):
-        if request.headers.get("X-Pato-Intent") != "mission":
+        if demo_mode or request.headers.get("X-Pato-Intent") != "mission":
             raise HTTPException(403)
         store = app.state.store
         if not store.db or not store.reserve:

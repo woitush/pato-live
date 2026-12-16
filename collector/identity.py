@@ -9,9 +9,32 @@ MODES = ("CAREER", "SCIENCE_SANDBOX", "SANDBOX")
 FRESH_S = 3
 
 
+def identity_path(ksp_folder):
+    return Path(ksp_folder) / "GameData/PatoFlightPhotos/PluginData/Identity.json"
+
+
+def fresh_snapshot(path, now=None):
+    """The add-on's snapshot while it is at most FRESH_S seconds old, else None."""
+    try:
+        snap = json.loads(Path(path).read_text(encoding="utf-8-sig"))
+        seen = datetime.fromisoformat(snap["observed_utc"].replace("Z", "+00:00"))
+        age = ((now or datetime.now(timezone.utc)) - seen).total_seconds()
+    except (OSError, ValueError, TypeError, KeyError, AttributeError):
+        return None
+    return snap if -1 <= age <= FRESH_S else None
+
+
+def campaign_id(snap):
+    """The snapshot's campaign hash when it is one, else None."""
+    campaign = (snap or {}).get("campaign_id")
+    if isinstance(campaign, str) and len(campaign) == 16 and all(c in "0123456789abcdef" for c in campaign):
+        return campaign
+    return None
+
+
 class Identity:
     def __init__(self, ksp_folder):
-        self.path = Path(ksp_folder) / "GameData/PatoFlightPhotos/PluginData/Identity.json"
+        self.path = identity_path(ksp_folder)
         # The vessel the last matching snapshot named.
         self.vessel = None
 
@@ -26,12 +49,10 @@ class Identity:
         """
         if reading.get("quality") != "flight":
             return
+        snap = fresh_snapshot(self.path, now)
+        if snap is None:
+            return
         try:
-            snap = json.loads(self.path.read_text(encoding="utf-8-sig"))
-            seen = datetime.fromisoformat(snap["observed_utc"].replace("Z", "+00:00"))
-            age = ((now or datetime.now(timezone.utc)) - seen).total_seconds()
-            if not -1 <= age <= FRESH_S:
-                return
             vessel = str(UUID(snap["vessel_id"]))
             if snap.get("vessel_name") != reading.get("vessel_name"):
                 return
@@ -39,8 +60,8 @@ class Identity:
                 return
             self.vessel = vessel
             reading["vessel_id"] = vessel
-            campaign = snap.get("campaign_id")
-            if isinstance(campaign, str) and len(campaign) == 16 and all(c in "0123456789abcdef" for c in campaign):
+            campaign = campaign_id(snap)
+            if campaign:
                 reading["campaign_id"] = campaign
             if snap.get("game_mode") in MODES:
                 reading["game_mode"] = snap["game_mode"]

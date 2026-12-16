@@ -35,8 +35,10 @@ class Ignored(ValueError):
 
 
 class Store:
-    def __init__(self, path, source="telemachus", stock=False, names=None, press=None):
+    def __init__(self, path, source="telemachus", stock=False, names=None, press=None, dockings=False):
         self.path = Path(path)
+        # Dockings are recorded but stay out of the chronicle until real play confirms them.
+        self.dockings = dockings
         self.press = press or Press(names or {"p1": "Gracz 1", "p2": "Gracz 2"})
         self.source = source
         self.stock = stock
@@ -611,6 +613,8 @@ class Store:
         ]
         where = " AND ".join(sql for sql, value in filters if value) or "1"
         args = tuple(value for _, value in filters if value)
+        shown = "1" if self.dockings else "json_extract(data,'$.type') NOT IN ('docking','undocking')"
+        where += " AND " + shown
         reverted = "coalesce(json_extract(data,'$.reverted'),0)"
         reverted_count = 0
         if scope in ("career", "reverted"):
@@ -649,7 +653,8 @@ class Store:
             for r in self.select("""WITH recent AS (SELECT player,sid FROM sessions ORDER BY last DESC LIMIT 100)
             SELECT e.player,e.sid,json_extract(e.data,'$.type') AS kind,count(*) AS n
             FROM recent JOIN events e USING(player,sid)
-            WHERE coalesce(json_extract(e.data,'$.reverted'),0)=0 GROUP BY e.player,e.sid,kind""")
+            WHERE coalesce(json_extract(e.data,'$.reverted'),0)=0 AND """ + shown.replace("data", "e.data") + """
+            GROUP BY e.player,e.sid,kind""")
         ]
         for e in events:
             e["reactions"] = {
@@ -662,7 +667,8 @@ class Store:
         totals = [
             dict(r)
             for r in self.select("""SELECT player,json_extract(data,'$.type') AS kind,
-            count(*) AS n FROM events WHERE coalesce(json_extract(data,'$.reverted'),0)=0 GROUP BY player,kind""")
+            count(*) AS n FROM events WHERE coalesce(json_extract(data,'$.reverted'),0)=0 AND """ + shown + """
+            GROUP BY player,kind""")
         ]
         printed = {}
         kept = [e for e in events if not e.get("reverted")]
@@ -687,7 +693,7 @@ class Store:
             for r in self.select(f"""SELECT json_extract(data,'$.body') AS body,
             json_extract(data,'$.type') AS kind, count(*) AS n, min(ts) AS first_ts,
             player AS first_player, json_extract(data,'$.vessel_name') AS first_vessel
-            FROM events WHERE json_extract(data,'$.body') IS NOT NULL
+            FROM events WHERE json_extract(data,'$.body') IS NOT NULL AND {shown}
             AND {missions.KEPT} AND {missions.CAREER_OR_LEGACY} GROUP BY body,kind""")
         ]
         places = [
@@ -704,8 +710,9 @@ class Store:
             ORDER BY ts DESC LIMIT 100""")
         ]
         last_crash = self.select(
-            """SELECT data FROM events WHERE json_extract(data,'$.type')='crash'
-            AND coalesce(json_extract(data,'$.reverted'),0)=0 ORDER BY ts DESC,id DESC LIMIT 1"""
+            f"""SELECT data FROM events WHERE json_extract(data,'$.type')='crash'
+            AND coalesce(json_extract(data,'$.reverted'),0)=0 AND {missions.CAREER_OR_LEGACY}
+            ORDER BY ts DESC,id DESC LIMIT 1"""
         )
         return dict(
             events=events,

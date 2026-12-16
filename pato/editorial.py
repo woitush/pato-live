@@ -162,11 +162,14 @@ def _colony(db, e, ts, facts):
         vid, vname = d.get("vessel_id"), d.get("vessel_name")
         if not vname:
             continue
-        key, value = ("vessel_id", vid) if vid else ("vessel_name", vname)
+        # A later event of that lander may lack the add-on's id: its name still counts.
         later = db.execute(
-            f"""SELECT 1 FROM events WHERE player=? AND ts>? AND json_extract(data,'$.{key}')=?
+            f"""SELECT 1 FROM events WHERE player=? AND ts>? AND (
+                    json_extract(data,'$.vessel_id')=?
+                    OR (json_extract(data,'$.vessel_id') IS NULL AND json_extract(data,'$.vessel_name')=?)
+                    OR (? IS NULL AND json_extract(data,'$.vessel_name')=?))
                 AND {NOT_REVERTED.format(t='')} LIMIT 1""",
-            (p, landed, value),
+            (p, landed, vid, vname, vid, vname),
         ).fetchone()
         series = f"colony:{eid}"
         if later or _episodes(db, series, ts + 1):

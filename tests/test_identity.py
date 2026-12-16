@@ -98,6 +98,11 @@ class ChronicleFacts(Identities):
         self.s.update_achievements = refreshed.append
         self.s.coupling("p1", dock, self.t + 44)
         self.assertEqual(refreshed, [], "a change already recorded unlocks nothing")
+        # Real play has not confirmed the detection yet: the chronicle keeps quiet about it.
+        hidden = self.s.history()
+        self.assertFalse([e for e in hidden["events"] if e["type"] in ("docking", "undocking")])
+        self.assertFalse([t for t in hidden["totals"] if t["kind"] in ("docking", "undocking")])
+        self.s.dockings = True
         couplings = [e for e in self.s.history()["events"] if e["type"] in ("docking", "undocking")]
         self.assertEqual(sorted(e["type"] for e in couplings), ["docking", "undocking"])
         for e in couplings:
@@ -117,6 +122,15 @@ class ChronicleFacts(Identities):
                 for e in events:
                     self.assertEqual((e["vessel_id"], e["campaign_id"], e["game_mode"]),
                                      ("demo-p1", CAMPAIGN, "CAREER"))
+
+    def test_the_last_crash_is_from_the_career(self):
+        with self.s.db:
+            for n, mode in enumerate(("CAREER", "SANDBOX")):
+                event = dict(id=f"c{n}", type="crash", player_id="p1", vessel_name=f"Wrak {n}",
+                             body="Kerbin", game_mode=mode, campaign_id=CAMPAIGN)
+                self.s.db.execute("INSERT INTO events VALUES(?,?,?,?,?,?)",
+                                  (f"c{n}", "p1", "s", self.t + n, json.dumps(event), "[]"))
+        self.assertEqual(self.s.history()["last_crash"]["vessel_name"], "Wrak 0")
 
     def test_landing_records_whether_it_was_hard(self):
         self.fly(range(80))
@@ -182,6 +196,17 @@ class Collector(unittest.TestCase):
         self.assertIn("vessel_id", r)
         self.assertNotIn("campaign_id", r)
         self.assertNotIn("game_mode", r)
+
+    def test_a_snapshot_between_heartbeats_is_fresh(self):
+        # The add-on rewrites an unchanged snapshot about once a second.
+        from collector.identity import FRESH_S, campaign_id, fresh_snapshot
+
+        self.snapshot(observed_utc=(self.now - timedelta(seconds=2)).isoformat())
+        self.assertIn("vessel_id", self.attach())
+        snap = fresh_snapshot(self.dir / "Identity.json", self.now)
+        self.assertEqual(campaign_id(snap), CAMPAIGN)
+        self.snapshot(observed_utc=(self.now - timedelta(seconds=FRESH_S + 1)).isoformat())
+        self.assertIsNone(fresh_snapshot(self.dir / "Identity.json", self.now))
 
 
 if __name__ == "__main__":

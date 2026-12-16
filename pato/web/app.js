@@ -206,6 +206,7 @@ const L = {
   awayFirst: ["Ostatnio w agencji", "Lately at the agency"],
   awaySince: [(d) => `od ${d}`, (d) => `since ${d}`],
   awayNone: ["Od Twojej ostatniej wizyty w kronice nie przybyło żadnych zdarzeń.", "No new chronicle events since your last visit."],
+  awayFirstNone: ["Pierwsza wizyta w kronice? Najnowsze zdarzenia agencji znajdziesz niżej.", "First time in the chronicle? The agency's latest events are listed below."],
   awayAtLeast: [(n) => "Co najmniej " + n + " zdarzeń", (n) => "At least " + n + " events"],
   awayCount: [
     (n) => n === 1 ? "1 nowe zdarzenie" : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? `${n} nowe zdarzenia` : `${n} nowych zdarzeń`,
@@ -1398,7 +1399,11 @@ const art = (() => {
   for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
   return URL.createObjectURL(new Blob([bytes], { type: "image/jpeg" }));
 })();
+// A message given as a function is written again after a language switch.
+let noticeText = null;
 function notice(msg, tone = "warn") {
+  noticeText = typeof msg === "function" ? msg : null;
+  if (noticeText) msg = noticeText();
   $("notice").textContent = msg;
   $("notice").className = tone;
   $("notice").hidden = !msg;
@@ -1522,7 +1527,7 @@ function drawAway(away) {
     h`<div class="awayhead"><h2>${since ? t("away") : t("awayFirst")}</h2>${since ? h`<span class="lbl">${t("awaySince", when(since))}</span>` : ""}<span class="awaycount">${since ? t(archive.has_more && fresh2.length === feed.length ? "awayAtLeast" : "awayCount", fresh2.length) : ""}</span></div>
     <p class="subtle">${t("bothOffline")}</p>
     <div class="awaygrid">
-      <div class="awayevents">${fresh2.length ? h`${awayTally(fresh2)}${awayStory(fresh2, false)}${fresh2.slice(0, 2).map((e) => eventRow(e))}` : h`<p class="subtle">${t("awayNone")}</p>${awayStory(null, true)}`}</div>
+      <div class="awayevents">${fresh2.length ? h`${awayTally(fresh2)}${awayStory(fresh2, false)}${fresh2.slice(0, 2).map((e) => eventRow(e))}` : h`<p class="subtle">${t(since ? "awayNone" : "awayFirstNone")}</p>${awayStory(null, true)}`}</div>
       <div class="awayside">
         <h3 class="lbl">${t("lastSeenAt")}</h3>
         ${PLAYERS.map((id) => {
@@ -1536,8 +1541,10 @@ function drawAway(away) {
 }
 // What the break added up to, by kind of event: facts only.
 function awayTally(events) {
+  // A chip opens the Chronicle filtered by kind, so only kinds the filter offers get one.
+  const filterable = new Set([...$("kind").options].map((o) => o.value).filter(Boolean));
   const counts = new Map();
-  for (const e of events) if (e.type !== "staging") counts.set(e.type, (counts.get(e.type) || 0) + 1);
+  for (const e of events) if (e.type !== "staging" && filterable.has(e.type)) counts.set(e.type, (counts.get(e.type) || 0) + 1);
   if (!counts.size) return "";
   return h`<div class="tally"><span class="lbl">${t("awayTally")}</span>${[...counts].map(
     ([k, n]) => h`<button type="button" class="tallychip${k === "crash" ? " bad" : ""}" data-act="kind-history" data-kind="${k}" data-fk="${"tally" + k}">${kindIcon(k)}${kindName(k)} <b>×${n}</b></button>`,
@@ -1584,7 +1591,7 @@ function drawMissionCard() {
         ? t("mComplete")
         : m
           ? t("mInProgress")
-          : mission.can_start
+          : missionOptions().some((g) => g.can_start)
             ? t("mReady")
             : t("mWaitHost");
   setHTML(
@@ -1686,7 +1693,7 @@ function passport() {
   })}</div>`;
   return h`<div class="passport"><span class="lbl" id="passport-title">${t("passport")}</span>
     <div class="passport-filters" role="group" aria-labelledby="passport-title">${["", ...PLAYERS].map((id) => h`
-      <button type="button" class="btn small ghost ${id}" data-act="passport-owner" data-p="${id}" data-fk="passport-${id}" aria-pressed="${id === passportOwner}">${id ? pname(id) : t("passportAgency")}</button>`)}</div>
+      <button type="button" class="btn small ghost ${id}" data-act="passport-owner" data-p="${id}" data-fk="passport-${id}" aria-pressed="${String(id === passportOwner)}">${id ? pname(id) : t("passportAgency")}</button>`)}</div>
     ${groups.size ? h`${stamps(groups)}<small class="subtle">${t("passportScope")}</small>` : h`<p class="subtle">${t("passportEmpty")}</p>`}
     ${earlier.size ? h`<details class="passport-legacy"><summary>${t("passportEarlier")}</summary>${stamps(earlier)}</details>`
       : !packet && !archive?.passport && archive?.bodies?.length ? h`<small class="subtle passport-legacy">${t("passportLegacy")}</small>` : ""}
@@ -1982,11 +1989,11 @@ function drawTracker() {
   const active = (packet ? PLAYERS : liveContacts()).filter((id) => !trackingPilot || trackingPilot === id);
   const fleet = orbitalContacts().filter((object) => !trackingPilot || trackingPilot === object.player);
   setHTML($("tr-pilots"), h`${["", ...PLAYERS].map((id) => h`<button type="button" class="btn small ghost ${id}"
-    data-act="tracking-pilot" data-p="${id}" data-fk="${"tracking-" + id}" aria-pressed="${trackingPilot === id}">
+    data-act="tracking-pilot" data-p="${id}" data-fk="${"tracking-" + id}" aria-pressed="${String(trackingPilot === id)}">
     ${id ? pname(id) : t("trackingAll")}</button>`)}`);
   const live = active.map((id) => {
     const r = nowData.players[id], sm = r.sample || {}, st = stateOf(r);
-    return h`<button type="button" class="obj ${id}${id === followed ? " sel" : ""}" data-act="follow" data-p="${id}" data-fk="${"f" + id}" aria-pressed="${id === followed}"><span class="dot is-${st}"></span><b>${sm.vessel_name || pname(id)}</b><span class="num">${phaseOf(r) === "idle" ? "" : words(dist(sm.alt_m))}</span><small>${pname(id)} · ${sm.body || "—"} · ${phaseLabel(r, phaseOf(r))}</small></button>`;
+    return h`<button type="button" class="obj ${id}${id === followed ? " sel" : ""}" data-act="follow" data-p="${id}" data-fk="${"f" + id}" aria-pressed="${String(id === followed)}"><span class="dot is-${st}"></span><b>${sm.vessel_name || pname(id)}</b><span class="num">${phaseOf(r) === "idle" ? "" : words(dist(sm.alt_m))}</span><small>${pname(id)} · ${sm.body || "—"} · ${phaseLabel(r, phaseOf(r))}</small></button>`;
   });
   setHTML($("tr-list"), h`
     ${live.length ? h`<h3 class="lbl sub">${t("trackingLive")}</h3>${live}` : ""}
@@ -2011,7 +2018,7 @@ function drawTracker() {
     setHTML($("tr-crumbs"), h`${chain.map((b, i) => h`${i ? " › " : ""}<span>${b}</span>`)}${mode !== "system" ? h` › <span>${t("z." + mode)}</span>` : ""}${s.vessel_name ? h` › <b>${s.vessel_name}</b>` : ""}`);
     setHTML(
       $("tr-zoom"),
-      h`${["system", "orbit", "surface"].map((z) => h`<button type="button" data-act="zoom" data-z="${z}" data-fk="${"z" + z}" aria-pressed="${z === mode}">${t("z." + z)}</button>`)}`,
+      h`${["system", "orbit", "surface"].map((z) => h`<button type="button" data-act="zoom" data-z="${z}" data-fk="${"z" + z}" aria-pressed="${String(z === mode)}">${t("z." + z)}</button>`)}`,
     );
     fit($("tr-plot"), (W, H) => mapSVG(W, H, followed, mode, false));
     setHTML(
@@ -2193,12 +2200,15 @@ function demoFlightAssist(id, row) {
 }
 
 function brakingEstimate(plan, row) {
-  const b = plan.braking, ut = row.sample?.game_ut;
+  const b = plan.braking, s = row.sample || {}, ut = s.game_ut;
   if (!b || phaseOf(row) !== "landing" || !Number.isFinite(ut) || Math.abs(ut - plan.ut) > 8) return null;
+  // Height and descent come from the newest sample; the snapshot only lends thrust, mass and gravity.
+  const height = Number.isFinite(s.agl_m) ? s.agl_m : b.height_m,
+    descent = Number.isFinite(s.vspeed_m_s) ? Math.max(0, -s.vspeed_m_s) : b.descent_m_s;
   const net = b.upward_thrust_kn / b.mass_t - b.gravity_m_s2;
   if (net <= .001) return { mode: b.mode, margin: null };
-  const distance = b.descent_m_s ** 2 / (2 * net);
-  return { mode: b.mode, distance, margin: b.height_m - distance, seconds: b.descent_m_s / net };
+  const distance = descent ** 2 / (2 * net);
+  return { mode: b.mode, distance, margin: height - distance, seconds: descent / net };
 }
 
 function landingBraking(estimate) {
@@ -2327,10 +2337,13 @@ function drawFlightPlan(id, row, plan) {
     approach = plan?.approach,
     pairTracks = approach || plan?.pair_tracks,
     previousMaps = panel.querySelectorAll(".plan-map");
-  const saved = savedCourses.get(id);
-  const sameSavedCraft = plan && saved && (plan.active.id || plan.active.name) === (saved.active.id || saved.active.name)
-    && plan.ut >= saved.ut;
-  if (!plan || (!route && !plan.lander && !plan.orbiter && !plan.events.length && !plan.braking && !plan.maneuver && !sameSavedCraft)) {
+  // The plan is a few seconds old and the game may be warping: count down from the newest game time known.
+  const nowUt = plan && (Number.isFinite(sample.game_ut) ? Math.max(plan.ut, sample.game_ut) : plan.ut),
+    braking = plan && brakingEstimate(plan, row),
+    comparison = plan ? courseComparison(plan, id, nowUt) : "",
+    pair = plan && (plan.lander || plan.orbiter);
+  // The panel shows only when at least one of its sections has something to say.
+  if (!plan || (!braking && !comparison && !route && !pair && !plan.events.length)) {
     for (const map of previousMaps) unfit(map);
     setHTML(panel, h``);
     panel.hidden = true;
@@ -2339,10 +2352,7 @@ function drawFlightPlan(id, row, plan) {
   }
   panel.hidden = false;
   jump.hidden = false;
-  // The plan is a few seconds old and the game may be warping: count down from the newest game time known.
-  const nowUt = Number.isFinite(sample.game_ut) ? Math.max(plan.ut, sample.game_ut) : plan.ut,
-    impact = route?.outcome === "mun_impact" ? route.tracks.find((track) => track.end === "SURFACE") : null;
-  const braking = brakingEstimate(plan, row);
+  const impact = route?.outcome === "mun_impact" ? route.tracks.find((track) => track.end === "SURFACE") : null;
   const brakeLabel = braking && (braking.margin === null ? t("brakeTitle")
     : t("brakeTitle") + " · " + (braking.margin > 0 ? "+" : "") + words(dist(braking.margin)));
   put(jump, brakeLabel || (route ? t("plan." + route.outcome)
@@ -2350,13 +2360,12 @@ function drawFlightPlan(id, row, plan) {
   const time = (ut) => span(Math.max(0, ut - nowUt)),
     clockReading = (label, ut) => ({ label: t(label), value: time(ut), sub: kerbinDate(ut) }),
     vessel = (v, label, cls) => v && h`<div class="plan-craft ${cls}"><span class="lbl">${t(label)}</span>
-      <strong>${v.name}</strong><small>${[v.body, sitName(v.situation), words(dist(v.altitude_m))].join(" · ")}</small></div>`,
-    pair = plan.lander || plan.orbiter;
+      <strong>${v.name}</strong><small>${[v.body, sitName(v.situation), words(dist(v.altitude_m))].join(" · ")}</small></div>`;
   for (const map of previousMaps) unfit(map);
   setHTML(panel, h`
     <h3 class="lbl">${t("planTitle")}</h3>
     ${landingBraking(braking)}
-    ${courseComparison(plan, id, nowUt)}
+    ${comparison}
     ${route ? h`<section class="plan-section"><h4>Kerbin → Mun → Kerbin</h4>
       <p class="plan-outcome ${route.outcome}">${t("plan." + route.outcome)}</p>
       <div id="plan-route-map" class="plan-map"></div>
@@ -2467,7 +2476,7 @@ function drawBroadcast() {
   setHTML($("bc-fresh"), fresh(row));
   setHTML(
     $("bc-who"),
-    h`${PLAYERS.map((p) => h`<button type="button" class="${p}" data-act="broadcast-follow" data-p="${p}" data-fk="${"b" + p}" aria-pressed="${p === id}">${pname(p)}</button>`)}`,
+    h`${PLAYERS.map((p) => h`<button type="button" class="${p}" data-act="broadcast-follow" data-p="${p}" data-fk="${"b" + p}" aria-pressed="${String(p === id)}">${pname(p)}</button>`)}`,
   );
   const chartMode = $("bc-chart-mode");
   if (broadcastReview && broadcastReview.pilot !== id) broadcastReview = null;
@@ -2579,6 +2588,8 @@ function missionPreview(body) {
   const planet = assets.catalog("stock").get(body);
   if (!planet || planet.unknown) return;
   const texture = assets.textures.textureCanvas(assets.textures.texture(planet.look.recipe, preview.width));
+  // A baked texture may still be loading: try again on the next draw.
+  if (!texture) return;
   preview.getContext("2d")?.drawImage(texture, 0, 0, preview.width, preview.height);
   preview.dataset.body = body;
 }
@@ -2593,8 +2604,10 @@ function missionEvidence(event) {
 }
 // A flight that would fit this step but happened before the mission started: shown
 // so the Chronicle and the count do not seem to disagree, and marked as not counted.
-function missionEarlier(step) {
-  const e = feed.find((x) => x.player_id === step.player && x.type === step.type && x.body === step.body);
+function missionEarlier(step, started) {
+  if (!Number.isFinite(started)) return "";
+  const e = feed.find((x) => x.player_id === step.player && x.type === step.type && x.body === step.body
+    && Date.parse(x.real_timestamp) < started * 1000);
   if (!e) return "";
   return h`<small class="mission-earlier">${t("missionEarlier", [ship(e), e.real_timestamp && when(e.real_timestamp)].filter(Boolean).join(" · "))}</small>`;
 }
@@ -2661,7 +2674,7 @@ function drawMissions() {
   setHTML($("mission-goals"), h`${catalog.map((goal) => {
     const solo = new Set(goal.steps.map((step) => step.player)).size < 2;
     return h`<button type="button" class="mission-goal" data-act="mission-pick" data-kind="${goal.kind}" data-fk="mission-${goal.kind}"
-      aria-pressed="${goal.kind === target.kind}" ${locked && goal.kind !== target.kind ? new Raw("disabled") : ""}>
+      aria-pressed="${String(goal.kind === target.kind)}" ${locked && goal.kind !== target.kind ? new Raw("disabled") : ""}>
       <span class="mission-goal-mode">${icon("missions")} ${t(solo ? "missionSolo" : "missionDuo")}</span>
       <strong>${missionTitle(goal.kind)}</strong>
       <small>${[...new Set(goal.steps.map(missionStepTitle))].join(" / ")}</small>
@@ -2695,7 +2708,7 @@ function drawMissions() {
   setHTML($("mission-pilots"), h`${steps.map((step) => h`<article class="mission-pilot ${step.player}" data-landed="${Boolean(step.event)}">
       <b class="pc">${pname(step.player)}</b><strong>${missionStepTitle(step)}</strong>
       <small>${t(step.event ? "missionCompleteStep" : step.reverted ? "missionRevertedStep" : active ? "missionWaitingStep" : "missionNoStart")}</small>
-      ${missionEvidence(step.event)}${step.event ? "" : missionEarlier(step)}
+      ${missionEvidence(step.event)}${step.event || !active ? "" : missionEarlier(step, m.started)}
     </article>`)}`);
   drawMissionToday(m, body);
   const recent = mission.recent || [];
@@ -2727,11 +2740,11 @@ async function mutateMission(abandon) {
     demoMission = abandon ? null : missionGoal(missionOptions())?.kind;
     return loadMission();
   }
-  missionBusy = true;
   ++missionRequest;
-  drawMissions();
   let failed = false;
   try {
+    missionBusy = true;
+    drawMissions();
     const request = abandon ? { id: mission.mission.id } : {
       kind: missionGoal(missionOptions())?.kind,
       request_id: window.crypto?.randomUUID?.(),
@@ -2837,7 +2850,7 @@ async function react(e, emoji) {
     if (!r.ok) throw Error();
     await loadHistory();
   } catch {
-    notice(t("reactionFail"));
+    notice(() => t("reactionFail"));
   }
 }
 async function openReplay(e) {
@@ -2856,7 +2869,7 @@ async function openReplay(e) {
     drawHistory();
     $("blackbox").scrollIntoView({ block: "nearest" });
   } catch {
-    notice(t("replayUnavailable"));
+    notice(() => t("replayUnavailable"));
   }
 }
 function scrub() {
@@ -2939,7 +2952,7 @@ function eventCard(e) {
       reactive()
         ? h`<span class="reactions">${EMOJI.map(
             (emoji) =>
-              h`<button type="button" title="${t("reaction", emoji)}" data-act="react" data-id="${e.id}" data-emoji="${emoji}" data-fk="${e.id + emoji}" ${mine[e.id] === emoji ? new Raw('aria-pressed="true"') : ""}>${glyph(emoji)} ${votes(e, emoji)}</button>`,
+              h`<button type="button" title="${t("reaction", emoji)}" data-act="react" data-id="${e.id}" data-emoji="${emoji}" data-fk="${e.id + emoji}" aria-pressed="${String(mine[e.id] === emoji)}">${glyph(emoji)} ${votes(e, emoji)}</button>`,
           )}</span>`
         : ""
     }</div></div></article>`;
@@ -2961,7 +2974,7 @@ function drawHistory() {
   setHTML(
     $("legend"),
     h`${["launch", "staging", "orbit", "flyby", "landing", "splashdown", "crash"].map(
-      (k) => h`<button type="button" data-act="kind" data-kind="${k}" data-fk="${"k" + k}" title="${kindName(k)}" aria-pressed="${$("kind").value === k}">${kindIcon(k)}<span>${briefName(k)}</span></button>`,
+      (k) => h`<button type="button" data-act="kind" data-kind="${k}" data-fk="${"k" + k}" title="${kindName(k)}" aria-pressed="${String($("kind").value === k)}">${kindIcon(k)}<span>${briefName(k)}</span></button>`,
     )}`,
   );
   const nodes = [];
@@ -3198,15 +3211,20 @@ function demoPicture(cols, figures, kind) {
 // On a phone an edition with both papers shows one at a time; the choice stays with the edition.
 const pressPick = new Map();
 const voiceKey = (a) => (a.editorial_voice === "PATO Official" ? "official" : "times");
-function paperSwitch(id, cols) {
+// Until the reader chooses, a phone opens the paper that holds the only picture.
+function defaultPick(cols, figures) {
+  const pictured = cols.filter((a) => figures.get(a)?.length);
+  return pictured.length === 1 ? voiceKey(pictured[0]) : "official";
+}
+function paperSwitch(id, cols, figures) {
   if (cols.length < 2) return "";
-  const pick = pressPick.get(id) || "official";
+  const pick = pressPick.get(id) || defaultPick(cols, figures);
   const order = [...cols].sort((a, b) => (voiceKey(a) === "official" ? -1 : 1) - (voiceKey(b) === "official" ? -1 : 1));
   return h`<div class="press-switch" role="group" aria-label="${t("pressSwitch")}">${order.map(
-    (a) => h`<button type="button" data-act="paper" data-id="${id}" data-paper="${voiceKey(a)}" data-fk="${"w" + voiceKey(a) + id}" aria-pressed="${pick === voiceKey(a)}">${a.editorial_voice}</button>`,
+    (a) => h`<button type="button" data-act="paper" data-id="${id}" data-paper="${voiceKey(a)}" data-fk="${"w" + voiceKey(a) + id}" aria-pressed="${String(pick === voiceKey(a))}">${a.editorial_voice}</button>`,
   )}</div>`;
 }
-const pickAttr = (id, cols) => (cols.length > 1 ? pressPick.get(id) || "official" : "");
+const pickAttr = (id, cols, figures) => (cols.length > 1 ? pressPick.get(id) || defaultPick(cols, figures) : "");
 function spread(event) {
   known.set(event.id, event);
   const cols = archive.articles.filter((a) => a.event_id === event.id);
@@ -3220,34 +3238,39 @@ function spread(event) {
     [t("fAlt"), event.type !== "crash" && Number.isFinite(event.alt_m) ? fmt(event.alt_m, "m") : null],
     [t("fFall"), Number.isFinite(event.touchdown_m_s) ? words(velo(event.touchdown_m_s)) : null],
   ].filter(([, v]) => v);
-  return h`<article class="press-spread ${event.player_id}" id="${"ed-" + event.id}" data-pick="${pickAttr(event.id, cols)}">
+  return h`<article class="press-spread ${event.player_id}" id="${"ed-" + event.id}" data-pick="${pickAttr(event.id, cols, figures)}">
     <header class="press-dispatch">${node(event.type)}<div class="dispatch-text"><div class="tag-fact">${t("dispatch")}${event.reverted ? " · " + t("revertedAttempt") : ""}</div><h2><span>${kindName(event.type)}</span> · ${ship(event)}</h2>
     <dl class="facts">${facts.map(([a, b]) => h`<div><dt>${a}</dt><dd>${b}</dd></div>`)}</dl>
     <button type="button" class="link" data-act="replay" data-id="${event.id}" data-fk="${"p" + event.id}">${t("toRecord")}</button></div></header>
-    ${event.type === "crash" ? crashAnalysis(event) : ""}${paperSwitch(event.id, cols)}
+    ${event.type === "crash" ? crashAnalysis(event) : ""}${paperSwitch(event.id, cols, figures)}
     <div class="press-columns">${cols.map((a) => paper(a, event, figures.get(a)))}</div></article>`;
 }
-let seekingIssue = null;
+// An edition looked for on other pages of the archive: an issue number { n } or an event { id, at }.
+let seeking = null;
 function flashIssue(target, paged = false) {
   target.scrollIntoView({ behavior: paged || matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
   target.classList.remove("flash");
   void target.offsetWidth;
   target.classList.add("flash");
 }
-function seekIssue(n, paged = false) {
-  const target = document.getElementById("ed-" + issueAnchor(n));
-  if (target) {
-    seekingIssue = null;
-    flashIssue(target, paged);
-    return;
-  }
-  const issues = (archive?.articles || []).map((a) => a.issue).filter(Number.isFinite);
-  seekingIssue = null;
-  if (packet || !issues.length || !Number.isInteger(n) || n < 1) return;
-  if (n < Math.min(...issues) && archive.has_more) page++;
-  else if (n > Math.max(...issues) && page > 0) page--;
-  else return; // not in the archive any more, or reverted since
-  seekingIssue = n;
+function seekIssue(want, paged = false) {
+  const byIssue = want.n != null,
+    id = byIssue ? issueAnchor(want.n) : printedIds.has(want.id) ? want.id : null,
+    target = id && document.getElementById("ed-" + id);
+  seeking = null;
+  if (target) return flashIssue(target, paged);
+  if (packet || !archive) return;
+  // Pages run from the newest: compare with this page's issue numbers or edition times.
+  const marks = byIssue
+    ? archive.articles.map((a) => a.issue).filter(Number.isFinite)
+    : archive.events.filter((e) => printedIds.has(e.id)).map(eventSeconds).filter(Number.isFinite);
+  const wanted = byIssue ? want.n : want.at;
+  if (!marks.length || !Number.isFinite(wanted) || (byIssue && (!Number.isInteger(wanted) || wanted < 1))) return;
+  const step = wanted < Math.min(...marks) && archive.has_more ? 1 : wanted > Math.max(...marks) && page > 0 ? -1 : 0;
+  // No step, or one back the way the search came: the edition is gone (reverted or dropped).
+  if (!step || step === -(want.dir || 0)) return;
+  page += step;
+  seeking = { ...want, dir: step };
   loadHistory();
 }
 const eventSeconds = (e) => (e.real_timestamp ? Date.parse(e.real_timestamp) / 1000 : NaN);
@@ -3272,13 +3295,13 @@ function summarySpread(edition) {
   demoPicture(edition.cols, figures, "summary");
   const counts = [["launches", "launch"], ["orbits", "orbit"], ["landings", "landing"], ["splashdowns", "splashdown"]]
     .map(([label, k]) => [t(label), f.counts?.[k] ?? 0]);
-  return h`<article class="press-spread summary" id="${"ed-" + edition.id}" data-pick="${pickAttr(edition.id, edition.cols)}">
+  return h`<article class="press-spread summary" id="${"ed-" + edition.id}" data-pick="${pickAttr(edition.id, edition.cols, figures)}">
     <header class="press-dispatch"><span class="tl-node summary-node" aria-hidden="true">☾</span><div class="dispatch-text"><div class="tag-fact">${t("summaryLead")}</div><h2><span>${t("summaryKind")}</span> · ${event.real_timestamp ? day(event.real_timestamp) : t("undated")}</h2>
     <dl class="facts">${counts.map(([a, b]) => h`<div><dt>${a}</dt><dd>${String(b)}</dd></div>`)}${
       f.players?.length ? h`<div><dt>${t("summaryPlayers")}</dt><dd>${f.players.join(", ")}</dd></div>` : ""
     }</dl></div></header>
     ${frames.length ? h`<section class="press-frames" aria-label="${t("summaryPhotos")}"><h3>${t("summaryPhotos")}</h3><div class="press-gallery">${frames.map((e) => pressFigure("photo", eventPhotoUrl(e), e, null, true))}</div></section>` : ""}
-    ${paperSwitch(edition.id, edition.cols)}<div class="press-columns">${edition.cols.map((a) => paper(a, event, figures.get(a)))}</div></article>`;
+    ${paperSwitch(edition.id, edition.cols, figures)}<div class="press-columns">${edition.cols.map((a) => paper(a, event, figures.get(a)))}</div></article>`;
 }
 $("press").addEventListener("error", ({ target }) => {
   if (!(target instanceof HTMLImageElement) || !target.classList.contains("pack-image")) return;
@@ -3315,7 +3338,6 @@ function drawNews() {
   ].sort((a, b) => (b.at || 0) - (a.at || 0));
   printedIds = new Set(items.map((i) => (i.s ? i.s.id : i.e.id)));
   setHTML($("press"), items.length ? h`${items.map((i) => (i.s ? summarySpread(i.s) : spread(i.e)))}` : h`<p class="subtle">${t("firstEdition")}</p>`);
-  if (seekingIssue != null) setTimeout(() => seekIssue(seekingIssue, true));
   setHTML(
     $("pressindex"),
     h`${items.map((i) =>
@@ -3358,6 +3380,7 @@ function show(id, scroll = true) {
   document.title = "PATO LIVE · " + t("v." + id);
   page = 0;
   showReverted = false;
+  if (id !== "news") seeking = null;
   // The address names a view, and each view has the same id, so the browser would scroll to it.
   if (scroll) {
     scrollTo(0, 0);
@@ -3473,13 +3496,14 @@ document.addEventListener("click", (ev) => {
     $("tr").classList.toggle("open");
     drawTracker();
   } else if (act === "press") {
-    // Open the paper at this event's edition when it is printed on the loaded
-    // page; show() draws it at once, so it can be found straight away.
-    const target = () => el.dataset.id && document.getElementById("ed-" + el.dataset.id);
+    // Open the paper at this event's edition: show() loads the newest page, and
+    // the search goes on from there to the page that prints it.
+    const id = el.dataset.id,
+      e = known.get(id) || archive?.events.find((x) => x.id === id);
     if (location.hash !== "#news") history.pushState(null, "", "#news");
+    seeking = id ? { id, at: e ? eventSeconds(e) : NaN } : null;
     show("news", false);
-    if (target()) flashIssue(target(), true);
-    else scrollTo(0, 0);
+    scrollTo(0, 0);
   } else if (act === "kind-history") {
     $("who").value = "";
     $("ship").value = "";
@@ -3501,7 +3525,7 @@ document.addEventListener("click", (ev) => {
     const start = spreadEl.querySelector(".press-columns").getBoundingClientRect().top;
     if (start < bar.bottom) scrollBy(0, start - bar.bottom - 8);
   } else if (act === "issue") {
-    if (el.dataset.n) seekIssue(Number(el.dataset.n));
+    if (el.dataset.n) seekIssue({ n: Number(el.dataset.n) });
     else {
       const target = document.getElementById("ed-" + el.dataset.id);
       if (target) flashIssue(target);
@@ -3521,8 +3545,8 @@ document.addEventListener("click", (ev) => {
     patch.classList.remove("roll");
     void patch.getBoundingClientRect();
     patch.classList.add("roll");
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) notice(t("duckDenial"), "duck");
-    else setTimeout(() => notice(t("duckDenial"), "duck"), 900);
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) notice(() => t("duckDenial"), "duck");
+    else setTimeout(() => notice(() => t("duckDenial"), "duck"), 900);
     setTimeout(() => $("notice").className === "duck" && notice(""), 9000);
   });
 }
@@ -3560,6 +3584,7 @@ function applyStatic() {
   for (const id of PLAYERS) document.querySelector('#who option[value="' + id + '"]').textContent = pname(id);
   for (const b of document.querySelectorAll("[data-lang]")) b.setAttribute("aria-pressed", b.dataset.lang === lang);
   if (!replayEvent) put($("replayinfo"), t("chooseRecord"));
+  if (noticeText) $("notice").textContent = noticeText();
   put($("play"), playTimer ? t("pause") : t("play"));
   buildNav();
   setTheme(document.documentElement.dataset.theme);
@@ -3626,15 +3651,19 @@ async function loadHistory() {
     if (top && lastEvent && lastEvent !== top.id && Date.now() - lastNotify > 15000) {
       lastNotify = Date.now();
       if ($("auto").checked && !(view === "broadcast" && operatorPilot)) followed = top.player_id;
-      notice(kindName(top.type) + " · " + pname(top.player_id) + (top.vessel_name ? " · " + top.vessel_name : ""), "event " + top.player_id);
+      notice(() => kindName(top.type) + " · " + pname(top.player_id) + (top.vessel_name ? " · " + top.vessel_name : ""), "event " + top.player_id);
     }
     if (!filtered) {
       lastEvent = top?.id;
       detectLaunchShots(feed);
     }
     drawView();
+    // A search for an edition goes on once the page it asked for is drawn.
+    const want = seeking;
+    if (want && view === "news") setTimeout(() => seeking === want && seekIssue(want, true));
   } catch {
-    notice(t("chronicleUnavailable"));
+    seeking = null;
+    notice(() => t("chronicleUnavailable"));
   }
 }
 async function loadLunaFleet() {
@@ -3652,7 +3681,7 @@ function accept(d) {
   lastReceive = performance.now();
   connected = true;
   if (!chosen) followed = operation()?.id || (nowData.players[followed] ? followed : PLAYERS[0]);
-  if (d.problem) notice(d.problem === "low_disk" ? t("lowDisk") : t("chronicleDown"));
+  if (d.problem) notice(() => (d.problem === "low_disk" ? t("lowDisk") : t("chronicleDown")));
   drawView();
 }
 function start() {
@@ -3677,7 +3706,7 @@ function openStream() {
   };
   source.onerror = () => {
     connected = false;
-    notice(t("connLost"));
+    notice(() => t("connLost"));
     drawView();
     // The browser reconnects a dropped connection by itself. After an HTTP
     // error (a restarting server, too many viewers) it gives up for good, so

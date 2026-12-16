@@ -6,35 +6,18 @@ using System.Security.Cryptography;
 using System.Text;
 using UnityEngine;
 
-// Who is flying what, in which game: the facts Telemachus does not give.
-// Every half second in flight it writes the active vessel's id and a
-// fingerprint of the save to PluginData/Identity.json. The collector
-// attaches them to a reading only when name and body match that reading.
-// The save's name never leaves the PC: only a hash of it. Under Luna
-// Multiplayer every pilot gets a fresh local game with a random seed on each
-// connection, so the agency's Luna server counts as one campaign for all.
-[KSPAddon(KSPAddon.Startup.Flight, false)]
-public sealed class PatoIdentity : MonoBehaviour
+// One identity for the flight snapshot and its scan folder. Luna's local
+// save seed changes across reconnects; the endpoint and game mode do not.
+internal static class PatoCampaign
 {
-    [Serializable]
-    private sealed class Snapshot
-    {
-        public string observed_utc;
-        public string vessel_id;
-        public string vessel_name;
-        public string body;
-        public string campaign_id;
-        public string game_mode;
-    }
+    private const string LunaFolder = "LunaMultiplayer";
+    private static PropertyInfo lunaClient, lunaConnection, lunaStatus, lunaEndpoint;
+    private static bool resolved;
+    public static bool IsLuna { get { return HighLogic.SaveFolder == LunaFolder; } }
 
-    private string path;
-    private float next;
-    private PropertyInfo lunaClient, lunaConnection, lunaStatus, lunaEndpoint;
-
-    private void Start()
+    private static void ResolveLuna()
     {
-        path = Path.Combine(KSPUtil.ApplicationRootPath, "GameData/PatoFlightPhotos/PluginData/Identity.json");
-        if (HighLogic.SaveFolder != "LunaMultiplayer") return;
+        resolved = true;
         // Discover the optional Luna client without making it a dependency for solo KSP.
         foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies())
         {
@@ -51,10 +34,12 @@ public sealed class PatoIdentity : MonoBehaviour
         }
     }
 
-    private string Campaign(Game game)
+    public static string Id(Game game)
     {
-        if (HighLogic.SaveFolder != "LunaMultiplayer")
+        if (game == null) return null;
+        if (!IsLuna)
             return Fingerprint(HighLogic.SaveFolder + "|" + game.Seed);
+        if (!resolved) ResolveLuna();
         if (lunaEndpoint == null || lunaStatus == null) return null;
         try
         {
@@ -83,23 +68,60 @@ public sealed class PatoIdentity : MonoBehaviour
             return hex.ToString();
         }
     }
+}
+
+// Who is flying what, in which game: the facts Telemachus does not give.
+// In flight it writes the active vessel's id and the campaign hash to
+// PluginData/Identity.json whenever they change, and at least once a second
+// so the collector (which accepts a snapshot up to three seconds old) keeps
+// seeing it as fresh. The collector attaches them to a reading only when
+// name and body match that reading.
+[KSPAddon(KSPAddon.Startup.Flight, false)]
+public sealed class PatoIdentity : MonoBehaviour
+{
+    private const float CheckSeconds = 0.5f, HeartbeatSeconds = 1f;
+
+    [Serializable]
+    private sealed class Snapshot
+    {
+        public string observed_utc;
+        public string vessel_id;
+        public string vessel_name;
+        public string body;
+        public string campaign_id;
+        public string game_mode;
+    }
+
+    private string path;
+    private float next, heartbeat;
+    // What the file last said, apart from its time.
+    private string written;
+
+    private void Start()
+    {
+        path = Path.Combine(KSPUtil.ApplicationRootPath, "GameData/PatoFlightPhotos/PluginData/Identity.json");
+    }
 
     private void Update()
     {
-        if (Time.realtimeSinceStartup < next) return;
-        next = Time.realtimeSinceStartup + 0.5f;
+        float now = Time.realtimeSinceStartup;
+        if (now < next) return;
+        next = now + CheckSeconds;
         Vessel vessel = FlightGlobals.ActiveVessel;
         Game game = HighLogic.CurrentGame;
         if (vessel == null || vessel.mainBody == null || game == null) return;
         var snapshot = new Snapshot
         {
-            observed_utc = DateTime.UtcNow.ToString("o"),
             vessel_id = vessel.id.ToString(),
             vessel_name = vessel.vesselName,
             body = vessel.mainBody.bodyName,
-            campaign_id = Campaign(game),
+            campaign_id = PatoCampaign.Id(game),
             game_mode = game.Mode.ToString(),
         };
+        string content = snapshot.vessel_id + "\n" + snapshot.vessel_name + "\n" + snapshot.body + "\n" +
+                         snapshot.campaign_id + "\n" + snapshot.game_mode;
+        if (content == written && now < heartbeat) return;
+        snapshot.observed_utc = DateTime.UtcNow.ToString("o");
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(path));
@@ -107,6 +129,8 @@ public sealed class PatoIdentity : MonoBehaviour
             File.WriteAllText(temporary, JsonUtility.ToJson(snapshot));
             if (File.Exists(path)) File.Replace(temporary, path, null);
             else File.Move(temporary, path);
+            written = content;
+            heartbeat = now + HeartbeatSeconds;
         }
         catch (IOException) { }
         catch (UnauthorizedAccessException) { }

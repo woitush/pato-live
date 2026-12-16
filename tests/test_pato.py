@@ -462,6 +462,9 @@ class API(unittest.TestCase):
         self.assertEqual(reply.status_code, 204)
         self.assertEqual(len(refreshes), 1)
         events = self.c.get("/api/v1/events", auth=self.auth).json()["events"]
+        self.assertFalse([e for e in events if e["type"] in ("docking", "undocking")])
+        store.dockings = True  # PATO_SHOW_DOCKING=1
+        events = self.c.get("/api/v1/events", auth=self.auth).json()["events"]
         kinds = [e["type"] for e in events if e["type"] in ("docking", "undocking")]
         self.assertEqual(sorted(kinds), ["docking", "docking", "undocking"])
 
@@ -649,6 +652,9 @@ class API(unittest.TestCase):
                 Chronicle.model_validate(c.get("/api/v1/events").json()).events
             )
             self.assertEqual(c.post("/api/v1/ingest", json={}).status_code, 401)
+            intent = {"X-Pato-Intent": "mission"}
+            self.assertEqual(c.post("/api/v1/mission", json={"kind": "kerbin-orbit"}, headers=intent).status_code, 403)
+            self.assertEqual(c.post("/api/v1/mission/abandon", json={"id": 1}, headers=intent).status_code, 403)
         self.assertFalse(self.c.get("/api/v1/events", auth=self.auth).json()["events"])
 
 

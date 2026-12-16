@@ -109,7 +109,7 @@ Each article is written once, when its event is recorded, and stored in the `edi
 | `media_lead` | `photo` when the column leads with the authentic in-game frame of its event, `illustration` when it leads with its picture. Missing in editions printed before 2026-12-13. |
 | `library`, `status` | Version of the fragment library; `generated`, `fallback` (only safe texts fitted) or `legacy` (written before the archive existed). |
 
-An evening summary has `event_id` null, `tier` `summary` and `facts` `{id, type: "summary", start, end, counts, players}`. It is written once both collectors have sent nothing for 10 minutes, covers at most the last 12 hours, and needs at least 3 events. Summaries come only in the `summaries` list of `GET /api/v1/events` and from `GET /api/v1/press/summaries`, never in `articles`. The Kerbin Times' summary opens its `extras` with a factual `notice` titled "Z kroniki wieczoru" / "Also in the Chronicle" that counts the folded events. Deorbits, docking, running out of fuel and rescues have texts ready but are not published: the collector does not detect them reliably yet.
+An evening summary has `event_id` null, `tier` `summary` and `facts` `{id, type: "summary", start, end, counts, players}`. It is written once both collectors have sent nothing for 10 minutes, covers at most the last 12 hours, and needs at least 3 events. Summaries come only in the `summaries` list of `GET /api/v1/events` and from `GET /api/v1/press/summaries`, never in `articles`. The Kerbin Times' summary opens its `extras` with a factual `notice` titled "Z kroniki wieczoru" / "Also in the Chronicle" that counts the folded events. Deorbits, docking, running out of fuel and rescues have texts ready but are not published: the collector does not detect them reliably yet. Dockings and undockings that the add-on's forecast reports are recorded as `docking` and `undocking` events, but `GET /api/v1/events` leaves them out of every list until the operator sets `PATO_SHOW_DOCKING=1`.
 
 Revert-aware clients include an optional `attempt_id` UUID in flight samples and POST `/api/v1/reverts/{attempt}` with the collector token when Luna confirms a revert. The route is idempotent and only affects that collector's pilot. Confirmed events and replays remain visible in the reverted archive with `reverted: true` and do not count for missions, achievement totals or the atlas. Older clients and events keep their existing behavior. Quickload and loss of signal do not report a revert. Scoped pages report `reverted_count` (distinct pilot attempts matching the filters) and `has_more`. The paper omits reverted editions and hides previously issued summaries whose counts were invalidated by a later revert.
 
@@ -200,6 +200,9 @@ union for total coverage and an intersection for overlapping cells.
 The KSP bridge observes SCANsat 22.3 during an active scan pass in a Luna session.
 Pre-existing data from the save, background vessels and spectating are excluded
 from pilot attribution. The bridge writes only its bounded local coverage
-files, and the API writes only PATO's SQLite database. Schema migration 008
-creates the coverage table. This feature requires an updated add-on and
-collector to contribute; older clients can continue sending telemetry.
+files, one folder per campaign, starting empty on every Luna connection. The
+collector uploads only recent files from the folder named by the observed
+campaign and ignores files from earlier runs. The API writes only PATO's
+SQLite database and merges the received scans into the agency map. Schema
+migration 008 creates the coverage table. To contribute scans, update the
+add-on and collector. Older clients can continue sending telemetry.
