@@ -1086,6 +1086,12 @@
         invalidate();
       },
       follow,
+      focusBody(body) {
+        if (!cat.known(body)) return;
+        stopFollowing();
+        st.sel = null;
+        go("orbit", body);
+      },
       selectObject(key) {
         const object = objects().find((o) => o.key === key);
         if (!object) return;

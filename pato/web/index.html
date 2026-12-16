@@ -219,37 +219,39 @@
 
       <section id="view-missions" class="view" hidden>
         <header class="viewhead"><h2 class="viewtitle" data-i18n="missionsTitle"></h2></header>
+        <section class="mission-picker" aria-labelledby="mission-choose">
+          <h3 id="mission-choose" data-i18n="missionChoose"></h3>
+          <div id="mission-goals" class="mission-goals" role="group" aria-labelledby="mission-choose"></div>
+        </section>
         <div class="mission-layout">
           <article class="agency-mission panel">
             <div class="mission-brief">
               <div class="mission-objective">
                 <p id="mission-status" role="status" data-i18n="mReading"></p>
-                <h3 data-i18n="munMission"></h3>
-                <p data-i18n="munMissionRule"></p>
+                <h3 id="mission-objective-title"></h3>
+                <p id="mission-objective-rule"></p>
               </div>
-              <canvas id="mission-mun" width="256" height="128" aria-hidden="true"></canvas>
+              <canvas id="mission-map-preview" width="256" height="128" aria-hidden="true"></canvas>
             </div>
             <div class="mission-progress">
-              <label for="mission-bar"><span data-i18n="missionTwoPilots"></span><b class="num" id="mission-count">0 / 2</b></label>
-              <progress id="mission-bar" value="0" max="2"></progress>
+              <label for="mission-bar"><span data-i18n="missionStages"></span><b class="num" id="mission-count"></b></label>
+              <progress id="mission-bar" value="0" max="1"></progress>
             </div>
+            <div class="mission-actions">
+              <button id="mission-start" type="button" class="btn" hidden></button>
+              <button id="mission-abandon" type="button" class="btn ghost" data-i18n="missionAbandon" hidden></button>
+            </div>
+            <p class="subtle" id="mission-ready" hidden></p>
             <div id="mission-pilots"></div>
-            <button id="mission-start" type="button" class="btn" hidden></button>
-            <p class="subtle" id="mission-ready" data-i18n="missionHostHint" hidden></p>
           </article>
           <aside class="mission-planning">
             <section class="mission-prep panel">
-              <h3 data-i18n="missionPreparation"></h3>
-              <ol><li data-i18n="missionStep1"></li><li data-i18n="missionStep2"></li></ol>
-              <button type="button" class="btn ghost" data-act="mission-atlas" data-tab="map" data-i18n="missionAtlas"></button>
-            </section>
-            <section class="mission-prep panel">
               <h3 data-i18n="missionExplore"></h3>
-              <p data-i18n="missionExploreHint"></p>
-              <div class="mission-links">
-                <button type="button" class="btn ghost" data-act="mission-atlas" data-tab="science" data-i18n="missionScience"></button>
-                <button type="button" class="btn ghost" data-act="mission-atlas" data-tab="scans" data-i18n="missionScans"></button>
-              </div>
+              <div id="mission-suggestions"></div>
+            </section>
+            <section id="mission-recent-panel" class="mission-prep panel" hidden>
+              <h3 data-i18n="missionRecent"></h3>
+              <div id="mission-recent"></div>
             </section>
           </aside>
         </div>
@@ -273,6 +275,7 @@
                   <option value="landing" data-i18n="k.landing"></option>
                   <option value="splashdown" data-i18n="k.splashdown"></option>
                   <option value="orbit" data-i18n="k.orbit"></option>
+                  <option value="flyby" data-i18n="k.flyby"></option>
                   <option value="staging" data-i18n="k.staging"></option>
                   <option value="crash" data-i18n="k.crash"></option>
                 </select></label><label class="grow"><span data-i18n="vessel"></span><input id="ship" type="search" data-i18n-placeholder="vesselName" /></label>
