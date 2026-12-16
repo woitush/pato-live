@@ -13,6 +13,8 @@ SECTIONS = {
     "route": ("flyby_point", "mun_point", "return_pe_m"),
     "approach": ("closest_first", "closest_second"),
     "pair_tracks": ("first", "second"),
+    "braking": (),
+    "maneuver": ("outcome", "return_pe_m", "closest_ut", "separation_m", "relative_speed_m_s"),
 }
 
 

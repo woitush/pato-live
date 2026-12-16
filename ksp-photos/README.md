@@ -69,6 +69,28 @@ while that pilot is online:
 The forecast follows the game's own patched conics on the current course. A
 planned manoeuvre node ends it at the node.
 
+The Flight Assist section adds two optional snapshots:
+
+- **Braking margin** uses radar altitude, downward speed, mass, local gravity
+  and the upward component of thrust. It estimates the distance to cancel
+  vertical speed and the height remaining. In vacuum it uses the limited
+  full throttle of ignited engines, except for engines with response time,
+  a thrust curve or locked throttle. In those cases and in atmosphere it uses
+  current output. The estimate assumes level terrain, constant mass and thrust.
+  It excludes drag, propellant reserves and engine spool-up. It is shown during
+  fresh, observed descent at physics warp up to ×4.
+- **Maneuver comparison** projects the next node on KSP's own post-node patch.
+  It can compare a Kerbin–Mun return or a closest approach to the identified
+  companion. The player can also save a reference before a real correction and
+  compare it with the current course afterwards. The forecast reads KSP's
+  orbital solution without changing the course.
+
+Update the PATO server before installing the updated add-on. An earlier server
+may reject the two new fields. Earlier add-ons keep sending their existing
+forecasts to the updated server. The telemetry review does not require the new
+add-on. It freezes a copy of the active flight's most recent two minutes in the
+browser while the live instruments keep updating.
+
 The pair and the fact that the vessel has been to the Mun are kept in
 `PluginData/FlightPlanState.txt`, so they survive a quickload, a visit to the
 space centre or a switch to a distant vessel. The file holds vessel

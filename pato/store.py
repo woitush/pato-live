@@ -15,7 +15,8 @@ log = logging.getLogger("pato.store")
 
 PLAYERS = ("p1", "p2")
 TANKS = {"fuel": "LiquidFuel", "ox": "Oxidizer", "energy": "ElectricCharge"}
-TRACE = ("observed_at_utc", "game_ut", "alt_m", "agl_m", "vspeed_m_s", "speed_m_s", "pe_m")
+TRACE = ("observed_at_utc", "game_ut", "alt_m", "agl_m", "vspeed_m_s", "speed_m_s", "pe_m",
+         "stage", "throttle", "hot_part_temp_k", "hot_part_ratio")
 
 
 def percent(amount, capacity):

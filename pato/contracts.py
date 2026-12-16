@@ -46,6 +46,10 @@ class TracePoint(BaseModel):
     vspeed_m_s: float | None
     speed_m_s: float | None = None
     pe_m: float | None
+    stage: int | None = None
+    throttle: float | None = None
+    hot_part_temp_k: float | None = None
+    hot_part_ratio: float | None = None
 
 
 class Touchdown(BaseModel):

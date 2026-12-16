@@ -41,6 +41,8 @@ public sealed class PatoFlightPlan : MonoBehaviour
         public FlightDynamics.Approach approach;
         public FlightDynamics.PairTracks pair_tracks;
         public FlightDynamics.Route route;
+        public FlightDynamics.Braking braking;
+        public FlightDynamics.Maneuver maneuver;
     }
 
     private sealed class Coupling
@@ -65,6 +67,7 @@ public sealed class PatoFlightPlan : MonoBehaviour
     private string path;
     private float next;
     private bool warned;
+    private bool warnedAssist;
     // The vessel last flown. A kerbal outside it is still part of its flight.
     private Guid crew;
     // What must outlive this scene. A quickload, a visit to the space centre or
@@ -316,6 +319,17 @@ public sealed class PatoFlightPlan : MonoBehaviour
         return route;
     }
 
+    private T Assist<T>(Func<T> calculate) where T : class
+    {
+        try { return calculate(); }
+        catch (Exception error)
+        {
+            if (!warnedAssist) Debug.LogWarning("[PATO Flight Assist] " + error.GetType().Name);
+            warnedAssist = true;
+            return null;
+        }
+    }
+
     private void Update()
     {
         if (Time.realtimeSinceStartup < next || !FlightGlobals.ready) return;
@@ -365,6 +379,12 @@ public sealed class PatoFlightPlan : MonoBehaviour
                     && first.situation == Vessel.Situations.ORBITING && second.situation == Vessel.Situations.ORBITING
                     ? FlightDynamics.Rendezvous(first.orbit, second.orbit, ut) : null,
             };
+            if (!walking)
+            {
+                snapshot.braking = Assist(() => FlightDynamics.BrakingSnapshot(active));
+                Vessel companion = relevant ? (active.id == lander ? second : first) : null;
+                snapshot.maneuver = Assist(() => FlightDynamics.ManeuverSnapshot(active, companion, ut, visitedMun));
+            }
             if (relevant && first != null && second != null && snapshot.approach == null)
                 snapshot.pair_tracks = FlightDynamics.CompanionTracks(first, second, ut);
             Directory.CreateDirectory(Path.GetDirectoryName(path));

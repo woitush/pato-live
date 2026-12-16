@@ -10,7 +10,7 @@ One process listens on `127.0.0.1:8790`. Viewers use HTTP Basic with the user na
 | POST /api/v1/ingest | Collector token, JSON up to 4096 bytes. 200 with `archived` and `interval_s`. |
 | POST /api/v1/crashes | Collector token. Report confirmed destruction from the local KSP/Luna log. Final matching telemetry is retained for replay and analysis. Returns 204 and `X-Pato-Event-Id` when photos are enabled. |
 | POST /api/v1/reverts/{attempt} | Collector token. Report a confirmed revert for that pilot's attempt UUID. Returns 204. |
-| POST /api/v1/flight-plan | Collector token, JSON up to 64 KiB, at most one every 2 s. The KSP add-on's forecast for the flown vessel: the lander and orbiter pair, their closest approach, and the Kerbin–Mun–Kerbin route with its outcome (`free_return`, `miss`, `mun_impact`, `mun_orbit` or `unknown`) and, on a return leg, `return_pe_m`. Returns 204. Kept in memory only. |
+| POST /api/v1/flight-plan | Collector token, JSON up to 64 KiB, at most one every 2 s. The KSP add-on's forecast for the flown vessel: the lander and orbiter pair, their closest approach, and the Kerbin–Mun–Kerbin route with its outcome (`free_return`, `miss`, `mun_impact`, `mun_orbit` or `unknown`) and, on a return leg, `return_pe_m`. An updated add-on can supply optional `braking` and `maneuver` snapshots. Returns 204. Kept in memory only. |
 | GET /api/v1/flight-plan | Viewer. `player` is `p1` or `p2`. The latest plan, or `null` once it is older than 14 s. |
 | GET /api/v1/live | Viewer. `players` with an entry per player: `state, age_s, sample, resources, flight, trace`; plus `source` and `problem`. |
 | GET /api/v1/stream | Viewer. Server-sent events, the same JSON as `live` every 2 s. At most 8 open streams, the ninth gets 429. |
@@ -77,7 +77,7 @@ Collectors omit unsupported readings.
 
 Rules. `PRELAUNCH` is `pad`; `LANDED` and `SPLASHED` are `touchdown` after an observed contact and `surface` otherwise. A landing begins when an airborne vessel descends faster than 1 m/s and is below 30 km above terrain or less than 180 s from it at the current rate, so the descending half of an orbit does not count. `insertion` is suborbital flight with periapsis rising faster than 20 m/s; after the game reports `ORBITING` it lasts while the engine burns or periapsis changes faster than 5 m/s. Phases the game itself reports take effect at once. The others must hold for three consecutive readings, and leaving a landing or an insertion for five, so a reading at a boundary does not flip the view. A change of vessel or a mission clock running backwards resets the state. A gap longer than 15 s or game time going backwards clears the history: after the signal returns the phase follows the current reading and no contact is invented. Rates use game time, so time warp does not inflate them. A change of body clears the height and periapsis history.
 
-`trace` holds `observed_at_utc, game_ut, alt_m, agl_m, vspeed_m_s, pe_m` for the last 120 s.
+`trace` holds time, altitude, speed and periapsis for up to 120 s of the active flight segment. Stage, throttle and hottest-part telemetry are included when the collector reports them. The viewer can freeze a copy of the trace while the live instruments continue.
 
 ## Events
 

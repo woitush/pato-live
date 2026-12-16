@@ -88,6 +88,33 @@ class Approach(Reading):
     second: Annotated[list[Point], Field(min_length=2, max_length=61)]
 
 
+class Braking(Reading):
+    height_m: Positive
+    descent_m_s: Positive
+    upward_thrust_kn: Number
+    mass_t: Annotated[float, Field(gt=0, le=1e15, allow_inf_nan=False)]
+    gravity_m_s2: Positive
+    mode: Literal["vacuum_full", "current"]
+
+
+class Maneuver(Reading):
+    ut: Positive
+    delta_v_m_s: Positive
+    outcome: Literal["unknown", "free_return", "miss", "mun_impact", "mun_orbit"] | None = None
+    return_pe_m: Number | None = None
+    closest_ut: Positive | None = None
+    separation_m: Positive | None = None
+    relative_speed_m_s: Positive | None = None
+
+    @model_validator(mode="after")
+    def approach_fields(self):
+        metrics = (self.closest_ut, self.separation_m, self.relative_speed_m_s)
+        if any(value is not None for value in metrics):
+            if any(value is None for value in metrics) or self.closest_ut < self.ut:
+                raise ValueError("A projected encounter needs time, distance and speed after the burn")
+        return self
+
+
 class FlightPlan(Reading):
     version: Literal[1]
     observed_utc: AwareDatetime
@@ -99,9 +126,17 @@ class FlightPlan(Reading):
     approach: Approach | None = None
     pair_tracks: PairTracks | None = None
     events: Annotated[list[Change], Field(max_length=8)]
+    braking: Braking | None = None
+    maneuver: Maneuver | None = None
 
     @model_validator(mode="after")
     def approach_bounds(self):
+        if self.maneuver and (self.maneuver.ut < self.ut or (
+            self.maneuver.closest_ut is not None and (
+                self.lander is None or self.orbiter is None or self.lander.id == self.orbiter.id
+            )
+        )):
+            raise ValueError("The maneuver must be ahead of the forecast and needs a pair for an approach")
         if self.approach and (
             self.lander is None or self.orbiter is None
             or self.lander.id == self.orbiter.id

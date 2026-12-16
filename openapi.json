@@ -1544,6 +1544,59 @@
         ],
         "title": "BodyCount"
       },
+      "Braking": {
+        "properties": {
+          "height_m": {
+            "type": "number",
+            "maximum": 1000000000000000.0,
+            "minimum": 0.0,
+            "title": "Height M"
+          },
+          "descent_m_s": {
+            "type": "number",
+            "maximum": 1000000000000000.0,
+            "minimum": 0.0,
+            "title": "Descent M S"
+          },
+          "upward_thrust_kn": {
+            "type": "number",
+            "maximum": 1000000000000000.0,
+            "minimum": -1000000000000000.0,
+            "title": "Upward Thrust Kn"
+          },
+          "mass_t": {
+            "type": "number",
+            "maximum": 1000000000000000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Mass T"
+          },
+          "gravity_m_s2": {
+            "type": "number",
+            "maximum": 1000000000000000.0,
+            "minimum": 0.0,
+            "title": "Gravity M S2"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "vacuum_full",
+              "current"
+            ],
+            "title": "Mode"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "height_m",
+          "descent_m_s",
+          "upward_thrust_kn",
+          "mass_t",
+          "gravity_m_s2",
+          "mode"
+        ],
+        "title": "Braking"
+      },
       "Catalog": {
         "properties": {
           "bodies": {
@@ -2647,6 +2700,26 @@
             "type": "array",
             "maxItems": 8,
             "title": "Events"
+          },
+          "braking": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Braking"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "maneuver": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Maneuver"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "additionalProperties": false,
@@ -2719,6 +2792,99 @@
           "problem"
         ],
         "title": "Live"
+      },
+      "Maneuver": {
+        "properties": {
+          "ut": {
+            "type": "number",
+            "maximum": 1000000000000000.0,
+            "minimum": 0.0,
+            "title": "Ut"
+          },
+          "delta_v_m_s": {
+            "type": "number",
+            "maximum": 1000000000000000.0,
+            "minimum": 0.0,
+            "title": "Delta V M S"
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "unknown",
+                  "free_return",
+                  "miss",
+                  "mun_impact",
+                  "mun_orbit"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outcome"
+          },
+          "return_pe_m": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1000000000000000.0,
+                "minimum": -1000000000000000.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Return Pe M"
+          },
+          "closest_ut": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1000000000000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closest Ut"
+          },
+          "separation_m": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1000000000000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Separation M"
+          },
+          "relative_speed_m_s": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1000000000000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Relative Speed M S"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ut",
+          "delta_v_m_s"
+        ],
+        "title": "Maneuver"
       },
       "MediaRef": {
         "properties": {
@@ -4999,6 +5165,50 @@
               }
             ],
             "title": "Pe M"
+          },
+          "stage": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stage"
+          },
+          "throttle": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Throttle"
+          },
+          "hot_part_temp_k": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hot Part Temp K"
+          },
+          "hot_part_ratio": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hot Part Ratio"
           }
         },
         "type": "object",

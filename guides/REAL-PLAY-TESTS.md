@@ -31,5 +31,9 @@ must attach `collector/identity.py` the same way `collector/collect.py` does.
 | 17 | Make an unpowered Mun encounter and escape back to Kerbin's SOI with continuous readings at ×1 | One Mun flyby on escape. A warp or vessel switch across either SOI boundary earns no stamp | Observed flyby and replay |
 | 18 | Credit an experiment and run an active SCANsat pass on each PC | The Science Atlas attributes each credited result, the scan map shows distinct masks and shared coverage, and the Mission panel links to the relevant Atlas views | Real source data behind suggestions |
 
+| 19 | Descend over level ground on an airless body and change throttle, pitch and active engines | The brake estimate uses the available vertical component. Compare it with the recorded stop. Repeat in atmosphere, where the panel uses actual thrust | Flight Assist braking estimate |
+| 20 | Place a Mun return or companion-approach node, save the current course in PATO, and execute or remove the node | The preview disappears when the node is absent. The saved comparison reflects the next observed course. Changing vessel clears the old reference | Node and observed flight comparisons |
+| 21 | On the Broadcast view, move the trace slider during flight and then go back to live | Cursor and selected reading stay pinned as live gauges update. Returning to live resumes the active flight trace | Independent telemetry review |
+
 For every failed check, keep the time and the vessel name. PATO keeps the last
 120 s of readings with each event, which is enough to reproduce the case in a test.

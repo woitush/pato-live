@@ -381,6 +381,28 @@ const L = {
   bcUnavailable: ["Szczegóły pojawią się po odebraniu telemetrii lotu.", "Instruments will appear when flight telemetry arrives."],
   planTitle: ["Prognoza lotu", "Flight forecast"],
   planCoast: ["Prognoza na obecnym kursie, bez kolejnego odpalenia silnika", "Predicted from the current trajectory, without another burn"],
+  brakeTitle: ["Margines hamowania", "Braking margin"],
+  brakeDistance: ["Droga hamowania", "Braking distance"],
+  brakeTime: ["Czas hamowania", "Braking time"],
+  brakeMargin: ["Zapas nad terenem", "Height margin"],
+  brakeInsufficient: ["Za mało ciągu w górę, żeby wyhamować opadanie.", "Too little upward thrust to arrest the descent."],
+  brakeVacuum: ["Szacunek przy pełnym ciągu gotowych silników i obecnym ustawieniu statku.", "Estimate at full thrust from ignited engines in the current attitude."],
+  brakeCurrent: ["Szacunek przy obecnym ciągu i ustawieniu statku.", "Estimate at current thrust and attitude."],
+  brakeLimits: ["Zakłada teren na obecnej wysokości oraz stałą masę i ciąg. Pomija opór, zapas paliwa i rozruch silników.", "Assumes level terrain, constant mass and thrust. Excludes drag, propellant reserves and engine spool-up."],
+  planCompare: ["Porównanie kursu", "Trajectory comparison"],
+  planSaveBefore: ["Zapisz kurs przed korektą", "Save course before correction"],
+  planForgetBefore: ["Wyczyść porównanie", "Clear comparison"],
+  planBefore: ["Przed korektą", "Before correction"],
+  planNowCourse: ["Obecny kurs", "Current course"],
+  planAfterNode: ["Po manewrze z węzła", "After the planned maneuver"],
+  planNodeNote: ["Obliczenie zakłada wykonanie węzła zgodnie z planem.", "Assumes the maneuver node is executed as planned."],
+  planNodeDv: ["Δv węzła", "Node Δv"],
+  planSavedCourse: ["Zapisany kurs", "Saved course"],
+  planNoCourse: ["Brak prognozy dla tego kursu", "No forecast for this course"],
+  reviewCursor: ["Odczyt wykresu", "Chart sample"],
+  reviewLive: ["Wróć na żywo", "Back to live"],
+  reviewVertical: ["Prędkość pionowa", "Vertical speed"],
+  reviewAgo: [(s, name) => `Zapis ${name} · ${s} s przed zamrożeniem`, (s, name) => `${name} snapshot · ${s} s before freeze`],
   planRendezvous: ["Spotkanie orbitalne", "Orbital rendezvous"],
   planLander: ["Lądownik", "Lander"],
   planOrbiter: ["Moduł orbitalny", "Orbiter"],
@@ -985,7 +1007,7 @@ function labeller(W, H) {
 const series = (rows, pick) => {
   if (!rows.length) return [];
   const end = Date.parse(rows[rows.length - 1].observed_at_utc);
-  return rows.map((r, i) => ({ t: (Date.parse(r.observed_at_utc) - end) / 1000, v: pick(r, i, rows) }));
+  return rows.map((r, i) => ({ t: (Date.parse(r.observed_at_utc) - end) / 1000, v: pick(r, i, rows), stage: r.stage }));
 };
 const sinking = (r, i, rows) => {
   if (Number.isFinite(r.vspeed_m_s)) return r.vspeed_m_s;
@@ -1017,14 +1039,14 @@ const niceStep = (span2) => {
     n = raw / p;
   return (n < 1.5 ? 1 : n < 3.5 ? 2 : n < 7.5 ? 5 : 10) * p;
 };
-function chartTrace(rows, spec) {
+function chartTrace(rows, spec, cursor) {
   const points = series(rows, spec.pick).filter((p) => p.t >= -120);
   const oldest = points.find((p) => Number.isFinite(p.v));
   // Use 15-second steps so the axis stays steady while each reading arrives.
-  const seconds = Math.max(30, Math.ceil(-(oldest?.t ?? 0) / 15) * 15);
+  const seconds = Math.max(30, Math.ceil(-Math.min(oldest?.t ?? 0, cursor ?? 0) / 15) * 15);
   return { seconds, points: points.filter((p) => p.t >= -seconds) };
 }
-function chartSVG(W, H, trace, spec, who, big) {
+function chartSVG(W, H, trace, spec, who, big, cursor) {
   if (W < 80 || H < 60) return h``;
   const { points: pts, seconds } = trace,
     vals = pts.map((p) => p.v).filter(Number.isFinite);
@@ -1089,7 +1111,12 @@ function chartSVG(W, H, trace, spec, who, big) {
   const ground = spec.ground && lo <= 0 ? h`<line class="groundline" x1="${ml}" x2="${W - mr}" y1="${Y(0).toFixed(1)}" y2="${Y(0).toFixed(1)}"/>` : "";
   const last = [...pts].reverse().find((p) => Number.isFinite(p.v));
   const dot = last ? h`<circle cx="${X(last.t).toFixed(1)}" cy="${Y(last.v).toFixed(1)}" r="${big ? 7 : 5}" class="now ${who}"/>` : "";
-  return h`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${spec.name}">${grid}${ref}${ground}${lines}${dot}${lab.html()}</svg>`;
+  const stages = big ? pts.filter((p, i) => i > 0 && p.t - pts[i - 1].t < 15 && Number.isInteger(p.stage)
+    && Number.isInteger(pts[i - 1].stage) && p.stage !== pts[i - 1].stage) : [];
+  const stageTicks = stages.map((p) => h`<line class="review-stage" x1="${X(p.t)}" x2="${X(p.t)}" y1="${mt}" y2="${H - mb}">
+    <title>${t("stage")} ${p.stage}</title></line>`);
+  const marker = Number.isFinite(cursor) ? h`<line class="review-marker" x1="${X(cursor)}" x2="${X(cursor)}" y1="${mt}" y2="${H - mb}"/>` : "";
+  return h`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${spec.name}">${grid}${ref}${ground}${stageTicks}${lines}${dot}${marker}${lab.html()}</svg>`;
 }
 // Each drawing remembers how to redraw itself, so a resize only repaints.
 const sized = new Map();
@@ -2019,10 +2046,15 @@ $("bc-launch-skip").onclick = clearLaunch;
 function broadcastChart(row, phase, mode) {
   if (mode === "speed") return { name: t("speed"), pick: (s) => s.speed_m_s, format: velo };
   if (mode === "alt") return { name: t("altitude"), pick: (s) => s.alt_m, area: true };
+  if (mode === "vertical") return { name: t("reviewVertical"), pick: (s) => s.vspeed_m_s, format: velo };
+  if (mode === "throttle") return { name: t("throttle"), pick: (s) => s.throttle == null ? null : s.throttle * 100, format: (v) => ({ value: nf(v), unit: "%" }) };
+  if (mode === "heat") return { name: t("hotPart"), pick: (s) => s.hot_part_temp_k > 0 ? s.hot_part_temp_k - 273.15 : null, format: (v) => ({ value: nf(v), unit: "°C" }) };
   return chartSpec(row, phase);
 }
+let broadcastReview = null;
 const flightPlans = new Map();
 const pendingPlans = new Set();
+const savedCourses = new Map();
 $("bc-plan-jump").onclick = () => $("bc-flight-plan").scrollIntoView({ block: "start" });
 async function loadFlightPlan(id) {
   if (packet || document.hidden || pendingPlans.has(id)) return;
@@ -2061,10 +2093,143 @@ function flightPlanMap(W, H, lines, markers, label) {
   return h`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${label}">${guides}${traces}${dots}${labels.html()}</svg>`;
 }
 
+function demoFlightAssist(id, row) {
+  // The portable scenario supplies fictional assistance figures alongside its telemetry.
+  const s = row.sample;
+  if (!s || !Number.isFinite(s.game_ut)) return null;
+  const phase = phaseOf(row);
+  const plan = { active: { name: s.vessel_name, body: s.body }, ut: s.game_ut, events: [] };
+  if (id === "p2" && phase === "landing" && s.agl_m > 0) {
+    return { ...plan, braking: { height_m: s.agl_m, descent_m_s: Math.max(1, -(s.vspeed_m_s ?? 0)),
+      upward_thrust_kn: 30, mass_t: s.mass_t || 10, gravity_m_s2: 1.63, mode: "vacuum_full" } };
+  }
+  if (id === "p1" && ["orbit", "coast", "insertion", "ascent"].includes(phase)) {
+    return { ...plan, demoCourse: { outcome: "miss", return_pe_m: 102000 },
+      maneuver: { ut: s.game_ut + 180, delta_v_m_s: 18, outcome: "free_return", return_pe_m: 32000 } };
+  }
+  return null;
+}
+
+function brakingEstimate(plan, row) {
+  const b = plan.braking, ut = row.sample?.game_ut;
+  if (!b || phaseOf(row) !== "landing" || !Number.isFinite(ut) || Math.abs(ut - plan.ut) > 8) return null;
+  const net = b.upward_thrust_kn / b.mass_t - b.gravity_m_s2;
+  if (net <= .001) return { mode: b.mode, margin: null };
+  const distance = b.descent_m_s ** 2 / (2 * net);
+  return { mode: b.mode, distance, margin: b.height_m - distance, seconds: b.descent_m_s / net };
+}
+
+function landingBraking(estimate) {
+  if (!estimate) return "";
+  const { mode, distance, margin, seconds } = estimate;
+  return h`<section class="plan-section brake-assist"><h4>${t("brakeTitle")}</h4>
+    ${margin === null ? h`<p class="plan-outcome mun_impact">${t("brakeInsufficient")}</p>` : h`
+      <div class="plan-readings">
+        ${reading({ label: t("brakeMargin"), ...dist(margin), warn: margin <= 0 })}
+        ${reading({ label: t("brakeDistance"), ...dist(distance) })}
+        ${reading({ label: t("brakeTime"), value: span(seconds) })}
+      </div>`}
+    <p class="subtle">${t(mode === "vacuum_full" ? "brakeVacuum" : "brakeCurrent")} ${t("brakeLimits")}</p>
+  </section>`;
+}
+
+function courseSummary(plan) {
+  const route = plan.route || plan.demoCourse;
+  return { outcome: route?.outcome, return_pe_m: route?.return_pe_m, separation_m: plan.approach?.separation_m,
+    relative_speed_m_s: plan.approach?.speed_m_s };
+}
+
+function courseComparison(plan, id, ut) {
+  const live = courseSummary(plan);
+  let before = savedCourses.get(id);
+  const craft = (p) => p.active.id || p.active.name;
+  if (before && (craft(before) !== craft(plan) || ut < before.ut)) {
+    savedCourses.delete(id);
+    before = null;
+  }
+  const pairKey = (p) => p.lander && p.orbiter && [p.lander.id, p.orbiter.id].sort().join("/");
+  const previous = before ? courseSummary(before) : null;
+  if (previous && pairKey(before) !== pairKey(plan)) {
+    previous.separation_m = null;
+    previous.relative_speed_m_s = null;
+  }
+  const node = plan.maneuver?.ut >= ut ? plan.maneuver : null;
+  if (!before && !node && !live.outcome && !Number.isFinite(live.separation_m)) return "";
+  const stats = [
+    { field: "return_pe_m", label: t("planReturnPe"), format: dist },
+    { field: "separation_m", label: t("planDistance"), format: dist },
+    { field: "relative_speed_m_s", label: t("planRelativeSpeed"), format: velo },
+  ];
+  const card = (title, state, reference, note = "") => {
+    const metrics = stats.filter(({field}) => Number.isFinite(state[field]));
+    return h`<div class="plan-compare-card"><h5>${title}</h5>
+      ${state.outcome ? h`<strong>${t("plan." + state.outcome)}</strong>` : ""}
+      ${!state.outcome && !metrics.length ? h`<small>${t("planNoCourse")}</small>` : ""}
+      ${metrics.map(({field, label, format}) => {
+        const diff = state[field] - (reference?.[field] ?? NaN);
+        return h`<div class="plan-compare-metric"><span>${label}</span><b>${words(format(state[field]))}</b>
+          ${Number.isFinite(diff) && Math.abs(diff) >= 1 ? h`<small>${diff > 0 ? "+" : ""}${words(format(diff))}</small>` : ""}</div>`;
+      })}
+      ${note ? h`<small>${note}</small>` : ""}
+    </div>`;
+  };
+  return h`<section class="plan-section"><div class="stagehead"><h4>${t("planCompare")}</h4>
+    ${node || live.outcome || Number.isFinite(live.separation_m) ? h`<button type="button" class="btn small ghost" data-act="plan-save" data-fk="plan-save">${t("planSaveBefore")}</button>` : ""}
+    ${before ? h`<button type="button" class="btn small ghost" data-act="plan-clear" data-fk="plan-clear">${t("planForgetBefore")}</button>` : ""}
+    </div>
+    ${previous ? h`<div class="plan-compare-grid">${card(t("planBefore"), previous, null)}${card(t("planNowCourse"), live, previous)}</div>` : ""}
+    ${node ? h`<div class="plan-compare-grid">${card(t("planNowCourse"), live, null)}
+      ${card(t("planAfterNode"), node, live, t("planNodeDv") + " " + words(velo(node.delta_v_m_s)) + " · " + t("planNodeNote"))}</div>` : ""}
+  </section>`;
+}
+
+function drawTraceControls(rows, review, idle) {
+  const slider = $("bc-cursor"), output = $("bc-review-readout");
+  $("bc-review").hidden = !review && (idle || rows.length < 2);
+  $("bc-review-live").hidden = !review;
+  slider.max = Math.max(0, rows.length - 1);
+  slider.value = review?.index ?? slider.max;
+  if (!review) {
+    slider.setAttribute("aria-valuetext", t("now"));
+    put(output, "");
+    return;
+  }
+  const sample = rows[review.index];
+  const offset = (Date.parse(sample.observed_at_utc) - Date.parse(rows.at(-1).observed_at_utc)) / 1000;
+  const stamp = t("reviewAgo", nf(Math.abs(offset), 1), review.vessel);
+  slider.setAttribute("aria-valuetext", stamp);
+  const values = [stamp];
+  if (Number.isInteger(sample.stage)) values.push(t("stage") + " " + sample.stage);
+  if (Number.isFinite(sample.throttle)) values.push(t("throttle") + " " + nf(sample.throttle * 100) + "%");
+  if (Number.isFinite(sample.vspeed_m_s)) values.push(t("reviewVertical") + " " + words(velo(sample.vspeed_m_s)));
+  if (sample.hot_part_temp_k > 0) {
+    const limit = Number.isFinite(sample.hot_part_ratio) ? " (" + nf(sample.hot_part_ratio * 100) + " " + t("thermalLimit") + ")" : "";
+    values.push(t("hotPart") + " " + nf(sample.hot_part_temp_k - 273.15) + " °C" + limit);
+  }
+  put(output, values.join(" · "));
+  return offset;
+}
+
+$("bc-cursor").oninput = (event) => {
+  const row = nowData?.players[followed];
+  if (!row) return;
+  if (!broadcastReview) {
+    const rows = row.trace || [];
+    if (!rows.length) return;
+    broadcastReview = { pilot: followed, vessel: ship(row.sample), row, phase: phaseOf(row), rows: rows.slice() };
+  }
+  broadcastReview.index = Math.min(Number(event.target.value), broadcastReview.rows.length - 1);
+  drawBroadcast();
+};
+$("bc-review-live").onclick = () => {
+  broadcastReview = null;
+  drawBroadcast();
+};
+
 function drawFlightPlan(id, row) {
   const panel = $("bc-flight-plan"),
     jump = $("bc-plan-jump"),
-    candidate = flightPlans.get(id),
+    candidate = packet ? demoFlightAssist(id, row) : flightPlans.get(id),
     sample = row.sample || {},
     sampleId = sample.vessel_id?.replaceAll("-", ""),
     same = candidate && (/^[0-9a-f]{32}$/i.test(sampleId)
@@ -2075,7 +2240,10 @@ function drawFlightPlan(id, row) {
     approach = plan?.approach,
     pairTracks = approach || plan?.pair_tracks,
     previousMaps = panel.querySelectorAll(".plan-map");
-  if (!plan || (!route && !plan.lander && !plan.orbiter && !plan.events.length)) {
+  const saved = savedCourses.get(id);
+  const sameSavedCraft = plan && saved && (plan.active.id || plan.active.name) === (saved.active.id || saved.active.name)
+    && plan.ut >= saved.ut;
+  if (!plan || (!route && !plan.lander && !plan.orbiter && !plan.events.length && !plan.braking && !plan.maneuver && !sameSavedCraft)) {
     for (const map of previousMaps) unfit(map);
     setHTML(panel, h``);
     panel.hidden = true;
@@ -2087,7 +2255,11 @@ function drawFlightPlan(id, row) {
   // The plan is a few seconds old and the game may be warping: count down from the newest game time known.
   const nowUt = Number.isFinite(sample.game_ut) ? Math.max(plan.ut, sample.game_ut) : plan.ut,
     impact = route?.outcome === "mun_impact" ? route.tracks.find((track) => track.end === "SURFACE") : null;
-  put(jump, route ? t("plan." + route.outcome) : approach ? t("planClosest") + " · " + span(Math.max(0, approach.ut - nowUt)) : t("planTitle"));
+  const braking = brakingEstimate(plan, row);
+  const brakeLabel = braking && (braking.margin === null ? t("brakeTitle")
+    : t("brakeTitle") + " · " + (braking.margin > 0 ? "+" : "") + words(dist(braking.margin)));
+  put(jump, brakeLabel || (route ? t("plan." + route.outcome)
+    : approach ? t("planClosest") + " · " + span(Math.max(0, approach.ut - nowUt)) : t("planTitle")));
   const time = (ut) => span(Math.max(0, ut - nowUt)),
     clockReading = (label, ut) => ({ label: t(label), value: time(ut), sub: kerbinDate(ut) }),
     vessel = (v, label, cls) => v && h`<div class="plan-craft ${cls}"><span class="lbl">${t(label)}</span>
@@ -2096,6 +2268,8 @@ function drawFlightPlan(id, row) {
   for (const map of previousMaps) unfit(map);
   setHTML(panel, h`
     <h3 class="lbl">${t("planTitle")}</h3>
+    ${landingBraking(braking)}
+    ${courseComparison(plan, id, nowUt)}
     ${route ? h`<section class="plan-section"><h4>Kerbin → Mun → Kerbin</h4>
       <p class="plan-outcome ${route.outcome}">${t("plan." + route.outcome)}</p>
       <div id="plan-route-map" class="plan-map"></div>
@@ -2174,16 +2348,20 @@ function drawBroadcast() {
     h`${PLAYERS.map((p) => h`<button type="button" class="${p}" data-act="follow" data-p="${p}" data-fk="${"b" + p}" aria-pressed="${p === id}">${pname(p)}</button>`)}`,
   );
   const chartMode = $("bc-chart-mode");
-  chartMode.disabled = idle;
-  const spec = broadcastChart(row, phase, chartMode.value);
-  const trace = chartTrace(row.trace || [], spec);
+  if (broadcastReview && broadcastReview.pilot !== id) broadcastReview = null;
+  chartMode.disabled = idle && !broadcastReview;
+  const review = broadcastReview;
+  const rows = review?.rows || row.trace || [];
+  const cursor = drawTraceControls(rows, review, idle);
+  const spec = broadcastChart(review?.row || row, review?.phase || phase, chartMode.value);
+  const trace = chartTrace(rows, spec, cursor);
   put($("bc-chart-name"), idle ? t("telemetryTrend") : t("chartWindow", spec.name, trace.seconds));
-  if (idle) {
+  if (idle && !review) {
     const last = feed.find((e) => e.player_id === id);
     unfit($("bc-chart"));
     setHTML($("bc-chart"), h`<div class="idlebox"><p>${lost ? t("signalLostText", span(age(row))) : t("idleText")}</p>${last ? eventRow(last) : ""}</div>`);
   } else {
-    fit($("bc-chart"), (W, H) => chartSVG(W, H, trace, spec, id, true));
+    fit($("bc-chart"), (W, H) => chartSVG(W, H, trace, spec, id, true, cursor));
   }
   const pickedMap = $("bc-map-mode").value,
     automaticMap = idle || !s.body ? "system" : ["coast", "insertion", "orbit"].includes(phase) ? "orbit" : "surface",
@@ -3039,7 +3217,16 @@ document.addEventListener("click", (ev) => {
   if (el.dataset.lang) return setLang(el.dataset.lang, true);
   const act = el.dataset.act,
     p = el.dataset.p;
-  if (act === "replay") {
+  if (act === "plan-save" || act === "plan-clear") {
+    const row = nowData?.players[followed];
+    if (!row) return;
+    if (act === "plan-clear") savedCourses.delete(followed);
+    else {
+      const current = packet ? demoFlightAssist(followed, row) : flightPlans.get(followed);
+      if (current && stateOf(row) === "online") savedCourses.set(followed, current);
+    }
+    drawFlightPlan(followed, row);
+  } else if (act === "replay") {
     const e = known.get(el.dataset.id);
     if (e) view === "history" ? openReplay(e) : showReplay(e);
   } else if (act === "react") {

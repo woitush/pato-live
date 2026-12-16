@@ -200,6 +200,16 @@ def flows(browser, demo_file):
         page.locator("#bc-chart-mode").select_option("speed")
         assert "speed" in page.locator("#bc-chart-name").text_content().lower()
         assert page.locator("#bc-chart svg").count() == 1
+        page.wait_for_function("Number(document.querySelector('#bc-cursor').max) > 1")
+        page.locator("#bc-cursor").fill("0")
+        assert page.locator("#bc-review-live").is_visible()
+        assert page.locator("#bc-chart .review-marker").count() == 1
+        review = page.locator("#bc-review-readout").inner_text()
+        assert "before freeze" in review
+        page.wait_for_timeout(300)
+        assert page.locator("#bc-review-readout").inner_text() == review
+        page.locator("#bc-review-live").click()
+        assert not page.locator("#bc-review-live").is_visible()
         for mode, caption in (("orbit", "Orbital schematic"), ("surface", "Kerbin"), ("system", "System")):
             page.locator("#bc-map-mode").select_option(mode)
             assert caption in page.locator("#bc-map-note").inner_text()

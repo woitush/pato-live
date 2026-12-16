@@ -2,6 +2,8 @@
 
 ## Unreleased · Alpha candidate
 
+- Added descent braking estimates, current-versus-planned course comparisons, and an independent 120-second telemetry review in Broadcast.
+
 - The public presentation and offline demo now introduce PATO as a multiplayer campaign companion.
 - Improved newspaper reading on phones, structured long columns and links between episodes of recurring stories.
 - Added editorial stories grounded in campaign history, achievements and the shared Mun mission.

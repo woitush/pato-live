@@ -172,9 +172,18 @@
                 <option value="phase" data-i18n="phaseAuto"></option>
                 <option value="alt" data-i18n="altitude"></option>
                 <option value="speed" data-i18n="speed"></option>
+                <option value="vertical" data-i18n="reviewVertical"></option>
+                <option value="throttle" data-i18n="throttle"></option>
+                <option value="heat" data-i18n="hotPart"></option>
               </select>
             </div>
             <div class="chart" id="bc-chart"></div>
+            <div class="bc-review" id="bc-review" hidden>
+              <label for="bc-cursor" data-i18n="reviewCursor"></label>
+              <input id="bc-cursor" type="range" min="0" max="0" value="0" />
+              <button id="bc-review-live" type="button" class="btn small ghost" data-i18n="reviewLive" hidden></button>
+              <p id="bc-review-readout" class="subtle"></p>
+            </div>
             <aside id="bc-launch" class="launch-shot" hidden>
               <div class="launch-camera" aria-hidden="true">
                 <div class="launch-horizon"></div>

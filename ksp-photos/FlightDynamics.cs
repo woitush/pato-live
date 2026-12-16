@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using UnityEngine;
 
 internal static class FlightDynamics
 {
@@ -63,6 +64,114 @@ internal static class FlightDynamics
     {
         public Point[] first;
         public Point[] second;
+    }
+
+    [Serializable]
+    internal sealed class Braking
+    {
+        public double height_m;
+        public double descent_m_s;
+        public double upward_thrust_kn;
+        public double mass_t;
+        public double gravity_m_s2;
+        public string mode;
+    }
+
+    [Serializable]
+    internal sealed class Maneuver
+    {
+        public double ut;
+        public double delta_v_m_s;
+        public string outcome;
+        public double return_pe_m = double.NaN;
+        public double closest_ut = double.NaN;
+        public double separation_m = double.NaN;
+        public double relative_speed_m_s = double.NaN;
+    }
+
+    internal static Braking BrakingSnapshot(Vessel vessel)
+    {
+        double height = vessel.radarAltitude;
+        double descent = -vessel.verticalSpeed;
+        if (vessel.packed || vessel.LandedOrSplashed || TimeWarp.CurrentRate > 4
+            || !Finite(height) || height <= 0 || !Finite(descent) || descent < 1)
+            return null;
+        // Outside an atmosphere KSP can provide an available full-throttle figure.
+        // In air or with response-limited engines use the thrust actually being produced.
+        var engines = vessel.FindPartModulesImplementing<ModuleEngines>();
+        bool vacuum = vessel.staticPressurekPa <= 0;
+        foreach (ModuleEngines engine in engines)
+            if (Ready(engine) && (engine.useEngineResponseTime || engine.useThrustCurve || engine.throttleLocked))
+                vacuum = false;
+        Vector3d up = vessel.up.normalized;
+        double upward = 0;
+        foreach (ModuleEngines engine in engines)
+        {
+            if (!Ready(engine) || engine.thrustTransforms == null || engine.thrustTransforms.Count == 0) continue;
+            double thrust = vacuum ? engine.MaxThrustOutputVac(true) : engine.GetCurrentThrust();
+            if (!Finite(thrust) || thrust <= 0) continue;
+            double vertical = 0, weightSum = 0;
+            bool weighted = engine.thrustTransformMultipliers != null
+                && engine.thrustTransformMultipliers.Count == engine.thrustTransforms.Count;
+            for (int i = 0; i < engine.thrustTransforms.Count; i++)
+            {
+                Transform nozzle = engine.thrustTransforms[i];
+                if (nozzle == null) continue;
+                double weight = weighted ? Math.Max(0, engine.thrustTransformMultipliers[i]) : 1;
+                Vector3d direction = -nozzle.forward;
+                vertical += weight * Vector3d.Dot(direction, up);
+                weightSum += weight;
+            }
+            if (weightSum > 0) upward += thrust * vertical / weightSum;
+        }
+        double mass = vessel.GetTotalMass();
+        double radius = vessel.mainBody.Radius + vessel.altitude;
+        double gravity = vessel.mainBody.gravParameter / (radius * radius);
+        if (!Finite(upward) || !Finite(mass) || mass <= 0 || !Finite(gravity) || gravity <= 0) return null;
+        return new Braking {
+            height_m = height, descent_m_s = descent, upward_thrust_kn = upward,
+            mass_t = mass, gravity_m_s2 = gravity, mode = vacuum ? "vacuum_full" : "current",
+        };
+    }
+
+    private static bool Ready(ModuleEngines engine)
+    {
+        return engine.isEnabled && engine.EngineIgnited && !engine.flameout;
+    }
+
+    internal static Maneuver ManeuverSnapshot(Vessel vessel, Vessel companion, double now, bool passedMun)
+    {
+        var solver = vessel.patchedConicSolver;
+        if (solver == null || solver.maneuverNodes == null) return null;
+        ManeuverNode node = null;
+        foreach (ManeuverNode candidate in solver.maneuverNodes)
+            if (candidate != null && candidate.nextPatch != null && candidate.UT >= now
+                && (node == null || candidate.UT < node.UT))
+                node = candidate;
+        if (node == null) return null;
+        double deltaV = node.DeltaV.magnitude;
+        if (!Finite(deltaV)) return null;
+
+        var result = new Maneuver { ut = node.UT, delta_v_m_s = deltaV };
+        Route route = Predict(node.nextPatch, node.UT, passedMun);
+        if (route != null)
+        {
+            result.outcome = route.outcome;
+            result.return_pe_m = route.return_pe_m;
+        }
+        Orbit target = companion != null && companion.situation == Vessel.Situations.ORBITING ? companion.orbit : null;
+        // The companion's currently known patch must extend through the planned burn.
+        if (target != null && End(target, now, Math.Max(1, node.UT - now + 1)) > node.UT)
+        {
+            Approach approach = Rendezvous(node.nextPatch, target, node.UT);
+            if (approach != null)
+            {
+                result.closest_ut = approach.ut;
+                result.separation_m = approach.separation_m;
+                result.relative_speed_m_s = approach.speed_m_s;
+            }
+        }
+        return result.outcome != null || Finite(result.closest_ut) ? result : null;
     }
 
     private static Point[] TrackCraft(Vessel vessel, double ut)
