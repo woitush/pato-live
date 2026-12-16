@@ -1680,35 +1680,6 @@ body[data-view="broadcast"] main,
   color: var(--dim);
   max-width: 70ch;
 }
-.agency-mission {
-  max-width: 760px;
-  padding: 22px 24px;
-  border: 1px solid var(--line2);
-  border-top: 3px solid var(--brand);
-  border-radius: var(--r);
-  background: var(--panel);
-}
-.agency-mission h3 {
-  font-size: 26px;
-  margin-bottom: 8px;
-}
-#mission-status {
-  margin: 14px 0 10px;
-  font-weight: 700;
-  color: var(--brand);
-}
-#mission-pilots p {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 0;
-  border-bottom: 1px solid var(--line);
-}
-#mission-start {
-  margin-top: 16px;
-}
-
 /* ---------- chronicle ---------- */
 .chron {
   display: grid;
@@ -3591,20 +3562,93 @@ body[data-view="broadcast"] main,
 .scan-note { margin-bottom: 0; }
 
 #view-missions, #view-history, #view-news { max-width: 100rem; margin-inline: auto; }
-.mission-layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 1.25rem; align-items: start; }
-.mission-layout .agency-mission { max-width: none; }
-.mission-brief { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between; }
-.mission-progress { display: grid; justify-items: start; }
-.mission-progress b { font-size: clamp(32px, 3.2vw, 48px); line-height: 1; color: var(--brand); }
-.mission-progress span, .mission-pilot small, .safety-time { color: var(--dim); }
-#mission-pilots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
-.mission-pilot { display: grid; justify-items: start; gap: .4rem; border: 1px solid var(--line); padding: .8rem; }
-.mission-prep ul { padding-inline-start: 1.1rem; line-height: 1.55; }
-.mission-prep li + li { margin-block-start: .5rem; }
-.safety-time { display: block; margin-block: .35rem; }
-.visa-crash { color: var(--alert); }
+#view-missions { max-width: 90rem; }
+.mission-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(270px, 1fr);
+  gap: clamp(10px, 1.4vw, 20px);
+}
+.agency-mission, .mission-prep {
+  padding: clamp(14px, 2vw, 24px);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--panel);
+}
+.agency-mission { border-top: 3px solid var(--brand); }
+.mission-brief {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: end;
+  min-height: 190px;
+  overflow: hidden;
+  padding: clamp(14px, 2.8vw, 32px);
+  border: 1px solid var(--line2);
+  border-radius: var(--r);
+  background: var(--bg);
+}
+.mission-objective { max-width: 46ch; }
+.mission-objective h3 {
+  margin: 8px 0 6px;
+  font: 700 clamp(30px, 4vw, 56px)/1.04 var(--head);
+}
+.mission-objective p, .mission-prep p, #mission-ready { color: var(--dim); }
+#mission-status { color: var(--brand); font-weight: 700; }
+#mission-mun {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 0 auto;
+  width: 66%;
+  height: 100%;
+  object-fit: cover;
+  opacity: .43;
+  mask-image: linear-gradient(90deg, transparent, #000);
+}
+.mission-progress { margin: 19px 0 12px; }
+.mission-progress label { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.mission-progress .num { font-size: 22px; color: var(--brand); white-space: nowrap; }
+.mission-progress progress {
+  display: block;
+  width: 100%;
+  height: 8px;
+  margin-top: 6px;
+  appearance: none;
+  border: 0;
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--brand);
+}
+.mission-progress progress::-webkit-progress-bar { background: var(--bg); border-radius: inherit; }
+.mission-progress progress::-webkit-progress-value { background: var(--brand); border-radius: inherit; }
+.mission-progress progress::-moz-progress-bar { background: var(--brand); border-radius: inherit; }
+#mission-pilots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+.mission-pilot {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 5px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-inline-start: 3px solid var(--pc);
+  border-radius: var(--r);
+  background: var(--bg2);
+  overflow-wrap: anywhere;
+}
+.mission-pilot .pc { font-size: 17px; }
+.mission-pilot small { color: var(--dim); }
+.mission-pilot[data-landed="true"] span { font-weight: 700; }
+#mission-start { margin-top: 14px; background: var(--brand); border-color: var(--brand); color: #141921; }
+#mission-ready { margin-top: 10px; }
+.mission-planning { display: grid; align-content: start; gap: 10px; }
+.mission-prep h3 { margin-bottom: 8px; font-size: 21px; }
+.mission-prep ol { margin: 0 0 13px; padding-inline-start: 1.35rem; line-height: 1.55; }
+.mission-prep li + li { margin-block-start: 5px; }
+.mission-links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
 @media (max-width: 800px) { .mission-layout { grid-template-columns: 1fr; } }
-@media (max-width: 480px) { #mission-pilots { grid-template-columns: 1fr; } }
+@media (max-width: 480px) { .mission-brief { min-height: 145px; } }
+
+.safety-time { display: block; margin-block: .35rem; color: var(--dim); }
+.visa-crash { color: var(--alert); }
 
 .scan-scale { margin-block: .4rem; }
 .scan-legend .p1 i { background: #63b6ff; }

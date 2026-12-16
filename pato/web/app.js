@@ -260,9 +260,13 @@ const L = {
   realDays: ["Pełne doby po 24 h · czas rzeczywisty", "Full 24-hour days · real time"],
   passportScope: ["Pieczątki z potwierdzonych zdarzeń. Same przeloty nie mają jeszcze wpisów w Kronice.", "Stamps come from confirmed events. Flybys do not have their own Chronicle entries yet."],
   missionPreparation: ["Przed startem", "Before launch"],
-  missionStep1: ["Ustalcie osobne miejsca lądowania na Munie.", "Pick a landing site for each pilot on the Mun."],
-  missionStep2: ["Włączcie telemetrię PATO. Zaliczamy dwa potwierdzone lądowania po starcie misji.", "Enable PATO telemetry. Two confirmed landings after the mission starts complete the goal."],
-  missionAtlas: ["Otwórz Atlas", "Open the Atlas"],
+  missionStep1: ["Zacznijcie misję przed lotem i wybierzcie miejsca lądowania na mapie.", "Start the mission before flying and pick landing sites on the map."],
+  missionStep2: ["Włączcie telemetrię przed startem, żeby PATO mogło potwierdzić przyziemienia.", "Turn on telemetry before liftoff so PATO can confirm the landings."],
+  missionAtlas: ["Otwórz mapę", "Open the map"],
+  missionExplore: ["Pomysł na dodatkowy lot", "Plan another flight"],
+  missionExploreHint: ["Poszukaj badań z brakującymi punktami albo obszaru do przeskanowania. Możesz lecieć solo.", "Find experiments with science left to earn or look for an unscanned area. You can fly solo."],
+  missionScience: ["Sprawdź badania", "Check science"],
+  missionScans: ["Sprawdź skany", "Check scan coverage"],
   missionTwoPilots: ["Lądowania pilotów", "Pilot landings"],
   missionNoStart: ["Do zaliczenia po starcie misji", "Counts after the mission starts"],
   missionHostHint: ["Gospodarz uruchamia misję. Oboje możecie wcześniej zaplanować lot.", "The host starts the mission. Both pilots can plan the flight now."],
@@ -279,7 +283,6 @@ const L = {
   ],
   // missions
   missionsTitle: ["Misje agencji", "Agency missions"],
-  missionsLede: ["Wspólne cele obu pilotów. Zaliczają je tylko potwierdzone zdarzenia z kroniki.", "Shared goals for both pilots. Only confirmed chronicle events count."],
   munMission: ["Lądowanie na Munie", "Land on the Mun"],
   munMissionRule: ["Każdy pilot musi raz wylądować na Munie od rozpoczęcia misji.", "Each pilot has to land on the Mun once after the mission starts."],
   missionLabel: ["Misja", "Mission"],
@@ -292,7 +295,7 @@ const L = {
   mLanded: ["Lądowanie potwierdzone", "Landing confirmed"],
   mWaiting: ["Oczekuje na lądowanie", "Awaiting a landing"],
   mStart: ["Rozpocznij misję", "Start the mission"],
-  mStartAgain: ["Rozpocznij kolejną misję", "Start another mission"],
+  mStartAgain: ["Powtórz wyprawę na Mun", "Repeat the Mun expedition"],
   mShowSample: ["Pokaż przykładową misję", "Show a sample mission"],
   mUnavailable: ["Misje chwilowo niedostępne.", "Missions unavailable right now."],
   mFailed: ["Nie udało się rozpocząć misji.", "Could not start the mission."],
@@ -2189,12 +2192,20 @@ function drawBroadcast() {
 
 /* ---------- missions ---------- */
 function drawMissions() {
+  const preview = $("mission-mun"), atlasAssets = window.Atlas;
+  if (!preview.dataset.ready && atlasAssets) {
+    const mun = atlasAssets.catalog("stock").get("Mun");
+    const texture = atlasAssets.textures.textureCanvas(atlasAssets.textures.texture(mun.look.recipe, preview.width));
+    preview.getContext("2d").drawImage(texture, 0, 0, preview.width, preview.height);
+    preview.dataset.ready = "true";
+  }
   if (!mission) return;
   const { mission: m, can_start } = mission;
   $("mission-start").hidden = !can_start || (!!m && !m.complete);
   put($("mission-start"), packet ? t("mShowSample") : m?.complete ? t("mStartAgain") : t("mStart"));
   const completed = PLAYERS.filter((id) => m?.landings?.[id]).length;
   put($("mission-count"), completed + " / " + PLAYERS.length);
+  $("mission-bar").value = completed;
   $("mission-ready").hidden = !!m || can_start || !!packet;
   put($("mission-status"), packet ? (m ? t("mSample") : t("mPreview")) : m?.complete ? t("mComplete") : m ? t("mInProgress") : can_start ? t("mReady") : t("mWaitHost"));
   setHTML(
@@ -2202,7 +2213,7 @@ function drawMissions() {
     h`${PLAYERS.map((id) => {
       const landing = m?.landings?.[id];
       if (landing) known.set(landing.id, landing);
-      return h`<article class="mission-pilot ${id}"><b class="pc">${pname(id)}</b>
+      return h`<article class="mission-pilot ${id}" data-landed="${Boolean(landing)}"><b class="pc">${pname(id)}</b>
         <span>${landing ? t("mLanded") : m ? t("mWaiting") : t("missionNoStart")}</span>
         ${landing ? h`<small>${ship(landing)} · ${when(landing.real_timestamp)}</small>${replayBtn(landing)}` : ""}</article>`;
     })}`,
@@ -2885,6 +2896,9 @@ document.addEventListener("click", (ev) => {
   } else if (act === "react") {
     const e = known.get(el.dataset.id);
     if (e) react(e, el.dataset.emoji);
+  } else if (act === "mission-atlas") {
+    selectAtlasTab(el.dataset.tab);
+    go("tracker");
   } else if (act === "tracking-pilot") {
     trackingPilot = p || "";
     if (p) followed = p;

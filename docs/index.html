@@ -1688,35 +1688,6 @@ body[data-view="broadcast"] main,
   color: var(--dim);
   max-width: 70ch;
 }
-.agency-mission {
-  max-width: 760px;
-  padding: 22px 24px;
-  border: 1px solid var(--line2);
-  border-top: 3px solid var(--brand);
-  border-radius: var(--r);
-  background: var(--panel);
-}
-.agency-mission h3 {
-  font-size: 26px;
-  margin-bottom: 8px;
-}
-#mission-status {
-  margin: 14px 0 10px;
-  font-weight: 700;
-  color: var(--brand);
-}
-#mission-pilots p {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 0;
-  border-bottom: 1px solid var(--line);
-}
-#mission-start {
-  margin-top: 16px;
-}
-
 /* ---------- chronicle ---------- */
 .chron {
   display: grid;
@@ -3599,20 +3570,93 @@ body[data-view="broadcast"] main,
 .scan-note { margin-bottom: 0; }
 
 #view-missions, #view-history, #view-news { max-width: 100rem; margin-inline: auto; }
-.mission-layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 1.25rem; align-items: start; }
-.mission-layout .agency-mission { max-width: none; }
-.mission-brief { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between; }
-.mission-progress { display: grid; justify-items: start; }
-.mission-progress b { font-size: clamp(32px, 3.2vw, 48px); line-height: 1; color: var(--brand); }
-.mission-progress span, .mission-pilot small, .safety-time { color: var(--dim); }
-#mission-pilots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
-.mission-pilot { display: grid; justify-items: start; gap: .4rem; border: 1px solid var(--line); padding: .8rem; }
-.mission-prep ul { padding-inline-start: 1.1rem; line-height: 1.55; }
-.mission-prep li + li { margin-block-start: .5rem; }
-.safety-time { display: block; margin-block: .35rem; }
-.visa-crash { color: var(--alert); }
+#view-missions { max-width: 90rem; }
+.mission-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(270px, 1fr);
+  gap: clamp(10px, 1.4vw, 20px);
+}
+.agency-mission, .mission-prep {
+  padding: clamp(14px, 2vw, 24px);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--panel);
+}
+.agency-mission { border-top: 3px solid var(--brand); }
+.mission-brief {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: end;
+  min-height: 190px;
+  overflow: hidden;
+  padding: clamp(14px, 2.8vw, 32px);
+  border: 1px solid var(--line2);
+  border-radius: var(--r);
+  background: var(--bg);
+}
+.mission-objective { max-width: 46ch; }
+.mission-objective h3 {
+  margin: 8px 0 6px;
+  font: 700 clamp(30px, 4vw, 56px)/1.04 var(--head);
+}
+.mission-objective p, .mission-prep p, #mission-ready { color: var(--dim); }
+#mission-status { color: var(--brand); font-weight: 700; }
+#mission-mun {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 0 auto;
+  width: 66%;
+  height: 100%;
+  object-fit: cover;
+  opacity: .43;
+  mask-image: linear-gradient(90deg, transparent, #000);
+}
+.mission-progress { margin: 19px 0 12px; }
+.mission-progress label { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.mission-progress .num { font-size: 22px; color: var(--brand); white-space: nowrap; }
+.mission-progress progress {
+  display: block;
+  width: 100%;
+  height: 8px;
+  margin-top: 6px;
+  appearance: none;
+  border: 0;
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--brand);
+}
+.mission-progress progress::-webkit-progress-bar { background: var(--bg); border-radius: inherit; }
+.mission-progress progress::-webkit-progress-value { background: var(--brand); border-radius: inherit; }
+.mission-progress progress::-moz-progress-bar { background: var(--brand); border-radius: inherit; }
+#mission-pilots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+.mission-pilot {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 5px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-inline-start: 3px solid var(--pc);
+  border-radius: var(--r);
+  background: var(--bg2);
+  overflow-wrap: anywhere;
+}
+.mission-pilot .pc { font-size: 17px; }
+.mission-pilot small { color: var(--dim); }
+.mission-pilot[data-landed="true"] span { font-weight: 700; }
+#mission-start { margin-top: 14px; background: var(--brand); border-color: var(--brand); color: #141921; }
+#mission-ready { margin-top: 10px; }
+.mission-planning { display: grid; align-content: start; gap: 10px; }
+.mission-prep h3 { margin-bottom: 8px; font-size: 21px; }
+.mission-prep ol { margin: 0 0 13px; padding-inline-start: 1.35rem; line-height: 1.55; }
+.mission-prep li + li { margin-block-start: 5px; }
+.mission-links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
 @media (max-width: 800px) { .mission-layout { grid-template-columns: 1fr; } }
-@media (max-width: 480px) { #mission-pilots { grid-template-columns: 1fr; } }
+@media (max-width: 480px) { .mission-brief { min-height: 145px; } }
+
+.safety-time { display: block; margin-block: .35rem; color: var(--dim); }
+.visa-crash { color: var(--alert); }
 
 .scan-scale { margin-block: .4rem; }
 .scan-legend .p1 i { background: #63b6ff; }
@@ -4455,22 +4499,39 @@ body[data-view="broadcast"] main,
       </section>
 
       <section id="view-missions" class="view" hidden>
-        <header class="viewhead"><h2 class="viewtitle" data-i18n="missionsTitle"></h2><p class="lede" data-i18n="missionsLede"></p></header>
+        <header class="viewhead"><h2 class="viewtitle" data-i18n="missionsTitle"></h2></header>
         <div class="mission-layout">
           <article class="agency-mission panel">
             <div class="mission-brief">
-              <div><h3 data-i18n="munMission"></h3><p data-i18n="munMissionRule"></p></div>
-              <div class="mission-progress"><b class="num" id="mission-count">0 / 2</b><span data-i18n="missionTwoPilots"></span></div>
+              <div class="mission-objective">
+                <p id="mission-status" role="status" data-i18n="mReading"></p>
+                <h3 data-i18n="munMission"></h3>
+                <p data-i18n="munMissionRule"></p>
+              </div>
+              <canvas id="mission-mun" width="256" height="128" aria-hidden="true"></canvas>
             </div>
-            <p id="mission-status" role="status"></p>
+            <div class="mission-progress">
+              <label for="mission-bar"><span data-i18n="missionTwoPilots"></span><b class="num" id="mission-count">0 / 2</b></label>
+              <progress id="mission-bar" value="0" max="2"></progress>
+            </div>
             <div id="mission-pilots"></div>
             <button id="mission-start" type="button" class="btn" hidden></button>
             <p class="subtle" id="mission-ready" data-i18n="missionHostHint" hidden></p>
           </article>
-          <aside class="mission-prep panel">
-            <h3 data-i18n="missionPreparation"></h3>
-            <ul><li data-i18n="missionStep1"></li><li data-i18n="missionStep2"></li></ul>
-            <button type="button" class="btn ghost" data-go="tracker" data-i18n="missionAtlas"></button>
+          <aside class="mission-planning">
+            <section class="mission-prep panel">
+              <h3 data-i18n="missionPreparation"></h3>
+              <ol><li data-i18n="missionStep1"></li><li data-i18n="missionStep2"></li></ol>
+              <button type="button" class="btn ghost" data-act="mission-atlas" data-tab="map" data-i18n="missionAtlas"></button>
+            </section>
+            <section class="mission-prep panel">
+              <h3 data-i18n="missionExplore"></h3>
+              <p data-i18n="missionExploreHint"></p>
+              <div class="mission-links">
+                <button type="button" class="btn ghost" data-act="mission-atlas" data-tab="science" data-i18n="missionScience"></button>
+                <button type="button" class="btn ghost" data-act="mission-atlas" data-tab="scans" data-i18n="missionScans"></button>
+              </div>
+            </section>
           </aside>
         </div>
       </section>
@@ -6613,9 +6674,13 @@ const L = {
   realDays: ["Pełne doby po 24 h · czas rzeczywisty", "Full 24-hour days · real time"],
   passportScope: ["Pieczątki z potwierdzonych zdarzeń. Same przeloty nie mają jeszcze wpisów w Kronice.", "Stamps come from confirmed events. Flybys do not have their own Chronicle entries yet."],
   missionPreparation: ["Przed startem", "Before launch"],
-  missionStep1: ["Ustalcie osobne miejsca lądowania na Munie.", "Pick a landing site for each pilot on the Mun."],
-  missionStep2: ["Włączcie telemetrię PATO. Zaliczamy dwa potwierdzone lądowania po starcie misji.", "Enable PATO telemetry. Two confirmed landings after the mission starts complete the goal."],
-  missionAtlas: ["Otwórz Atlas", "Open the Atlas"],
+  missionStep1: ["Zacznijcie misję przed lotem i wybierzcie miejsca lądowania na mapie.", "Start the mission before flying and pick landing sites on the map."],
+  missionStep2: ["Włączcie telemetrię przed startem, żeby PATO mogło potwierdzić przyziemienia.", "Turn on telemetry before liftoff so PATO can confirm the landings."],
+  missionAtlas: ["Otwórz mapę", "Open the map"],
+  missionExplore: ["Pomysł na dodatkowy lot", "Plan another flight"],
+  missionExploreHint: ["Poszukaj badań z brakującymi punktami albo obszaru do przeskanowania. Możesz lecieć solo.", "Find experiments with science left to earn or look for an unscanned area. You can fly solo."],
+  missionScience: ["Sprawdź badania", "Check science"],
+  missionScans: ["Sprawdź skany", "Check scan coverage"],
   missionTwoPilots: ["Lądowania pilotów", "Pilot landings"],
   missionNoStart: ["Do zaliczenia po starcie misji", "Counts after the mission starts"],
   missionHostHint: ["Gospodarz uruchamia misję. Oboje możecie wcześniej zaplanować lot.", "The host starts the mission. Both pilots can plan the flight now."],
@@ -6632,7 +6697,6 @@ const L = {
   ],
   // missions
   missionsTitle: ["Misje agencji", "Agency missions"],
-  missionsLede: ["Wspólne cele obu pilotów. Zaliczają je tylko potwierdzone zdarzenia z kroniki.", "Shared goals for both pilots. Only confirmed chronicle events count."],
   munMission: ["Lądowanie na Munie", "Land on the Mun"],
   munMissionRule: ["Każdy pilot musi raz wylądować na Munie od rozpoczęcia misji.", "Each pilot has to land on the Mun once after the mission starts."],
   missionLabel: ["Misja", "Mission"],
@@ -6645,7 +6709,7 @@ const L = {
   mLanded: ["Lądowanie potwierdzone", "Landing confirmed"],
   mWaiting: ["Oczekuje na lądowanie", "Awaiting a landing"],
   mStart: ["Rozpocznij misję", "Start the mission"],
-  mStartAgain: ["Rozpocznij kolejną misję", "Start another mission"],
+  mStartAgain: ["Powtórz wyprawę na Mun", "Repeat the Mun expedition"],
   mShowSample: ["Pokaż przykładową misję", "Show a sample mission"],
   mUnavailable: ["Misje chwilowo niedostępne.", "Missions unavailable right now."],
   mFailed: ["Nie udało się rozpocząć misji.", "Could not start the mission."],
@@ -8542,12 +8606,20 @@ function drawBroadcast() {
 
 /* ---------- missions ---------- */
 function drawMissions() {
+  const preview = $("mission-mun"), atlasAssets = window.Atlas;
+  if (!preview.dataset.ready && atlasAssets) {
+    const mun = atlasAssets.catalog("stock").get("Mun");
+    const texture = atlasAssets.textures.textureCanvas(atlasAssets.textures.texture(mun.look.recipe, preview.width));
+    preview.getContext("2d").drawImage(texture, 0, 0, preview.width, preview.height);
+    preview.dataset.ready = "true";
+  }
   if (!mission) return;
   const { mission: m, can_start } = mission;
   $("mission-start").hidden = !can_start || (!!m && !m.complete);
   put($("mission-start"), packet ? t("mShowSample") : m?.complete ? t("mStartAgain") : t("mStart"));
   const completed = PLAYERS.filter((id) => m?.landings?.[id]).length;
   put($("mission-count"), completed + " / " + PLAYERS.length);
+  $("mission-bar").value = completed;
   $("mission-ready").hidden = !!m || can_start || !!packet;
   put($("mission-status"), packet ? (m ? t("mSample") : t("mPreview")) : m?.complete ? t("mComplete") : m ? t("mInProgress") : can_start ? t("mReady") : t("mWaitHost"));
   setHTML(
@@ -8555,7 +8627,7 @@ function drawMissions() {
     h`${PLAYERS.map((id) => {
       const landing = m?.landings?.[id];
       if (landing) known.set(landing.id, landing);
-      return h`<article class="mission-pilot ${id}"><b class="pc">${pname(id)}</b>
+      return h`<article class="mission-pilot ${id}" data-landed="${Boolean(landing)}"><b class="pc">${pname(id)}</b>
         <span>${landing ? t("mLanded") : m ? t("mWaiting") : t("missionNoStart")}</span>
         ${landing ? h`<small>${ship(landing)} · ${when(landing.real_timestamp)}</small>${replayBtn(landing)}` : ""}</article>`;
     })}`,
@@ -9238,6 +9310,9 @@ document.addEventListener("click", (ev) => {
   } else if (act === "react") {
     const e = known.get(el.dataset.id);
     if (e) react(e, el.dataset.emoji);
+  } else if (act === "mission-atlas") {
+    selectAtlasTab(el.dataset.tab);
+    go("tracker");
   } else if (act === "tracking-pilot") {
     trackingPilot = p || "";
     if (p) followed = p;
