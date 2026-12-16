@@ -638,8 +638,19 @@
         surfaceMarks(G, sites, objs, pls);
         return t("scaleGlobe");
       }
-      const mw0 = Math.min(W - pad * 2, (H - pad * 2 - 40) * 2),
-        mw = mw0 * st.cam.s,
+      const mw0 = Math.min(W - pad * 2, (H - pad * 2 - 40) * 2);
+      // Following a vessel here: the map fills the frame, centred on it as far as the
+      // edges allow. Zooming in still works; zooming out stops where the frame is full.
+      const me = st.follow && pls.find((p) => p.id === W0.refId);
+      if (me) {
+        st.cam.s = Math.max(st.cam.s, W / mw0, H / (mw0 / 2));
+        const fw = mw0 * st.cam.s,
+          fh = fw / 2,
+          clamp = (v, room) => Math.max(-room, Math.min(room, v));
+        st.cam.x = clamp(-((me.lon + 180) / 360 - 0.5) * fw, (fw - W) / 2);
+        st.cam.y = clamp(-((90 - me.lat) / 180 - 0.5) * fh, (fh - H) / 2);
+      }
+      const mw = mw0 * st.cam.s,
         mh = mw / 2;
       const ox = W / 2 + st.cam.x - mw / 2,
         oy = H / 2 + st.cam.y - mh / 2;
@@ -1030,9 +1041,11 @@
     // Drag to pan, pinch to zoom; on the globe a sideways drag turns it.
     const ptrs = new Map();
     let pinch = null;
+    let dragged = 0;
     canvas.addEventListener("pointerdown", (e) => {
       canvas.setPointerCapture(e.pointerId);
       ptrs.set(e.pointerId, [e.clientX, e.clientY]);
+      dragged = 0;
       if (ptrs.size === 2) {
         const [a, b] = [...ptrs.values()];
         pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), s: st.cam.s };
@@ -1052,6 +1065,12 @@
         dy = e.clientY - prev[1];
       if (st.level === "surface" && st.globe) st.globeLon -= dx * 0.008;
       else {
+        // Moving the map by hand leaves the followed vessel, as in any map app.
+        dragged += Math.abs(dx) + Math.abs(dy);
+        if (st.follow && st.level === "surface" && dragged > 6) {
+          stopFollowing();
+          chrome();
+        }
         st.cam.x += dx;
         st.cam.y += dy;
       }

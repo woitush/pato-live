@@ -3959,3 +3959,25 @@ body[data-view="broadcast"] main,
 .plan-compare-card h5 { margin: 0 0 4px; font-size: 13px; }
 .plan-compare-card small { display: block; color: var(--dim); }
 .plan-compare-metric { display: flex; flex-wrap: wrap; align-items: baseline; gap: 5px; font-size: 12px; }
+
+/* ---------- smaller fixes from the live review ---------- */
+/* The black box stays short until a recording is picked. */
+.blackbox:not(.open) #replayplot,
+.blackbox:not(.open) .replaydata:empty {
+  display: none;
+}
+.pressindex.fade-end {
+  mask-image: linear-gradient(to right, #000 calc(100% - 56px), transparent);
+}
+.pressindex.fade-start {
+  mask-image: linear-gradient(to right, transparent, #000 56px);
+}
+.pressindex.fade-start.fade-end {
+  mask-image: linear-gradient(to right, transparent, #000 56px, #000 calc(100% - 56px), transparent);
+}
+.mission-earlier {
+  display: block;
+  margin-top: 6px;
+  color: var(--dim);
+  font-style: italic;
+}

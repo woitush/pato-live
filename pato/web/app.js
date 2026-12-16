@@ -63,7 +63,6 @@ const L = {
   "v.history": ["Kronika", "Chronicle"],
   "v.news": ["Gazeta", "Newspapers"],
   "tab.tracker": ["Atlas", "Atlas"],
-  "tab.broadcast": ["Na żywo", "Live"],
   "tab.news": ["Gazeta", "News"],
   clockDay: [(y, d, t) => `Rok ${y} · Dzień ${d} · ${t}`, (y, d, t) => `Year ${y} · Day ${d} · ${t}`],
   clockUt: [(n, ut) => `czas gry: ${n} · UT ${ut}`, (n, ut) => `game time: ${n} · UT ${ut}`],
@@ -290,6 +289,8 @@ const L = {
     "Misja zaliczona. Biuro Prasowe przez chwilę nie wiedziało, co napisać, więc napisało prawdę.",
     "Mission complete. For a moment the Press Office did not know what to write, so it wrote the truth.",
   ],
+  missionEarlier: [(what) => `Wcześniej: ${what}. To było przed startem misji, więc się nie liczy.`, (what) => `Earlier: ${what}. That was before the mission started, so it does not count.`],
+  peUnder: ["pod powierzchnią · lot suborbitalny", "below the surface · sub-orbital"],
   missionHostHint: ["Gospodarz uruchamia misję. Oboje możecie wcześniej zaplanować lot.", "The host starts the mission. Both pilots can plan the flight now."],
   passportUnplanned: ["wizyta nieplanowana", "unplanned visit"],
   awayTally: ["Bilans przerwy", "While you were gone"],
@@ -834,7 +835,7 @@ function parts(row) {
     alt: { label: t("altitude"), ...dist(s.alt_m) },
     sea: { label: t("seaLevel"), ...dist(s.alt_m) },
     ap: { label: t("apoapsis"), ...dist(s.ap_m) },
-    pe: { label: t("periapsis"), ...dist(s.pe_m), sub: trend(f.pe_rate_m_s), up: f.pe_rate_m_s > 0 },
+    pe: { label: t("periapsis"), ...dist(s.pe_m), sub: s.pe_m < 0 ? t("peUnder") : trend(f.pe_rate_m_s), up: s.pe_m >= 0 && f.pe_rate_m_s > 0 },
     orbital: Number.isFinite(s.orbit_speed_m_s) ? { label: t("orbitalSpeed"), ...velo(s.orbit_speed_m_s) } : speed,
     climb: vertical(f.vspeed_m_s),
     ground: { label: low ? t("aboveTerrain") : t("altitude"), ...dist(low ? s.agl_m : s.alt_m) },
@@ -2590,6 +2591,13 @@ function missionEvidence(event) {
     printed ? h`<button type="button" class="btn small ghost" data-act="press" data-id="${event.id}" data-fk="${"mp" + event.id}">${icon("news")} ${t("pressSays")}</button>` : ""
   }</span>`;
 }
+// A flight that would fit this step but happened before the mission started: shown
+// so the Chronicle and the count do not seem to disagree, and marked as not counted.
+function missionEarlier(step) {
+  const e = feed.find((x) => x.player_id === step.player && x.type === step.type && x.body === step.body);
+  if (!e) return "";
+  return h`<small class="mission-earlier">${t("missionEarlier", [ship(e), e.real_timestamp && when(e.real_timestamp)].filter(Boolean).join(" · "))}</small>`;
+}
 function drawMissionSuggestions(opportunities) {
   const { science, scans } = opportunities;
   const layer = scans && ["scanBiome", "scanTerrain", "scanVisual"][scans.layer];
@@ -2687,7 +2695,7 @@ function drawMissions() {
   setHTML($("mission-pilots"), h`${steps.map((step) => h`<article class="mission-pilot ${step.player}" data-landed="${Boolean(step.event)}">
       <b class="pc">${pname(step.player)}</b><strong>${missionStepTitle(step)}</strong>
       <small>${t(step.event ? "missionCompleteStep" : step.reverted ? "missionRevertedStep" : active ? "missionWaitingStep" : "missionNoStart")}</small>
-      ${missionEvidence(step.event)}
+      ${missionEvidence(step.event)}${step.event ? "" : missionEarlier(step)}
     </article>`)}`);
   drawMissionToday(m, body);
   const recent = mission.recent || [];
@@ -3316,7 +3324,16 @@ function drawNews() {
         : h`<button type="button" class="indexchip ${i.e.player_id}" data-act="edition" data-id="${i.e.id}" data-fk="${"i" + i.e.id}">${kindIcon(i.e.type)}<span>${kindName(i.e.type) + " · " + ship(i.e)}</span><small>${clock(i.e.real_timestamp)}</small></button>`,
     )}`,
   );
+  edgeFade($("pressindex"));
 }
+// A row that scrolls sideways fades out at the edge that has more behind it.
+function edgeFade(el) {
+  const more = el.scrollWidth - el.clientWidth;
+  el.classList.toggle("fade-start", more > 4 && el.scrollLeft > 4);
+  el.classList.toggle("fade-end", more > 4 && el.scrollLeft < more - 4);
+}
+$("pressindex").addEventListener("scroll", (e) => edgeFade(e.currentTarget), { passive: true });
+addEventListener("resize", () => edgeFade($("pressindex")));
 
 /* ---------- views and input ---------- */
 function drawView() {
@@ -3469,7 +3486,10 @@ document.addEventListener("click", (ev) => {
     $("kind").value = el.dataset.kind;
     go("history");
   }
-  else if (act === "edition") document.getElementById("ed-" + el.dataset.id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  else if (act === "edition") {
+    document.getElementById("ed-" + el.dataset.id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    el.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }
   else if (act === "paper") {
     const spreadEl = document.getElementById("ed-" + el.dataset.id);
     if (!spreadEl) return;
