@@ -60,26 +60,25 @@
 
       <section id="view-overview" class="view">
         <section id="demo-intro" class="demo-intro" aria-labelledby="demo-heading" hidden>
+          <img class="demo-intro-mark" src="/assets/duck.svg" width="56" height="56" alt="" />
           <div class="demo-intro-copy">
-            <p class="demo-intro-name">PATO LIVE <span>SPACE AGENCY</span></p>
             <h2 id="demo-heading" data-i18n="demoHeading"></h2>
             <p class="demo-intro-description" data-i18n="demoDescription"></p>
-            <div class="demo-intro-actions">
-              <button type="button" class="btn demo-primary" data-go="broadcast" data-i18n="demoWatch"></button>
-              <button type="button" class="btn ghost" data-go="tracker" data-i18n="demoAtlas"></button>
-              <button type="button" class="btn ghost" data-go="news" data-i18n="demoNews"></button>
-            </div>
           </div>
-          <img class="demo-intro-mark" src="/assets/duck.svg" width="190" height="190" alt="" />
+          <div class="demo-intro-actions">
+            <button type="button" class="btn demo-primary" data-go="broadcast" data-i18n="demoWatch"></button>
+            <button type="button" class="btn ghost" data-go="tracker" data-i18n="demoAtlas"></button>
+            <button type="button" class="btn ghost" data-go="news" data-i18n="demoNews"></button>
+          </div>
         </section>
         <section id="away" class="away" hidden></section>
         <div class="ov">
+          <section class="panel op" id="ov-op"></section>
           <section class="panel now">
             <div class="ph"><h2 data-i18n="nowInAgency"></h2><span class="more" id="ov-count"></span></div>
             <div id="ov-crew"></div>
             <div id="ov-mission" class="mission-card"></div>
           </section>
-          <section class="panel op" id="ov-op"></section>
           <section class="panel worldbox">
             <div class="ph"><h2 data-i18n="sharedWorld"></h2><button class="more link" type="button" data-go="tracker" data-i18n="toTracker"></button></div>
             <div class="map world-map" id="ov-map"></div>
@@ -156,7 +155,6 @@
               <h2 id="bc-title"></h2>
               <p id="bc-context" class="bc-context"></p>
               <button id="bc-plan-jump" type="button" class="btn small ghost" hidden></button>
-              <div class="steps" id="bc-steps"></div>
             </div>
             <div class="bcside">
               <div class="bcwho" id="bc-who" role="group" data-i18n-aria="followPilot"></div>
@@ -164,6 +162,7 @@
               <button type="button" class="iconbtn" id="bc-full" data-i18n-title="fullscreen"><svg class="i" aria-hidden="true"><use href="#i-full" /></svg><span class="sr" data-i18n="fullscreen"></span></button>
             </div>
             <div class="met"><span class="lbl" data-i18n="missionTime"></span><b class="num" id="bc-met"></b><span id="bc-fresh"></span></div>
+            <div class="steps" id="bc-steps"></div>
           </header>
           <div class="gauges" id="bc-gauges"></div>
           <section class="stage bc-panel" aria-labelledby="bc-chart-name">

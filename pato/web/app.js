@@ -5,8 +5,8 @@ const SVG = "http://www.w3.org/2000/svg";
 /* ---------- language ---------- */
 // Every visible string lives here in both languages. A function takes the values it needs.
 const L = {
-  demoHeading: ["Wasze misje. Wasz wszechświat. Wasza historia.", "Your missions. Your universe. Your story."],
-  demoDescription: ["Śledź lot, odkrywaj układ Kerbol i zobacz, jak fikcyjna agencja trafia na pierwszą stronę.", "Follow a flight, explore the Kerbol system and see how a fictional agency makes the front page."],
+  demoHeading: ["Wejdź do kontroli lotów", "Explore mission control"],
+  demoDescription: ["Fikcyjna załoga, przykładowa telemetria i wydania Gazety.", "A fictional crew with sample telemetry and newspaper editions."],
   demoWatch: ["Oglądaj lot", "Watch a flight"],
   demoAtlas: ["Otwórz Atlas", "Explore the atlas"],
   demoNews: ["Czytaj Gazetę", "Read the papers"],
@@ -57,12 +57,12 @@ const L = {
   demoBadge: ["DEMO · dane fikcyjne", "DEMO · fictional data"],
   privateBadge: ["Kanał prywatny", "Private channel"],
   "v.overview": ["Przegląd", "Overview"],
-  "v.tracker": ["Śledzenie", "Tracking"],
+  "v.tracker": ["Atlas", "Atlas"],
   "v.broadcast": ["Transmisja", "Broadcast"],
   "v.missions": ["Misje", "Missions"],
   "v.history": ["Kronika", "Chronicle"],
   "v.news": ["Gazeta", "Newspapers"],
-  "tab.tracker": ["Mapa", "Map"],
+  "tab.tracker": ["Atlas", "Atlas"],
   "tab.broadcast": ["Na żywo", "Live"],
   "tab.news": ["Gazeta", "News"],
   clockDay: [(y, d, t) => `Rok ${y} · Dzień ${d} · ${t}`, (y, d, t) => `Year ${y} · Day ${d} · ${t}`],
@@ -185,8 +185,8 @@ const L = {
   // overview
   nowInAgency: ["Teraz w agencji", "Now at the agency"],
   inFlight: [(n, all) => `${n} z ${all} w locie`, (n, all) => `${n} of ${all} flying`],
-  sharedWorld: ["Wspólny świat", "Shared world"],
-  toTracker: ["Śledzenie →", "Tracking →"],
+  sharedWorld: ["Pozycje w układzie", "System positions"],
+  toTracker: ["Atlas →", "Atlas →"],
   recentEvents: ["Ostatnie wydarzenia", "Recent events"],
   toHistory: ["Kronika →", "Chronicle →"],
   fromPress: ["Z prasy", "From the press"],
@@ -1373,7 +1373,7 @@ function drawOverview() {
     if (!$("ov-fig"))
       setHTML(
         op$,
-        h`<div class="ophead" id="op-head"></div><h1 id="op-title"></h1><div class="sub" id="op-sub"></div><div class="row" id="op-row"></div><div class="figcap lbl" id="op-cap"></div><div class="fig" id="ov-fig"></div><div class="act" id="op-act"></div>`,
+        h`<div class="ophead" id="op-head"></div><h1 id="op-title"></h1><div class="sub" id="op-sub"></div><div class="row" id="op-row"></div><div class="act" id="op-act"></div><div class="figcap lbl" id="op-cap"></div><div class="fig" id="ov-fig"></div>`,
       );
     setHTML($("op-head"), h`<span class="lbl">${t("topOperation")}</span>${fresh(row)}`);
     put($("op-title"), ship(s));
@@ -1383,7 +1383,7 @@ function drawOverview() {
     put($("op-cap"), t("chartWindow", spec.name, trace.seconds));
     setHTML(
       $("op-act"),
-      h`<button type="button" class="btn" data-act="watch" data-p="${id}" data-fk="watch">${icon("broadcast")} ${t("watch")}</button><button type="button" class="btn ghost" data-act="mapof" data-p="${id}" data-fk="mapof">${t("showOnMap")}</button>`,
+      h`<button type="button" class="btn op-watch" data-act="watch" data-p="${id}" data-fk="watch">${icon("broadcast")} ${t("watch")}</button><button type="button" class="btn ghost" data-act="mapof" data-p="${id}" data-fk="mapof">${t("showOnMap")}</button>`,
     );
     fit($("ov-fig"), (W, H) => chartSVG(W, H, trace, spec, id));
   } else {

@@ -3444,13 +3444,6 @@ body[data-view="broadcast"] main,
   border-radius: 7px;
   color: var(--brand);
   line-height: 1.15;
-  transform: rotate(-3deg);
-}
-.visa:nth-child(3n + 2) {
-  transform: rotate(2.5deg);
-}
-.visa:nth-child(3n) {
-  transform: rotate(-1deg);
 }
 .visa b {
   font: 700 14px/1.1 var(--head);
@@ -3460,7 +3453,7 @@ body[data-view="broadcast"] main,
 .visa small {
   font-size: 10.5px;
   color: var(--dim);
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 .visa small:first-of-type {
   color: inherit;
@@ -3624,6 +3617,205 @@ body[data-view="broadcast"] main,
 .scan-scale { margin-block: .4rem; }
 .scan-legend .p1 i { background: #63b6ff; }
 .scan-legend .p2 i { background: #ffbe56; }
+
+/* ---------- agency console ---------- */
+:root:not([data-theme="retro"]) {
+  --bg: #0a1119;
+  --bg2: #101b25;
+  --panel: #13212d;
+  --panel2: #192b3a;
+  --line: #27394a;
+  --line2: #395266;
+  --ink: #edf4fa;
+  --dim: #acbfcc;
+  --faint: #8298ab;
+  --grid: rgba(144, 187, 208, .12);
+  --r: 8px;
+}
+.top { gap: clamp(12px, 1.45vw, 24px); }
+:root:not([data-theme="retro"]) .top { background: #0b151e; }
+:root:not([data-theme="retro"]) .nav {
+  align-self: center;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--bg);
+}
+:root:not([data-theme="retro"]) .nav button {
+  min-height: 34px;
+  padding: 0 clamp(7px, .75vw, 12px);
+  border: 1px solid transparent;
+  border-radius: 6px;
+}
+:root:not([data-theme="retro"]) .nav button[aria-current="page"] {
+  border-color: var(--line2);
+  background: var(--panel2);
+  color: var(--brand);
+}
+.top .brand small { letter-spacing: .12em; }
+
+#view-overview { max-width: 100rem; margin-inline: auto; }
+.demo-intro {
+  grid-template-columns: 46px minmax(0, 1fr) auto;
+  gap: 8px 14px;
+  margin-bottom: 14px;
+  padding: 10px 14px;
+  border-width: 1px 1px 1px 3px;
+}
+.demo-intro-mark { width: 46px; height: 46px; }
+.demo-intro h2 {
+  max-width: none;
+  margin: 0;
+  font: 700 clamp(18px, 2.2vw, 26px)/1.15 var(--head);
+}
+.demo-intro-description { font-size: 13px; margin-top: 3px; }
+.demo-intro-actions { margin-top: 0; gap: 6px; justify-content: flex-end; }
+.demo-intro-actions .btn { font-size: 12px; }
+.op-watch.btn { background: var(--brand); border-color: var(--brand); color: #111923; }
+.demo-primary.btn:hover, .op-watch.btn:hover { background: #ffe580; }
+
+.ov {
+  grid-template-columns: minmax(0, 1.65fr) minmax(300px, 1fr);
+  grid-template-areas: "op crew" "op world" "low low";
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 12px;
+}
+.ov .op { grid-area: op; }
+.ov .now { grid-area: crew; }
+.ov .worldbox { grid-area: world; }
+.ov .low {
+  grid-area: low;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  padding-top: 0;
+  border: 0;
+}
+.ov .low > :last-child { grid-column: auto; }
+.ov > .panel, .ov .low > .panel {
+  padding: clamp(12px, 1.35vw, 21px);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--panel);
+}
+.ov > .op {
+  border-top: 3px solid var(--pc, var(--line2));
+  background: radial-gradient(ellipse at 91% 0%, var(--pcs, transparent), transparent 56%), var(--bg2);
+}
+.ov .op h1 { font-size: clamp(36px, 4.5vw, 70px); line-height: 1; letter-spacing: -.025em; }
+.ov .op.quiet h1 { font-size: clamp(30px, 3.4vw, 52px); }
+.ov .op .sub { margin-bottom: 14px; }
+.ov .op .row { gap: 8px 12px; }
+.ov .op:not(.quiet) .row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.ov .op:not(.quiet) .row .m {
+  padding: 9px 10px;
+  border-top: 1px solid var(--line2);
+  background: var(--bg);
+  border-radius: 3px;
+}
+.ov .op:not(.quiet) :is(.v, .lbl) { overflow-wrap: anywhere; }
+.ov .op .row .v { font-size: clamp(26px, 4vw, 48px); line-height: 1.04; }
+.ov .act { margin-block: 12px 0; }
+.ov .figcap { margin-top: 13px; }
+.ov .fig { margin-bottom: 0; height: clamp(145px, 20vh, 220px); border-radius: var(--r); background: var(--bg); }
+.ov .who { grid-template-columns: 46px minmax(0, 1fr); gap: 9px; padding-block: 6px; }
+.ov .who .thumb { width: 46px; }
+.ov .who .vs { margin: 3px 0; }
+.ov .who .kv .m .v { font-size: 18px; }
+.ov .mission-card { grid-template-columns: 40px minmax(0, 1fr); gap: 4px 10px; margin-top: 8px; }
+.ov .mission-card .ring { width: 40px; height: 40px; }
+.ov .world-map { min-height: 145px; margin-bottom: 5px; background: var(--bg); }
+
+.bc {
+  max-width: 124rem;
+  margin-inline: auto;
+  gap: 7px;
+  grid-template-rows: auto auto minmax(242px, min(39vh, 360px)) auto auto;
+}
+.bchead {
+  border-top: 0;
+  border-inline-start: 4px solid var(--pc);
+  background: radial-gradient(ellipse at 0% 50%, var(--pcs), transparent 62%), var(--bg2);
+}
+.bchead h2 { font-size: clamp(27px, 3vw, 43px); letter-spacing: -.02em; }
+.bchead .met {
+  padding: 5px 9px;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--bg);
+}
+.steps { grid-column: 1 / -1; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; }
+.steps span { flex: 0 0 auto; white-space: nowrap; }
+.gauges { gap: 0; border: 1px solid var(--line); border-radius: var(--r); overflow: clip; }
+.gauges .m {
+  border-width: 0 1px 0 0;
+  border-radius: 0;
+  padding: 8px 12px;
+  background: var(--panel);
+}
+.gauges .m:first-child { box-shadow: inset 0 2px var(--pc); }
+.gauges .m:last-child { border-inline-end: 0; }
+.bc .gauges .v { font-size: clamp(24px, 3vw, 41px); line-height: 1.08; }
+.bc .gauges .m .lbl { color: var(--dim); }
+.bc :is(.chart, .bc-map-display) { background: var(--bg); border-radius: calc(var(--r) / 2); }
+.bc .stagehead { padding-bottom: 5px; border-bottom: 1px solid var(--line); }
+.bc .stagehead .lbl, .bc-instruments h3, .log h3 { font-size: 12px; }
+.bc-instruments .v { font-size: 17px; }
+.bc .log { background: var(--bg); }
+
+#atlas-tabs { gap: 4px; padding-inline: 10px; border-bottom: 1px solid var(--line); background: var(--bg2); }
+#atlas-tabs .btn[aria-pressed="true"] { color: var(--brand); border-color: var(--brand); }
+.tr .side, .tr .ctx { background: var(--bg2); }
+.tr .trmap { background: var(--bg); }
+.trmap:has(.atlas-host) .plot { border-radius: var(--r); border: 1px solid var(--line2); }
+.tr .maplegend:has(.at-kinds) { background: var(--bg2); color: var(--dim); }
+
+#view-news > .viewhead {
+  max-width: 1280px;
+  margin: 0 auto 10px;
+  padding: 11px 0 12px;
+  border-bottom: 1px solid var(--line2);
+}
+#view-news > .viewhead .viewtitle {
+  font: 700 clamp(35px, 4.9vw, 65px)/1 var(--news);
+  letter-spacing: -.04em;
+}
+#view-news > .viewhead .lede { max-width: 65ch; margin-top: 5px; }
+#view-news .keys { margin-block: 8px 0; }
+#pressindex { max-width: 1280px; margin: 0 auto 14px; padding-bottom: 7px; }
+.press-dispatch { padding-block: 12px; }
+.press-column :is(h2,h3) { text-wrap: balance; }
+
+@media (min-width: 721px) and (max-width: 1060px) {
+  .demo-intro { grid-template-columns: 46px minmax(0, 1fr); }
+  .demo-intro-actions { grid-column: 2; justify-content: flex-start; }
+}
+@media (max-width: 720px) {
+  :root:not([data-theme="retro"]) .tabbar button[aria-current="page"] {
+    background: var(--panel2);
+    box-shadow: inset 0 2px var(--brand);
+  }
+  .demo-intro { grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 8px 10px; }
+  .demo-intro-mark { display: none; }
+  .demo-intro-actions { justify-content: flex-start; }
+  .demo-intro-actions .btn { font-size: 11px; padding: 5px 7px; }
+  .ov { grid-template-columns: minmax(0, 1fr); grid-template-areas: "op" "crew" "world" "low"; }
+  .ov .low { grid-template-columns: minmax(0, 1fr); }
+  .ov .op:not(.quiet) .row { gap: 4px; }
+  .ov .op:not(.quiet) .row .m { padding-inline: 5px; }
+  .ov .op .row .v { font-size: clamp(22px, 6vw, 32px); }
+  .ov .op .m .lbl { font-size: 9.5px; }
+  .bc { grid-template-rows: auto auto minmax(185px, auto) minmax(205px, auto) auto auto auto; }
+  .bchead h2 { font-size: clamp(23px, 6.4vw, 36px); }
+  .bchead .met { padding-inline: 5px; align-items: flex-end; }
+  .bchead .met .num { font-size: 17px; }
+  .bchead .steps { grid-row: 2; margin-top: 0; }
+  .bchead .bcside { grid-row: 3; }
+  .gauges .m { padding: 6px 8px; border-bottom-width: 1px; }
+  .gauges .m:nth-child(even) { border-inline-end: 0; }
+  .gauges .m:last-child:nth-child(odd) { grid-column: span 2; }
+  .bc .gauges .v { font-size: 25px; }
+  #view-news > .viewhead { padding-block: 2px 8px; }
+}
 </style>
     <style>/* PATO LIVE Atlas: the map of the Tracking view. Everything is scoped to the map, and the
    colours come from the portal's theme tokens. */
@@ -4105,26 +4297,25 @@ body[data-view="broadcast"] main,
 
       <section id="view-overview" class="view">
         <section id="demo-intro" class="demo-intro" aria-labelledby="demo-heading" hidden>
+          <img class="demo-intro-mark" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPGNpcmNsZSBjeD0iMzIiIGN5PSIzMiIgcj0iMzAiIGZpbGw9IiMxYTJlNGQiIHN0cm9rZT0iI2Y2ZWVkYiIgc3Ryb2tlLXdpZHRoPSIzIiAvPgogIDxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDEwIDkpIHNjYWxlKDAuNjkpIj4KICAgIDxwYXRoIGQ9Ik04IDI3IDIzIDMzIDE1IDQzWiIgZmlsbD0iI2ZmZDIzZiIgLz4KICAgIDxlbGxpcHNlIGN4PSIzMSIgY3k9IjQyIiByeD0iMjAiIHJ5PSIxMi41IiBmaWxsPSIjZmZkMjNmIiAvPgogICAgPGNpcmNsZSBjeD0iNDEiIGN5PSIyNCIgcj0iMTAuNSIgZmlsbD0iI2ZmZDIzZiIgLz4KICAgIDxwYXRoIGQ9Ik00OS41IDIwLjUgNjAgMjVsLTEwLjUgNC41WiIgZmlsbD0iI2VjNWEzYyIgc3Ryb2tlPSIjZWM1YTNjIiBzdHJva2Utd2lkdGg9IjEuNSIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgLz4KICAgIDxjaXJjbGUgY3g9IjQ0IiBjeT0iMjEuNSIgcj0iMiIgZmlsbD0iIzBiMTUyNCIgLz4KICAgIDxwYXRoIGQ9Ik0yMiA0MXE5IDkgMTggMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMGIxNTI0IiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiAvPgogIDwvZz4KPC9zdmc+Cg==" width="56" height="56" alt="" />
           <div class="demo-intro-copy">
-            <p class="demo-intro-name">PATO LIVE <span>SPACE AGENCY</span></p>
             <h2 id="demo-heading" data-i18n="demoHeading"></h2>
             <p class="demo-intro-description" data-i18n="demoDescription"></p>
-            <div class="demo-intro-actions">
-              <button type="button" class="btn demo-primary" data-go="broadcast" data-i18n="demoWatch"></button>
-              <button type="button" class="btn ghost" data-go="tracker" data-i18n="demoAtlas"></button>
-              <button type="button" class="btn ghost" data-go="news" data-i18n="demoNews"></button>
-            </div>
           </div>
-          <img class="demo-intro-mark" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPGNpcmNsZSBjeD0iMzIiIGN5PSIzMiIgcj0iMzAiIGZpbGw9IiMxYTJlNGQiIHN0cm9rZT0iI2Y2ZWVkYiIgc3Ryb2tlLXdpZHRoPSIzIiAvPgogIDxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDEwIDkpIHNjYWxlKDAuNjkpIj4KICAgIDxwYXRoIGQ9Ik04IDI3IDIzIDMzIDE1IDQzWiIgZmlsbD0iI2ZmZDIzZiIgLz4KICAgIDxlbGxpcHNlIGN4PSIzMSIgY3k9IjQyIiByeD0iMjAiIHJ5PSIxMi41IiBmaWxsPSIjZmZkMjNmIiAvPgogICAgPGNpcmNsZSBjeD0iNDEiIGN5PSIyNCIgcj0iMTAuNSIgZmlsbD0iI2ZmZDIzZiIgLz4KICAgIDxwYXRoIGQ9Ik00OS41IDIwLjUgNjAgMjVsLTEwLjUgNC41WiIgZmlsbD0iI2VjNWEzYyIgc3Ryb2tlPSIjZWM1YTNjIiBzdHJva2Utd2lkdGg9IjEuNSIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgLz4KICAgIDxjaXJjbGUgY3g9IjQ0IiBjeT0iMjEuNSIgcj0iMiIgZmlsbD0iIzBiMTUyNCIgLz4KICAgIDxwYXRoIGQ9Ik0yMiA0MXE5IDkgMTggMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMGIxNTI0IiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiAvPgogIDwvZz4KPC9zdmc+Cg==" width="190" height="190" alt="" />
+          <div class="demo-intro-actions">
+            <button type="button" class="btn demo-primary" data-go="broadcast" data-i18n="demoWatch"></button>
+            <button type="button" class="btn ghost" data-go="tracker" data-i18n="demoAtlas"></button>
+            <button type="button" class="btn ghost" data-go="news" data-i18n="demoNews"></button>
+          </div>
         </section>
         <section id="away" class="away" hidden></section>
         <div class="ov">
+          <section class="panel op" id="ov-op"></section>
           <section class="panel now">
             <div class="ph"><h2 data-i18n="nowInAgency"></h2><span class="more" id="ov-count"></span></div>
             <div id="ov-crew"></div>
             <div id="ov-mission" class="mission-card"></div>
           </section>
-          <section class="panel op" id="ov-op"></section>
           <section class="panel worldbox">
             <div class="ph"><h2 data-i18n="sharedWorld"></h2><button class="more link" type="button" data-go="tracker" data-i18n="toTracker"></button></div>
             <div class="map world-map" id="ov-map"></div>
@@ -4201,7 +4392,6 @@ body[data-view="broadcast"] main,
               <h2 id="bc-title"></h2>
               <p id="bc-context" class="bc-context"></p>
               <button id="bc-plan-jump" type="button" class="btn small ghost" hidden></button>
-              <div class="steps" id="bc-steps"></div>
             </div>
             <div class="bcside">
               <div class="bcwho" id="bc-who" role="group" data-i18n-aria="followPilot"></div>
@@ -4209,6 +4399,7 @@ body[data-view="broadcast"] main,
               <button type="button" class="iconbtn" id="bc-full" data-i18n-title="fullscreen"><svg class="i" aria-hidden="true"><use href="#i-full" /></svg><span class="sr" data-i18n="fullscreen"></span></button>
             </div>
             <div class="met"><span class="lbl" data-i18n="missionTime"></span><b class="num" id="bc-met"></b><span id="bc-fresh"></span></div>
+            <div class="steps" id="bc-steps"></div>
           </header>
           <div class="gauges" id="bc-gauges"></div>
           <section class="stage bc-panel" aria-labelledby="bc-chart-name">
@@ -6167,8 +6358,8 @@ const SVG = "http://www.w3.org/2000/svg";
 /* ---------- language ---------- */
 // Every visible string lives here in both languages. A function takes the values it needs.
 const L = {
-  demoHeading: ["Wasze misje. Wasz wszechświat. Wasza historia.", "Your missions. Your universe. Your story."],
-  demoDescription: ["Śledź lot, odkrywaj układ Kerbol i zobacz, jak fikcyjna agencja trafia na pierwszą stronę.", "Follow a flight, explore the Kerbol system and see how a fictional agency makes the front page."],
+  demoHeading: ["Wejdź do kontroli lotów", "Explore mission control"],
+  demoDescription: ["Fikcyjna załoga, przykładowa telemetria i wydania Gazety.", "A fictional crew with sample telemetry and newspaper editions."],
   demoWatch: ["Oglądaj lot", "Watch a flight"],
   demoAtlas: ["Otwórz Atlas", "Explore the atlas"],
   demoNews: ["Czytaj Gazetę", "Read the papers"],
@@ -6219,12 +6410,12 @@ const L = {
   demoBadge: ["DEMO · dane fikcyjne", "DEMO · fictional data"],
   privateBadge: ["Kanał prywatny", "Private channel"],
   "v.overview": ["Przegląd", "Overview"],
-  "v.tracker": ["Śledzenie", "Tracking"],
+  "v.tracker": ["Atlas", "Atlas"],
   "v.broadcast": ["Transmisja", "Broadcast"],
   "v.missions": ["Misje", "Missions"],
   "v.history": ["Kronika", "Chronicle"],
   "v.news": ["Gazeta", "Newspapers"],
-  "tab.tracker": ["Mapa", "Map"],
+  "tab.tracker": ["Atlas", "Atlas"],
   "tab.broadcast": ["Na żywo", "Live"],
   "tab.news": ["Gazeta", "News"],
   clockDay: [(y, d, t) => `Rok ${y} · Dzień ${d} · ${t}`, (y, d, t) => `Year ${y} · Day ${d} · ${t}`],
@@ -6347,8 +6538,8 @@ const L = {
   // overview
   nowInAgency: ["Teraz w agencji", "Now at the agency"],
   inFlight: [(n, all) => `${n} z ${all} w locie`, (n, all) => `${n} of ${all} flying`],
-  sharedWorld: ["Wspólny świat", "Shared world"],
-  toTracker: ["Śledzenie →", "Tracking →"],
+  sharedWorld: ["Pozycje w układzie", "System positions"],
+  toTracker: ["Atlas →", "Atlas →"],
   recentEvents: ["Ostatnie wydarzenia", "Recent events"],
   toHistory: ["Kronika →", "Chronicle →"],
   fromPress: ["Z prasy", "From the press"],
@@ -7535,7 +7726,7 @@ function drawOverview() {
     if (!$("ov-fig"))
       setHTML(
         op$,
-        h`<div class="ophead" id="op-head"></div><h1 id="op-title"></h1><div class="sub" id="op-sub"></div><div class="row" id="op-row"></div><div class="figcap lbl" id="op-cap"></div><div class="fig" id="ov-fig"></div><div class="act" id="op-act"></div>`,
+        h`<div class="ophead" id="op-head"></div><h1 id="op-title"></h1><div class="sub" id="op-sub"></div><div class="row" id="op-row"></div><div class="act" id="op-act"></div><div class="figcap lbl" id="op-cap"></div><div class="fig" id="ov-fig"></div>`,
       );
     setHTML($("op-head"), h`<span class="lbl">${t("topOperation")}</span>${fresh(row)}`);
     put($("op-title"), ship(s));
@@ -7545,7 +7736,7 @@ function drawOverview() {
     put($("op-cap"), t("chartWindow", spec.name, trace.seconds));
     setHTML(
       $("op-act"),
-      h`<button type="button" class="btn" data-act="watch" data-p="${id}" data-fk="watch">${icon("broadcast")} ${t("watch")}</button><button type="button" class="btn ghost" data-act="mapof" data-p="${id}" data-fk="mapof">${t("showOnMap")}</button>`,
+      h`<button type="button" class="btn op-watch" data-act="watch" data-p="${id}" data-fk="watch">${icon("broadcast")} ${t("watch")}</button><button type="button" class="btn ghost" data-act="mapof" data-p="${id}" data-fk="mapof">${t("showOnMap")}</button>`,
     );
     fit($("ov-fig"), (W, H) => chartSVG(W, H, trace, spec, id));
   } else {
