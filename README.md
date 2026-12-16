@@ -4,17 +4,15 @@
 
 An open-source, self-hosted multiplayer companion for **Kerbal Space Program 1**. Fly with a friend, follow each other's missions and build a space agency with a history worth reading.
 
-**[Open the interactive demo](https://woitush.github.io/pato-live/)** · [Quick start](#quick-start) · [Installation guide](guides/SETUP.md)
+**[Open the interactive demo](https://woitush.github.io/pato-live/)** · [Quick start](#quick-start) · [Installation guide](guides/SETUP.md) · [FAQ and compatibility](guides/FAQ.md)
 
 [![Two Kerbals in PATO Mission Control use a whiteboard to show how KSP flights become telemetry, maps, achievements and newspapers.](guides/presentation-whiteboard.webp)](https://woitush.github.io/pato-live/)
 
 *Two players. One duck.*
 
-The public demo follows two fictional pilots. Open **Broadcast** for live-style instruments, **Tracking** to explore the system, or **Newspapers** to see how the same flight reaches two very different front pages. The [downloadable HTML demo](docs/index.html) also runs offline without KSP or an account.
+The public demo follows two fictional pilots during the same evening. **Bocian is descending toward the Mun while Mewa is climbing toward Kerbin orbit.** Start in [Broadcast](https://woitush.github.io/pato-live/#broadcast), pin Bocian in Operator, and watch the instruments change during descent. Then open [the Chronicle](https://woitush.github.io/pato-live/#history) for the recorded evidence and [the newspapers](https://woitush.github.io/pato-live/#news) for what the agency made of it.
 
-In **Broadcast**, turn on **Operator** to pin a pilot and see the readings that matter for their current flight phase. The browser remembers the pin. An observer can open the same view in their browser while the pilot flies.
-
-In **Missions**, **What are we flying today?** shows the last confirmed expedition step, the next pilot and objective, and solo ideas from the Science and Scan Coverage tabs.
+The [downloadable HTML demo](docs/index.html) runs offline without KSP or an account.
 
 ## How it works
 
@@ -55,6 +53,14 @@ py -3.13 -m venv .venv
 .venv\Scripts\python run.py --demo
 ```
 
+On Linux and macOS, use Python 3.13 for the server and change the virtual environment path:
+
+```sh
+python3.13 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python run.py --demo
+```
+
 Open [the local demo](http://127.0.0.1:8790/). For a real game, stop demo mode and initialise your server:
 
 ```powershell
@@ -62,7 +68,7 @@ Open [the local demo](http://127.0.0.1:8790/). For a real game, stop demo mode a
 .venv\Scripts\python run.py
 ```
 
-Sign in as `p1` or `p2` with that player's viewer password from `.env`. Follow the [collector setup](collector/README.md) to connect each KSP installation and the [server guide](guides/SETUP.md) for private HTTPS, updates and troubleshooting. Use the same guide to enable the [optional KSP add-on](ksp-photos/README.md).
+On Linux and macOS, use `.venv/bin/python` for the same two commands. Sign in as `p1` or `p2` with that player's viewer password from `.env`. Follow the [collector setup](collector/README.md) to connect each KSP installation and the [server guide](guides/SETUP.md) for private HTTPS, updates and troubleshooting. Use the same guide to enable the [optional KSP add-on](ksp-photos/README.md).
 
 ## Project status
 

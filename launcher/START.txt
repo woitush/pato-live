@@ -1,38 +1,31 @@
-PATO LIVE · launcher dla Windows x64
+PATO LIVE — Windows x64 launcher
 
-Rozpakuj cały ZIP do stałego folderu. Otwórz PATO.exe.
-Wymagana jest własna instalacja Kerbal Space Program 1 dla Windows (testowany profil: KSP 1.12.5).
-Jeśli gra nie została wykryta w Steam, wskaż folder zawierający KSP_x64.exe.
-Przy pierwszym uruchomieniu zaakceptuj dodanie Telemachusa do tej instalacji.
-Jeśli Windows chroni ten folder przed zapisem, wybierz zapisywalną kopię KSP.
+Extract the entire ZIP into a writable folder and run PATO.exe.
+You need your own Windows installation of Kerbal Space Program 1.
+If Steam discovery misses it, use “Wskaż folder…” to select the folder
+with KSP_x64.exe and GameData. Close KSP before installing Telemachus.
+When the launcher asks, approve the Telemachus installation.
 
-Internet: gospodarz wybiera „Tylko ten komputer”, klika „Uruchom u mnie”, a potem
-„Zaproś przez internet”. Wyślij skopiowany kod PATO-NET prywatnie drugiej osobie.
-Gość klika „Dołącz do znajomego” i wkleja kod. Jeśli pojawi się pytanie o wcześniejszego
-gospodarza LAN, wybierz nowy kod. Oba launchery muszą pozostać otwarte.
-Kod jest jednorazowy i ważny 10 minut. Po zakończeniu sesji internetowej wygeneruj nowy.
-Magic Wormhole zestawia szyfrowane połączenie bezpośrednio lub przez publiczny przekaźnik.
-Obie strony potrzebują dostępu do publicznej usługi; administrator sieci może blokować jej porty.
+For a first local check, leave “Tylko ten komputer” (this computer only)
+selected and click “Uruchom u mnie” (host). Open a vessel with a powered
+Telemachus antenna, then use “Otwórz portal” (open portal).
 
-LAN/VPN: gospodarz wybiera adres wspólnej sieci, „Uruchom u mnie”, potem „Zaproś w LAN”.
-Gość wkleja kod w „Dołącz do znajomego”. Kolejne połączenia LAN mogą użyć zapamiętanego profilu.
-Sparowanie nowego gościa zastąpi poprzednie zapamiętane połączenie gościa.
-Nie potrzebujesz konta, Pythona ani osobnego komputera. Gospodarz musi pozostać online.
-W trybie LAN zapora gospodarza
-musi dopuszczać PATO na wybranym prywatnym interfejsie (TCP 18940). PATO nie zmienia zapory.
-PATO obsługuje gospodarza i jednego gościa. Nie uruchamia serwera multiplayer KSP.
-Gospodarz może nadać obu graczom własne nazwy przed rozpoczęciem sesji.
-Opcjonalnie gospodarz może wpisać w launcherze adres statusu JSON serwera Luna.
-Flota z Luny pojawi się pod obserwowanymi pojazdami. Puste pole wyłącza odczyt.
+To invite a friend to the PATO portal:
+- Internet: the host selects “Zaproś przez internet” (internet invite).
+  The guest clicks “Dołącz do znajomego” (join a friend) and pastes the
+  one-time code. Keep both launchers open. The code expires after 10 minutes.
+  Magic Wormhole uses public services and needs internet access on both PCs.
+- LAN/VPN: pick the host's address on the shared network and use “Zaproś
+  w LAN” (LAN invite). The guest pastes the code in the same join dialog.
+  If needed, allow only the private network to reach the host on TCP 18940.
 
-„Skrót na pulpicie” tworzy „Graj z PATO”. Po pierwszym udanym połączeniu skrót
-wznawia ostatni tryb i uruchamia wybraną kopię gry. Pozostaw folder ZIP-a rozpakowany
-w tym samym miejscu. Zatrzymanie lub zamknięcie PATO nie zamyka gry.
-Jeżeli KSP już działa, launcher podpina się do działającej gry zamiast otwierać drugą.
+PATO pairs the telemetry portal. Connect to your own Luna server separately
+in KSP if you play multiplayer. The ZIP includes Telemachus Reborn v1.12.0
+and its notices. Luna, SCANsat and the optional PATO KSP add-on are separate.
+KSP keeps running when you close PATO.
 
-Telemetria: dołączony, niezmodyfikowany pakiet Telemachus Reborn v1.12.0
-https://github.com/TeaGuild/Telemachus-1/releases/tag/v1.12.0
-PATO instaluje mod po potwierdzeniu i ustawia jego nasłuch lokalny. Licencje moda są w jego ZIP-ie.
-Profil użytkownika i historia gospodarza są w %LOCALAPPDATA%\PATO Live Community.
-Dane logowania są szyfrowane mechanizmem DPAPI bieżącego konta Windows.
-
+The host's PATO data is in the PATO Live Community folder in Local AppData.
+Close PATO before copying this folder. Put an updated launcher in a new folder
+and keep the old one until the local check passes. The profile uses Windows DPAPI.
+Keep invitation codes and profiles private. More help:
+https://github.com/woitush/pato-live/blob/main/guides/SETUP.md

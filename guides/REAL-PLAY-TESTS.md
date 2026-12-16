@@ -1,14 +1,19 @@
 # Real-play test plan
 
-Nothing below has been confirmed in a real game yet. Fly these together, with
-both collectors running and the PATO page open. After each step, note what the
-chronicle (Kronika) shows. Each check names the question it answers. Achievements and
-missions that depend on a check stay inactive until it passes.
+No two-pilot session for the Alpha candidate has been recorded. Run these checks
+with two actual KSP clients, both collectors running and PATO open. Use a disposable
+Luna career in a test instance and leave the existing shared save outside the test.
 
-Before you start: install the KSP add-on built from this version
-(`ksp-photos/build.ps1`, which now includes `PatoIdentity.cs`). Set
-`ksp_photo_folder` in each collector's config. The private launcher's collector
-must attach `collector/identity.py` the same way `collector/collect.py` does.
+Record the candidate SHA, versions of KSP, Luna, Telemachus, the add-on and each
+collector, the UTC start time, and two test pilot aliases. Mark each row PASS,
+FAIL or NOT RUN and link an event ID, redacted screenshot, replay or log excerpt.
+Keep raw logs, saves and profiles private. Demo and simulated telemetry results
+belong in the automation report.
+
+Install the [PATO KSP add-on](../ksp-photos/README.md) from the candidate and
+set `ksp_photo_folder` on both collectors. Enable `PATO_SHOW_DOCKING=1` in the
+test instance for rows 7 and 8. For rows 14–16, record the campaign hash both
+clients observed and compare it after reconnecting.
 
 | # | Do this in the game | Expected in PATO | Answers |
 |---|---|---|---|

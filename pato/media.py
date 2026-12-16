@@ -334,10 +334,11 @@ class MediaPacks:
                 pack = raw["id"]
                 if raw["version"] != 1 or not SLUG.fullmatch(pack) or folder.name != pack:
                     raise ValueError("Invalid pack ID or version")
+                pack_root = folder.resolve()
                 assets = {}
                 for row in raw["assets"]:
-                    media = read_asset(folder.resolve(), pack, row)
-                    if public and (media.kind != "public" or not media.path.is_relative_to(folder)):
+                    media = read_asset(pack_root, pack, row)
+                    if public and (media.kind != "public" or not media.path.is_relative_to(pack_root)):
                         raise ValueError("Bundled packs require reviewed public artwork")
                     if media.id in assets:
                         raise ValueError("Duplicate asset ID")

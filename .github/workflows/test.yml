@@ -32,12 +32,23 @@ jobs:
       - run: python -m pip check
       - run: python -m unittest discover -s tests -v
       - run: python tools/export_demo.py docs/ci-demo.html
-      - run: python -c "from pathlib import Path; assert Path('docs/ci-demo.html').read_bytes() == Path('docs/index.html').read_bytes(), 'Rebuild docs/index.html'"
       - if: runner.os == 'Linux'
         run: python -m playwright install --with-deps chromium
       - if: runner.os == 'Windows'
         run: python -m playwright install chromium
       - run: python tests/browser.py docs/ci-demo.html --channel chromium
+      - name: Check that the release demo matches a fresh export
+        shell: python
+        run: |
+          from pathlib import Path
+          actual = Path('docs/ci-demo.html').read_bytes()
+          expected = Path('docs/index.html').read_bytes()
+          if actual != expected:
+              offset = next((i for i, (a, b) in enumerate(zip(actual, expected)) if a != b), min(len(actual), len(expected)))
+              print(f'Demo size actual={len(actual)} expected={len(expected)}. First difference at {offset}.')
+              print('Actual:', repr(actual[max(0, offset - 65):offset + 65]))
+              print('Expected:', repr(expected[max(0, offset - 65):offset + 65]))
+              raise SystemExit('Rebuild docs/index.html or fix nondeterministic demo data.')
 
   windows-launcher:
     name: Windows launcher ZIP smoke

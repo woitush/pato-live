@@ -82,6 +82,15 @@ old revision together with the copy made before the migration.
 
 ## Tests
 
+For a first Windows acceptance run, start from a clean x64 Windows user with
+stock KSP 1.12.5 and no imported PATO profile. Check the ZIP hash, extract the
+whole archive to a writable folder and follow its `START.txt`. Confirm that
+the launcher opens, finds KSP or accepts its folder, prompts before installing
+Telemachus, opens the portal and receives a reading from a powered antenna.
+Check closing, reopening and an invitation to a second test computer. Record
+the ZIP SHA-256, Windows build, KSP version and evidence for each step. A
+launcher process test without KSP covers only the packaged runtime.
+
 ```powershell
 .venv\Scripts\python -m pip install -r requirements-test.txt
 .venv\Scripts\python -m unittest discover -s tests
@@ -89,7 +98,9 @@ old revision together with the copy made before the migration.
 .venv\Scripts\python tests\browser.py docs\index.html
 ```
 
-The unit tests need nothing but the packages. `tools/export_demo.py` rebuilds the demo file from the sources. `tests/browser.py` drives the demo and a real local server in Microsoft Edge through Playwright, at desktop and phone width, and fails on any network request made by the demo file.
+The unit tests need nothing but the packages. `tools/export_demo.py` rebuilds the demo file from the sources. `tests/browser.py` drives the demo and a real local server in Microsoft Edge through Playwright, at desktop and phone width, and fails on any network request made by the demo file. For bundled Chromium use `python -m playwright install chromium` and run the test with `--channel chromium`.
+
+Check the version with `python run.py --version` and `python collector/collect.py --version`. The launcher shows it in the window and includes `PATO-VERSION.txt` in the ZIP. The add-on exposes it as its product version. Inspect `pato-version` in the demo's HTML metadata.
 
 Two more scripts need a Windows PC and OpenSSL (the one shipped with Git for Windows works): `tests/load.py --seconds 65` measures the server under two simulated collectors and four viewers, and `tests/pc_loop.py --mod http://127.0.0.1:8085` runs the real collector against a running KSP and a temporary HTTPS server and checks that eight consecutive readings arrive.
 

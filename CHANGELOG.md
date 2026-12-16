@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased · Alpha candidate
+## 1.3.0-alpha.1 · Unreleased candidate
+
+- Unified the server, collector, Windows launcher, game add-on and demo version.
+- Added application CI on Windows and Linux and a Windows launcher ZIP check.
+- Added an English launcher guide, compatibility FAQ and release test instructions.
 
 - Added descent braking estimates, current-versus-planned course comparisons, and an independent 120-second telemetry review in Broadcast.
 
