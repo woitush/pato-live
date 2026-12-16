@@ -14,6 +14,7 @@ with tempfile.TemporaryDirectory(prefix="net-smoke-") as tmp:
         for name in (
             "_internal/autobahn/nvx/_utf8validator.c",
             "_internal/autobahn/nvx/_xormasker.c",
+            "_internal/tzdata/zoneinfo/Europe/Warsaw",
             "PATO.exe",
             "PATO-VERSION.txt",
             "LICENSE",

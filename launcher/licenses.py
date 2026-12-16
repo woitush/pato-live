@@ -25,6 +25,7 @@ for name in (
     "idna",
     "typing-extensions",
     "typing-inspection",
+    "tzdata",
     "opentelemetry-api",
     "certifi",
     "click",
