@@ -309,7 +309,8 @@ class Profiles(unittest.TestCase):
 
     def test_restored_settings_are_checked(self):
         for bad in ({"v": 2, "profiles": []}, {"v": 2, "profiles": {"a": {"name": "x", "mode": "spy"}}},
-                    {"v": 2, "profiles": {}, "active": "gone"}):
+                    {"v": 2, "profiles": {}, "active": "gone"},
+                    {"v": 2, "profiles": {"a": {"name": "x", "mode": "join", "guest": {"cert": "c"}}}}):
             with self.assertRaises(ValueError):
                 profiles.check(profiles.migrate(bad))
 

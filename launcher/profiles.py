@@ -12,6 +12,7 @@ import uuid
 from urllib.parse import urlsplit
 
 MODES = ("host", "join", "server")
+GUEST_KEYS = ("ip", "cert", "user", "view", "ingest")
 VERSION = 2
 
 
@@ -78,6 +79,11 @@ def check(store):
         if not isinstance(profile, dict) or not isinstance(profile.get("name"), str) \
                 or profile.get("mode") not in MODES:
             raise ValueError("profile")
+        guest = profile.get("guest")
+        if guest is not None and not (
+            isinstance(guest, dict) and all(isinstance(guest.get(k), str) for k in GUEST_KEYS)
+        ):
+            raise ValueError("guest")
     if store.get("active") is not None and store["active"] not in store["profiles"]:
         raise ValueError("active")
 

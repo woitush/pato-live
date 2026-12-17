@@ -93,7 +93,12 @@ Run on Windows 10 19045, Python 3.13, venv from `launcher/requirements-build.txt
   findings are fixed: KSP check fails closed, atomic backup rename, stale host
   address falls back with a question, migration keeps both roles, invite
   dialog no longer stalls the event queue, missing archive message, test
-  versus Start race, timestamped restore copy, fallback error box.
+  versus Start race, timestamped restore copy, fallback error box. A second
+  Fable pass confirmed all nine and caught one regression (leaving Settings
+  during a connection test left the launcher busy for good); fixed by freeing
+  the flag in the worker. Remaining nits it noted, not changed: Start runs
+  two short PowerShell checks on the UI thread (as 1.x did for one), and the
+  missing-archive message comes after the join-code prompt.
 
 Not run here: `--check-internet` (public Magic Wormhole relay; code path
 unchanged), a real KSP flight, two physical PCs, Windows 11, high-DPI scaling.

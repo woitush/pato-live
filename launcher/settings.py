@@ -268,20 +268,25 @@ class Settings(tk.Frame):
                     result["v"] = (True, wizard.test_connection(self.app, draft))
             except Exception as exc:
                 result["v"] = (False, t("test_fail", error=i18n.message(exc) or type(exc).__name__))
+            finally:
+                # Freed here, not in a callback of this screen, which may be gone by now.
+                self.app.ctl.busy = False
 
         threading.Thread(target=work, daemon=True).start()
+        result_label, button = self.result, self.test_btn
 
         def wait():
             if "v" not in result:
-                self.after(150, wait)
+                self.app.root.after(150, wait)
                 return
-            self.app.ctl.busy = False
-            if self.winfo_exists():
+            if result_label.winfo_exists():
                 ok, text = result["v"]
-                self.result.configure(text=text, fg=C["ok"] if ok else C["alert"])
-                self.test_btn.set(self.idle)
+                result_label.configure(text=text, fg=C["ok"] if ok else C["alert"])
+                button.set(self.idle)
+            if self.app.screen is not None and hasattr(self.app.screen, "refresh"):
+                self.app.screen.refresh()
 
-        self.after(150, wait)
+        self.app.root.after(150, wait)
 
     # --- backup --------------------------------------------------------------
     def tab_backup(self):
