@@ -260,7 +260,7 @@ def make_app(*, demo_mode=False, db_path=None, secrets=None, stock=False, names=
         attrs = " ".join(f'data-{p}="{escape(names[p], quote=True)}"' for p in PLAYERS)
         page = (WEB / "index.html").read_text(encoding="utf-8").replace("__PATO_VERSION__", __version__)
         return HTMLResponse(
-            page.replace('<html lang="pl">', f'<html lang="pl" {attrs}>', 1)
+            page.replace('<html lang="en">', f'<html lang="en" {attrs}>', 1)
         )
 
     @app.get("/api/v1/schema", dependencies=[Depends(viewer)], include_in_schema=False)
