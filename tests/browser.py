@@ -302,7 +302,7 @@ KEPLER = """() => {
 
 def atlas(browser, demo_file):
     """The atlas map: its geometry, its levels, its atlas page, and the SVG map without the atlas."""
-    page = browser.new_page(viewport={"width": 1440, "height": 900})
+    page = browser.new_page(viewport={"width": 1440, "height": 900}, locale="en-US")
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.goto(demo_file.resolve().as_uri())
@@ -350,7 +350,7 @@ def atlas(browser, demo_file):
     assert not errors, errors
     page.close()
     # The atlas modules did not load (here: they cannot add to a frozen namespace): the SVG map.
-    ctx = browser.new_context(viewport={"width": 1440, "height": 900})
+    ctx = browser.new_context(viewport={"width": 1440, "height": 900}, locale="en-US")
     ctx.add_init_script("Object.defineProperty(window, 'Atlas', { value: Object.freeze({}) })")
     page = ctx.new_page()
     page.goto(demo_file.resolve().as_uri())
@@ -492,6 +492,7 @@ def flight_plan(browser, tmp):
             for width in (1440, 390):
                 ctx = browser.new_context(
                     viewport={"width": width, "height": HEIGHTS[width]},
+                    locale="pl-PL",
                     http_credentials={"username": "p2", "password": keys["PATO_P2_VIEW"]},
                 )
                 contexts.append(ctx)
@@ -543,6 +544,7 @@ def away(browser, tmp):
         for width in (1440, 390):
             ctx = browser.new_context(
                 viewport={"width": width, "height": HEIGHTS[width]},
+                locale="pl-PL",
                 http_credentials={"username": "p2", "password": keys["PATO_P2_VIEW"]},
             )
             # The last visit was before the flights.
@@ -588,6 +590,7 @@ def away(browser, tmp):
         # A first visit has no earlier one to compare with.
         ctx = browser.new_context(
             viewport={"width": 1440, "height": HEIGHTS[1440]},
+            locale="pl-PL",
             http_credentials={"username": "p2", "password": keys["PATO_P2_VIEW"]},
         )
         page = ctx.new_page()
