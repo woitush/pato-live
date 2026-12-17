@@ -1,11 +1,18 @@
 # Changelog
 
-## 1.3.0-alpha.1 · Unreleased candidate
+## 1.3.0-alpha.2
+
+- Rebuilt the Windows launcher around a first-run setup wizard, an everyday Play screen and separate Manage and Settings screens, in Polish and English, with a duck-in-orbit icon. It verifies approved components by SHA-256, never changes mods without consent, supports several profiles and a self-hosted server, and keeps the 1.x connection mechanism.
+- Enabled stock Kerbin orbit detection for sessions hosted by the community launcher.
+- Fixed the Atlas Map label and made the portal respect the browser language. Saved language preferences and configured pilot names still take precedence.
+- Allowed the solo Kerbin orbit objective to use legacy telemetry where no career has been identified. Shared expeditions still require a matching career.
+- Corrected newspaper wording around first orbits, touchdown measurements and evening highlights.
+
+## 1.3.0-alpha.1
 
 - Unified the server, collector, Windows launcher, game add-on and demo version.
 - Added application CI on Windows and Linux and a Windows launcher ZIP check.
 - Added an English launcher guide, compatibility FAQ and release test instructions.
-- Rebuilt the Windows launcher around a first-run setup wizard, an everyday Play screen and separate Manage and Settings screens, in Polish and English, with a duck-in-orbit icon. It verifies approved components by SHA-256, never changes mods without consent, supports several profiles and a self-hosted server, and keeps the 1.x connection mechanism.
 
 - Added descent braking estimates, current-versus-planned course comparisons, and an independent 120-second telemetry review in Broadcast.
 

@@ -414,6 +414,7 @@ class Sessions(unittest.TestCase):
         result = self.start(host, host_events, profiles.new_profile("Host", "host"))
         self.assertEqual(result, ("started", "host"))
         self.assertTrue(host.running)
+        self.assertTrue(host.host.server.config.app.state.store.stock)
         self.assertEqual(self.wait(host, host_events, ("collector",))[1][0], self.controller.WAITING)
 
         guest, guest_events = self.make("guest")

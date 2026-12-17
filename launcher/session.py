@@ -291,6 +291,7 @@ def host_service(profile, host, folder, pairing):
     app = make_app(
         secrets=profile["keys"],
         db_path=folder / "flights.sqlite",
+        stock=True,
         names=profile.get("names"),
         luna_url=profile.get("luna_url"),
     )
