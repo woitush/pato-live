@@ -5,6 +5,7 @@
 - Unified the server, collector, Windows launcher, game add-on and demo version.
 - Added application CI on Windows and Linux and a Windows launcher ZIP check.
 - Added an English launcher guide, compatibility FAQ and release test instructions.
+- Rebuilt the Windows launcher around a first-run setup wizard, an everyday Play screen and separate Manage and Settings screens, in Polish and English, with a duck-in-orbit icon. It verifies approved components by SHA-256, never changes mods without consent, supports several profiles and a self-hosted server, and keeps the 1.x connection mechanism.
 
 - Added descent braking estimates, current-versus-planned course comparisons, and an independent 120-second telemetry review in Broadcast.
 

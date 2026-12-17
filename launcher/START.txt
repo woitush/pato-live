@@ -1,23 +1,40 @@
 PATO LIVE — Windows x64 launcher
 
 Extract the entire ZIP into a writable folder and run PATO.exe.
-You need your own Windows installation of Kerbal Space Program 1.
-If Steam discovery misses it, use “Wskaż folder…” to select the folder
-with KSP_x64.exe and GameData. Close KSP before installing Telemachus.
-When the launcher asks, approve the Telemachus installation.
+You need your own Windows installation of Kerbal Space Program 1 (1.12.x).
+The launcher speaks Polish and English (switch at the bottom of the side bar).
 
-For a first local check, leave “Tylko ten komputer” (this computer only)
-selected and click “Uruchom u mnie” (host). Open a vessel with a powered
-Telemachus antenna, then use “Otwórz portal” (open portal).
+FIRST RUN — the setup wizard (6 steps, nothing changes until you click):
+1. Game: PATO looks for KSP in Steam. Otherwise use “Browse…” and pick the
+   folder with KSP_x64.exe and GameData.
+2. Components: PATO installs only the approved Telemachus Reborn 1.12.0 from
+   this ZIP, after checking its SHA-256. Close KSP first. An existing
+   GameData\Telemachus is never overwritten silently: you are asked, and the
+   old folder is moved to the PATO backups folder.
+3. Mods: required, optional and unsupported mods are listed. PATO does not
+   install or remove optional or other mods.
+4. Profile: your name and language.
+5. Play mode: “I host”, “I join” or “Own server” (a self-hosted PATO server
+   with HTTPS: address, player p1/p2, viewer password, collector token).
+6. Test and save: the host service or your server is tested, then saved.
 
-To invite a friend to the PATO portal:
-- Internet: the host selects “Zaproś przez internet” (internet invite).
-  The guest clicks “Dołącz do znajomego” (join a friend) and pastes the
-  one-time code. Keep both launchers open. The code expires after 10 minutes.
-  Magic Wormhole uses public services and needs internet access on both PCs.
-- LAN/VPN: pick the host's address on the shared network and use “Zaproś
-  w LAN” (LAN invite). The guest pastes the code in the same join dialog.
-  If needed, allow only the private network to reach the host on TCP 18940.
+EVERY DAY — the Play screen:
+- START SESSION repeats your last session. “Also launch KSP” is optional.
+- Host session / Join a friend… / Open PATO LIVE.
+- To invite a friend while hosting:
+  - Internet: “Invite over the internet…”. The guest clicks “Join a friend…”
+    and pastes the one-time PATO-NET code. Keep both launchers open. The code
+    expires after 10 minutes. Magic Wormhole uses public services and needs
+    internet access on both PCs.
+  - LAN/VPN: host on a LAN/VPN address (Settings → Connection), then
+    “Invite on LAN…”. The guest pastes the code in the same join dialog. If
+    needed, allow only the private network to reach the host on TCP 18940.
+- The status line at the bottom says what is happening and offers Retry and
+  Diagnostics when the connection fails.
+
+MANAGE and SETTINGS: components and mods, updates (only on your click, never
+during a session), repair, diagnostics (a report without secrets), profiles,
+connection, backup of your settings, language and a desktop shortcut.
 
 PATO pairs the telemetry portal. Connect to your own Luna server separately
 in KSP if you play multiplayer. The ZIP includes Telemachus Reborn v1.12.0
@@ -26,6 +43,7 @@ KSP keeps running when you close PATO.
 
 The host's PATO data is in the PATO Live Community folder in Local AppData.
 Close PATO before copying this folder. Put an updated launcher in a new folder
-and keep the old one until the local check passes. The profile uses Windows DPAPI.
-Keep invitation codes and profiles private. More help:
+and keep the old one until the local check passes. Settings use Windows DPAPI
+and a backup restores only on the same Windows account. Keep invitation codes,
+backups and profiles private. More help:
 https://github.com/woitush/pato-live/blob/main/guides/SETUP.md

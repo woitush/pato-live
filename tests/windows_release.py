@@ -16,6 +16,9 @@ with tempfile.TemporaryDirectory(prefix="net-smoke-") as tmp:
             "_internal/autobahn/nvx/_xormasker.c",
             "_internal/tzdata/zoneinfo/Europe/Warsaw",
             "PATO.exe",
+            "_internal/assets/pato.ico",
+            "_internal/assets/pato-32.png",
+            "_internal/components.json",
             "PATO-VERSION.txt",
             "LICENSE",
             "NOTICE.md",
@@ -67,7 +70,8 @@ with tempfile.TemporaryDirectory(prefix="net-smoke-") as tmp:
                 (
                     w
                     for w in wins
-                    if win32gui.GetWindowText(w) == "PATO · Centrum lotów"
+                    # A fresh profile opens the setup wizard, later runs open Play.
+                    if win32gui.GetWindowText(w).startswith("PATO LIVE")
                 ),
                 None,
             )
