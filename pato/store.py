@@ -39,7 +39,7 @@ class Store:
         self.path = Path(path)
         # Dockings are recorded but stay out of the chronicle until real play confirms them.
         self.dockings = dockings
-        self.press = press or Press(names or {"p1": "Gracz 1", "p2": "Gracz 2"})
+        self.press = press or Press(names or {"p1": "Player 1", "p2": "Player 2"})
         self.source = source
         self.stock = stock
         self.db = None

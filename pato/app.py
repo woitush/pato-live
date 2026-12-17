@@ -91,7 +91,7 @@ def display_names(given=None):
     for slot, player in enumerate(PLAYERS, 1):
         name = (given or {}).get(player) or os.getenv(f"PATO_{player.upper()}_NAME", "")
         name = " ".join(name.split())[:24]
-        result[player] = name if name.isprintable() and name else f"Gracz {slot}"
+        result[player] = name if name.isprintable() and name else f"Player {slot}"
     return result
 
 

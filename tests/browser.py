@@ -173,13 +173,17 @@ def matrix(browser, demo_file):
 
 def flows(browser, demo_file):
     for width in (1440, 390):
-        page = browser.new_page(viewport={"width": width, "height": HEIGHTS[width]})
+        page = browser.new_page(viewport={"width": width, "height": HEIGHTS[width]}, locale="en-US")
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.goto(demo_file.resolve().as_uri())
         # The public demo opens in English, as a fictional scene.
         page.get_by_text("DEMO · fictional data", exact=True).wait_for()
         assert page.evaluate("document.documentElement.lang") == "en"
+        missing = page.evaluate("""() => [...document.querySelectorAll("*")]
+            .flatMap(el => [...el.attributes].filter(attr => attr.name.startsWith("data-i18n")))
+            .map(attr => attr.value).filter(key => !Object.hasOwn(L, key))""")
+        assert not missing, sorted(set(missing))
         # The overview leads with the most delicate live operation: Bocian landing on the Mun.
         op = page.locator("#ov-op")
         op.get_by_text("Top operation").wait_for()
@@ -398,14 +402,19 @@ def live(browser, tmp):
             )
             with urlopen(req, timeout=3):
                 pass
-        ctx = browser.new_context(http_credentials={"username": "p1", "password": keys["PATO_P1_VIEW"]})
+        auth = {"username": "p1", "password": keys["PATO_P1_VIEW"]}
+        with browser.new_context(http_credentials=auth, locale="pl-PL") as polish:
+            page = polish.new_page()
+            page.goto(url, wait_until="domcontentloaded")
+            assert page.evaluate("document.documentElement.lang") == "pl"
+        ctx = browser.new_context(http_credentials=auth, locale="en-US")
         page = ctx.new_page()
         errors = []
         page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
         page.goto(url, wait_until="domcontentloaded")
-        # The players' own server opens in Polish, with the flight up front.
+        # The local server respects the browser language and shows the active flight.
         page.locator("#ov-op").get_by_text(marker, exact=True).wait_for()
-        assert page.evaluate("document.documentElement.lang") == "pl"
+        assert page.evaluate("document.documentElement.lang") == "en"
         assert not page.locator("[data-pato-test]").count()
         assert page.locator("#away").is_hidden()
         visit(page, "history")
