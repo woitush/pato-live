@@ -100,7 +100,7 @@ angle = "money"
 motifs = ["money"]
 texts = [
   "Kto zarabia na orbicie statku „{ship}”? Dział ogłoszeń zna odpowiedź",
-  "Orbita na wysokości {alt_km} km. Agencja już liczy, ile będzie warta w prezentacji",
+  "Orbita potwierdzona na wysokości {alt_km} km. Agencja już liczy, ile będzie warta w prezentacji",
   "Inwestorzy zachwyceni orbitą. Nie wszyscy wiedzą, co to jest",
   "Agencja księguje orbitę jako sukces kwartału, zanim kwartał zdążył zaprotestować",
 ]
@@ -129,12 +129,12 @@ voice = "official"
 cats = ["orbit_first"]
 angle = "pride"
 texts = [
-  "Pierwsza orbita w kronice: za sterami {pilot}. Agencja od początku nie miała wątpliwości",
-  "Pilot {pilot} otwiera konto orbitalne w PATO LIVE",
+  "Pierwsza orbita {body_gen} w kronice pilota: za sterami {pilot}. Agencja od początku nie miała wątpliwości",
+  "Pilot {pilot} otwiera konto orbitalne wokół {body_gen}",
   "„{ship}” wpisuje się do kroniki jako pierwsza orbita {body_gen} na koncie pilota",
   "Za sterami {pilot}, w kronice orbita, w agencji duma",
   "Od dziś {pilot} ma w PATO LIVE orbitę {body_gen}. Agencja ma z tego slajd",
-  "Historyczny wpis w karcie lotów: orbita na wysokości {alt_km} km",
+  "Historyczny wpis w karcie lotów: orbita potwierdzona na wysokości {alt_km} km",
 ]
 
 [[group]]
@@ -235,11 +235,11 @@ texts = [
   "Statek „{ship}” wszedł na orbitę {body_gen}. Wejście potwierdzono na wysokości {alt_km} km. Biuro Prasowe PATO informuje, że od tej chwili statek okrąża {body} z pełnym zaangażowaniem.",
   "Kronika odnotowała orbitę statku „{ship}” wokół {body_gen}. Za sterami: {pilot}. Agencja zaznacza, że wysokość {alt_km} km została osiągnięta w pełnej zgodności z wysokością.",
   "Agencja z satysfakcją potwierdza obecność statku „{ship}” na orbicie {body_gen}. Telemetria zgłosiła stan orbitalny, a {inst:press} – sukces. Oba komunikaty są zgodne, co agencja uważa za kolejne osiągnięcie.",
-  "Na wysokości {alt_km} km statek „{ship}” przestał się wznosić i zaczął krążyć. W języku agencji oznacza to przejście z fazy aspiracji do fazy realizacji.",
+  "Orbitę statku „{ship}” potwierdzono na wysokości {alt_km} km. W języku agencji oznacza to przejście z fazy aspiracji do fazy realizacji.",
   "Pilot {pilot} prowadzi statek „{ship}” po orbicie {body_gen}. Agencja przypomina, że orbita to stan, w którym statek bez przerwy spada i bez przerwy chybia, czyli dokładnie to, czego oczekuje się od nowoczesnego programu.",
   "Kronika lotów przyjęła wpis o orbicie {body_gen}. {inst:retro} poinformowało, że stosowny plan istnieje i zostanie udostępniony, gdy tylko zostanie napisany.",
   "Statek „{ship}” krąży nad {body_ins}. Agencja ocenia orbitę jako stabilną w zakresie, w jakim pozwalają to stwierdzić komunikaty prasowe.",
-  { text = "Nad Kerbinem pojawił się nowy obiekt programu PATO. Statek „{ship}” wszedł na orbitę na wysokości {alt_km} km, a {inst:oversight} niezwłocznie przystąpił do jego rejestracji.", when = ["kerbin"] },
+  { text = "Nad Kerbinem pojawił się nowy obiekt programu PATO. Orbitę statku „{ship}” potwierdzono na wysokości {alt_km} km, a {inst:oversight} niezwłocznie przystąpił do jego rejestracji.", when = ["kerbin"] },
 ]
 
 [[group]]

@@ -540,11 +540,17 @@ class Press:
             """SELECT d.issue FROM editions d JOIN events e ON e.id=d.event_id
             WHERE d.ts>? AND d.ts<=? AND d.tier IN ('feature','special')
             AND coalesce(json_extract(e.data,'$.reverted'),0)=0
+            AND json_extract(e.data,'$.type') != 'crash'
+            AND (json_extract(e.data,'$.type') NOT IN ('landing','splashdown')
+                 OR coalesce(json_extract(e.data,'$.touchdown_m_s'),0) < ?)
+            AND coalesce(json_extract(d.data,'$.context.story.key'),'') NOT LIKE 'colony%'
+            AND coalesce(json_extract(d.data,'$.context.story.key'),'') NOT LIKE 'insurance%'
+            AND coalesce(json_extract(d.data,'$.context.story.key'),'') != 'accountant'
             ORDER BY d.score DESC, d.issue LIMIT 1""",
-            (start, end),
+            (start, end, HARD_M_S),
         ).fetchone()
         if best:
-            # The evening's best story is the one with the highest news value.
+            # Use the highest-scoring eligible success for the evening highlight.
             tags.add("has_feature")
             facts["prev_issue"] = best[0]
         folded = Counter(
@@ -633,7 +639,10 @@ class Press:
                 return inst["gen"] if name == "inst_gen" else inst["name"]
             return v[name]
 
-        text = TOKEN.sub(put, text)
+        return self.sentence_case(TOKEN.sub(put, text), lang)
+
+    @staticmethod
+    def sentence_case(text, lang):
         if lang == "en":
             # "the Mun" opens a sentence with a capital letter.
             text = re.sub(r"(^|[.!?]\s)the ", lambda m: m.group(1) + "The ", text)

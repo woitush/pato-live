@@ -46,7 +46,7 @@ class Stories(unittest.TestCase):
 
     def test_every_story_reads_the_same_in_both_languages(self):
         known = {"ship", "pilot", "other_pilot", "body", "body_gen", "body_loc", "body_ins", "the_body",
-                 "touchdown", "alt_km", "record_prev", "hard_n", "hard_n_ord", "hard_n_ord_n", "name_career_n",
+                 "touchdown", "touchdown_unmeasured", "alt_km", "record_prev", "hard_n", "hard_n_ord", "hard_n_ord_n", "name_career_n",
                  "pilot_launches", "other_recent", "pilot_bodies", "series_days", "colony_days", "other_days",
                  "other_today", "colony_issue", "other_issue", "insurance_part", "insurance_roman", "colony_ship",
                  "colony_body", "colony_body_gen", "colony_body_loc", "colony_the_body", "badge_name", "badge_desc",
@@ -65,6 +65,25 @@ class Stories(unittest.TestCase):
                         self.assertLessEqual(need, known, f"{key}: {text[:60]}")
                     # Optional beats are optional in both languages alike.
                     self.assertEqual({t.startswith("?") for t in a} == {True}, {t.startswith("?") for t in b} == {True}, key)
+
+    def test_conference_prints_only_the_measured_or_unmeasured_account(self):
+        for speed in (None, 5.0):
+            facts = {"type": "splashdown", "body": "Kerbin", "ship": "Fixture", "pilot": "Riva", "touchdown": speed}
+            for lang, missing in (("pl", "nie zmierzono"), ("en", "not measured")):
+                for seed in range(10):
+                    col = editorial.column(self.s.press, {"key": "conference"}, lang, "times", facts, {}, seed)
+                    text = " ".join(col["paragraphs"])
+                    self.assertEqual(missing in text, speed is None)
+                    self.assertEqual(("m/s" in text), speed is not None)
+
+    def test_mun_race_uses_a_single_article_and_capitalizes_the_headline(self):
+        facts = {"type": "orbit", "body": "Mun", "ship": "Fixture", "pilot": "Riva",
+                 "other_pilot": "Milo", "alt_m": 80000}
+        used = {"s:race_lead:times:en:0:0": (1, 1)}
+        col = editorial.column(self.s.press, {"key": "race_lead"}, "en", "times", facts, used, 0)
+        self.assertTrue(col["satire"].startswith("The Mun:"))
+        self.assertIn("The row for the Mun", " ".join(col["paragraphs"]))
+        self.assertNotIn("the the ", " ".join(col["paragraphs"]).lower())
 
     def test_an_affair_runs_in_episodes_and_ends_on_a_calm_landing(self):
         eids = []
