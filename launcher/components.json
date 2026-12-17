@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "ksp": {
+    "supported": "1.12",
+    "tested": "1.12.5"
+  },
+  "components": [
+    {
+      "id": "telemachus",
+      "name": "Telemachus Reborn",
+      "role": "required",
+      "folder": "Telemachus",
+      "version": "1.12.0",
+      "archive": "Telemachus-1.12.0.zip",
+      "archive_sha256": "5a4a3809d2e95eda2407b1cc77ecde912a9f7ce7a8b710446b2c67a6a896890a",
+      "version_file": "TelemachusReborn.version",
+      "files_sha256": {
+        "Plugins/Telemachus.dll": "021170adfae2aa4f868a468b58bcef90eb5a214aac5122ba4531ef47d85a3678",
+        "Plugins/websocket-sharp.dll": "fb06ffceb4f8789c893d2f292e5810927dd7266d3bad68df2cedb8775500e8be"
+      },
+      "installable": true
+    },
+    {
+      "id": "pato-addon",
+      "name": "PATO add-on (PatoFlightPhotos)",
+      "role": "optional",
+      "folder": "PatoFlightPhotos",
+      "installable": false
+    },
+    {
+      "id": "scansat",
+      "name": "SCANsat",
+      "role": "optional",
+      "folder": "SCANsat",
+      "tested": "22.3",
+      "installable": false
+    },
+    {
+      "id": "luna",
+      "name": "Luna Multiplayer",
+      "role": "optional",
+      "folder": "LunaMultiplayer",
+      "tested": "0.29.2",
+      "installable": false
+    }
+  ],
+  "unsupported": [],
+  "ignore": [
+    "Squad",
+    "SquadExpansion"
+  ]
+}

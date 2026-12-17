@@ -15,6 +15,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from urllib.request import HTTPSHandler, ProxyHandler, build_opener
 
+import certifi
 import httpx
 import uvicorn
 from cryptography import x509
@@ -198,12 +199,21 @@ def accept(code, *, tunnel_port=None):
 
 
 def address(cfg):
+    if "url" in cfg:
+        # A self-hosted PATO server behind its own HTTPS proxy.
+        return cfg["url"]
     if "tunnel_port" in cfg:
         return "https://127.0.0.1:" + str(cfg["tunnel_port"])
     return "https://" + cfg["ip"] + ":" + str(PORT)
 
 
 def client_trust(cfg):
+    if "url" in cfg:
+        # Public certificate of a self-hosted server: the system store plus
+        # the bundled Mozilla roots, with normal host name checks.
+        context = ssl.create_default_context()
+        context.load_verify_locations(certifi.where())
+        return context
     context = trust(cfg["cert"])
     if "tunnel_port" in cfg:
         # TCP terminates locally; the verified ticket pins the remote host's

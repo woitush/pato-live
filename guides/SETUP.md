@@ -85,9 +85,12 @@ old revision together with the copy made before the migration.
 For a first Windows acceptance run, start from a clean x64 Windows user with
 stock KSP 1.12.5 and no imported PATO profile. Check the ZIP hash, extract the
 whole archive to a writable folder and follow its `START.txt`. Confirm that
-the launcher opens, finds KSP or accepts its folder, prompts before installing
-Telemachus, opens the portal and receives a reading from a powered antenna.
-Check closing, reopening and an invitation to a second test computer. Record
+the launcher opens its setup wizard, finds KSP or accepts its folder, prompts
+before installing Telemachus, opens the portal and receives a reading from a
+powered antenna. Check closing, reopening (straight to the Play screen) and an
+invitation to a second test computer. `tests/test_launcher.py` covers the
+launcher's rules and, on Windows with the launcher requirements, a host and a
+guest session on one PC. Record
 the ZIP SHA-256, Windows build, KSP version and evidence for each step. A
 launcher process test without KSP covers only the packaged runtime.
 
