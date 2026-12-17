@@ -39,7 +39,7 @@ class Store:
         self.path = Path(path)
         # Dockings are recorded but stay out of the chronicle until real play confirms them.
         self.dockings = dockings
-        self.press = press or Press(names or {"p1": "Gracz 1", "p2": "Gracz 2"})
+        self.press = press or Press(names or {"p1": "Player 1", "p2": "Player 2"})
         self.source = source
         self.stock = stock
         self.db = None
@@ -587,9 +587,15 @@ class Store:
             current = self.mission()
             if current and not current["complete"]:
                 return current
+            # Older collectors can confirm a solo objective but cannot prove a shared career.
+            strict = True
+            if kind == "kerbin-orbit" and not campaign:
+                strict = self.db.execute(
+                    "SELECT 1 FROM events WHERE json_extract(data,'$.campaign_id') IS NOT NULL LIMIT 1"
+                ).fetchone() is not None
             self.db.execute(
-                "INSERT INTO missions(started,kind,owner,campaign,strict,request_id) VALUES (?,?,?,?,1,?)",
-                (now, kind, player, campaign, str(request_id) if request_id else None),
+                "INSERT INTO missions(started,kind,owner,campaign,strict,request_id) VALUES (?,?,?,?,?,?)",
+                (now, kind, player, campaign, strict, str(request_id) if request_id else None),
             )
             return self.mission()
 

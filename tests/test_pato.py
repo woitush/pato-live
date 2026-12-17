@@ -590,7 +590,7 @@ class API(unittest.TestCase):
 
     def test_player_names(self):
         page = self.c.get("/", auth=self.auth).text
-        self.assertIn('<html lang="pl" data-p1="Gracz 1" data-p2="Gracz 2">', page)
+        self.assertIn('<html lang="en" data-p1="Player 1" data-p2="Player 2">', page)
         with patch.dict("os.environ", {"PATO_P1_NAME": "  Ala  <b>  "}):
             app = make_app(
                 db_path=Path(self.tmp.name) / "y.db",

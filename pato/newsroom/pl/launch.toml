@@ -462,7 +462,7 @@ slot = "body"
 voice = "times"
 cats = ["launch"]
 texts = [
-  "Z naszych ustaleń wynika, że decyzja o starcie zapadła w trybie, który agencja nazywa „operacyjnym”, a każda inna instytucja nazywa „bez narady”. Rzecznik odmówił komentarza, zasłaniając się harmonogramem.",
+  "Z naszych ustaleń wynika, że decyzja o starcie zapadła w trybie, który agencja nazywa „operacyjnym”, a każda inna instytucja nazywa „bez narady”.",
   "KerbalLeaks opublikował notatkę, w której ktoś z agencji pyta, czy przed startem nie należałoby czegoś policzyć. Pod spodem widnieje odpowiedź: „policzymy po”. Agencja nie potwierdza autentyczności dokumentu, choć styl zgadza się co do przecinka.",
   "Minmus Petroleum odmówiło podania, ile paliwa sprzedało agencji w tym tygodniu. Uśmiech przedstawiciela firmy był jednak wystarczająco szeroki, by zastąpić tabelę.",
   "Zapytaliśmy Urząd Nadzoru Orbitalnego, czy start był zgłoszony. Urząd odpowiedział, że zgłoszenie jest „w trakcie wpływania”. Statek wpłynął w powietrze wyraźnie szybciej.",

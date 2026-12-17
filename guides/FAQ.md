@@ -4,6 +4,7 @@
 - **Self-hosted server.** Use Python 3.13. See [Setup](SETUP.md) for private HTTPS, two player slots, updates, backups and recovery.
 - **Pilots.** The community ZIP targets Windows x64, KSP 1.12.5 and Telemachus Reborn v1.12.0. It includes a Python runtime and Telemachus. The collector run from source requires Python on the pilot's computer.
 - **Shared career.** Luna Multiplayer runs the game separately. Version 0.29.2 is the real-play test target. Both pilots should connect to the same Luna endpoint. The optional KSP add-on supplies campaign identity, photographs and extra forecasts. SCANsat 22.3 is the scan observation target.
+- **Missions.** Shared expeditions need the PATO add-on on both pilot computers to confirm the same career. On a stock server that has never received a campaign ID and has no configured campaign, the solo Kerbin orbit can also count legacy telemetry. Explicit Science and Sandbox flights are excluded; old collectors cannot identify the game mode.
 - **Observers.** Open Broadcast using viewer access and pin a pilot in Operator. Leave KSP closed on the viewing computer.
 
 ## First checks

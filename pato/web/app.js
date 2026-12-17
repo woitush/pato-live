@@ -29,6 +29,7 @@ const L = {
   scanEmpty: ["Brak pokrycia w tej warstwie.", "No coverage in this layer."],
   scanSample: ["Fikcyjne skany demonstracyjne", "Fictional demo scans"],
   scanLoading: ["Wczytywanie pokrycia…", "Loading coverage…"],
+  scienceMap: ["Mapa", "Map"],
   scienceTab: ["Nauka", "Science"],
   scienceAllBiomes: ["Wszystkie biomy", "All biomes"],
   scienceBiome: ["Biom", "Biome"],
@@ -327,7 +328,7 @@ const L = {
   missionWaitingStep: ["Oczekuje na zdarzenie", "Awaiting an event"],
   missionRevertedStep: ["Cofnięto lot. Etap czeka na kolejny wynik.", "Flight reverted. A replacement result is needed."],
   missionStockRequired: ["Na tym serwerze rejestrowanie orbit Kerbinu jest wyłączone.", "Kerbin orbit events are disabled on this server."],
-  missionWaitingCampaign: ["PATO czeka na identyfikację kampanii w telemetrii pilota.", "PATO is waiting for the pilot's telemetry to identify the campaign."],
+  missionWaitingCampaign: ["PATO czeka na identyfikator kampanii. Wczytaj karierę z aktywnym dodatkiem PATO w KSP.", "PATO is waiting for the campaign ID. Load a career with the PATO KSP add-on enabled."],
   missionLegacy: ["Wyprawa rozpoczęta przed powiązaniem misji z kampanią.", "Expedition started before campaign matching was introduced."],
   missionCoverage: [(pct) => `Wspólne pokrycie komórek · ${pct}`, (pct) => `Shared cell coverage · ${pct}`],
   missionFirstScan: ["Pierwszy skan. Czekamy na dane.", "First scan. Waiting for data."],
@@ -579,7 +580,7 @@ const L = {
   "t.splashdown": ["Afera ręcznikowa!", "Towel scandal!"],
   "t.foot": ["Redakcja czuwa. Ręcznik w pogotowiu.", "The newsroom is on watch. Towel at the ready."],
 };
-let lang = "pl";
+let lang = "en";
 const t = (key, ...a) => {
   const pair = L[key];
   if (!pair) return key;
@@ -655,7 +656,7 @@ const glyph = (() => {
 })();
 
 /* ---------- state ---------- */
-const names = { p1: "Gracz 1", p2: "Gracz 2" };
+const names = { p1: "Player 1", p2: "Player 2" };
 for (const id of Object.keys(names)) {
   const given = document.documentElement.dataset[id];
   if (given) names[id] = given;
@@ -3770,7 +3771,7 @@ try {
 } catch {
   setTheme("control");
 }
-lang = stored === "en" || stored === "pl" ? stored : packet ? "en" : "pl";
+lang = stored === "en" || stored === "pl" ? stored : /^pl(?:-|$)/i.test(navigator.language) ? "pl" : "en";
 applyStatic();
 show(location.hash.slice(1) || "overview", false);
 start();

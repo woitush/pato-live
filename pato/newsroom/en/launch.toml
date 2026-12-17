@@ -462,7 +462,7 @@ slot = "body"
 voice = "times"
 cats = ["launch"]
 texts = [
-  "According to our sources, the decision to launch was taken in what PATO calls 'operational mode' and every other organisation calls 'without a meeting'. The spokesperson declined to comment, citing the schedule.",
+  "According to our sources, the decision to launch was taken in what PATO calls 'operational mode' and every other organisation calls 'without a meeting'.",
   "KerbalLeaks has published a memo in which someone at the agency asks whether anything ought to be calculated before launch. Underneath is the reply: 'after'. PATO does not confirm the document, though the punctuation is unmistakably its own.",
   "Minmus Petroleum declined to say how much fuel it has sold the agency this week. Its representative's smile, however, was wide enough to stand in for a spreadsheet.",
   "We asked the Orbital Oversight Authority whether the launch had been notified. The notification, we were told, is 'in the process of arriving'. The vessel arrived in the sky rather faster.",

@@ -74,7 +74,7 @@ On Linux and macOS, use `.venv/bin/python` for the same two commands. Sign in as
 
 - **Available today:** two player slots, English and Polish, a portable fictional demo, self-hosting and a persistent flight archive.
 - **Early features:** flight forecasts, docking, science attribution, flyby stamps and event photography depend on their data sources and still need broader playtesting. The [real-game checklist](guides/REAL-PLAY-TESTS.md) records what to verify.
-- **Windows launcher:** the community host-and-guest prototype is available [as source](launcher/). The project's private launcher and pilot profiles are not distributed here.
+- **Windows launcher:** download the Windows x64 ZIP and its checksum from [GitHub Releases](https://github.com/woitush/pato-live/releases). Extract the entire ZIP and follow the included `START.txt`. The [launcher source](launcher/) is also available.
 - **Roadmap:** more mission types, stronger science and flight identity verification, a broader range of editorial stories, and campaign retrospectives and records. See [the project ideas](guides/IDEAS.md) and [the changelog](CHANGELOG.md).
 
 ## Contributing
