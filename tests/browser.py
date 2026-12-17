@@ -173,13 +173,17 @@ def matrix(browser, demo_file):
 
 def flows(browser, demo_file):
     for width in (1440, 390):
-        page = browser.new_page(viewport={"width": width, "height": HEIGHTS[width]})
+        page = browser.new_page(viewport={"width": width, "height": HEIGHTS[width]}, locale="en-US")
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.goto(demo_file.resolve().as_uri())
         # The public demo opens in English, as a fictional scene.
         page.get_by_text("DEMO · fictional data", exact=True).wait_for()
         assert page.evaluate("document.documentElement.lang") == "en"
+        missing = page.evaluate("""() => [...document.querySelectorAll("*")]
+            .flatMap(el => [...el.attributes].filter(attr => attr.name.startsWith("data-i18n")))
+            .map(attr => attr.value).filter(key => !Object.hasOwn(L, key))""")
+        assert not missing, sorted(set(missing))
         # The overview leads with the most delicate live operation: Bocian landing on the Mun.
         op = page.locator("#ov-op")
         op.get_by_text("Top operation").wait_for()
@@ -298,7 +302,7 @@ KEPLER = """() => {
 
 def atlas(browser, demo_file):
     """The atlas map: its geometry, its levels, its atlas page, and the SVG map without the atlas."""
-    page = browser.new_page(viewport={"width": 1440, "height": 900})
+    page = browser.new_page(viewport={"width": 1440, "height": 900}, locale="en-US")
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.goto(demo_file.resolve().as_uri())
@@ -346,7 +350,7 @@ def atlas(browser, demo_file):
     assert not errors, errors
     page.close()
     # The atlas modules did not load (here: they cannot add to a frozen namespace): the SVG map.
-    ctx = browser.new_context(viewport={"width": 1440, "height": 900})
+    ctx = browser.new_context(viewport={"width": 1440, "height": 900}, locale="en-US")
     ctx.add_init_script("Object.defineProperty(window, 'Atlas', { value: Object.freeze({}) })")
     page = ctx.new_page()
     page.goto(demo_file.resolve().as_uri())
@@ -398,14 +402,19 @@ def live(browser, tmp):
             )
             with urlopen(req, timeout=3):
                 pass
-        ctx = browser.new_context(http_credentials={"username": "p1", "password": keys["PATO_P1_VIEW"]})
+        auth = {"username": "p1", "password": keys["PATO_P1_VIEW"]}
+        with browser.new_context(http_credentials=auth, locale="pl-PL") as polish:
+            page = polish.new_page()
+            page.goto(url, wait_until="domcontentloaded")
+            assert page.evaluate("document.documentElement.lang") == "pl"
+        ctx = browser.new_context(http_credentials=auth, locale="en-US")
         page = ctx.new_page()
         errors = []
         page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
         page.goto(url, wait_until="domcontentloaded")
-        # The players' own server opens in Polish, with the flight up front.
+        # The local server respects the browser language and shows the active flight.
         page.locator("#ov-op").get_by_text(marker, exact=True).wait_for()
-        assert page.evaluate("document.documentElement.lang") == "pl"
+        assert page.evaluate("document.documentElement.lang") == "en"
         assert not page.locator("[data-pato-test]").count()
         assert page.locator("#away").is_hidden()
         visit(page, "history")
@@ -483,6 +492,7 @@ def flight_plan(browser, tmp):
             for width in (1440, 390):
                 ctx = browser.new_context(
                     viewport={"width": width, "height": HEIGHTS[width]},
+                    locale="pl-PL",
                     http_credentials={"username": "p2", "password": keys["PATO_P2_VIEW"]},
                 )
                 contexts.append(ctx)
@@ -534,6 +544,7 @@ def away(browser, tmp):
         for width in (1440, 390):
             ctx = browser.new_context(
                 viewport={"width": width, "height": HEIGHTS[width]},
+                locale="pl-PL",
                 http_credentials={"username": "p2", "password": keys["PATO_P2_VIEW"]},
             )
             # The last visit was before the flights.
@@ -579,6 +590,7 @@ def away(browser, tmp):
         # A first visit has no earlier one to compare with.
         ctx = browser.new_context(
             viewport={"width": 1440, "height": HEIGHTS[1440]},
+            locale="pl-PL",
             http_credentials={"username": "p2", "password": keys["PATO_P2_VIEW"]},
         )
         page = ctx.new_page()

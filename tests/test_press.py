@@ -211,6 +211,26 @@ class Desk(unittest.TestCase):
         self.assertNotIn("tie", ctx["tags"])
         self.assertNotIn("lead_pilot", ctx["facts"])
 
+    def test_summary_highlight_excludes_incidents_and_negative_storylines(self):
+        safe = self.record("orbit", body="Mun")
+        crash = self.record("crash")
+        hard = self.record("landing", touchdown=8.0)
+        colony = self.record("landing", body="Minmus", touchdown=1.0)
+        self.assertTrue(all(self.edition(key) for key in (safe, crash, hard, colony)))
+        with self.s.db:
+            self.s.db.execute("UPDATE editions SET tier='special',score=1000 WHERE key IN (?,?)", (crash, hard))
+            self.s.db.execute(
+                "UPDATE editions SET tier='special',score=1000,data=json_set(data,'$.context.story.key','colony_return') WHERE key=?",
+                (colony,),
+            )
+        ctx = self.s.press.summary_context(self.s.db, 0, self.t)
+        issue = self.s.db.execute("SELECT issue FROM editions WHERE key=?", (safe,)).fetchone()[0]
+        self.assertEqual(ctx["facts"]["prev_issue"], issue)
+        with self.s.db:
+            self.s.db.execute("UPDATE editions SET tier='news' WHERE key=?", (safe,))
+        ctx = self.s.press.summary_context(self.s.db, 0, self.t)
+        self.assertNotIn("has_feature", ctx["tags"])
+
     def test_routine_folds_into_the_summary(self):
         self.record("launch")
         for _ in range(6):

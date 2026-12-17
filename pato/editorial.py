@@ -312,6 +312,8 @@ def _issues(numbers, lang):
 def values(press, lang, facts, story):
     """Everything a story may print, in the paper's language."""
     v = press.values(lang, facts)
+    if facts.get("touchdown") is None:
+        v["touchdown_unmeasured"] = True
     n = facts.get("pilot_launches")
     if n:
         v["pilot_launches"] = _launches(n, lang)
@@ -464,7 +466,7 @@ def column(press, story, lang, voice, facts, used, seed):
             if n == 0:
                 return None
             continue
-        texts.append(text)
+        texts.append(press.sentence_case(text, lang))
         picked.append(ident)
     if len(texts) < 3:
         return None

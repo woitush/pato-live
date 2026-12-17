@@ -247,7 +247,7 @@ slot = "body"
 voice = "times"
 cats = ["orbit"]
 texts = [
-  { text = "Statek krąży na wysokości {alt_km} km, ale Pion Startów nie przekazał go jeszcze Pionowi Orbit. Protokół przekazania wymaga podpisów obu stron złożonych przy statku, a przy statku na razie nikt nie stoi. Według dokumentów statek wciąż jest więc w fazie startu.", motifs = ["incompetence"] },
+  { text = "Orbitę statku potwierdzono na wysokości {alt_km} km, ale Pion Startów nie przekazał go jeszcze Pionowi Orbit. Protokół przekazania wymaga podpisów obu stron złożonych przy statku, a przy statku na razie nikt nie stoi. Według dokumentów statek wciąż jest więc w fazie startu.", motifs = ["incompetence"] },
   { text = "Z ksiąg agencji wynika, że orbitę na wysokości {alt_km} km wyceniono metodą „ile dałby za nią konkurent”. Konkurenta agencja nie ma, więc wycena wyszła dowolna, a według Działu Finansowego „rekordowa”.", motifs = ["accounting"] },
   { text = "W agencji orbitę opisuje się jako „projekt w fazie utrzymaniowej”. Oznacza to, że nikt już nad nim nie pracuje, ale wszyscy raportują postęp. Trzeba przyznać, że na wysokości {alt_km} km postęp wygląda imponująco.", motifs = ["corporate"] },
 ]
@@ -386,7 +386,7 @@ slot = "body"
 voice = "times"
 cats = ["landing_first"]
 texts = [
-  { text = "Pierwsze w zapisach lądowanie na {body_loc} w tej karcie lotów agencja zdążyła już ująć w bilansie jako wartość firmy. Nie protestujemy: tym razem wartość jest prawdziwa, a lądowanie, sprawdziliśmy w kronice, też.", motifs = ["accounting"] },
+  { text = "To lądowanie na {body_loc}, pierwsze w tej karcie lotów, agencja zdążyła już ująć w bilansie jako wartość firmy. Nie protestujemy: tym razem wartość jest prawdziwa, a lądowanie, sprawdziliśmy w kronice, też.", motifs = ["accounting"] },
 ]
 
 [[group]]

@@ -238,7 +238,7 @@ slot = "body"
 voice = "times"
 cats = ["orbit"]
 texts = [
-  { text = "The vessel is holding orbit at {alt_km} km, but the agency's tracking sheet still shows it climbing, because the colleague who updates the sheet is attending a workshop on updating it.", motifs = ["incompetence"] },
+  { text = "The vessel's orbit was confirmed at {alt_km} km, but the agency's tracking sheet still shows it climbing, because the colleague who updates the sheet is attending a workshop on updating it.", motifs = ["incompetence"] },
   { text = "Agency ledgers carry the orbit at {alt_km} km as an asset, a cost and a 'strategic initiative', all at once. The auditor we asked about the arrangement asked us, politely, to stop asking.", motifs = ["accounting"] },
   { text = "Agency documents describe orbit as 'a sustained engagement loop'. We checked: the vessel is going round. Engagement is measured in laps, growth in kilometres, and the deck says both are up.", motifs = ["corporate"] },
 ]

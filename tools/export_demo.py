@@ -113,7 +113,7 @@ def build(out):
     )
     names = " ".join(f'data-{p}="{escape(n, quote=True)}"' for p, n in NAMES.items())
     html = html.replace("__PATO_VERSION__", __version__)
-    html = html.replace('<html lang="pl">', f'<html lang="pl" {names}>', 1)
+    html = html.replace('<html lang="en">', f'<html lang="en" {names}>', 1)
     icon = base64.b64encode((web / "duck.svg").read_bytes()).decode("ascii")
     html = html.replace(
         'href="/assets/duck.svg"', 'href="data:image/svg+xml;base64,' + icon + '"'

@@ -129,12 +129,12 @@ voice = "official"
 cats = ["orbit_first"]
 angle = "pride"
 texts = [
-  "{pilot} Joins the Orbital Club on PATO LIVE's Record",
+  "{pilot} Joins the Club of Pilots in Orbit Around {the_body}",
   "First Orbit of {the_body} on Record for {pilot}; PATO Never Doubted It",
-  "{ship} Delivers a Career-First Orbit, Says Chronicle",
-  "{pilot} at the Controls, Orbit in the Chronicle, Pride at Headquarters",
+  "{ship} Logs the Pilot's First Orbit Around {the_body}",
+  "{pilot} at the Controls, Orbit of {the_body} in the Chronicle",
   "From Tonight, {pilot} Holds an Orbit of {the_body}. PATO Holds the Slide",
-  "Historic Entry in the Logbook: Orbit at {alt_km} km",
+  "Historic Entry in the Logbook: Orbit Confirmed at {alt_km} km",
 ]
 
 [[group]]
@@ -235,7 +235,7 @@ texts = [
   "{ship} has entered orbit around {body}, confirmed at an altitude of {alt_km} km. The PATO Press Office reports that the vessel is now circling {the_body} with total commitment.",
   "The chronicle has recorded {ship} in orbit of {the_body}, with {pilot} at the controls. The agency notes that the altitude of {alt_km} km was reached in full accordance with altitude.",
   "PATO is pleased to confirm that {ship} is in orbit of {the_body}. Telemetry reported an orbital state, and {inst:press} reported a success. The two statements agree, which the agency counts as a further achievement.",
-  "At {alt_km} km, {ship} stopped climbing and started circling. In agency language this marks the transition from the aspiration phase to the delivery phase.",
+  "At {alt_km} km, the chronicle confirmed {ship} was in orbit. In agency language this marks the transition from the aspiration phase to the delivery phase.",
   "{pilot} is flying {ship} in orbit of {the_body}. The agency reminds readers that orbit is a state of falling constantly and missing constantly, which is precisely what is expected of a modern programme.",
   "A new orbit of {the_body} has been entered in the flight chronicle. According to {inst:retro}, a suitable plan exists and will be shared as soon as it has been written.",
   "{ship} is circling {the_body}. The agency assesses the orbit as stable, to the extent that press releases are able to determine.",

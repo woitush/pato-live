@@ -15,7 +15,7 @@ def create_env(path):
         encoding="ascii",
     ) as f:
         f.write(
-            "PATO_P1_NAME=Gracz 1\nPATO_P2_NAME=Gracz 2\n"
+            "PATO_P1_NAME=Player 1\nPATO_P2_NAME=Player 2\n"
             "PATO_PORT=8790\nPATO_DB=pato.db\nPATO_STOCK_KERBIN=1\n"
         )
         for player in ("P1", "P2"):

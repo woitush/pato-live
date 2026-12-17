@@ -633,8 +633,8 @@ STORIES = {
                     "?other_yesterday|The chronicle records {ship} in orbit of {the_body}, flown by {pilot}. {other_pilot} got there first, in the chronicle's sense, a day earlier.",
                 ],
                 [
-                    "?other_issue|We covered the first orbit in issue {other_issue}. Since then a chart has been circulating in the newsroom with a column for each pilot and a row for each world. Today the {the_body} row got its second tick. The designer asked whether a second tick should be drawn smaller. We said no.",
-                    "A chart has been circulating in the newsroom with a column for each pilot and a row for each world. Today the {the_body} row got its second tick. The designer asked whether a second tick should be drawn smaller. We said no.",
+                    "?other_issue|We covered the first orbit in issue {other_issue}. Since then a chart has been circulating in the newsroom with a column for each pilot and a row for each world. Today the row for {the_body} got its second tick. The designer asked whether a second tick should be drawn smaller. We said no.",
+                    "A chart has been circulating in the newsroom with a column for each pilot and a row for each world. Today the row for {the_body} got its second tick. The designer asked whether a second tick should be drawn smaller. We said no.",
                 ],
                 [
                     "KerbalLeaks claims to have evidence of a ‘secret pact on flight directions’. The evidence is a map of the system on which both pilots are looking at the same planets. We pointed out that the system has a limited number of planets. KerbalLeaks considers that the most suspicious part.",
@@ -697,7 +697,7 @@ STORIES = {
                     "?other_issue|We covered the first landing in issue {other_issue}, when KerbalLeaks wrote of a ‘lonely outpost’. Today it writes of a ‘housing estate’ and demands to know who approved building without a zoning plan.",
                     "KerbalLeaks used to write of a ‘lonely outpost’. Today it writes of a ‘housing estate’ and demands to know who approved building without a zoning plan.",
                 ],
-                ["The race chart in our lobby now has two ticks in the {the_body} row. The empty boxes next to it are waiting for the next worlds."],
+                ["The race chart in our lobby now has two ticks in the row for {the_body}. The empty boxes next to it are waiting for the next worlds."],
             ],
         },
     },
@@ -723,7 +723,7 @@ STORIES = {
                     "{the_body}: a new row on the chart and its first tick, for {pilot}",
                 ],
                 ["The chronicle records {ship} in orbit of {the_body}, at {alt_km} km when the orbit was confirmed, flown by {pilot}. It is the agency's first recorded orbit there. The other pilot, {other_pilot}, was flying the same evening, elsewhere."],
-                ["The {the_body} row on the newsroom's race chart was blank until now. The designer drew the first tick and, under our house rules, left a second box of the same size beside it. We do not predict when it will be filled. We only promise it will fit."],
+                ["The row for {the_body} on the newsroom's race chart was blank until now. The designer drew the first tick and, under our house rules, left a second box of the same size beside it. We do not predict when it will be filled. We only promise it will fit."],
                 [
                     "KerbalLeaks reports ‘fierce rivalry inside the agency’ and offers as proof a photograph of two mugs in mission control, standing at different distances from the monitor. The agency blames cable length. KerbalLeaks asks whose cable.",
                     "The Press Office insists there are no races at the agency. It has, however, ordered a second scoreboard ‘in case the first becomes one-sided’.",
@@ -1094,12 +1094,12 @@ STORIES = {
                 ["Zapis konferencji prasowej po wodowaniu. Publikujemy w całości, bo nie potrafiliśmy wybrać"],
                 [
                     "?touchdown|Rzeczniczka PATO Grażyna Pułap otworzyła konferencję tuż po wodowaniu statku „{ship}”, który wrócił z orbity. Za sterami: {pilot}. Pomiar prędkości przy wodowaniu: {touchdown} m/s.",
-                    "Rzeczniczka PATO Grażyna Pułap otworzyła konferencję tuż po wodowaniu statku „{ship}”, który wrócił z orbity. Za sterami: {pilot}. Prędkości przy wodowaniu nie zmierzono.",
+                    "?touchdown_unmeasured|Rzeczniczka PATO Grażyna Pułap otworzyła konferencję tuż po wodowaniu statku „{ship}”, który wrócił z orbity. Za sterami: {pilot}. Prędkości przy wodowaniu nie zmierzono.",
                 ],
                 ["KERBIN TIMES: Czy statek został odzyskany?\nPUŁAP: Statek pozostaje w stanie pełnej dostępności dla oceanu.\nKERBIN TIMES: Czyli nie wiadomo.\nPUŁAP: Wiadomo, gdzie jest. Jest w oceanie. Ocean jest bardzo dobrze zlokalizowany."],
                 [
                     "?touchdown|RADIO WYRZUTNIA: Z jaką prędkością statek uderzył w wodę?\nPUŁAP: Nie uderzył, tylko się spotkał. Spotkanie odbyło się przy {touchdown} m/s, co pozwala nam mówić o rozmowie na partnerskich warunkach.",
-                    "RADIO WYRZUTNIA: Z jaką prędkością statek uderzył w wodę?\nPUŁAP: Nie uderzył, tylko się spotkał. Prędkości nie zmierzono, co pozwala nam zachować wobec niej pełen szacunek.",
+                    "?touchdown_unmeasured|RADIO WYRZUTNIA: Z jaką prędkością statek uderzył w wodę?\nPUŁAP: Nie uderzył, tylko się spotkał. Prędkości nie zmierzono, co pozwala nam zachować wobec niej pełen szacunek.",
                 ],
                 ["GAZETA HANGAROWA: Czy agencja ma okręt do odzysku?\nPUŁAP: Agencja ma Morski Oddział Odzysku, który ma banderę, czapki i bardzo dużo entuzjazmu. Okręt jest w fazie koncepcyjnej. Do czasu jego zbudowania Oddział odzyskuje statki wzrokiem."],
                 ["KERBIN TIMES: Ostatnie pytanie. Czy statek pływa?\nPUŁAP: Każdy statek pływa. Pytanie brzmi, jak długo, i to pytanie przekazuję oceanowi."],
@@ -1109,12 +1109,12 @@ STORIES = {
                 ["Transcript of the post-splashdown press conference. We print it in full because we could not choose"],
                 [
                     "?touchdown|PATO spokeswoman Grace Ceiling opened the briefing shortly after {ship} splashed down on its way back from orbit, flown by {pilot}. Measured speed at splashdown: {touchdown} m/s.",
-                    "PATO spokeswoman Grace Ceiling opened the briefing shortly after {ship} splashed down on its way back from orbit, flown by {pilot}. The speed at splashdown was not measured.",
+                    "?touchdown_unmeasured|PATO spokeswoman Grace Ceiling opened the briefing shortly after {ship} splashed down on its way back from orbit, flown by {pilot}. The speed at splashdown was not measured.",
                 ],
                 ["KERBIN TIMES: Has the craft been recovered?\nCEILING: The craft remains fully available to the ocean.\nKERBIN TIMES: So you don't know.\nCEILING: We know where it is. It is in the ocean. The ocean is extremely well located."],
                 [
                     "?touchdown|LAUNCHPAD RADIO: How fast did it hit the water?\nCEILING: It didn't hit. It met. The meeting took place at {touchdown} m/s, which allows us to speak of talks between equals.",
-                    "LAUNCHPAD RADIO: How fast did it hit the water?\nCEILING: It didn't hit. It met. The speed was not measured, which lets us treat it with complete respect.",
+                    "?touchdown_unmeasured|LAUNCHPAD RADIO: How fast did it hit the water?\nCEILING: It didn't hit. It met. The speed was not measured, which lets us treat it with complete respect.",
                 ],
                 ["HANGAR GAZETTE: Does the agency have a recovery ship?\nCEILING: The agency has a Naval Recovery Unit with a flag, caps and a great deal of enthusiasm. The ship is at the concept stage. Until it is built, the unit recovers vessels by eye."],
                 ["KERBIN TIMES: Last question. Does it float?\nCEILING: Every vessel floats. The question is for how long, and I refer that question to the ocean."],
