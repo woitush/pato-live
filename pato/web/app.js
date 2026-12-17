@@ -328,7 +328,7 @@ const L = {
   missionWaitingStep: ["Oczekuje na zdarzenie", "Awaiting an event"],
   missionRevertedStep: ["Cofnięto lot. Etap czeka na kolejny wynik.", "Flight reverted. A replacement result is needed."],
   missionStockRequired: ["Na tym serwerze rejestrowanie orbit Kerbinu jest wyłączone.", "Kerbin orbit events are disabled on this server."],
-  missionWaitingCampaign: ["PATO czeka na identyfikację kampanii w telemetrii pilota.", "PATO is waiting for the pilot's telemetry to identify the campaign."],
+  missionWaitingCampaign: ["PATO czeka na identyfikator kampanii. Wczytaj karierę z aktywnym dodatkiem PATO w KSP.", "PATO is waiting for the campaign ID. Load a career with the PATO KSP add-on enabled."],
   missionLegacy: ["Wyprawa rozpoczęta przed powiązaniem misji z kampanią.", "Expedition started before campaign matching was introduced."],
   missionCoverage: [(pct) => `Wspólne pokrycie komórek · ${pct}`, (pct) => `Shared cell coverage · ${pct}`],
   missionFirstScan: ["Pierwszy skan. Czekamy na dane.", "First scan. Waiting for data."],

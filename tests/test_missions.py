@@ -78,6 +78,21 @@ class ProgressionTests(unittest.TestCase):
         self.assertEqual(self.store.abandon_mission(START + 5, "p1", second["id"]), "accepted")
         self.assertEqual([row["id"] for row in missions.board(self.store.db, "p1")["recent"]], [first["id"]])
 
+    def test_solo_can_use_legacy_telemetry_until_a_campaign_is_known(self):
+        mission = self.store.start_mission("kerbin-orbit", START)
+        self.assertEqual(mission["campaign_state"], "legacy")
+        self.event("sandbox", "p1", START + 1, body="Kerbin", kind="orbit", mode="SANDBOX", campaign=None)
+        self.assertFalse(self.store.mission()["complete"])
+        self.event("legacy", "p1", START + 2, body="Kerbin", kind="orbit", mode=None, campaign=None)
+        self.assertTrue(self.store.mission()["complete"])
+        self.event("known", "p1", START + 3)
+        next_mission = self.store.start_mission("kerbin-orbit", START + 4)
+        self.assertEqual(next_mission["campaign_state"], "waiting")
+        self.event("unknown", "p1", START + 5, body="Kerbin", kind="orbit", mode=None, campaign=None)
+        self.assertFalse(self.store.mission()["complete"])
+        self.event("career", "p1", START + 6, body="Kerbin", kind="orbit")
+        self.assertTrue(self.store.mission()["complete"])
+
     def test_finale_uses_mission_evidence_and_disappears_after_revert(self):
         attempt = str(uuid4())
         self.store.start_mission("minmus-expedition", START)
