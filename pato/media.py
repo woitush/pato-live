@@ -39,6 +39,17 @@ TK_IMAGES = {
     for name in ("logo100", "logo64", "logoLarge", "logoMed", "pwrdLogo100",
                  "pwrdLogo150", "pwrdLogo175", "pwrdLogo200", "pwrdLogo75", "tai-ku")
 }
+# The launcher's own icons (launcher/assets, drawn by tools/make_launcher_icon.py).
+LAUNCHER_IMAGES = {
+    "_internal/assets/pato.ico": "54e4e75fccce33b30ffdba22294e735ea0d1682ed3127e8835edada98fb1af9a",
+    "_internal/assets/pato-16.png": "4032fa721dc4e40240c694689f7c4396df060319325405669ec8ecf386146ac2",
+    "_internal/assets/pato-24.png": "666856f2a1ea5719e4aa228e76428315d85ba19731c30ed59f6c0cc5b612e0ed",
+    "_internal/assets/pato-32.png": "181fbdc74056a245854492254fbd1fa1a086bae78c62a94d489cd46d6859eb66",
+    "_internal/assets/pato-48.png": "dbdd0bfbf28de1f0ede898f9a0f9d67cdd518481100c47e7a24f3b73e3deb34c",
+    "_internal/assets/pato-64.png": "409b4eeaada1c71b2f30a3a759a6989d19f88afb4c8387661da289a3ede98811",
+    "_internal/assets/pato-128.png": "57b81c35228dac5d33f1a1e7e163e08e52240c913a7e861a017bf5d84db0cac3",
+    "_internal/assets/pato-256.png": "50501e2c8b87d21517fb271192184e0417b6a41e6801b68657f7b267c8125926",
+}
 LOG = logging.getLogger(__name__)
 
 
@@ -99,6 +110,10 @@ def check_release_zip(path):
                 raise ValueError(f"Private file in the release: {name}")
             prefix = "_internal/pato/web/"
             if not (image_path(name) or name.startswith(prefix + PUBLIC_PACK_FOLDER)) or name in TK_IMAGES:
+                continue
+            if name in LAUNCHER_IMAGES:
+                if hashlib.sha256(archive.read(name)).hexdigest() != LAUNCHER_IMAGES[name]:
+                    raise ValueError(f"Unapproved release image: {name}")
                 continue
             expected = PUBLIC_PACK_HASHES.get(name[len(prefix):]) or PUBLIC_HASHES.get(name[len(prefix):])
             if not name.startswith(prefix) or name[len(prefix):] not in PUBLIC_WEB or (
