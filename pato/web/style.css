@@ -869,6 +869,7 @@ svg .orbit {
   stroke-width: 2;
   stroke-dasharray: 7 6;
 }
+svg .orbit.ground-trail { stroke-dasharray: none; }
 svg .orbit.is-offline,
 svg .orbit.is-stale {
   opacity: 0.45;

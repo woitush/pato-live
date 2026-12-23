@@ -1178,20 +1178,42 @@ function unfit(host) {
 // The orbit view: the body at true scale, the orbit worked out from apoapsis and periapsis.
 // Telemetry gives no orbital plane, so the direction of the orbit comes from longitude
 // and from whether the vessel is climbing. The legend says so.
-function mapSVG(W, H, focus, mode, compact) {
+const broadcastTrails = new Map();
+function rememberBroadcastTrails(players) {
+  for (const [id, row] of Object.entries(players)) {
+    const s = row.sample;
+    if (!s?.body || ![s.lat_deg, s.lon_deg].every(Number.isFinite)) {
+      broadcastTrails.delete(id);
+      continue;
+    }
+    const identity = JSON.stringify([s.session_id, s.vessel_id || s.vessel_name, s.body]),
+      observed = Date.parse(s.observed_at_utc),
+      track = broadcastTrails.get(id);
+    if (!Number.isFinite(observed)) continue;
+    const points = track?.identity === identity ? track.points : [];
+    const previous = points.at(-1);
+    if (previous?.observed === observed) continue;
+    if (previous && (observed < previous.observed || observed - previous.observed > 15_000)) points.length = 0;
+    points.push({ observed, lat: s.lat_deg, lon: s.lon_deg });
+    broadcastTrails.set(id, { identity, points: points.filter((p) => observed - p.observed <= 120_000).slice(-121) });
+  }
+}
+
+function mapSVG(W, H, focus, mode, compact, selectedOnly = false) {
   if (W < 120 || H < 120 || !nowData) return h``;
   const main = nowData.players[focus]?.sample || {},
     body = main.body,
     lab = labeller(W, H);
   const players = Object.entries(nowData.players).map(([id, row]) => ({ id, row, s: row.sample || {}, state: stateOf(row) }));
-  if (mode === "system" || !body) return systemSVG(W, H, focus, players, lab, compact);
+  const visible = selectedOnly ? players.filter((p) => p.id === focus) : players;
+  if (mode === "system" || !body) return systemSVG(W, H, focus, visible, lab, compact);
   const info = BODIES[body];
   if (!info)
     return h`<svg viewBox="0 0 ${W} ${H}"><text x="${W / 2}" y="${H / 2}" text-anchor="middle">${t("unknownBody", body)}</text></svg>`;
-  if (mode === "surface") return surfaceSVG(W, H, body, players, lab);
+  if (mode === "surface") return surfaceSVG(W, H, body, visible, lab, selectedOnly);
   const R = info[0] * 1000,
     atm = info[1] * 1000,
-    here = players.filter((p) => p.s.body === body && [p.s.alt_m, p.s.lon_deg].every(Number.isFinite));
+    here = visible.filter((p) => p.s.body === body && [p.s.alt_m, p.s.lon_deg].every(Number.isFinite));
   let reach = R + Math.max(atm, 0) + R * 0.15;
   for (const p of here) {
     reach = Math.max(reach, R + p.s.alt_m);
@@ -1256,13 +1278,13 @@ function mapSVG(W, H, focus, mode, compact) {
     if (!compact) lab.add(x + (right ? 13 : -13), y + 22, words(dist(s.alt_m)) + " · " + words(velo(s.orbit_speed_m_s ?? s.speed_m_s)), { anchor: right ? "start" : "end" });
   }
   if (atm && !compact) lab.add(cx + (R + atm) * k * 0.72, cy + (R + atm) * k * 0.72 + 14, t("atmosphere", fmt(atm / 1000, "km")), { cls: "ok" });
-  const away = players.filter((p) => p.s.body && p.s.body !== body);
+  const away = visible.filter((p) => p.s.body && p.s.body !== body);
   away.forEach((p, i) => lab.add(12, 22 + i * 18, t("elsewhere", pname(p.id), p.s.body), { who: p.id }));
   mapNotes.approx = approx;
   return h`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${body}">${rings}${shapes}${lab.html()}</svg>`;
 }
 const mapNotes = { approx: false };
-function surfaceSVG(W, H, body, players, lab) {
+function surfaceSVG(W, H, body, players, lab, selectedOnly = false) {
   const pad = 34,
     mw = Math.min(W - pad * 2, (H - pad * 2) * 2),
     mh = mw / 2,
@@ -1288,6 +1310,16 @@ function surfaceSVG(W, H, body, players, lab) {
     seen.add(s.vessel_id || s.vessel_name);
     const x = X(s.lon_deg),
       y = Y(s.lat_deg);
+    if (selectedOnly) {
+      const points = broadcastTrails.get(p.id)?.points || [];
+      if (points.length > 1) {
+        const d = points.map((point, i) => {
+          const join = i > 0 && Math.abs(point.lon - points[i - 1].lon) <= 180;
+          return (join ? "L" : "M") + X(point.lon).toFixed(1) + " " + Y(point.lat).toFixed(1);
+        }).join(" ");
+        marks.push(h`<path class="orbit ground-trail ${p.id} is-${p.state}" d="${d}"/>`);
+      }
+    }
     marks.push(h`<g class="mark ${p.id} is-${p.state}"><circle class="halo" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="13"/><circle class="dot" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6.5"/></g>`);
     lab.reserve(x - 7, y - 7, x + 7, y + 7);
     const right = x < W - 160;
@@ -1295,7 +1327,7 @@ function surfaceSVG(W, H, body, players, lab) {
     lab.add(x + (right ? 13 : -13), y + 22, latlon(s) + (Number.isFinite(s.agl_m) && !["LANDED", "SPLASHED"].includes(s.situation) ? " · " + words(dist(s.agl_m)) : ""), { anchor: right ? "start" : "end" });
   }
   // Vessels seen earlier on this body stay as dashed rings: the last place they were known.
-  for (const v of archive?.vessels || []) {
+  for (const v of selectedOnly ? [] : archive?.vessels || []) {
     const id = v.vessel_id || v.vessel_name;
     if (v.body !== body || seen.has(id) || ![v.lat_deg, v.lon_deg].every(Number.isFinite)) continue;
     seen.add(id);
@@ -2498,7 +2530,7 @@ function drawBroadcast() {
   const pickedMap = $("bc-map-mode").value,
     automaticMap = idle || !s.body ? "system" : ["coast", "insertion", "orbit"].includes(phase) ? "orbit" : "surface",
     mapMode = pickedMap === "phase" ? automaticMap : pickedMap;
-  fit($("bc-map"), (W, H) => mapSVG(W, H, id, mapMode, true));
+  fit($("bc-map"), (W, H) => mapSVG(W, H, id, mapMode, true, true));
   put($("bc-map-note"), mapMode === "orbit" && s.body ? [s.body, t("bcSchematic")].join(" · ") : mapMode === "surface" && s.body ? [s.body, latlon(s)].filter(Boolean).join(" · ") : t("bcSystem"));
   // Mission log: what happened in this flight, timed against the mission clock.
   const notes = (f.notes || []).filter((n) => L["c." + n.code]).slice(-7).reverse();
@@ -3678,6 +3710,7 @@ async function loadLunaFleet() {
   }
 }
 function accept(d) {
+  rememberBroadcastTrails(d.players);
   nowData = d;
   lastReceive = performance.now();
   connected = true;

@@ -211,6 +211,11 @@ def flows(browser, demo_file):
         visit(page, "broadcast")
         page.locator("#bc-who").get_by_role("button", name="Mewa").click()
         page.locator("#bc-title").get_by_text("Kaczor I", exact=False).wait_for()
+        for mode in ("surface", "orbit", "system"):
+            page.locator("#bc-map-mode").select_option(mode)
+            page.locator("#bc-map .mark.p1").wait_for()
+            assert not page.locator("#bc-map .mark.p2, #bc-map .orbit.p2, #bc-map .ghost").count()
+        page.locator("#bc-map-mode").select_option("phase")
         assert page.locator("#bc-gauges .m").count() >= 4
         assert page.locator("#bc-instruments .m").count() >= 6
         page.locator("#bc-chart-mode").select_option("speed")
