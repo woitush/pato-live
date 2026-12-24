@@ -29,6 +29,7 @@
         <symbol id="i-history" viewBox="0 0 24 24"><circle cx="12" cy="9" r="5" /><path d="M9 13.500 7.500 21l4.500-2.500 4.500 2.500L15 13.500" /></symbol>
         <symbol id="i-news" viewBox="0 0 24 24"><path d="M5 5h12v14H6a1 1 0 0 1-1-1z" /><path d="M17 9h2v9a1 1 0 0 1-2 0M8 9h6M8 12h6M8 15h4" /></symbol>
         <symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" /></symbol>
+        <symbol id="i-pin" viewBox="0 0 24 24"><path d="M9 3h6l-1 6 4 4H6l4-4zM12 13v8" /></symbol>
         <symbol id="i-theme" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" /><path d="M12 4a8 8 0 0 1 0 16z" /></symbol>
       </defs>
     </svg>
@@ -72,20 +73,28 @@
             <button type="button" class="btn ghost" data-go="news" data-i18n="demoNews"></button>
           </div>
         </section>
-        <section id="away" class="away" hidden></section>
-        <div class="ov">
-          <section class="panel op" id="ov-op"></section>
-          <section class="panel now">
-            <div class="ph"><h2 data-i18n="nowInAgency"></h2><span class="more" id="ov-count"></span></div>
-            <div id="ov-crew"></div>
+        <div class="ov" id="ov">
+          <section id="ov-crew" class="pilots" data-i18n-aria="nowInAgency"></section>
+          <section id="ov-session" class="panel ses" aria-labelledby="ov-session-title">
+            <p id="ov-session-note" class="subtle" hidden></p>
+            <div class="ses-head"><h2 id="ov-session-title"></h2><p id="ov-session-time"></p></div>
+            <p id="ov-session-text" class="ses-text"></p>
+            <div id="ov-curve" class="curve"></div>
+            <ol id="ov-moments" class="moments"></ol>
+            <p id="ov-duel" class="duel"></p>
+            <div id="ov-tally" class="ses-tally"></div>
+          </section>
+          <section id="ov-next" class="panel">
+            <div class="ph"><h2 data-i18n="whatNext"></h2></div>
             <div id="ov-mission" class="mission-card"></div>
           </section>
-          <section class="panel worldbox">
-            <div class="ph"><h2 data-i18n="sharedWorld"></h2><button class="more link" type="button" data-go="tracker" data-i18n="toTracker"></button></div>
-            <div class="map world-map" id="ov-map"></div>
-            <div class="legend" id="ov-legend"></div>
-          </section>
+          <section id="away" class="away" hidden></section>
           <div class="low">
+            <section class="panel worldbox">
+              <div class="ph"><h2 data-i18n="sharedWorld"></h2><button class="more link" type="button" data-go="tracker" data-i18n="toTracker"></button></div>
+              <div class="map world-map" id="ov-map"></div>
+              <div class="legend" id="ov-legend"></div>
+            </section>
             <section class="panel"><div class="ph"><h2 data-i18n="recentEvents"></h2><button class="more link" type="button" data-go="history" data-i18n="toHistory"></button></div><div id="ov-events"></div></section>
             <section class="panel"><div class="ph"><h2 data-i18n="fromPress"></h2><button class="more link" type="button" data-go="news" data-i18n="toNews"></button></div><div id="ov-press"></div></section>
             <section class="panel"><div class="ph"><h2 data-i18n="agencyRecord"></h2><button class="more link" type="button" data-go="history" data-i18n="toPatches"></button></div><div id="ov-record"></div></section>
@@ -150,24 +159,29 @@
 
       <section id="view-broadcast" class="view" hidden>
         <div class="bc" id="bc">
+          <div id="bc-back" class="bc-back" hidden></div>
+          <div class="bc-main" id="bc-main">
+          <section id="bc-invite" class="bc-panel bc-invite" hidden></section>
           <header class="bchead">
-            <div class="bctitle">
-              <span class="lbl" id="bc-kicker"></span>
-              <h2 id="bc-title"></h2>
-              <p id="bc-context" class="bc-context"></p>
+            <div class="bcline">
+              <b class="pc" id="bc-name"></b><span id="bc-fresh"></span>
+              <div class="bcside">
+                <label class="auto" id="bc-auto"><input id="auto" type="checkbox" /> <span data-i18n="autoFollow"></span></label>
+                <button type="button" class="btn small ghost" id="bc-operator" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-pin" /></svg><span id="bc-operator-text"></span></button>
+                <button type="button" class="iconbtn" id="bc-full" data-i18n-title="fullscreen"><svg class="i" aria-hidden="true"><use href="#i-full" /></svg><span class="sr" data-i18n="fullscreen"></span></button>
+              </div>
+            </div>
+            <h2 id="bc-title"></h2>
+            <div class="bcphase" id="bc-now">
+              <b class="pc" id="bc-phase"></b><span id="bc-context"></span><span class="num" id="bc-met"></span>
               <button id="bc-plan-jump" type="button" class="btn small ghost" hidden></button>
             </div>
-            <div class="bcside">
-              <div class="bcwho" id="bc-who" role="group" data-i18n-aria="followPilot"></div>
-              <label class="auto" id="bc-auto"><input id="auto" type="checkbox" /> <span data-i18n="autoFollow"></span></label>
-              <button type="button" class="btn small ghost" id="bc-operator" aria-pressed="false" data-i18n="operatorMode"></button>
-              <button type="button" class="iconbtn" id="bc-full" data-i18n-title="fullscreen"><svg class="i" aria-hidden="true"><use href="#i-full" /></svg><span class="sr" data-i18n="fullscreen"></span></button>
-            </div>
-            <div class="met"><span class="lbl" data-i18n="missionTime"></span><b class="num" id="bc-met"></b><span id="bc-fresh"></span></div>
-            <div class="steps" id="bc-steps"></div>
+            <p id="bc-watch" class="bc-watch"></p>
+            <ol id="bc-way" class="way" hidden></ol>
           </header>
+          <section id="bc-last" class="bc-panel bc-last" hidden></section>
           <div class="gauges" id="bc-gauges"></div>
-          <section class="stage bc-panel" aria-labelledby="bc-chart-name">
+          <section class="stage bc-panel" id="bc-stage" aria-labelledby="bc-chart-name">
             <div class="stagehead">
               <h3 class="lbl" id="bc-chart-name"></h3>
               <select id="bc-chart-mode" data-i18n-aria="chartMetric">
@@ -205,7 +219,9 @@
               <button type="button" class="btn small ghost launch-skip" id="bc-launch-skip" data-i18n="launchSkip"></button>
             </aside>
           </section>
-          <section class="bc-map bc-panel" aria-labelledby="bc-map-title">
+          </div>
+          <div class="bc-aside">
+          <section class="bc-map bc-panel" id="bc-map-panel" aria-labelledby="bc-map-title">
             <div class="stagehead">
               <h3 class="lbl" id="bc-map-title" data-i18n="flightMap"></h3>
               <select id="bc-map-mode" data-i18n-aria="flightMap">
@@ -218,12 +234,18 @@
             <div id="bc-map" class="bc-map-display"></div>
             <p id="bc-map-note" class="bc-map-note"></p>
           </section>
+          <div id="bc-who" role="group" data-i18n-aria="followPilot"></div>
+          <section id="bc-next" class="bc-panel" hidden>
+            <h3 data-i18n="whatNext"></h3>
+            <div id="bc-mission" class="mission-card"></div>
+          </section>
+          </div>
           <div id="bc-instruments" class="bc-instruments"></div>
           <section id="bc-flight-plan" class="bc-panel bc-flight-plan" data-i18n-aria="planTitle" hidden></section>
-          <aside class="log bc-panel" aria-labelledby="bc-log-title">
+          <aside class="log bc-panel" id="bc-log-panel" aria-labelledby="bc-log-title">
             <h3 class="lbl" id="bc-log-title" data-i18n="missionLog"></h3>
+            <div class="steps" id="bc-steps"></div>
             <ol id="bc-log" class="flightlog"></ol>
-            <p id="bc-meanwhile" class="meanwhile"></p>
           </aside>
         </div>
       </section>

@@ -8,7 +8,7 @@ import sqlite3
 import time
 from .model import Detector, Encounter, connected, orbit, resumed, same_flight, staging, stamp
 from .phase import Tracker
-from . import achievements, missions
+from . import achievements, evening, missions
 from .press import HARD_M_S, PRINTED, Press
 
 log = logging.getLogger("pato.store")
@@ -252,6 +252,17 @@ class Store:
         try:
             with self.db:
                 return achievements.collection(self.db, now)
+        except sqlite3.Error:
+            self.fail()
+            return None
+
+    def evening(self, now):
+        """The newest evening of play, for the overview."""
+        if not self.db:
+            return None
+        seen = [stamp(s["received_at"]) for s in self.latest.values() if s]
+        try:
+            return evening.view(self.db, now, max(seen, default=None), self.dockings)
         except sqlite3.Error:
             self.fail()
             return None

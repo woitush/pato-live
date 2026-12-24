@@ -12,6 +12,7 @@ from contextlib import contextmanager
 from datetime import datetime, timezone
 import json
 import os
+import re
 from pathlib import Path
 import secrets
 import socket
@@ -160,7 +161,7 @@ def matrix(browser, demo_file):
                 page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
                 page.on("request", lambda r: network.append(r.url))
                 page.goto(demo_file.resolve().as_uri())
-                page.wait_for_selector("#ov-op h1")
+                page.wait_for_selector("#ov-moments h3")
                 for view in VIEWS:
                     visit(page, view)
                     check_layout(page, f"{width}px {theme} {lang} {view}")
@@ -184,10 +185,21 @@ def flows(browser, demo_file):
             .flatMap(el => [...el.attributes].filter(attr => attr.name.startsWith("data-i18n")))
             .map(attr => attr.value).filter(key => !Object.hasOwn(L, key))""")
         assert not missing, sorted(set(missing))
-        # The overview leads with the most delicate live operation: Bocian landing on the Mun.
-        op = page.locator("#ov-op")
-        op.get_by_text("Top operation").wait_for()
-        assert op.locator(".phase").first.inner_text().strip().lower() == "landing"
+        # The overview leads with both pilots, then tells their evening in moments that can be replayed.
+        bocian = page.locator("#ov-crew .pilot.p2")
+        bocian.get_by_role("heading", name="Perkoz 02").wait_for()
+        assert bocian.locator(".phase").inner_text().strip() == "Landing"
+        assert page.locator("#ov-crew").bounding_box()["y"] < page.locator("#ov-session").bounding_box()["y"]
+        moments = page.locator("#ov-moments .mom")
+        moments.first.wait_for()
+        assert 1 <= moments.count() <= 5
+        assert page.locator("#ov-curve svg .course").count() >= 2
+        moments.first.get_by_role("button", name="Replay").click()
+        page.wait_for_function("!document.getElementById('view-history').hidden")
+        visit(page, "overview")
+        moments.first.get_by_role("button", name="Paper no.").click()
+        page.wait_for_function("!document.getElementById('view-news').hidden")
+        visit(page, "overview")
         # The mission card opens a working Missions panel.
         page.locator("#ov-mission").get_by_role("button", name="Open missions").click()
         page.wait_for_function("!document.getElementById('view-missions').hidden")
@@ -209,9 +221,16 @@ def flows(browser, demo_file):
         assert pilots.nth(1).get_by_role("button", name="Replay").count() == 1
         # Broadcast and map follow whoever is picked.
         visit(page, "broadcast")
-        page.locator("#bc-who").get_by_role("button", name="Mewa").click()
+        assert page.locator("#bc-name").inner_text() == "Bocian"
+        # A double tap on the card must not switch there and straight back.
+        page.locator("#bc-who .other").dblclick()
         page.locator("#bc-title").get_by_text("Kaczor I", exact=False).wait_for()
-        assert page.locator("#bc-gauges .m").count() >= 4
+        for mode in ("surface", "orbit", "system"):
+            page.locator("#bc-map-mode").select_option(mode)
+            page.locator("#bc-map .mark.p1").wait_for()
+            assert not page.locator("#bc-map .mark.p2, #bc-map .orbit.p2, #bc-map .ghost").count()
+        page.locator("#bc-map-mode").select_option("phase")
+        assert page.locator("#bc-gauges .m").count() == 4
         assert page.locator("#bc-instruments .m").count() >= 6
         page.locator("#bc-chart-mode").select_option("speed")
         assert "speed" in page.locator("#bc-chart-name").text_content().lower()
@@ -235,17 +254,22 @@ def flows(browser, demo_file):
         operator.click()
         assert operator.get_attribute("aria-pressed") == "true"
         assert page.locator("#bc-auto").is_hidden()
-        page.locator("#bc-kicker").get_by_text("Pinned pilot · Mewa").wait_for()
-        assert 1 <= page.locator("#bc-gauges .m").count() <= 3
-        page.locator("#bc-who").get_by_role("button", name="Bocian").click()
+        assert operator.inner_text().strip() == "Unpin Mewa" or width == 390
+        assert page.locator("#bc-back").is_hidden()
+        # Looking at the other pilot is a glance: the kept one stays kept.
+        page.wait_for_timeout(550)
+        page.locator("#bc-who .other").click()
         page.locator("#bc-gauges").get_by_text("Above terrain", exact=True).wait_for()
         assert "Bocian" in page.locator("#clock-ut").inner_text()
         assert page.locator("#bc-gauges").get_by_text("Height margin", exact=True).count() == 1
         check_layout(page, f"{width}px Operator landing")
+        page.locator("#bc-back").get_by_role("button", name="Back to Mewa").wait_for()
         visit(page, "overview")
         visit(page, "broadcast")
+        assert page.locator("#bc-name").inner_text() == "Mewa"
         page.reload()
-        page.locator("#bc-kicker").get_by_text("Pinned pilot · Bocian").wait_for()
+        page.locator("#bc-title").get_by_text("Kaczor I").wait_for()
+        assert operator.get_attribute("aria-pressed") == "true"
         operator.click()
         assert operator.get_attribute("aria-pressed") == "false"
         assert page.locator("#bc-auto").is_visible()
@@ -306,7 +330,7 @@ def atlas(browser, demo_file):
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.goto(demo_file.resolve().as_uri())
-    page.wait_for_selector("#ov-op h1")
+    page.wait_for_selector("#ov-moments h3")
     visit(page, "tracker")
     page.wait_for_function("(Atlas.stats.frames || []).length > 0")
     # The vessel's place from its true anomaly and from the propagated mean anomaly agree,
@@ -354,7 +378,7 @@ def atlas(browser, demo_file):
     ctx.add_init_script("Object.defineProperty(window, 'Atlas', { value: Object.freeze({}) })")
     page = ctx.new_page()
     page.goto(demo_file.resolve().as_uri())
-    page.wait_for_selector("#ov-op h1")
+    page.wait_for_selector("#ov-moments h3")
     visit(page, "tracker")
     page.wait_for_selector("#tr-plot svg")
     assert page.locator("#tr-plot canvas").count() == 0
@@ -362,7 +386,7 @@ def atlas(browser, demo_file):
 
 
 @contextmanager
-def server(db):
+def server(db, names={}):
     keys = {f"PATO_{p}_{r}": secrets.token_urlsafe(34) for p in ("P1", "P2") for r in ("VIEW", "INGEST")}
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
@@ -371,7 +395,7 @@ def server(db):
     proc = subprocess.Popen(
         [sys._base_executable, str(ROOT / "run.py"), "--port", str(port)],
         cwd=ROOT,
-        env={**os.environ, **keys, "PYTHONPATH": sysconfig.get_path("purelib"), "PATO_DB": str(db)},
+        env={**os.environ, **keys, "PYTHONPATH": sysconfig.get_path("purelib"), "PATO_DB": str(db), **names},
     )
     try:
         for _ in range(80):
@@ -413,7 +437,7 @@ def live(browser, tmp):
         page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
         page.goto(url, wait_until="domcontentloaded")
         # The local server respects the browser language and shows the active flight.
-        page.locator("#ov-op").get_by_text(marker, exact=True).wait_for()
+        page.locator("#ov-crew").get_by_text(marker, exact=True).wait_for()
         assert page.evaluate("document.documentElement.lang") == "en"
         assert not page.locator("[data-pato-test]").count()
         assert page.locator("#away").is_hidden()
@@ -506,18 +530,23 @@ def flight_plan(browser, tmp):
                 assert panel.locator("#plan-approach-map polyline").count() == 2
                 for label in ("Najbliższe podejście", "Odległość przy minięciu", "Prędkość względna", "Rozłączenie"):
                     assert panel.get_by_text(label, exact=True).count() == 1
-                page.locator("#bc-who [data-p=p1]").click()
+                assert page.locator("#bc-name").inner_text() == "Player 1"
                 page.locator("#bc-operator").click()
                 gauges = page.locator("#bc-gauges")
                 gauges.get_by_text("Najbliższe podejście", exact=True).wait_for()
-                assert gauges.locator(".m").count() == 3
+                assert gauges.locator(".m").count() == 4
                 page.locator("#bc-who [data-p=p2]").click()
-                gauges.get_by_text("Oczekiwanie na telemetrię przypiętego pilota.").wait_for()
-                assert panel.is_hidden()
-                page.locator("#bc-who [data-p=p1]").click()
+                # Nothing ever came from the other pilot: the page says so and offers the live flight.
+                page.locator("#bc-title").get_by_text("Player 2: brak nadawania").wait_for()
+                assert panel.is_hidden() and gauges.is_hidden()
+                page.wait_for_timeout(550)
+                page.locator("#bc-invite").get_by_role("button", name="Zobacz lot: Player 1").click()
                 panel.scroll_into_view_if_needed()
                 check_layout(page, f"{width}px flight forecast")
                 assert not errors, errors
+            # A forecast needs a fresh reading, and the steps above may have taken longer than one stays fresh.
+            s.update(sequence=s["sequence"] + 1, game_ut=ut + 1, observed_at_utc=datetime.now(timezone.utc).isoformat())
+            assert post("/api/v1/ingest", s) == 200
             plan.update(approach=None, lander=None, orbiter=None)
             route.update(outcome="miss", has_entry=False, entry_ut=0)
             plan["events"].append(dict(id=uuid4().hex, ut=ut, kind="dock", first=a["name"], second=lander["name"]))
@@ -557,14 +586,17 @@ def away(browser, tmp):
             page.goto(url, wait_until="domcontentloaded")
             band = page.locator("#away")
             band.get_by_role("heading", name="Podczas Twojej nieobecności").wait_for()
-            # The band comes first on the page, above the operation panel.
-            assert band.bounding_box()["y"] < page.locator("#ov-op").bounding_box()["y"]
+            # Nobody flies: the evening leads, then what is next, then the pilots.
+            page.locator("#ov-moments .mom").first.wait_for()
+            tops = [page.locator(s).bounding_box()["y"] for s in ("#ov-session", "#ov-next", "#ov-crew", "#away")]
+            assert tops == sorted(tops), tops
+            assert re.match("Tak minął wieczór|Tak minęła sesja", page.locator("#ov-session-title").inner_text())
             assert band.locator(".ev").count() == 2
             # Each tally chip names a kind the Chronicle filter can show.
             assert page.evaluate("""() => [...document.querySelectorAll('#away [data-act=kind-history]')]
                 .every(b => [...document.getElementById('kind').options].some(o => o.value === b.dataset.kind))""")
             assert page.locator("#kind option[value=docking]").count() == 1
-            assert page.locator("#ov-op").get_by_text("Ostatni lot w kronice").count() == 1
+            assert page.locator("#ov-crew .tag.offline").count() == 2
             check_layout(page, f"{width}px away")
             band.get_by_role("button", name="Misje").click()
             page.wait_for_function("!document.getElementById('view-missions').hidden")
@@ -602,23 +634,111 @@ def away(browser, tmp):
         ctx.close()
 
 
+def signal(browser, tmp):
+    """Connected without a flight, flying, stale, lost and silent are five different things to say."""
+    names = {"PATO_P1_NAME": "Suchy", "PATO_P2_NAME": "Buła"}
+    with server(Path(tmp) / "signal.db", names) as (url, keys):
+        def post(player, tick, **change):
+            s = fixture(player, tick, int(time.time()) - tick).model_dump(mode="json")
+            s.update(change)
+            if change.get("quality") == "idle":
+                s = {k: s[k] for k in ("schema_version", "session_id", "sequence", "observed_at_utc", "quality")}
+            token = keys[f"PATO_{player.upper()}_INGEST"]
+            with urlopen(Request(url + "/api/v1/ingest", json.dumps(s).encode(),
+                                 {"Authorization": "Bearer " + token, "Content-Type": "application/json"}), timeout=3):
+                pass
+
+        post("p1", 1, quality="idle")
+        post("p2", 9, vessel_name="BLZK-2")
+        for width in (1440, 390):
+            ctx = browser.new_context(viewport={"width": width, "height": HEIGHTS[width]}, locale="pl-PL",
+                                      http_credentials={"username": "p1", "password": keys["PATO_P1_VIEW"]})
+            page = ctx.new_page()
+            errors = []
+            page.on("pageerror", lambda e: errors.append(str(e)))
+            page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
+            page.goto(url, wait_until="domcontentloaded")
+            crew = page.locator("#ov-crew")
+            crew.locator(".p1").get_by_text("Połączone, bez danych lotu").wait_for()
+            crew.locator(".p2").get_by_text("Lot na żywo", exact=False).wait_for()
+            visit(page, "broadcast")
+            page.locator("#bc-title").get_by_text("BLZK-2").wait_for()
+            page.locator("#bc-who").get_by_role("button", name="Pokaż Suchego").click()
+            page.locator("#bc-title").get_by_text("Czekamy na lot Suchego").wait_for()
+            assert page.locator("#bc-way li.ok").count() == 2 and page.locator("#bc-way li.wait").count() == 1
+            for gone in ("#bc-gauges", "#bc-stage", "#bc-map-panel", "#bc-instruments", "#bc-log-panel"):
+                assert page.locator(gone).is_hidden(), gone
+            check_layout(page, f"{width}px waiting for a flight")
+            page.locator("#bc-invite").get_by_role("button", name="Zobacz lot Buły").press("Enter")
+            assert page.evaluate("document.activeElement.id") == "bc-operator"
+            page.locator("#bc-title").get_by_text("BLZK-2").wait_for()
+            # The same readings, seen later: only the age changes what the page may claim.
+            page.evaluate("() => { stream.close(); stream = null; }")
+            def aged(seconds):
+                page.evaluate("s => { nowData.players.p2.age_s = s; lastReceive = performance.now(); connected = true; drawView(); }", seconds)
+
+            aged(22)
+            assert "Sygnał nieaktualny od" in page.locator("#bc-fresh").inner_text()
+            assert "Ostatnia znana pozycja" in page.locator("#bc-map-title").text_content()
+            aged(120)
+            assert page.locator("#bc-title").inner_text() == "Straciliśmy sygnał: BLZK-2"
+            assert "Nie wiemy, jak skończył się lot" in page.locator("#bc-watch").inner_text()
+            assert page.locator("#bc-way li.ok").count() == 0
+            check_layout(page, f"{width}px lost signal")
+            # The page's own lost connection says nothing about the pilot's signal.
+            for seconds in (5, 60, 300):
+                page.evaluate("s => { nowData.players.p2.age_s = s; lastReceive = performance.now(); connected = false; drawView(); }", seconds)
+                assert page.locator("#bc-fresh").inner_text() == "Brak połączenia z PATO"
+                assert page.locator("#bc-title").inner_text() == "BLZK-2"
+                assert "Ta strona straciła połączenie" in page.locator("#bc-watch").inner_text()
+            # The game was closed after the flight ended: nothing was lost.
+            page.evaluate("() => { nowData.players.p2.flight.phase = 'touchdown'; nowData.players.p2.age_s = 120; connected = true; drawView(); }")
+            assert page.locator("#bc-title").inner_text() == "Buła: brak nadawania"
+            # A launch is announced also while this pilot has no chart to show it on.
+            page.evaluate("() => { launchQueue.push({ id: 'x', type: 'launch', player_id: 'p1', vessel_name: 'Kaczor' }); nextLaunch(); }")
+            assert page.locator("#bc-launch-ship").is_visible()
+            page.evaluate("clearLaunch()")
+            aged(4000)
+            assert page.locator("#bc-title").inner_text() == "Buła: brak nadawania"
+            page.evaluate("() => { nowData.players.p1.age_s = 4000; lastReceive = performance.now(); drawView(); }")
+            assert page.locator("#bc-title").inner_text() == "Nikt teraz nie nadaje"
+            assert page.locator("#bc-way").is_hidden()
+            assert not errors, errors
+            ctx.close()
+
+
+def inflection(browser, demo_file):
+    page = browser.new_page()
+    page.goto(demo_file.resolve().as_uri())
+    got = page.evaluate("list => list.map(name => { names.p1 = name; return inflect('p1'); })",
+                        ["Suchy", "Buła", "Mewa", "Ola", "Kasia", "Maja", "Olga", "Bocian", "Player 1", "Jerry", "X"])
+    forms = [g and (g["gen"], g["acc"]) for g in got]
+    assert forms == [("Suchego", "Suchego"), ("Buły", "Bułę"), ("Mewy", "Mewę"), ("Oli", "Olę"), ("Kasi", "Kasię"),
+                     ("Mai", "Maję"), ("Olgi", "Olgę"), None, None, None, None], forms
+    page.close()
+
+
 def run(args):
-    with sync_playwright() as pw:
+    parts = {
+        "matrix": lambda browser, tmp: matrix(browser, args.demo),
+        "flows": lambda browser, tmp: flows(browser, args.demo),
+        "atlas": lambda browser, tmp: atlas(browser, args.demo),
+        "live": live, "away": away, "plan": flight_plan, "signal": signal,
+        "inflection": lambda browser, tmp: inflection(browser, args.demo),
+    }
+    chosen = args.only or list(parts)
+    with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
         browser = pw.chromium.launch(channel=args.channel, headless=True)
-        checked = matrix(browser, args.demo)
-        flows(browser, args.demo)
-        atlas(browser, args.demo)
-        with tempfile.TemporaryDirectory() as tmp:
-            live(browser, tmp)
-            away(browser, tmp)
-            flight_plan(browser, tmp)
+        results = {name: parts[name](browser, tmp) for name in chosen}
         browser.close()
+    if args.only:
+        return print("PASS:", ", ".join(chosen))
     print(
-        f"PASS: {checked} view checks (1920/1440/1024/390 px, both themes, EN/PL) without overflow or "
-        "overlapping text, zero external requests, English demo with PL/EN switch, mission card to Missions, "
-        "broadcast and map follow, browser-only Operator, replay, press in both languages, atlas geometry, levels, atlas page and "
-        "SVG fallback, mission goals after the atlas, a picture in every illustrated edition on a phone, "
-        "away band with Missions/Chronicle/replays and a first visit, "
+        f"PASS: {results['matrix']} view checks (1920/1440/1024/390 px, both themes, EN/PL) without overflow or "
+        "overlapping text, zero external requests, English demo with PL/EN switch, the evening's moments with replay "
+        "and paper, mission card to Missions, broadcast and map follow, a kept pilot who stays kept, replay, press in both "
+        "languages, atlas geometry, levels, atlas page and SVG fallback, mission goals after the atlas, a picture in every "
+        "illustrated edition on a phone, the evening first when nobody flies, a waiting, stale, lost and silent signal, "
         "authenticated SSE, reaction, HTML treated as text"
     )
 
@@ -627,4 +747,5 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("demo", type=Path)
     p.add_argument("--channel", default="msedge")
+    p.add_argument("--only", nargs="+", help="run some parts, to look into one of them")
     run(p.parse_args())
