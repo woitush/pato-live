@@ -71,6 +71,7 @@ def build(out):
                 previous = archives[-1] if archives else None
                 if previous is None or any(previous.get(k) != v for k, v in history.items()):
                     history["achievements"] = store.achievements(epoch + t)
+                    history["evening"] = store.evening(epoch + t)
                     archives.append(history)
                 live = store.live(epoch + t)
                 for player, row in live["players"].items():

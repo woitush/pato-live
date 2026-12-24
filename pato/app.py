@@ -22,7 +22,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from . import __version__, demo, missions, scans, science
 from .crash import CrashReport
 from .flight_plan import FlightPlan
-from .contracts import Article, Chronicle, Live, Reading, Receipt
+from .contracts import Article, Chronicle, EveningView, Live, Reading, Receipt
 from .model import Sample
 from .store import Ignored, PLAYERS, Store
 from .luna import poll_fleet, world_snapshot
@@ -439,6 +439,17 @@ def make_app(*, demo_mode=False, db_path=None, secrets=None, stock=False, names=
     async def fleet():
         path = os.getenv("PATO_LUNA_SNAPSHOT") if not demo_mode else None
         return await asyncio.to_thread(world_snapshot, path) if path else app.state.fleet
+
+    @app.get("/api/v1/evening", dependencies=[Depends(viewer)], responses={200: {"model": EveningView}})
+    async def evening():
+        """What the pilots did together in their newest run of play."""
+        data = app.state.store.evening(time.time())
+        if data is None:
+            raise HTTPException(503)
+        if app.state.photos:
+            for event in [m["event"] for m in data["moments"]] + [e for e in data["last"].values() if e]:
+                event["has_photo"] = app.state.photos.path(event["id"]).is_file()
+        return data
 
     @app.get("/api/v1/achievements", dependencies=[Depends(viewer)])
     async def achievements():

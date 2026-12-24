@@ -306,6 +306,66 @@ class Chronicle(BaseModel):
     summaries: list[Article] = []
 
 
+class Badge(BaseModel):
+    id: str
+    owner: Literal["p1", "p2", "agency"]
+    name: dict[Literal["pl", "en"], str]
+
+
+class Moment(BaseModel):
+    """What one flight of the evening is remembered for."""
+
+    kind: Literal["crash", "return", "landing", "splashdown", "docking", "flyby", "orbit"]
+    at: float
+    event: Event
+    orbit_at: float | None  # only for a return: when the same flight reached orbit
+    launched_at: float | None
+    comeback: bool  # the pilot's first touchdown after a crash the same evening
+    badges: list[Badge]
+    issue: int | None
+
+
+class CoursePoint(BaseModel):
+    kind: Kind
+    at: float
+
+
+class Course(BaseModel):
+    player_id: Player
+    vessel_name: str | None
+    vessel_id: str | None
+    points: list[CoursePoint]
+
+
+class Softest(BaseModel):
+    """Each pilot's gentlest measured splashdown. No winner when the page would show the same speed."""
+
+    winner: Player | None
+    speeds: dict[Player, float]
+
+
+class Undone(BaseModel):
+    player_id: Player
+    vessel_name: str | None
+    at: float
+
+
+class EveningView(BaseModel):
+    """The newest run of play without a long break. Times are Unix seconds."""
+
+    start: float | None
+    end: float | None
+    active: bool  # a collector has reported lately
+    waiting: bool  # someone is playing again, and this evening is the previous one
+    moments: list[Moment]
+    flights: list[Course]
+    tally: dict[Kind, int]
+    badges: int
+    softest: Softest | None
+    reverted: list[Undone]
+    last: dict[Player, Event | None]  # each pilot's newest event, however long ago
+
+
 class Receipt(BaseModel):
     archived: bool
     interval_s: int

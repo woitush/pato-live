@@ -25,6 +25,7 @@ One process listens on `127.0.0.1:8790`. Viewers use HTTP Basic with the user na
 | GET /api/v1/events | Viewer. `page` from 0, 50 events a page, newest first. Filters `player`, `kind`, `vessel` (part of the name), and `scope` (`all`, `career`, or `reverted`). Returns events, sessions, vessels, records, totals, articles, the 20 latest evening summaries, and atlas summaries `bodies` and `places`. |
 | GET /api/v1/press/summaries | Viewer. Evening summaries, newest first. `before` (edition number) and `limit` (1–50, default 20) page through older ones. |
 | GET /api/v1/press/media/{id}/{digest} | Viewer. Local editorial artwork referenced by a published article, or 404 when missing or changed. |
+| GET /api/v1/evening | Viewer. The newest run of play without a break of two hours: up to five `moments` (one per flight, with its event, badges and newspaper issue), the course of each flight in `flights`, `tally`, `badges`, `softest` splashdown when both pilots have a measured one, and `reverted` attempts, which count for nothing else. |
 | GET /api/v1/events/{id}/replay | Viewer. The readings of the stretch that ended with the event, up to 120 s. |
 | PUT /api/v1/events/{id}/photo | Owner's collector token. Recent launch, orbit, landing, splashdown or confirmed crash only. JPEG up to 300,000 bytes. Returns 204. Enabled by `PATO_PHOTO_DIR`. |
 | GET /api/v1/events/{id}/photo | Viewer. The private JPEG, or 404 if missing or evicted. |

@@ -183,9 +183,85 @@ const L = {
   sameTime: ["ten sam czas gry", "same game time"],
   later: [(x) => `${x} później`, (x) => `${x} later`],
   earlier: [(x) => `${x} wcześniej`, (x) => `${x} earlier`],
+  // the signal: what is known about a pilot's computer
+  sigLive: [(x) => `Lot na żywo, odczyt sprzed ${x}`, (x) => `Live flight, reading ${x} old`],
+  sigStale: [(x) => `Sygnał nieaktualny od ${x}`, (x) => `Signal out of date for ${x}`],
+  sigLost: ["Sygnał urwany w locie", "Signal lost in flight"],
+  sigWaiting: ["Połączone, bez danych lotu", "Connected, no flight data"],
+  sigOff: ["Nie nadaje", "Not transmitting"],
+  sigUnknown: ["Brak połączenia z PATO", "No connection to PATO"],
+  wayGame: ["KSP", "KSP"],
+  wayLauncher: ["Launcher", "Launcher"],
+  wayFlight: ["Lot", "Flight"],
+  waySends: ["nadaje", "transmitting"],
+  wayAnswers: ["odpowiada", "responding"],
+  wayNoData: ["brak danych", "no data"],
+  waySilent: ["brak wieści", "no word"],
+  watchFlight: [(id) => (inflect(id) ? `Zobacz lot ${inflect(id).gen}` : `Zobacz lot: ${pname(id)}`), (id) => `Watch ${pname(id)}’s flight`],
+  showPilot: [(id) => (inflect(id) ? `Pokaż ${inflect(id).acc}` : `Pokaż: ${pname(id)}`), (id) => `Show ${pname(id)}`],
+  signalDetails: ["Szczegóły", "Details"],
+  waitingFlight: ["Czekamy na lot", "Waiting for a flight"],
+  waitingFlightOf: [(id) => (inflect(id) ? `Czekamy na lot ${inflect(id).gen}` : `Czekamy na lot: ${pname(id)}`), (id) => `Waiting for ${pname(id)}’s flight`],
+  waitingText: ["PATO jest połączone z grą i czeka na dane lotu. Wczytaj statek albo wyłącz pauzę, a lot pojawi się tu sam.",
+    "PATO is connected to the game and waiting for flight data. Load a vessel or unpause, and the flight will appear here."],
+  noFlightEver: ["Jeszcze bez lotu", "No flight yet"],
+  firstRecord: ["Zapis zacznie się przy pierwszym starcie.", "Recording begins with the first launch."],
+  lastWas: [(x) => `Ostatnio: ${x}`, (x) => `Last: ${x}`],
+  noEnding: ["końca nie zapisano", "no recorded ending"],
+  // the evening
+  whatNext: ["Co następne?", "What’s next?"],
+  sesTonight: ["Dzisiejsza sesja", "This session"],
+  sesEvening: ["Tak minął wieczór", "How the evening went"],
+  sesOver: ["Tak minęła sesja", "How the session went"],
+  sesPrevious: ["Poprzednia sesja", "The previous session"],
+  sesWaitingNote: ["Nowa sesja czeka na pierwszy start.", "A new session is waiting for its first launch."],
+  sesFirst: ["Sesja czeka na pierwszy start", "The session is waiting for its first launch"],
+  sesEmpty: ["Tu zbierze się Wasza sesja", "Your session will gather here"],
+  sesEmptyText: ["Po starcie zobaczysz tu przebieg lotów i momenty warte powtórki.", "After a launch, this shows how the flights went and the moments worth replaying."],
+  sesNoMoments: ["Momenty pojawią się po pierwszej orbicie, lądowaniu albo katastrofie.", "Moments appear after the first orbit, landing or crash."],
+  sesLoading: ["Wczytywanie sesji…", "Loading the session…"],
+  sesError: ["Nie udało się wczytać sesji. Spróbujemy ponownie za chwilę.", "The session could not be loaded. Trying again shortly."],
+  sesSince: [(x) => `od ${x}, trwa`, (x) => `since ${x}, under way`],
+  sesCurve: ["Przebieg sesji: loty obu pilotów w czasie, między powierzchnią a orbitą. Schemat, nie skala.",
+    "Course of the session: both pilots’ flights in time, between the surface and orbit. Not to scale."],
+  curveOrbit: ["Orbita", "Orbit"],
+  curveGround: ["Powierzchnia", "Surface"],
+  momCrash: [(v) => `Katastrofa: ${v}`, (v) => `${v} crashes`],
+  momReturn: [(v) => `${v}: orbita i powrót`, (v) => `${v}: orbit and back`],
+  momBack: [(who, kind) => `${who} wraca i ${kind === "splashdown" ? "woduje" : "ląduje"}`, (who, kind) => `${who} is back with a ${kind === "splashdown" ? "splashdown" : "landing"}`],
+  momBackText: [(x) => `Po katastrofie udany lot ${x}.`, (x) => `After the crash, a good flight by ${x}.`],
+  momTouch: [(v, kind, body) => `${v}: ${kind === "splashdown" ? "wodowanie" : "lądowanie"}${body && body !== "Kerbin" ? ", " + body : ""}`,
+    (v, kind, body) => `${v}: ${kind === "splashdown" ? "splashdown" : "landing"}${body && body !== "Kerbin" ? ", " + body : ""}`],
+  momOrbit: [(v, body) => `${v} na orbicie${body && body !== "Kerbin" ? ", " + body : ""}`, (v, body) => `${v} in orbit${body && body !== "Kerbin" ? ", " + body : ""}`],
+  momDocking: [(v) => `${v}: dokowanie`, (v) => `${v} docks`],
+  momFlyby: [(v, body) => `${v}: przelot${body ? ", " + body : ""}`, (v, body) => `${v}: flyby${body ? ", " + body : ""}`],
+  momHitGround: [(x) => `Uderzenie w ziemię z prędkością ${x}.`, (x) => `Hit the ground at ${x}.`],
+  momHitWater: [(x) => `Uderzenie w wodę z prędkością ${x}.`, (x) => `Hit the water at ${x}.`],
+  momLost: ["Statek stracony. Prędkości uderzenia nie zapisano.", "Vessel lost. No impact speed was recorded."],
+  momAfterLaunch: [(x) => `Czas od startu: ${x}.`, (x) => `Time since launch: ${x}.`],
+  momOrbitThen: [(a, kind, b) => `Orbita o ${a}, ${kind === "splashdown" ? "wodowanie" : "lądowanie"} o ${b}.`, (a, kind, b) => `Orbit at ${a}, ${kind === "splashdown" ? "splashdown" : "landing"} at ${b}.`],
+  momSpeed: [(x) => `Prędkość przy zetknięciu: ${x}.`, (x) => `Speed on contact: ${x}.`],
+  momNoSpeed: ["Prędkości zetknięcia nie zapisano.", "No contact speed was recorded."],
+  momStillUp: ["Lot trwa.", "The flight is under way."],
+  momUnknownEnd: ["Końca lotu nie zapisano.", "The end of the flight was not recorded."],
+  momDockedWith: [(x) => `Połączenie: ${x}.`, (x) => `Docked with ${x}.`],
+  momBadges: [(names, more) => `Odznaka: ${names}${more ? ` i jeszcze ${more}` : ""}`, (names, more) => `Badge: ${names}${more ? ` and ${more} more` : ""}`],
+  replayOf: [(x) => `Powtórka: ${x}`, (x) => `Replay: ${x}`],
+  paperNo: [(n) => `Gazeta nr ${n}`, (n) => `Paper no. ${n}`],
+  "n.orbit": [(n) => plural(n, "orbita", "orbity", "orbit"), (n) => (n === 1 ? "orbit" : "orbits")],
+  "n.splashdown": [(n) => plural(n, "wodowanie", "wodowania", "wodowań"), (n) => (n === 1 ? "splashdown" : "splashdowns")],
+  "n.landing": [(n) => plural(n, "lądowanie", "lądowania", "lądowań"), (n) => (n === 1 ? "landing" : "landings")],
+  "n.docking": [(n) => plural(n, "dokowanie", "dokowania", "dokowań"), (n) => (n === 1 ? "docking" : "dockings")],
+  "n.flyby": [(n) => plural(n, "przelot", "przeloty", "przelotów"), (n) => (n === 1 ? "flyby" : "flybys")],
+  "n.crash": [(n) => plural(n, "katastrofa", "katastrofy", "katastrof"), (n) => (n === 1 ? "crash" : "crashes")],
+  "n.badge": [(n) => plural(n, "odznaka", "odznaki", "odznak"), (n) => (n === 1 ? "badge" : "badges")],
+  sesReverted: [(n) => `${n} ${plural(n, "cofnięta próba nie liczy się", "cofnięte próby nie liczą się", "cofniętych prób nie liczy się")}`,
+    (n) => `${n} reverted ${n === 1 ? "attempt" : "attempts"} not counted`],
+  sesHideReverted: ["Ukryj cofnięte próby", "Hide reverted attempts"],
+  duelWon: ["Miększe wodowanie:", "Softest splashdown:"],
+  duelDraw: [(x) => `Remis w wodowaniu: ${x}`, (x) => `Splashdowns level at ${x}`],
   // overview
   nowInAgency: ["Teraz w agencji", "Now at the agency"],
-  inFlight: [(n, all) => `${n} z ${all} w locie`, (n, all) => `${n} of ${all} flying`],
   sharedWorld: ["Pozycje w układzie", "System positions"],
   toTracker: ["Atlas →", "Atlas →"],
   recentEvents: ["Ostatnie wydarzenia", "Recent events"],
@@ -194,14 +270,6 @@ const L = {
   toNews: ["Gazeta →", "Newspapers →"],
   agencyRecord: ["Dorobek agencji", "Agency record"],
   toPatches: ["Naszywki →", "Patches →"],
-  topOperation: ["Najważniejsza operacja", "Top operation"],
-  watch: ["Oglądaj transmisję", "Watch the broadcast"],
-  showOnMap: ["Pokaż na mapie", "Show on the map"],
-  pilotLine: [(n) => `pilot ${n}`, (n) => `pilot ${n}`],
-  phaseFor: [(x) => `faza od ${x}`, (x) => `this phase for ${x}`],
-  nobodyFlying: ["Nikt teraz nie leci", "Nobody is flying right now"],
-  lastFlight: ["Ostatni lot w kronice", "Last flight in the chronicle"],
-  noFlightsYet: ["Kronika jest jeszcze pusta. Pierwszy potwierdzony start pojawi się tutaj.", "The chronicle is still empty. The first confirmed launch will appear here."],
   replay: ["Powtórka", "Replay"],
   away: ["Podczas Twojej nieobecności", "While you were away"],
   awayFirst: ["Ostatnio w agencji", "Lately at the agency"],
@@ -398,10 +466,40 @@ const L = {
   lunaDown: ["Flota chwilowo niedostępna.", "Fleet unavailable right now."],
   noAltitude: ["brak wysokości", "no altitude"],
   latLon: [(a, b) => `Szerokość / długość: ${a}° / ${b}°`, (a, b) => `Latitude / longitude: ${a}° / ${b}°`],
-  // broadcast
-  broadcastOf: [(n) => `Kontrola lotów · ${n}`, (n) => `Mission control · ${n}`],
+  // broadcast: one sentence on what to watch, by phase
+  "w.pad": ["Statek stoi na wyrzutni. Start poznasz po tym, że zacznie się wznosić.", "The vessel is on the pad. You will see the launch when it starts climbing."],
+  "w.ascent": [(b, atm) => "Patrz na apoapsydę. " + (atm ? `${b}: atmosfera kończy się na ${atm} km.` : "Pokazuje, jak wysoko doleci statek."),
+    (b, atm) => "Watch the apoapsis. " + (atm ? `${b}’s atmosphere ends at ${atm} km.` : "It shows how high the vessel will get.")],
+  "w.coast": ["Statek leci bez ciągu. Patrz, ile zostało do apoapsydy.", "The vessel is coasting. Watch the time left to apoapsis."],
+  "w.insertion": [(b, atm) => "Patrz na peryapsydę. " + (atm ? `Gdy przekroczy ${atm} km, orbita ominie atmosferę.` : "Gdy przekroczy zero, tor ominie powierzchnię."),
+    (b, atm) => "Watch the periapsis. " + (atm ? `Above ${atm} km the orbit clears the atmosphere.` : "Above zero the path clears the surface.")],
+  "w.orbit": [(b, atm) => "Patrz na peryapsydę, najniższy punkt orbity." + (atm ? ` Powyżej ${atm} km atmosfera nie hamuje statku.` : ""),
+    (b, atm) => "Watch the periapsis, the lowest point of the orbit." + (atm ? ` Above ${atm} km the atmosphere does not slow the vessel.` : "")],
+  "w.landing": ["Patrz na opadanie. Jeśli statek dotknie powierzchni przy 8 m/s lub więcej, PATO zapisze twarde lądowanie.",
+    "Watch the descent rate. At 8 m/s or more on contact, PATO records a hard landing."],
+  "w.touchdown": [(x) => (x ? `Zetknięcie z prędkością ${x}.` : "Prędkości zetknięcia nie zapisano."), (x) => (x ? `Contact at ${x}.` : "No contact speed was recorded.")],
+  "w.surface": ["Statek stoi. Następny ruch to start.", "The vessel is at rest. The next move is a launch."],
+  cutText: ["Ta strona straciła połączenie z PATO i łączy się ponownie. Lot może trwać dalej.",
+    "This page lost its connection to PATO and is reconnecting. The flight may still be going on."],
+  staleText: [(x) => `Od ${x} nie ma nowych odczytów. Liczby poniżej są z ostatniego sygnału.`, (x) => `No new readings for ${x}. The numbers below come from the last signal.`],
+  lostTitle: [(v) => `Straciliśmy sygnał: ${v}`, (v) => `Signal lost: ${v}`],
+  lostText: [(x, last) => `Ostatni odczyt przyszedł ${x} temu${last ? ": " + last : ""}. Nie wiemy, jak skończył się lot.`,
+    (x, last) => `The last reading came ${x} ago${last ? ": " + last : ""}. We don’t know how the flight ended.`],
+  offTitle: [(n) => `${n}: brak nadawania`, (n) => `${n} is not transmitting`],
+  offText: ["Nic nie przychodzi z komputera pilota. Lot pojawi się tu po uruchomieniu gry z PATO.", "Nothing is arriving from the pilot’s computer. The flight will appear here once the game is started with PATO."],
+  nobodyTitle: ["Nikt teraz nie nadaje", "Nobody is transmitting now"],
+  nobodyText: [(x) => (x ? `Ostatni sygnał: ${x}.` : "Lot pojawi się tu po uruchomieniu gry z PATO."), (x) => (x ? `Last signal: ${x}.` : "A flight will appear here once the game is started with PATO.")],
+  seeEvening: ["Zobacz przebieg sesji", "See how the session went"],
+  lastEventOf: [(id) => (inflect(id) ? `Ostatnio u ${inflect(id).gen}` : `Ostatnio: ${pname(id)}`), (id) => `${pname(id)}’s last event`],
+  hardFrom: ["twarde lądowanie od 8 m/s", "hard landing from 8 m/s"],
+  atmTo: [(x) => `atmosfera do ${x} km`, (x) => `atmosphere up to ${x} km`],
+  keepPilot: [(id) => (inflect(id) ? `Trzymaj ${inflect(id).acc} na ekranie` : `Trzymaj na ekranie: ${pname(id)}`), (id) => `Keep ${pname(id)} on screen`],
+  releasePilot: [(id) => (inflect(id) ? `Odepnij ${inflect(id).acc}` : `Odepnij: ${pname(id)}`), (id) => `Unpin ${pname(id)}`],
+  keptNote: [(id) => (inflect(id) ? `Na stałe trzymasz ${inflect(id).acc}.` : `Na stałe na ekranie: ${pname(id)}.`), (id) => `You keep ${pname(id)} on screen.`],
+  backTo: [(id) => (inflect(id) ? `Wróć do ${inflect(id).gen}` : `Wróć: ${pname(id)}`), (id) => `Back to ${pname(id)}`],
+  lastPosition: ["Ostatnia znana pozycja", "Last known position"],
+  chartBefore: [(x) => `${x} przed utratą sygnału`, (x) => `${x} before the signal dropped`],
   chartMetric: ["Dane na wykresie", "Chart metric"],
-  telemetryTrend: ["Trend telemetrii", "Telemetry trend"],
   phaseAuto: ["Według fazy lotu", "By flight phase"],
   flightMap: ["Minimapa", "Flight map"],
   bcOrbit: ["Orbita", "Orbit"],
@@ -410,7 +508,6 @@ const L = {
   bcMotion: ["Ruch i pozycja", "Motion and position"],
   bcVehicle: ["Pojazd i zasoby", "Vehicle and resources"],
   bcSchematic: ["Schemat orbity", "Orbital schematic"],
-  bcUnavailable: ["Szczegóły pojawią się po odebraniu telemetrii lotu.", "Instruments will appear when flight telemetry arrives."],
   planTitle: ["Prognoza lotu", "Flight forecast"],
   planCoast: ["Prognoza na obecnym kursie, bez kolejnego odpalenia silnika", "Predicted from the current trajectory, without another burn"],
   brakeTitle: ["Margines hamowania", "Braking margin"],
@@ -460,22 +557,10 @@ const L = {
   missionLog: ["Dziennik misji", "Mission log"],
   noNotes: ["Jeszcze bez zdarzeń w tym locie.", "No events in this flight yet."],
   autoFollow: ["Autośledzenie", "Auto-follow"],
-  operatorMode: ["Operator", "Operator"],
-  operatorPinned: [(pilot) => `Przypięty pilot · ${pilot}`, (pilot) => `Pinned pilot · ${pilot}`],
-  operatorNoSignal: ["Oczekiwanie na telemetrię przypiętego pilota.", "Waiting for telemetry from the pinned pilot."],
-  operatorStale: ["Sygnał nieaktualny. Odczyty wrócą z nową telemetrią.", "Signal is stale. Flight readings will resume with fresh telemetry."],
-  operatorNoReadings: ["Brakuje odczytów dla tej fazy lotu.", "No readings are available for this flight phase."],
   operatorNoBrake: ["Za mały ciąg", "Insufficient thrust"],
   followPilot: ["Śledzony pilot", "Followed pilot"],
   fullscreen: ["Pełny ekran", "Full screen"],
   chartWindow: [(x, s) => `${x} · ostatnie ${s} s`, (x, s) => `${x} · last ${s} s`],
-  noFlight: ["Brak lotu", "No flight"],
-  idleText: ["Pilot nie ma teraz aktywnego lotu.", "The pilot has no active flight right now."],
-  signalLost: ["Utrata sygnału", "Signal lost"],
-  signalLostText: [
-    (x) => `Ostatni odczyt ${x} temu. Lot mógł trwać dalej: portal czeka na telemetrię z komputera pilota.`,
-    (x) => `Last reading ${x} ago. The flight may still be going: the page is waiting for telemetry from the pilot's PC.`,
-  ],
   atmLine: [(x) => `granica atmosfery ${x}`, (x) => `edge of the atmosphere ${x}`],
   surfaceLine: ["powierzchnia", "surface"],
   noMeasurements: ["Brak pomiarów", "No measurements"],
@@ -588,6 +673,19 @@ const t = (key, ...a) => {
   return typeof v === "function" ? v(...a) : v;
 };
 const loc = () => (lang === "en" ? "en-GB" : "pl-PL");
+const plural = (n, one, few, many) =>
+  n === 1 ? one : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? few : many;
+// Polish needs a pilot's name in two more cases. Only endings with one safe answer are
+// inflected; for any other name the sentence is built around the name as given.
+function inflect(id) {
+  const name = pname(id);
+  // Adjectives: Suchy, Suchego. A doubled consonant (Jerry) marks a borrowed name.
+  if (/^\p{L}{2,}y$/u.test(name) && !/(\p{L})\1y$/u.test(name)) return { gen: name.slice(0, -1) + "ego", acc: name.slice(0, -1) + "ego" };
+  if (!/^\p{L}{2,}a$/u.test(name)) return null;
+  const stem = name.slice(0, -1);
+  const gen = /i$/.test(stem) ? stem : /[kgl]$/.test(stem) ? stem + "i" : /[aeiouy]j$/.test(stem) ? stem.slice(0, -1) + "i" : stem + "y";
+  return { gen, acc: stem + "ę" };
+}
 
 /* ---------- safe markup ---------- */
 // Names of players and vessels come from outside. Everything interpolated is escaped.
@@ -728,6 +826,15 @@ const day = (x, weekday) =>
     year: "numeric",
     ...(weekday ? { weekday: "long" } : {}),
   });
+// The evening is told in the reader's own time. The Chronicle keeps UTC and says so.
+const hhmm = (ms) => new Date(ms).toLocaleTimeString(loc(), { hour: "2-digit", minute: "2-digit", hour12: false });
+const sameEvening = (ms) => Math.abs(realNow() - ms) < 12 * 3600e3;
+const atTime = (ms) => (sameEvening(ms) ? "" : new Date(ms).toLocaleDateString(loc(), { day: "numeric", month: "short" }) + ", ") + hhmm(ms);
+// The demo plays a fixed fictional day, so its "now" is the newest reading.
+function realNow() {
+  const sampled = packet ? Object.values(nowData?.players || {}).map((row) => Date.parse(row.sample?.received_at)).filter(Number.isFinite) : [];
+  return sampled.length ? Math.max(...sampled) : Date.now();
+}
 const shortDay = (x) => new Date(x).toLocaleDateString(loc(), { timeZone: "UTC", day: "numeric", month: "short", year: "numeric" });
 const two = (n) => String(n).padStart(2, "0");
 const degrees = (x, plus, minus) => nf(Math.abs(x), 1) + "° " + (x >= 0 ? plus : minus);
@@ -761,7 +868,7 @@ function velo(v) {
   if (Math.abs(v) < 0.05) v = 0;
   return { value: Math.abs(v) < 100 ? nf(v, 1) : nf(Math.round(v)), unit: "m/s" };
 }
-const words = (o) => o.value + (o.unit ? " " + o.unit : "");
+const words = (o) => o.value + (o.unit ? "\u00a0" + o.unit : "");
 function span(s) {
   if (!Number.isFinite(s) || s < 0) return "—";
   s = Math.round(s);
@@ -800,6 +907,37 @@ function phaseOf(row) {
   const s = row.sample || {};
   if (s.quality === "idle" || !s.situation) return "idle";
   return row.flight?.phase || "idle";
+}
+// What the page knows about a pilot. A reading without a flight proves that the launcher
+// and the game answer; silence proves nothing about either.
+function linkOf(row) {
+  const a = age(row), phase = phaseOf(row);
+  // Without a connection of its own the page cannot tell what the pilots' signals do.
+  if (!connected) return a != null && a < 600 && phase !== "idle" ? "cut" : "unknown";
+  if (a == null) return "off";
+  if (phase === "idle") return a < 45 ? "waiting" : "off";
+  if (a < 45) return a < 15 ? "live" : "stale";
+  // A vessel standing on the ground when the game closed is a finished flight, not a lost one.
+  return a < 600 && !["pad", "touchdown", "surface"].includes(phase) ? "lost" : "off";
+}
+const inFlight = (row) => ["live", "stale", "cut"].includes(linkOf(row));
+function signal(row) {
+  const link = linkOf(row);
+  if (link === "live") return tag("live", t("sigLive", fmt(age(row), "s")));
+  if (link === "stale") return tag("stale", t("sigStale", fmt(age(row), "s")));
+  if (link === "lost") return tag("stale", t("sigLost"));
+  if (link === "waiting") return tag("linked", t("sigWaiting"));
+  return tag("offline", t(link === "unknown" || link === "cut" ? "sigUnknown" : "sigOff"));
+}
+// The pilot's newest chronicle entry, in words.
+function latestOf(id) {
+  const seen = feed.find((x) => x.player_id === id && x.type !== "staging"), kept = story?.last?.[id];
+  const e = !seen || (kept && Date.parse(kept.real_timestamp) > Date.parse(seen.real_timestamp)) ? kept : seen;
+  if (!e) return null;
+  const at = Date.parse(e.real_timestamp),
+    speed = Number.isFinite(e.touchdown_m_s) ? words(velo(e.touchdown_m_s)) : "";
+  if (!known.has(e.id)) known.set(e.id, e);
+  return { e, text: [kindName(e.type), atTime(at), speed, e.type === "launch" ? t("noEnding") : ""].filter(Boolean).join(", ") };
 }
 // The drawing for a flight follows its phase, so a descent to the Mun is not shown as a launch.
 function sceneOf(row, phase) {
@@ -867,36 +1005,25 @@ function parts(row) {
     since: { label: t("sinceContact"), value: span(s.game_ut - f.touchdown?.game_ut), unit: "" },
   };
 }
-// The two or three readings that matter right now.
-function hero(row, phase) {
-  const p = parts(row);
-  const set = {
-    pad: [p.stage, p.alt, p.throttle],
-    ascent: [p.climb, p.alt, p.speed],
-    coast: [p.ap, p.next || p.toAp, p.alt],
-    insertion: [p.pe, p.toAp, p.orbital],
-    orbit: [p.ap, p.pe, p.next || p.orbital],
-    landing: [p.ground, p.climb, p.fuel || p.speed],
-    touchdown: [p.place, p.before, p.since],
-    surface: [p.place, p.sea],
-  };
-  return (set[phase] || []).filter(Boolean).slice(0, 3);
-}
-// The five readings across the bottom of the broadcast, chosen by phase.
+// Four readings by phase. The first is the one the sentence above them names.
 function gaugesFor(row, phase) {
-  const p = parts(row);
+  const p = parts(row),
+    atm = BODIES[p.s.body]?.[1],
+    edge = (r) => (atm && !(p.s.pe_m < 0 && r === p.pe) ? { ...r, sub: t("atmTo", atm), up: false } : r),
+    fall = { ...p.climb, sub: t("hardFrom") };
   const set = {
-    pad: [p.alt, p.speed, p.climb, p.throttle, p.stage],
-    ascent: [p.alt, p.speed, p.climb, p.throttle, p.ap],
-    coast: [p.ap, p.next || p.toAp, p.alt, p.speed, p.throttle],
-    insertion: [p.pe, p.toAp, p.alt, p.orbital, p.throttle],
-    orbit: [p.ap, p.pe, p.next || p.toAp, p.orbital, p.alt],
-    landing: [p.ground, p.climb, p.fuel, p.speed, p.throttle],
-    touchdown: [p.place, p.before, p.since, p.sea],
-    surface: [p.place, p.sea, p.speed],
+    pad: [p.stage, p.alt, p.fuel, p.throttle],
+    ascent: [edge(p.ap), p.climb, p.alt, p.throttle],
+    coast: [p.toAp, p.ap, p.alt, p.speed],
+    insertion: [edge(p.pe), p.ap, p.toAp, p.orbital],
+    orbit: [edge(p.pe), p.ap, p.next || p.toAp, p.orbital],
+    landing: [fall, p.ground, p.speed, p.fuel || p.throttle],
+    touchdown: [p.before, p.place, p.since, p.sea],
+    surface: [p.place, p.sea, p.fuel],
   };
   return (set[phase] || []).filter(Boolean);
 }
+const hero = (row, phase) => gaugesFor(row, phase).slice(0, 3);
 // The fuller list for the followed player on the map.
 function details(row, phase) {
   const p = parts(row),
@@ -990,8 +1117,7 @@ function operation() {
   }
   return best;
 }
-const flying = () => (nowData ? Object.values(nowData.players).filter((r) => phaseOf(r) !== "idle" && stateOf(r) !== "offline").length : 0);
-const allOffline = () => !nowData || Object.values(nowData.players).every((r) => stateOf(r) === "offline");
+const allOffline = () => !nowData || (connected && Object.values(nowData.players).every((r) => stateOf(r) === "offline"));
 
 /* ---------- bodies ---------- */
 // Stock radius and atmosphere height in kilometres, and what each body circles.
@@ -1422,7 +1548,7 @@ const bars = (row) =>
 const replayBtn = (e) => h`<button type="button" class="btn small ghost" data-act="replay" data-id="${e.id}" data-fk="${"r" + e.id}">${t("replay")}</button>`;
 function eventRow(e, withReplay = true) {
   known.set(e.id, e);
-  return h`<div class="ev ${e.player_id}"><span class="t mono">${clock(e.real_timestamp)}</span><span class="ic">${kindIcon(e.type)}</span><span><b>${kindName(e.type)}</b><small>${[ship(e), pname(e.player_id), e.body].filter(Boolean).join(" · ")}${e.reverted ? " · " + t("revertedAttempt") : ""}</small></span>${withReplay ? replayBtn(e) : ""}</div>`;
+  return h`<div class="ev ${e.player_id}"><span class="t mono">${atTime(Date.parse(e.real_timestamp))}</span><span class="ic">${kindIcon(e.type)}</span><span><b>${kindName(e.type)}</b><small>${[ship(e), pname(e.player_id), e.body].filter(Boolean).join(" · ")}${e.reverted ? " · " + t("revertedAttempt") : ""}</small></span>${withReplay ? replayBtn(e) : ""}</div>`;
 }
 // The demo carries the drawing inline. One blob serves every frame that shows it.
 const art = (() => {
@@ -1449,7 +1575,7 @@ function drawTop() {
   put($("mode"), nowData ? (demo ? t("demoBadge") : t("privateBadge")) : t("connecting"));
   $("mode").className = "mode" + (nowData ? (demo ? " demo" : " private") : "");
   // Pilots have independent game clocks. Operator mode uses the pinned pilot's clock.
-  const pinned = view === "broadcast" && operatorPilot;
+  const pinned = view === "broadcast" && operatorPilot && broadcastPilot();
   let best = null;
   for (const [id, row] of Object.entries(nowData?.players || {})) {
     if (pinned && (id !== pinned || stateOf(row) !== "online")) continue;
@@ -1472,73 +1598,51 @@ function drawTop() {
 }
 
 /* ---------- overview ---------- */
-function drawOverview() {
-  const op = operation(),
-    away = allOffline();
-  drawAway(away);
-  // Pilots
-  setHTML(
-    $("ov-crew"),
-    h`${PLAYERS.map((id) => {
-      const row = nowData?.players[id];
-      if (!row) return "";
-      const phase = phaseOf(row),
-        s = row.sample || {},
-        idle = phase === "idle";
-      const vessel = archive?.vessels.find((v) => v.player_id === id);
-      return h`<div class="who ${id}${idle ? " idle" : ""}">
-        ${crop(idle ? "launch" : sceneOf(row, phase), "", "thumb")}
-        <div><div class="name"><b class="pc">${pname(id)}</b> ${fresh(row)}</div>
-        <div class="vs">${idle ? "" : h`<span class="phase">${phaseLabel(row, phase)}</span> `}<b>${idle ? (vessel ? vessel.vessel_name : t("noVessel")) : ship(s)}</b>${idle ? (vessel ? " · " + agoText(Date.parse(vessel.observed_at_utc)) : "") : " · " + (s.body || "—")}</div>
-        <div class="kv">${hero(row, phase).slice(0, 2).map((r) => reading(r))}</div></div></div>`;
-    })}`,
-  );
-  put($("ov-count"), nowData ? t("inFlight", flying(), PLAYERS.length) : "");
-  drawMissionCard();
-  // Top operation, or the last flight when nobody is flying
-  const op$ = $("ov-op");
-  if (op) {
-    const { id, row, phase } = op,
-      s = row.sample || {},
-      held = s.game_ut - row.flight?.since_ut;
-    op$.className = "panel op " + id;
-    // The frame stays put. Only its contents change, so the chart is not rebuilt every second.
-    if (!$("ov-fig"))
-      setHTML(
-        op$,
-        h`<div class="ophead" id="op-head"></div><h1 id="op-title"></h1><div class="sub" id="op-sub"></div><div class="row" id="op-row"></div><div class="act" id="op-act"></div><div class="figcap lbl" id="op-cap"></div><div class="fig" id="ov-fig"></div>`,
-      );
-    setHTML($("op-head"), h`<span class="lbl">${t("topOperation")}</span>${fresh(row)}`);
-    put($("op-title"), ship(s));
-    setHTML($("op-sub"), h`<span class="phase">${phaseLabel(row, phase)}</span> ${[s.body, t("pilotLine", pname(id)), held >= 1 ? t("phaseFor", span(held)) : "", met(s.met_s)].filter(Boolean).join(" · ")}`);
-    setHTML($("op-row"), h`${hero(row, phase).map((r, i) => reading(r, { size: "big", accent: i === 0 }))}`);
-    const spec = chartSpec(row, phase), trace = chartTrace(row.trace || [], spec);
-    put($("op-cap"), t("chartWindow", spec.name, trace.seconds));
-    setHTML(
-      $("op-act"),
-      h`<button type="button" class="btn op-watch" data-act="watch" data-p="${id}" data-fk="watch">${icon("broadcast")} ${t("watch")}</button><button type="button" class="btn ghost" data-act="mapof" data-p="${id}" data-fk="mapof">${t("showOnMap")}</button>`,
-    );
-    fit($("ov-fig"), (W, H) => chartSVG(W, H, trace, spec, id));
-  } else {
-    if ($("ov-fig")) unfit($("ov-fig"));
-    const last = feed.find((e) => e.type !== "staging");
-    op$.className = "panel op quiet" + (last ? " " + last.player_id : "");
-    setHTML(
-      op$,
-      h`<div class="ophead"><span class="lbl">${away ? t("lastFlight") : t("nobodyFlying")}</span></div>
-      ${
-        last
-          ? h`<h1>${ship(last)}</h1><div class="sub">${[kindName(last.type), last.body, t("pilotLine", pname(last.player_id)), when(last.real_timestamp)].filter(Boolean).join(" · ")}</div>
-            <div class="lastflight">${crop(last.type, t("cap." + last.type))}<div class="row">${[
-              Number.isFinite(last.alt_m) ? reading({ label: t("fAlt"), ...dist(last.alt_m) }, { size: "big" }) : "",
-              Number.isFinite(last.touchdown_m_s) ? reading({ label: t("fFall"), ...velo(last.touchdown_m_s) }, { size: "big" }) : "",
-              Number.isFinite(last.game_ut) ? reading({ label: t("fGame"), value: "UT " + fmt(last.game_ut), unit: "", sub: kerbinDate(last.game_ut) }) : "",
-            ]}</div></div>
-            <div class="act">${replayBtn(last)}<button type="button" class="btn ghost" data-go="history">${t("historyLink")}</button></div>`
-          : h`<p class="empty">${t("noFlightsYet")}</p>`
-      }`,
-    );
+let story = null, storyFailed = false, storyOpen = false;
+async function loadEvening() {
+  try {
+    story = packet ? archive?.evening || null : await get("/api/v1/evening");
+    storyFailed = false;
+  } catch {
+    storyFailed = true;
   }
+  if ((view === "overview" || view === "broadcast") && nowData) drawView();
+}
+// Until the server has answered, nobody can say that a pilot has never flown.
+const noFlightTitle = () => (story ? t("noFlightEver") : "…");
+function pilotCard(id) {
+  const row = nowData?.players[id];
+  if (!row) return "";
+  const link = linkOf(row), phase = phaseOf(row), last = latestOf(id), fly = inFlight(row);
+  const title = fly || link === "lost" ? ship(row.sample) : link === "waiting" ? t("waitingFlight") : last ? ship(last.e) : noFlightTitle();
+  const button = fly || link === "lost"
+    ? h`<button type="button" class="btn${fly ? " op-watch" : " ghost"}" data-act="watch" data-p="${id}" data-fk="${"watch" + id}">${fly ? t("watchFlight", id) : t("signalDetails")}</button>`
+    : last ? h`<button type="button" class="btn ghost" data-act="replay" data-id="${last.e.id}" data-fk="${"last" + id}" aria-label="${t("replayOf", ship(last.e))}">${t("replay")}</button>` : "";
+  return h`<article class="panel pilot ${id} is-${link}"><div>
+    <div class="name"><b class="pc">${pname(id)}</b> ${signal(row)}</div><h3>${title}</h3>
+    ${fly ? h`<div class="vs"><span class="phase">${phaseLabel(row, phase)}</span> ${row.sample.body || ""}</div>
+      <div class="kv">${hero(row, phase).slice(0, 2).map((r) => reading({ ...r, sub: "" }))}</div>`
+    : link === "lost" ? h`<p class="subtle">${t("lostText", span(age(row)), lastReading(row))}</p>`
+    : h`<p class="subtle">${last ? t("lastWas", last.text) : story ? t("firstRecord") : ""}</p>`}
+  </div>${button}</article>`;
+}
+const lastReading = (row) => {
+  const p = parts(row);
+  return p.ground.value === "—" ? "" : [p.ground, p.climb].filter((r) => r.value !== "—").map((r) => r.label.toLowerCase() + " " + words(r)).join(", ");
+};
+function drawOverview() {
+  const op = operation(), away = allOffline(), over = away && !!story?.start && !story.waiting;
+  // While somebody flies the pilots lead. Afterwards the evening does.
+  const order = over ? ["ov-session", "ov-next", "ov-crew"] : story?.start ? ["ov-crew", "ov-session", "ov-next"] : ["ov-crew", "ov-next", "ov-session"];
+  if (changed("ov-order", order)) {
+    const active = document.activeElement;
+    $("ov").prepend(...order.map($));
+    if ($("ov").contains(active)) active.focus({ preventScroll: true });
+  }
+  drawAway(away);
+  setHTML($("ov-crew"), h`${PLAYERS.map(pilotCard)}`);
+  drawSession();
+  drawMissionCard();
   fit($("ov-map"), (W, H) => mapSVG(W, H, op?.id || followed, "system", true));
   const looks = Object.values(nowData?.players || {}).filter((row) => row.sample?.body).map(stateOf);
   setHTML($("ov-legend"), h`${looks.includes("online") ? tag("live", t("tagLive")) : ""}${looks.some((s) => s !== "online") ? tag("stale", t("tagStale")) : ""}${tag("schem", t("tagSchematic"))}`);
@@ -1547,6 +1651,150 @@ function drawOverview() {
   setHTML($("ov-events"), visibleEvents.length ? h`${visibleEvents.slice(0, 5).map((e) => eventRow(e))}` : h`<p class="empty">${t("noConfirmedDot")}</p>`);
   drawClip();
   drawRecord();
+}
+
+/* ---------- the evening ---------- */
+// The vessel a pilot flies right now, if this course is its flight.
+function liveCourse(course) {
+  const row = nowData?.players[course.player_id], s = row?.sample || {};
+  if (!row || !(inFlight(row) || linkOf(row) === "lost")) return null;
+  const mine = story.flights.filter((f) => f.player_id === course.player_id).at(-1) === course,
+    same = course.vessel_id && s.vessel_id ? course.vessel_id === s.vessel_id : course.vessel_name === s.vessel_name;
+  return mine && same && course.points.at(-1).kind !== "crash" ? row : null;
+}
+const roughly = (s) => (s < 60 ? fmt(s, "s") : s < 3600 ? fmt(s / 60, "min") : span(s));
+function momentText(m) {
+  const e = m.event, v = ship(e), body = e.body, touch = ["landing", "splashdown"].includes(e.type),
+    speed = Number.isFinite(e.touchdown_m_s) ? words(velo(e.touchdown_m_s)) : "",
+    contact = speed ? t("momSpeed", speed) : t("momNoSpeed"),
+    home = !body || body === "Kerbin";
+  let title, text, named = null;
+  if (m.kind === "crash") {
+    const a = e.analysis || {}, hit = Number.isFinite(a.impact_m_s) && { terrain: "momHitGround", water: "momHitWater" }[a.cause];
+    title = t("momCrash", v);
+    text = (hit ? t(hit, fmt(a.impact_m_s, "m/s")) : t("momLost")) + (m.launched_at ? " " + t("momAfterLaunch", roughly(m.at - m.launched_at)) : "");
+  } else if (touch) {
+    const way = m.orbit_at ? t("momOrbitThen", hhmm(m.orbit_at * 1000), e.type, hhmm(m.at * 1000)) + " " : "";
+    if (m.comeback) {
+      title = t("momBack", pname(e.player_id), e.type);
+      text = t("momBackText", v) + " " + contact;
+    } else {
+      named = m.kind !== "return" && home ? m.badges[0] : null;
+      title = named ? named.name[lang] : m.kind === "return" ? t("momReturn", v) : t("momTouch", v, e.type, body);
+      text = (named ? t("momTouch", v, e.type, body) + ". " : way) + contact;
+    }
+  } else if (m.kind === "docking") {
+    title = t("momDocking", v);
+    text = e.other_vessel ? t("momDockedWith", e.other_vessel) : "";
+  } else if (m.kind === "flyby") {
+    title = t("momFlyby", v, body);
+    text = "";
+  } else {
+    const course = story.flights.find((f) => f.player_id === e.player_id && f.points.some((p) => p.at === m.at)),
+      row = course && liveCourse(course);
+    title = t("momOrbit", v, body);
+    text = row && inFlight(row) ? t("momStillUp") : t("momUnknownEnd");
+  }
+  const rest = m.badges.filter((b) => b !== named);
+  return { title, text, badge: rest.length ? t("momBadges", rest.slice(0, 2).map((b) => b.name[lang]).join(", "), Math.max(0, rest.length - 2)) : "", named };
+}
+function momentPicture(m, named) {
+  const photo = eventPhotoUrl(m.event);
+  if (photo) return h`<div class="mom-pic"><img src="${photo}" alt="${t("flightPhoto") + ": " + ship(m.event)}" loading="lazy"></div>`;
+  // The drawing of a lander shows another world, so a landing at home gets its badge instead.
+  if (m.kind === "crash" || m.kind === "docking") return h`<div class="mom-pic mark-${m.kind}">${kindIcon(m.kind)}</div>`;
+  if (named || (m.event.type === "landing" && m.event.body === "Kerbin" && (m.kind === "landing" || m.comeback))) return h`<div class="mom-pic mark-badge">${icon("history")}</div>`;
+  return h`<div class="mom-pic">${crop(["orbit", "flyby"].includes(m.kind) || (m.kind === "return" && !m.comeback) ? "orbit" : m.event.type, "")}</div>`;
+}
+function momentCard(m) {
+  const e = m.event;
+  if (!known.has(e.id)) known.set(e.id, e);
+  const { title, text, badge, named } = momentText(m);
+  return h`<li class="mom ${e.player_id}">${momentPicture(m, named)}<div class="mom-body">
+    <p class="mom-when"><span class="num">${hhmm(m.at * 1000)}</span> <b class="pc">${pname(e.player_id)}</b></p>
+    <h3>${title}</h3><p class="mom-text">${text}</p>${badge ? h`<p class="mom-badge">${badge}</p>` : ""}
+    <div class="act"><button type="button" class="btn small ghost" data-act="replay" data-id="${e.id}" data-fk="${"mr" + e.id}" aria-label="${t("replayOf", title)}">${t("replay")}</button>${
+      m.issue ? h`<button type="button" class="btn small ghost" data-act="press" data-id="${e.id}" data-fk="${"mi" + e.id}">${t("paperNo", m.issue)}</button>` : ""}</div></div></li>`;
+}
+const LEVEL = { orbit: 1, docking: 1, undocking: 1, flyby: 1 };
+function curveSVG(W, H) {
+  if (W < 160 || H < 80 || !story?.flights.length) return h``;
+  const small = W < 560, left = small ? 8 : 100, right = W - (small ? 14 : 24), top = 34, ground = H - 32;
+  const points = story.flights.flatMap((f) => f.points.map((p) => p.at)), first = Math.min(story.start, ...points),
+    running = !!story.active && !story.waiting, last = Math.max(...points, ...story.reverted.map((r) => r.at), ...(running ? [realNow() / 1000] : [])),
+    pad = Math.max(3, (last - first) * .03),
+    X = (at) => left + ((at - first + pad) / (last - first + pad * 2)) * (right - left),
+    Y = (kind) => (LEVEL[kind] ? top : ground), n = (x) => x.toFixed(1);
+  const out = [h`<line class="grid" x1="${left}" x2="${right}" y1="${top}" y2="${top}" stroke-dasharray="3 5"/><line class="grid" x1="${left}" x2="${right}" y1="${ground}" y2="${ground}"/>`];
+  out.push(small ? h`<text x="0" y="${top - 13}">${t("curveOrbit")}</text>`
+    : h`<text x="0" y="${top + 4}">${t("curveOrbit")}</text><text x="0" y="${ground + 4}">${t("curveGround")}</text>`);
+  // A time is printed only where it fits. The cards below carry every one that matters.
+  const taken = { up: small ? [20] : [], down: [] };
+  const time = (x, at, up) => {
+    const row = taken[up ? "up" : "down"], cx = Math.max(20, Math.min(W - 20, x));
+    if (row.some((other) => Math.abs(other - cx) < 46)) return;
+    row.push(cx);
+    out.push(h`<text x="${n(cx)}" y="${up ? top - 13 : ground + 22}" text-anchor="middle">${hhmm(at * 1000)}</text>`);
+  };
+  if (!small) for (const r of story.reverted) out.push(h`<circle class="undone" cx="${n(X(r.at))}" cy="${ground}" r="4.5"/>`);
+  for (const f of story.flights) {
+    const row = running ? liveCourse(f) : null, pts = f.points.map((p) => ({ x: X(p.at), y: Y(p.kind), ...p }));
+    let d = `M${n(pts[0].x)} ${pts[0].y}`;
+    const join = (a, b) => {
+      const w = b.x - a.x;
+      if (a.y === b.y && a.y === top) return `H${n(b.x)}`;
+      if (a.y === b.y) return `Q${n(a.x + w / 2)} ${n(a.y - Math.min(70, 26 + w * .3))} ${n(b.x)} ${b.y}`;
+      if (a.y > b.y) return `C${n(a.x + w * .35)} ${n(a.y - (a.y - b.y) * .4)} ${n(a.x + w * .5)} ${b.y} ${n(b.x)} ${b.y}`;
+      const turn = a.x + w * .7;
+      return `H${n(turn)}C${n(turn + (b.x - turn) * .6)} ${a.y} ${n(b.x)} ${n(a.y + (b.y - a.y) * .5)} ${n(b.x)} ${b.y}`;
+    };
+    for (let i = 1; i < pts.length; i++) d += join(pts[i - 1], pts[i]);
+    let end = null;
+    if (row) {
+      const ph = phaseOf(row), at = pts.at(-1);
+      end = { x: X(last), y: ph === "orbit" ? top : ["pad", "touchdown", "surface"].includes(ph) ? ground
+        : ground - (ground - top) * (f.player_id === "p1" ? .62 : .34) };
+      d += end.x - at.x < 2 ? "" : end.y === at.y ? `H${n(end.x)}` : join(at, end);
+    }
+    out.push(h`<path class="course ${f.player_id}${row && linkOf(row) !== "live" ? " unsure" : ""}" d="${d}"/>`);
+    for (const p of pts) {
+      if (p.kind === "launch") continue;
+      out.push(p.kind === "crash" ? h`<path class="wreck" d="M${n(p.x - 7)} ${p.y - 7}l14 14m0-14l-14 14"/>`
+        : h`<circle class="stop ${f.player_id}" cx="${n(p.x)}" cy="${p.y}" r="6"/>`);
+      time(p.x, p.at, p.y === top);
+    }
+    if (end) out.push(h`<circle class="stop now ${f.player_id}" cx="${n(end.x)}" cy="${n(end.y)}" r="7"/>`);
+  }
+  return h`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${t("sesCurve")}">${out}</svg>`;
+}
+function drawSession() {
+  const s = story, has = !!s?.start, running = has && s.active && !s.waiting;
+  const at = (x) => x * 1000, evening = has && (new Date(at(s.end)).getHours() >= 18 || new Date(at(s.end)).getHours() < 6);
+  $("ov-session-note").hidden = !(has && s.waiting);
+  put($("ov-session-note"), t("sesWaitingNote"));
+  put($("ov-session-title"), !s ? t(storyFailed ? "sesError" : "sesLoading") : !has ? t(s.active ? "sesFirst" : "sesEmpty")
+    : s.waiting ? t("sesPrevious") : running ? t("sesTonight") : t(evening ? "sesEvening" : "sesOver"));
+  const date = (x) => new Date(at(x)).toLocaleDateString(loc(), { day: "numeric", month: "long" });
+  put($("ov-session-time"), !has ? "" : running ? t("sesSince", atTime(at(s.start)))
+    : date(s.start) === date(s.end) ? `${date(s.end)}, ${hhmm(at(s.start))}–${hhmm(at(s.end))}` : `${date(s.start)}, ${hhmm(at(s.start))} – ${date(s.end)}, ${hhmm(at(s.end))}`);
+  const text = s && !has ? t("sesEmptyText") : has && !s.moments.length ? t("sesNoMoments") : "";
+  put($("ov-session-text"), text);
+  $("ov-session-text").hidden = !text;
+  $("ov-curve").hidden = !s?.flights.length;
+  if (s?.flights.length) fit($("ov-curve"), curveSVG);
+  $("ov-moments").className = "moments n" + (s?.moments.length || 0);
+  setHTML($("ov-moments"), h`${(s?.moments || []).map(momentCard)}`);
+  const duel = s?.softest;
+  $("ov-duel").hidden = !duel;
+  if (duel) {
+    const speed = (id) => words(velo(duel.speeds[id])), other = PLAYERS.find((id) => id !== duel.winner);
+    setHTML($("ov-duel"), duel.winner ? h`<b>${t("duelWon")} <span class="${duel.winner} pc">${pname(duel.winner)}</span></b>, ${speed(duel.winner)}. ${pname(other)}: ${speed(other)}.` : h`<b>${t("duelDraw", speed("p1"))}</b>`);
+  }
+  const counts = ["orbit", "splashdown", "landing", "docking", "flyby", "crash"].map((k) => [k, s?.tally[k]]).concat([["badge", s?.badges]]).filter(([, n]) => n);
+  $("ov-tally").hidden = !has;
+  setHTML($("ov-tally"), h`${counts.map(([k, n]) => h`<span><b class="num">${n}</b> ${t("n." + k, n)}</span>`)}${s?.reverted.length
+    ? h`<button type="button" class="link" data-act="story-reverted" data-fk="story-reverted" aria-expanded="${String(storyOpen)}">${storyOpen ? t("sesHideReverted") : t("sesReverted", s.reverted.length)}</button>
+      ${storyOpen ? h`<ul class="undone-list">${s.reverted.map((r) => h`<li>${hhmm(at(r.at))} <b>${r.vessel_name || t("vesselFallback")}</b>, ${pname(r.player_id)}</li>`)}</ul>` : ""}` : ""}`);
 }
 function drawAway(away) {
   const box = $("away");
@@ -1627,8 +1875,8 @@ function drawMissionCard() {
           : missionOptions().some((g) => g.can_start)
             ? t("mReady")
             : t("mWaitHost");
-  setHTML(
-    $("ov-mission"),
+  for (const host of [$("ov-mission"), $("bc-mission")]) setHTML(
+    host,
     h`<svg class="ring" viewBox="0 0 54 54" aria-hidden="true"><circle cx="27" cy="27" r="22" class="ringbg"/><circle cx="27" cy="27" r="22" class="ringfg" stroke-dasharray="${(C * frac).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 27 27)"/><text x="27" y="32" text-anchor="middle">${done}/${total}</text></svg>
     <div><b>${m ? t("missionLabel") + ": " + missionTitle(m.kind) : t("missionsTitle")}</b><span class="subtle">${status}${m ? " · " + steps.map((step) => pname(step.player) + " " + (step.event ? "✓" : "○")).join(", ") : ""}</span></div>
     <button type="button" class="btn small ghost" data-go="missions" data-fk="mopen">${t("mOpen")}</button>`,
@@ -1677,9 +1925,7 @@ function safetyBoard() {
   const crashes = total("crash"),
     started = (archive.totals || []).length > 0,
     last = crashes ? archive.last_crash : null;
-  const sampled = Object.values(nowData?.players || {}).map((row) => Date.parse(row.sample?.received_at)).filter(Number.isFinite);
-  const realNow = packet && sampled.length ? Math.max(...sampled) : Date.now();
-  const days = last ? Math.max(0, Math.floor((realNow - Date.parse(last.real_timestamp)) / 86400000)) : null;
+  const days = last ? Math.max(0, Math.floor((realNow() - Date.parse(last.real_timestamp)) / 86400000)) : null;
   const quips = t("safetyQuip");
   const quip = !started ? "" : !crashes ? t("safetyClean") : days === 0 ? t("safetyToday") : quips[Math.floor(Date.now() / 86400000) % quips.length];
   const digits = !started ? "—" : !crashes ? "0" : days === null ? "—" : String(days);
@@ -2091,7 +2337,9 @@ try {
   const saved = localStorage.getItem("pato-operator-pilot");
   if (PLAYERS.includes(saved)) operatorPilot = saved;
 } catch {}
-const broadcastPilot = () => operatorPilot || followed;
+// A kept pilot stays kept: looking at the other one is only a glance.
+let glance = null, switchedAt = 0;
+const broadcastPilot = () => glance || operatorPilot || followed;
 
 function pinOperator(id) {
   operatorPilot = id;
@@ -2104,13 +2352,17 @@ function pinOperator(id) {
 
 $("bc-operator").onclick = () => {
   if (!nowData) return;
-  pinOperator(operatorPilot ? null : followed);
+  const id = broadcastPilot(), release = operatorPilot === id;
+  glance = null;
+  pinOperator(release ? null : id);
+  if (release) followed = id;
   drawView();
   loadFlightPlan(broadcastPilot());
 };
 
 function selectBroadcastPilot(id) {
-  if (operatorPilot) pinOperator(id);
+  broadcastReview = null;
+  if (operatorPilot) glance = id === operatorPilot ? null : id;
   else {
     followed = id;
     chosen = true;
@@ -2187,7 +2439,7 @@ async function loadFlightPlan(id) {
     if (view === "broadcast" && broadcastPilot() === id && nowData) {
       const row = nowData.players[id], plan = activeBroadcastPlan(id, row);
       drawFlightPlan(id, row, plan);
-      if (operatorPilot) drawBroadcastGauges(row, phaseOf(row), plan);
+      if (inFlight(row)) drawBroadcastGauges(row, phaseOf(row), plan);
     }
   }
 }
@@ -2452,35 +2704,69 @@ $("bc-chart-mode").onchange = drawBroadcast;
 $("bc-map-mode").onchange = drawBroadcast;
 
 function drawBroadcastGauges(row, phase, plan) {
-  const state = stateOf(row), gauges = $("bc-gauges");
-  if (!operatorPilot) {
-    setHTML(gauges, state === "offline" || phase === "idle" ? h`` : h`${gaugesFor(row, phase).map((r, i) => reading(r, { accent: i === 0 }))}`);
-    return;
-  }
-  if (state !== "online" || phase === "idle") {
-    setHTML(gauges, h`<p class="operator-wait">${t(state === "stale" ? "operatorStale" : "operatorNoSignal")}</p>`);
-    return;
-  }
-  let priority = hero(row, phase);
+  let readings = gaugesFor(row, phase);
   const approach = plan?.approach,
     nowUt = Math.max(plan?.ut ?? NaN, row.sample?.game_ut ?? NaN);
   if (phase === "orbit" && approach?.ut >= nowUt) {
-    priority = [
+    readings = [
+      readings[0],
       { label: t("planClosest"), value: span(approach.ut - nowUt) },
       { label: t("planDistance"), ...dist(approach.separation_m) },
       { label: t("planRelativeSpeed"), ...velo(approach.speed_m_s) },
     ];
   }
-  const estimate = plan && brakingEstimate(plan, row);
+  // The braking estimate matters more than the total speed on the way down.
+  const estimate = phase === "landing" && plan && brakingEstimate(plan, row);
   if (estimate) {
-    priority[2] = estimate.margin === null
+    readings[2] = estimate.margin === null
       ? { label: t("brakeTitle"), value: t("operatorNoBrake"), warn: true }
       : { label: t("brakeMargin"), ...dist(estimate.margin), warn: estimate.margin <= 0 };
   }
-  const available = priority.filter((r) => r && r.value !== "—");
-  setHTML(gauges, available.length
-    ? h`${available.map((r, i) => reading(r, { accent: i === 0 }))}`
-    : h`<p class="operator-wait">${t("operatorNoReadings")}</p>`);
+  setHTML($("bc-gauges"), h`${readings.map((r, i) => reading(r, { accent: i === 0 }))}`);
+}
+function watchText(row, phase) {
+  const body = row.sample?.body, contact = row.flight?.touchdown?.speed_m_s;
+  if (phase === "touchdown") return t("w.touchdown", Number.isFinite(contact) ? words(velo(contact)) : "");
+  return L["w." + phase] ? t("w." + phase, body, BODIES[body]?.[1]) : "";
+}
+// Launcher, game, flight: how far the signal gets. Silence says nothing about the first two.
+function signalWay(link) {
+  const waiting = link === "waiting";
+  const step = (name, state, cls) => h`<li class="${cls}"><b>${t(name)}</b><small>${t(state)}</small></li>`;
+  return h`${step("wayLauncher", waiting ? "waySends" : "waySilent", waiting ? "ok" : "")}${step("wayGame", waiting ? "wayAnswers" : "waySilent", waiting ? "ok far" : "")}${step("wayFlight", "wayNoData", waiting ? "wait" : "")}`;
+}
+function otherPilot(id) {
+  const row = nowData.players[id], phase = phaseOf(row), fly = inFlight(row), link = linkOf(row), last = latestOf(id),
+    first = fly && hero(row, phase)[0];
+  return h`<button type="button" class="other ${id}" data-act="broadcast-follow" data-p="${id}" data-fk="bc-other">
+    <span class="name"><b class="pc">${pname(id)}</b> ${signal(row)}</span>
+    <b class="other-ship">${fly || link === "lost" ? ship(row.sample) : link === "waiting" ? t("waitingFlight") : last ? ship(last.e) : noFlightTitle()}</b>
+    <span class="other-now">${fly ? h`${phaseLabel(row, phase)}${first && first.value !== "—" ? h`, ${first.label.toLowerCase()} <b class="num">${words(first)}</b>` : ""}` : last ? last.text : ""}</span>
+    <span class="other-go">${fly ? t("watchFlight", id) : t("showPilot", id)}</span></button>`;
+}
+function drawIdle(id, row, link) {
+  const other = PLAYERS.find((p) => p !== id), orow = nowData.players[other], flies = orow && inFlight(orow),
+    nobody = !flies && link === "off" && linkOf(orow) === "off", last = latestOf(id);
+  $("bc-invite").hidden = !flies;
+  $("bc-invite").className = "bc-panel bc-invite " + other;
+  if (flies) {
+    const phase = phaseOf(orow);
+    setHTML($("bc-invite"), h`<div><div class="name"><b class="pc">${pname(other)}</b> ${signal(orow)}</div><h3>${ship(orow.sample)}</h3>
+      <div class="vs"><span class="phase">${phaseLabel(orow, phase)}</span> ${orow.sample.body || ""}</div>
+      <div class="kv">${hero(orow, phase).slice(0, 2).map((r) => reading({ ...r, sub: "" }))}</div></div>
+      <button type="button" class="btn op-watch" data-act="broadcast-follow" data-p="${other}" data-fk="bc-invite">${t("watchFlight", other)}</button>`);
+  }
+  put($("bc-title"), link === "unknown" ? t("sigUnknown") : link === "waiting" ? t("waitingFlightOf", id) : link === "lost" ? t("lostTitle", ship(row.sample)) : nobody ? t("nobodyTitle") : t("offTitle", pname(id)));
+  const seen = PLAYERS.map((p) => [p, age(nowData.players[p])]).filter(([, a]) => a != null).map(([p, a]) => pname(p) + " " + atTime(realNow() - a * 1000)).join(", ");
+  put($("bc-watch"), link === "unknown" ? t("cutText") : link === "waiting" ? t("waitingText") : link === "lost" ? t("lostText", span(age(row)), lastReading(row)) : nobody ? t("nobodyText", seen) : t("offText"));
+  $("bc-way").hidden = nobody || link === "unknown";
+  setHTML($("bc-way"), signalWay(link));
+  $("bc-last").hidden = !last;
+  $("bc-last").className = "bc-panel bc-last " + id;
+  if (last) setHTML($("bc-last"), h`${last.e.type === "crash" ? h`<div class="mom-pic mark-crash">${kindIcon("crash")}</div>` : last.e.type === "landing" && last.e.body === "Kerbin" ? h`<div class="mom-pic mark-badge">${icon("history")}</div>` : crop(last.e.type, "")}
+    <div><span class="lbl">${t("lastEventOf", id)}</span><h3>${ship(last.e)}</h3><p>${last.text}</p></div>
+    <div class="act"><button type="button" class="btn ghost" data-act="replay" data-id="${last.e.id}" data-fk="bc-replay" aria-label="${t("replayOf", ship(last.e))}">${t("replay")}</button>${
+      nobody ? h`<button type="button" class="btn op-watch" data-go="overview" data-fk="bc-evening">${t("seeEvening")}</button>` : ""}</div>`);
 }
 
 function drawBroadcast() {
@@ -2490,77 +2776,73 @@ function drawBroadcast() {
     s = row.sample || {},
     f = row.flight || {},
     phase = phaseOf(row),
-    idle = phase === "idle" || stateOf(row) === "offline",
-    // The readings stopped in mid-flight. That is a lost signal, not the end of the flight.
-    lost = phase !== "idle" && stateOf(row) === "offline" && age(row) < 600;
+    link = linkOf(row),
+    idle = !inFlight(row),
+    kept = operatorPilot === id;
+  if (broadcastReview && broadcastReview.pilot !== id) broadcastReview = null;
+  const review = broadcastReview;
   const plan = activeBroadcastPlan(id, row);
   drawFlightPlan(id, row, plan);
-  $("bc").className = "bc " + id + (idle ? " idle" : "") + (operatorPilot ? " operator" : "");
-  $("bc-operator").setAttribute("aria-pressed", String(Boolean(operatorPilot)));
+  $("bc").className = "bc " + id + " is-" + link + (idle ? " idle" : "");
+  $("bc-back").hidden = !glance;
+  if (glance) {
+    $("bc-back").className = "bc-back " + operatorPilot;
+    setHTML($("bc-back"), h`<span>${t("keptNote", operatorPilot)}</span><button type="button" class="btn ghost" data-act="broadcast-follow" data-p="${operatorPilot}" data-fk="bc-back">${t("backTo", operatorPilot)}</button>`);
+  }
+  put($("bc-name"), pname(id));
+  setHTML($("bc-fresh"), signal(row));
+  $("bc-operator").setAttribute("aria-pressed", String(kept));
+  put($("bc-operator-text"), t(kept ? "releasePilot" : "keepPilot", id));
+  $("bc-operator").setAttribute("aria-label", $("bc-operator-text").textContent);
   $("bc-auto").hidden = Boolean(operatorPilot);
-  put($("bc-kicker"), t(operatorPilot ? "operatorPinned" : "broadcastOf", pname(id)));
-  put($("bc-title"), idle && !lost ? t("noFlight") : ship(s));
-  put($("bc-context"), lost ? t("signalLost") : idle ? "" : [phaseLabel(row, phase), s.body].filter(Boolean).join(" · "));
+  setHTML($("bc-who"), h`${PLAYERS.filter((p) => p !== id).map((p) => (idle && inFlight(nowData.players[p]) ? "" : otherPilot(p)))}`);
+  for (const [part, shown] of [["bc-now", !idle], ["bc-gauges", !idle], ["bc-stage", !idle || review], ["bc-map-panel", !idle], ["bc-instruments", !idle], ["bc-log-panel", !idle], ["bc-next", idle]]) $(part).hidden = !shown;
+  // A launch is announced even while the chart is away.
+  const shot = $(idle && !review ? "bc-main" : "bc-stage");
+  if (launchShot.parentElement !== shot) shot.append(launchShot);
+  drawMissionCard();
+  if (idle) drawIdle(id, row, link);
+  else {
+    for (const part of ["bc-invite", "bc-last", "bc-way"]) $(part).hidden = true;
+    put($("bc-title"), ship(s));
+    put($("bc-phase"), phaseLabel(row, phase));
+    put($("bc-context"), s.body || "");
+    put($("bc-met"), met(s.met_s));
+    put($("bc-watch"), link === "cut" ? t("cutText") : link === "stale" ? t("staleText", fmt(age(row), "s")) : watchText(row, phase));
+    drawBroadcastGauges(row, phase, plan);
+  }
+  const rows = review?.rows || row.trace || [];
+  const cursor = drawTraceControls(rows, review, idle);
+  if (!idle || review) {
+    const spec = broadcastChart(review?.row || row, review?.phase || phase, $("bc-chart-mode").value);
+    const trace = chartTrace(rows, spec, cursor);
+    put($("bc-chart-name"), link === "stale" || link === "cut" ? t("chartBefore", spec.name) : t("chartWindow", spec.name, trace.seconds));
+    fit($("bc-chart"), (W, H) => chartSVG(W, H, trace, spec, id, true, cursor));
+  }
+  if (idle) return;
   const notesCodes = (f.notes || []).map((n) => n.code);
   const chain = ["landing", "touchdown", "surface"].includes(phase) || (phase === "orbit" && notesCodes.includes("deorbit")) ? DESCENT : ASCENT;
   const at = chain.indexOf(phase);
-  setHTML($("bc-steps"), idle ? h`` : h`${chain.map((p, i) => h`<span class="${i < at ? "done" : i === at ? "cur" : ""}">${t("p." + p)}</span>`)}`);
-  put($("bc-met"), idle ? "—" : met(s.met_s));
-  setHTML($("bc-fresh"), fresh(row));
-  setHTML(
-    $("bc-who"),
-    h`${PLAYERS.map((p) => h`<button type="button" class="${p}" data-act="broadcast-follow" data-p="${p}" data-fk="${"b" + p}" aria-pressed="${String(p === id)}">${pname(p)}</button>`)}`,
-  );
-  const chartMode = $("bc-chart-mode");
-  if (broadcastReview && broadcastReview.pilot !== id) broadcastReview = null;
-  chartMode.disabled = idle && !broadcastReview;
-  const review = broadcastReview;
-  const rows = review?.rows || row.trace || [];
-  const cursor = drawTraceControls(rows, review, idle);
-  const spec = broadcastChart(review?.row || row, review?.phase || phase, chartMode.value);
-  const trace = chartTrace(rows, spec, cursor);
-  put($("bc-chart-name"), idle ? t("telemetryTrend") : t("chartWindow", spec.name, trace.seconds));
-  if (idle && !review) {
-    const last = feed.find((e) => e.player_id === id);
-    unfit($("bc-chart"));
-    setHTML($("bc-chart"), h`<div class="idlebox"><p>${lost ? t("signalLostText", span(age(row))) : t("idleText")}</p>${last ? eventRow(last) : ""}</div>`);
-  } else {
-    fit($("bc-chart"), (W, H) => chartSVG(W, H, trace, spec, id, true, cursor));
-  }
+  setHTML($("bc-steps"), h`${chain.map((p, i) => h`<span class="${i < at ? "done" : i === at ? "cur" : ""}">${t("p." + p)}</span>`)}`);
   const pickedMap = $("bc-map-mode").value,
-    automaticMap = idle || !s.body ? "system" : ["coast", "insertion", "orbit"].includes(phase) ? "orbit" : "surface",
+    automaticMap = !s.body ? "system" : ["coast", "insertion", "orbit"].includes(phase) ? "orbit" : "surface",
     mapMode = pickedMap === "phase" ? automaticMap : pickedMap;
+  put($("bc-map-title"), t(link === "live" ? "flightMap" : "lastPosition"));
   fit($("bc-map"), (W, H) => mapSVG(W, H, id, mapMode, true, true));
   put($("bc-map-note"), mapMode === "orbit" && s.body ? [s.body, t("bcSchematic")].join(" · ") : mapMode === "surface" && s.body ? [s.body, latlon(s)].filter(Boolean).join(" · ") : t("bcSystem"));
   // Mission log: what happened in this flight, timed against the mission clock.
   const notes = (f.notes || []).filter((n) => L["c." + n.code]).slice(-7).reverse();
   setHTML(
     $("bc-log"),
-    notes.length && !idle
+    notes.length
       ? h`${notes.map((n) => h`<li><time class="mono">${met(s.met_s - (s.game_ut - n.game_ut))}</time><b>${t("c." + n.code, n)}</b></li>`)}`
       : h`<li class="quiet">${t("noNotes")}</li>`,
   );
-  const other = PLAYERS.find((p) => p !== id),
-    orow = other && nowData.players[other],
-    ophase = orow && phaseOf(orow);
-  const otherActive = orow && ophase !== "idle" && stateOf(orow) !== "offline",
-    otherReading = otherActive && hero(orow, ophase)[0];
-  setHTML(
-    $("bc-meanwhile"),
-    orow ? h`<b class="${other} pc">${pname(other)}</b> ${fresh(orow)}
-      ${otherActive ? h`<span>${[ship(orow.sample), phaseLabel(orow, ophase), orow.sample?.body, otherReading && words(otherReading)].filter(Boolean).join(" · ")}</span>` : ""}` : "",
-  );
-  drawBroadcastGauges(row, phase, plan);
-  const instruments = $("bc-instruments");
-  if (idle || (operatorPilot && stateOf(row) !== "online")) {
-    setHTML(instruments, h`<p class="bc-panel quiet">${t("bcUnavailable")}</p>`);
-    return;
-  }
   const p = parts(row),
     toPe = { label: t("toPe"), value: s.pe_m > 0 && s.time_to_pe_s >= 0 ? span(s.time_to_pe_s) : "—" },
     mass = { label: t("mass"), value: Number.isFinite(s.mass_t) ? nf(s.mass_t, 1) : "—", unit: "t" },
     readings = (items) => h`<div class="bc-readings">${items.map((r) => reading(r))}</div>`;
-  setHTML(instruments, h`
+  setHTML($("bc-instruments"), h`
     <section class="bc-panel"><h3 class="lbl">${t("bcMotion")}</h3>
       ${readings([p.alt, p.ground.label !== p.alt.label ? p.ground : null, p.speed, p.climb])}
     </section>
@@ -2571,7 +2853,6 @@ function drawBroadcast() {
       ${readings([p.stage && { ...p.stage, sub: "" }, mass])}${bars(row)}
     </section>
     ${environment(row).length ? h`<section class="bc-panel bc-environment">${environmentPanel(row)}</section>` : ""}`);
-
 }
 
 /* ---------- missions ---------- */
@@ -2764,7 +3045,7 @@ async function loadMission() {
     return;
   }
   drawMissions();
-  if (view === "overview") drawMissionCard();
+  if (view === "overview" || view === "broadcast") drawMissionCard();
 }
 async function mutateMission(abandon) {
   if (missionBusy) return;
@@ -3402,7 +3683,10 @@ function drawView() {
 }
 function show(id, scroll = true) {
   if (!VIEWS.includes(id)) id = "overview";
-  if (id !== "broadcast") clearLaunch();
+  if (id !== "broadcast") {
+    clearLaunch();
+    glance = null;
+  }
   view = id;
   for (const key of VIEWS) $("view-" + key).hidden = key !== id;
   for (const b of document.querySelectorAll("[data-nav]"))
@@ -3421,7 +3705,8 @@ function show(id, scroll = true) {
   }
   drawView();
   loadHistory();
-  if (id === "missions" || id === "overview") loadMission();
+  if (["missions", "overview", "broadcast"].includes(id)) loadMission();
+  if (id === "overview" || id === "broadcast") loadEvening();
   if (id === "tracker") { loadScience(); loadScans(); }
   if (id === "history") loadAchievements();
   if (id === "broadcast" && nowData) loadFlightPlan(broadcastPilot());
@@ -3453,6 +3738,12 @@ document.addEventListener("click", (ev) => {
   if (el.dataset.lang) return setLang(el.dataset.lang, true);
   const act = el.dataset.act,
     p = el.dataset.p;
+  // The card just pressed now shows the other pilot, so the second tap of a double tap
+  // would switch straight back. The keyboard sends no tap count and is never held up.
+  if (act === "broadcast-follow") {
+    if (ev.detail && Date.now() - switchedAt < 500) return;
+    switchedAt = Date.now();
+  }
   if (act === "plan-save" || act === "plan-clear") {
     const pilot = broadcastPilot(), row = nowData?.players[pilot];
     if (!row) return;
@@ -3463,6 +3754,9 @@ document.addEventListener("click", (ev) => {
   } else if (act === "replay") {
     const e = known.get(el.dataset.id);
     if (e) view === "history" ? openReplay(e) : showReplay(e);
+  } else if (act === "story-reverted") {
+    storyOpen = !storyOpen;
+    drawSession();
   } else if (act === "react") {
     const e = known.get(el.dataset.id);
     if (e) react(e, el.dataset.emoji);
@@ -3504,10 +3798,14 @@ document.addEventListener("click", (ev) => {
   } else if (act === "broadcast-follow") {
     selectBroadcastPilot(p);
     drawView();
+    // The button just used may be gone. The keyboard goes on from the pilot now shown.
+    if (!ev.detail && !document.activeElement?.matches("button:not([hidden] *)")) $("bc-operator").focus({ preventScroll: true });
     loadFlightPlan(p);
   } else if (act === "watch") {
-    selectBroadcastPilot(p);
     go("broadcast");
+    selectBroadcastPilot(p);
+    drawView();
+    loadFlightPlan(p);
   } else if (act === "mapof") {
     followed = p;
     chosen = true;
@@ -3676,7 +3974,10 @@ async function loadHistory() {
       : await get("/api/v1/events?" + params);
     if (req !== historyRequest) return;
     archive = hist;
-    if (packet) achData = hist.achievements || null;
+    if (packet) {
+      achData = hist.achievements || null;
+      story = hist.evening || null;
+    }
     const filtered = view === "history" && (showReverted || page || $("who").value || $("kind").value || $("ship").value);
     if (packet || !filtered) feed = hist.events.filter((e) => !e.reverted);
     for (const e of feed) known.set(e.id, e);
@@ -3759,6 +4060,7 @@ document.addEventListener("visibilitychange", () => {
   streamRetry = null;
   stream?.close();
   stream = null;
+  if (!packet) connected = false;
   if (document.hidden) {
     clearLaunch();
     remember();
@@ -3783,7 +4085,8 @@ setInterval(() => {
 }, 2000);
 setInterval(() => {
   if (!packet && !document.hidden) loadHistory();
-  if ((view === "missions" || view === "overview") && !document.hidden) loadMission();
+  if (["missions", "overview", "broadcast"].includes(view) && !document.hidden) loadMission();
+  if ((view === "overview" || view === "broadcast") && !document.hidden) loadEvening();
   if (view === "history" && !document.hidden) loadAchievements();
 }, 6000);
 setInterval(() => {

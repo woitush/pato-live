@@ -566,6 +566,24 @@ class API(unittest.TestCase):
             self.assertEqual(d["players"][p]["sample"]["player_id"], p)
         self.assertEqual(self.post(s).status_code, 409)
 
+    def test_the_evening_is_private_and_matches_its_contract(self):
+        from pato.contracts import EveningView
+
+        self.assertEqual(self.c.get("/api/v1/evening").status_code, 401)
+        empty = self.c.get("/api/v1/evening", auth=self.auth).json()
+        self.assertEqual((empty["moments"], empty["start"]), ([], None))
+        path, epoch = Path(self.tmp.name) / "flown.db", int(time.time()) - 80
+        store = Store(path, stock=True)
+        for tick in range(80):
+            store.ingest("p1", fixture("p1", tick, epoch), epoch + tick)
+        store.close()
+        with TestClient(make_app(db_path=path, secrets=self.k)) as client:
+            got = client.get("/api/v1/evening", auth=self.auth).json()
+        EveningView.model_validate(got)
+        self.assertEqual([m["kind"] for m in got["moments"]], ["return"])
+        self.assertTrue(got["active"])
+        self.assertFalse(got["waiting"])
+
     def test_scan_coverage_merges_only_under_the_authenticated_pilot(self):
         path = "/api/v1/scans"
         first, later = (bytes([bits]) + bytes(MASK_BYTES - 1) for bits in (1, 2))

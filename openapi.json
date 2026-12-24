@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "PATO LIVE",
-    "version": "1.3.0-alpha.1"
+    "version": "1.3.0-alpha.2"
   },
   "paths": {
     "/healthz": {
@@ -743,6 +743,30 @@
         ]
       }
     },
+    "/api/v1/evening": {
+      "get": {
+        "summary": "Evening",
+        "description": "What the pilots did together in their newest run of play.",
+        "operationId": "evening_api_v1_evening_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EveningView"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBasic": []
+          }
+        ]
+      }
+    },
     "/api/v1/achievements": {
       "get": {
         "summary": "Achievements",
@@ -1406,6 +1430,43 @@
         ],
         "title": "Award"
       },
+      "Badge": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "owner": {
+            "type": "string",
+            "enum": [
+              "p1",
+              "p2",
+              "agency"
+            ],
+            "title": "Owner"
+          },
+          "name": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "propertyNames": {
+              "enum": [
+                "pl",
+                "en"
+              ]
+            },
+            "type": "object",
+            "title": "Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "owner",
+          "name"
+        ],
+        "title": "Badge"
+      },
       "Block": {
         "properties": {
           "role": {
@@ -1815,6 +1876,84 @@
         ],
         "title": "Count"
       },
+      "Course": {
+        "properties": {
+          "player_id": {
+            "type": "string",
+            "enum": [
+              "p1",
+              "p2"
+            ],
+            "title": "Player Id"
+          },
+          "vessel_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vessel Name"
+          },
+          "vessel_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vessel Id"
+          },
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/CoursePoint"
+            },
+            "type": "array",
+            "title": "Points"
+          }
+        },
+        "type": "object",
+        "required": [
+          "player_id",
+          "vessel_name",
+          "vessel_id",
+          "points"
+        ],
+        "title": "Course"
+      },
+      "CoursePoint": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "launch",
+              "landing",
+              "splashdown",
+              "orbit",
+              "staging",
+              "crash",
+              "docking",
+              "undocking",
+              "flyby"
+            ],
+            "title": "Kind"
+          },
+          "at": {
+            "type": "number",
+            "title": "At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "at"
+        ],
+        "title": "CoursePoint"
+      },
       "Craft": {
         "properties": {
           "id": {
@@ -2065,6 +2204,131 @@
         ],
         "title": "CrashReport",
         "description": "Confirmed vessel destruction from the launcher's local KSP/Luna log."
+      },
+      "EveningView": {
+        "properties": {
+          "start": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start"
+          },
+          "end": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End"
+          },
+          "active": {
+            "type": "boolean",
+            "title": "Active"
+          },
+          "waiting": {
+            "type": "boolean",
+            "title": "Waiting"
+          },
+          "moments": {
+            "items": {
+              "$ref": "#/components/schemas/Moment"
+            },
+            "type": "array",
+            "title": "Moments"
+          },
+          "flights": {
+            "items": {
+              "$ref": "#/components/schemas/Course"
+            },
+            "type": "array",
+            "title": "Flights"
+          },
+          "tally": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "propertyNames": {
+              "enum": [
+                "launch",
+                "landing",
+                "splashdown",
+                "orbit",
+                "staging",
+                "crash",
+                "docking",
+                "undocking",
+                "flyby"
+              ]
+            },
+            "type": "object",
+            "title": "Tally"
+          },
+          "badges": {
+            "type": "integer",
+            "title": "Badges"
+          },
+          "softest": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Softest"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reverted": {
+            "items": {
+              "$ref": "#/components/schemas/Undone"
+            },
+            "type": "array",
+            "title": "Reverted"
+          },
+          "last": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/Event"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "propertyNames": {
+              "enum": [
+                "p1",
+                "p2"
+              ]
+            },
+            "type": "object",
+            "title": "Last"
+          }
+        },
+        "type": "object",
+        "required": [
+          "start",
+          "end",
+          "active",
+          "waiting",
+          "moments",
+          "flights",
+          "tally",
+          "badges",
+          "softest",
+          "reverted",
+          "last"
+        ],
+        "title": "EveningView",
+        "description": "The newest run of play without a long break. Times are Unix seconds."
       },
       "Event": {
         "properties": {
@@ -2947,6 +3211,87 @@
           "kind"
         ],
         "title": "MissionChoice"
+      },
+      "Moment": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "crash",
+              "return",
+              "landing",
+              "splashdown",
+              "docking",
+              "flyby",
+              "orbit"
+            ],
+            "title": "Kind"
+          },
+          "at": {
+            "type": "number",
+            "title": "At"
+          },
+          "event": {
+            "$ref": "#/components/schemas/Event"
+          },
+          "orbit_at": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Orbit At"
+          },
+          "launched_at": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Launched At"
+          },
+          "comeback": {
+            "type": "boolean",
+            "title": "Comeback"
+          },
+          "badges": {
+            "items": {
+              "$ref": "#/components/schemas/Badge"
+            },
+            "type": "array",
+            "title": "Badges"
+          },
+          "issue": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Issue"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "at",
+          "event",
+          "orbit_at",
+          "launched_at",
+          "comeback",
+          "badges",
+          "issue"
+        ],
+        "title": "Moment",
+        "description": "What one flight of the evening is remembered for."
       },
       "Note": {
         "properties": {
@@ -4937,6 +5282,45 @@
         ],
         "title": "SessionCount"
       },
+      "Softest": {
+        "properties": {
+          "winner": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "p1",
+                  "p2"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Winner"
+          },
+          "speeds": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "propertyNames": {
+              "enum": [
+                "p1",
+                "p2"
+              ]
+            },
+            "type": "object",
+            "title": "Speeds"
+          }
+        },
+        "type": "object",
+        "required": [
+          "winner",
+          "speeds"
+        ],
+        "title": "Softest",
+        "description": "Each pilot's gentlest measured splashdown. No winner when the page would show the same speed."
+      },
       "Status": {
         "properties": {
           "state": {
@@ -5312,6 +5696,40 @@
           "paragraphs"
         ],
         "title": "Translation"
+      },
+      "Undone": {
+        "properties": {
+          "player_id": {
+            "type": "string",
+            "enum": [
+              "p1",
+              "p2"
+            ],
+            "title": "Player Id"
+          },
+          "vessel_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vessel Name"
+          },
+          "at": {
+            "type": "number",
+            "title": "At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "player_id",
+          "vessel_name",
+          "at"
+        ],
+        "title": "Undone"
       },
       "ValidationError": {
         "properties": {

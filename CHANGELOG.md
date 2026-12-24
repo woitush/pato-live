@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Rebuilt Broadcast around three questions: who flies, what the vessel is doing and what to watch. The phase, one sentence and four readings that fit it share the first screen with the flight map. The other pilot is one click away, and a kept pilot stays kept while you glance at the other.
+- An empty Broadcast explains itself: connected without a flight, an out-of-date signal, a signal lost in flight and a silent computer are now told apart. The last event and the other pilot's flight are offered instead of a blank panel.
+- The Overview tells the evening: the course of both pilots' flights and up to five moments with their replay and newspaper issue. Reverted attempts are marked and left out of the tally. When both splashdown speeds were measured, the softest one wins.
+- Added `GET /api/v1/evening`. The Overview shows local time. The Chronicle keeps UTC and says so.
+
 ## 1.3.0-alpha.2
 
 - Rebuilt the Windows launcher around a first-run setup wizard, an everyday Play screen and separate Manage and Settings screens, in Polish and English, with a duck-in-orbit icon. It verifies approved components by SHA-256, never changes mods without consent, supports several profiles and a self-hosted server, and keeps the 1.x connection mechanism.
