@@ -15,7 +15,7 @@ from pato.press import QUIET_S
 from pato.store import Store
 from pato.media import MediaPacks, check_public_web
 from pato.press import Press
-from pato import missions, scans, science
+from pato import missions, scans, science, statistics
 
 
 def demo_science(store):
@@ -72,6 +72,10 @@ def build(out):
                 if previous is None or any(previous.get(k) != v for k, v in history.items()):
                     history["achievements"] = store.achievements(epoch + t)
                     history["evening"] = store.evening(epoch + t)
+                    history["pilot_statistics"] = {
+                        period: statistics.report(store.db, period, epoch + t, store.dockings)
+                        for period in ("session", "week", "month", "career")
+                    }
                     archives.append(history)
                 live = store.live(epoch + t)
                 for player, row in live["players"].items():

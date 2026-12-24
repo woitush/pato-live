@@ -88,6 +88,22 @@
             <div class="ph"><h2 data-i18n="whatNext"></h2></div>
             <div id="ov-mission" class="mission-card"></div>
           </section>
+          <details id="pilot-stats" class="panel pilot-stats">
+            <summary data-i18n="pilotStatsTitle"></summary>
+            <div class="pilot-stats-controls">
+              <label><span data-i18n="pilotStatsPeriod"></span>
+                <select id="pilot-stats-period">
+                  <option value="session" data-i18n="pilotStatsSession"></option>
+                  <option value="week" data-i18n="pilotStatsWeek"></option>
+                  <option value="month" data-i18n="pilotStatsMonth"></option>
+                  <option value="career" data-i18n="pilotStatsCareer"></option>
+                </select>
+              </label>
+              <button type="button" class="btn small ghost" id="pilot-stats-refresh" data-i18n="pilotStatsRefresh"></button>
+            </div>
+            <div id="pilot-stats-content" aria-live="polite"></div>
+            <p class="subtle" data-i18n="pilotStatsNote"></p>
+          </details>
           <section id="away" class="away" hidden></section>
           <div class="low">
             <section class="panel worldbox">

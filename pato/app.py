@@ -19,7 +19,7 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 from fastapi.security import HTTPBasic, HTTPBearer
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
-from . import __version__, demo, missions, scans, science
+from . import __version__, demo, missions, scans, science, statistics
 from .crash import CrashReport
 from .flight_plan import FlightPlan
 from .contracts import Article, Chronicle, EveningView, Live, Reading, Receipt
@@ -439,6 +439,13 @@ def make_app(*, demo_mode=False, db_path=None, secrets=None, stock=False, names=
     async def fleet():
         path = os.getenv("PATO_LUNA_SNAPSHOT") if not demo_mode else None
         return await asyncio.to_thread(world_snapshot, path) if path else app.state.fleet
+
+    @app.get("/api/v1/pilot-statistics", dependencies=[Depends(viewer)], include_in_schema=False)
+    async def pilot_statistics(period: Literal["session", "week", "month", "career"] = "session"):
+        store = app.state.store
+        if not store.db:
+            raise HTTPException(503)
+        return statistics.report(store.db, period, time.time(), store.dockings)
 
     @app.get("/api/v1/evening", dependencies=[Depends(viewer)], responses={200: {"model": EveningView}})
     async def evening():

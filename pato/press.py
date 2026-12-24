@@ -22,6 +22,7 @@ import random
 import re
 import tomllib
 
+from .statistics import press_totals, tally
 from .media import SATIRE_ANGLES, History, MediaRequest, moods_for
 from . import editorial, missions
 
@@ -503,9 +504,10 @@ class Press:
             (start, end),
         ).fetchall()
         rows = [(player, kind) for player, kind, reverted in entries if not reverted]
-        counts = {k: sum(1 for _, t in rows if t == k) for k in PRINTED}
-        per = {p: sum(1 for q, _ in rows if q == p) for p in self.names}
-        launches = {p: sum(1 for q, t in rows if q == p and t == "launch") for p in self.names}
+        by_pilot = tally(rows)
+        counts = {k: sum(by_pilot[p, k] for p in self.names) for k in PRINTED}
+        per = {p: sum(n for (pilot, _), n in by_pilot.items() if pilot == p) for p in self.names}
+        launches = {p: by_pilot[p, "launch"] for p in self.names}
         first = db.execute(
             "SELECT min(first) FROM sessions WHERE last>? AND first<=?", (start, end)
         ).fetchone()[0]
@@ -518,6 +520,7 @@ class Press:
             s_splash=counts["splashdown"],
             s_minutes=max(1, round((end - max(first or end, start)) / 60)) if first else None,
             players=[self.names[p] for p in self.names if per[p]],
+            pilot_stats=press_totals(db, start, end),
         )
         duo = sum(1 for n in per.values() if n) == 2
         tags = {"duo" if duo else "solo"}
@@ -859,6 +862,19 @@ class Press:
                         title = "Odblokowane osiągnięcia" if lang == "pl" else "Achievements unlocked"
                         names = ", ".join(dict.fromkeys(item["name"][lang] for item in ctx["unlocks"]))
                         text[lang]["extras"].append(dict(format="notice", title=title, text=names))
+                    if voice == "times" and (pilot_stats := ctx["facts"].get("pilot_stats")):
+                        lines = []
+                        nouns = self.lib.lexicon["nouns"][lang]
+                        for p, counts in pilot_stats.items():
+                            if any(counts.values()):
+                                parts = [f"{n} {plural(n, nouns[kind], lang)}" for kind, n in counts.items()]
+                                lines.append(f"{self.names[p]} — " + ", ".join(parts))
+                        if lines:
+                            text[lang]["extras"].append(dict(
+                                format="notice", role="facts",
+                                title="Bilans pilotów" if lang == "pl" else "Pilot tally",
+                                text=" · ".join(lines),
+                            ))
                     if ctx.get("digest") and voice == "times":
                         text[lang]["extras"].insert(0, self.digest(lang, ctx["digest"]))
                     all_used += text[lang]["used"]

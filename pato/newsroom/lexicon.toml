@@ -142,6 +142,7 @@ orbit = ["orbita", "orbity", "orbit"]
 landing = ["lądowanie", "lądowania", "lądowań"]
 splashdown = ["wodowanie", "wodowania", "wodowań"]
 minute = ["minuta", "minuty", "minut"]
+crash = ["katastrofa", "katastrofy", "katastrof"]
 
 [nouns.en]
 launch = ["launch", "launches"]
@@ -149,6 +150,7 @@ orbit = ["orbit", "orbits"]
 landing = ["landing", "landings"]
 splashdown = ["splashdown", "splashdowns"]
 minute = ["minute", "minutes"]
+crash = ["crash", "crashes"]
 
 # Words the chronicle cannot confirm. No fragment may print them.
 [forbidden]

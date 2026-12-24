@@ -6,6 +6,33 @@ const SVG = "http://www.w3.org/2000/svg";
 // Every visible string lives here in both languages. A function takes the values it needs.
 const theBody = (body) => (body === "Mun" ? "the Mun" : body);
 const L = {
+  pilotStatsTitle: ["Statystyki pilotów", "Pilot statistics"],
+  pilotStatsPeriod: ["Zakres", "Period"],
+  pilotStatsSession: ["Ostatnia sesja", "Latest session"],
+  pilotStatsWeek: ["Ostatnie 7 dni", "Last 7 days"],
+  pilotStatsMonth: ["Ostatnie 30 dni", "Last 30 days"],
+  pilotStatsCareer: ["Cała kronika kariery", "Entire career archive"],
+  pilotStatsRefresh: ["Odśwież", "Refresh"],
+  pilotStatsNote: ["Zachowane zdarzenia z Kroniki. Starsze wpisy bez rozpoznanego trybu są liczone jak w Kronice. Cofnięte próby pokazujemy osobno.", "Kept Chronicle events. Older entries without a game mode follow the Chronicle rules. Reverted attempts are listed separately."],
+  pilotStatsNoData: ["W tym zakresie nie ma jeszcze danych o lotach.", "No flight records in this period yet."],
+  pilotStatsLoading: ["Wczytywanie statystyk…", "Loading statistics…"],
+  pilotStatsError: ["Nie udało się wczytać statystyk. Spróbuj odświeżyć.", "Could not load statistics. Try refreshing."],
+  pilotStatsMeasure: ["Statystyka", "Statistic"],
+  pilotStatsLaunches: ["Starty", "Launches"],
+  pilotStatsOrbits: ["Wejścia na orbitę", "Orbit insertions"],
+  pilotStatsLandings: ["Lądowania na lądzie", "Landings on land"],
+  pilotStatsSplash: ["Wodowania", "Splashdowns"],
+  pilotStatsDock: ["Dokowania", "Dockings"],
+  pilotStatsCrashes: ["Katastrofy", "Crashes"],
+  pilotStatsReverts: ["Cofnięte próby z identyfikatorem", "Identified reverted attempts"],
+  pilotStatsVisits: ["Odwiedzone ciała niebieskie", "Celestial bodies visited"],
+  pilotStatsBadges: ["Odznaki za te loty", "Badges for these flights"],
+  pilotStatsScience: ["Zapisane punkty nauki", "Recorded science points"],
+  pilotStatsExperiments: ["Różne tematy badań", "Distinct science subjects"],
+  pilotStatsSoft: ["Najłagodniejsze przyziemienie", "Softest touchdown"],
+  pilotStatsHard: ["Najszybsze przyziemienie", "Fastest touchdown"],
+  pilotStatsLaunchShare: ["Udział w startach agencji", "Share of agency launches"],
+
   demoHeading: ["Wejdź do kontroli lotów", "Explore mission control"],
   demoDescription: ["Fikcyjna załoga, przykładowa telemetria i wydania Gazety.", "A fictional crew with sample telemetry and newspaper editions."],
   demoWatch: ["Oglądaj lot", "Watch a flight"],
@@ -1630,7 +1657,65 @@ const lastReading = (row) => {
   const p = parts(row);
   return p.ground.value === "—" ? "" : [p.ground, p.climb].filter((r) => r.value !== "—").map((r) => r.label.toLowerCase() + " " + words(r)).join(", ");
 };
+let pilotStats = null, pilotStatsPending = false, pilotStatsError = false, pilotStatsRequest = 0;
+const pilotStatsPanel = $("pilot-stats"), pilotStatsPeriod = $("pilot-stats-period");
+async function loadPilotStats() {
+  const request = ++pilotStatsRequest, period = pilotStatsPeriod.value;
+  pilotStats = null;
+  pilotStatsPending = true;
+  pilotStatsError = false;
+  drawPilotStats();
+  try {
+    const data = packet ? archive?.pilot_statistics?.[period] : await get("/api/v1/pilot-statistics?period=" + period);
+    if (request === pilotStatsRequest) pilotStats = data;
+  } catch {
+    if (request === pilotStatsRequest) pilotStatsError = true;
+  } finally {
+    if (request === pilotStatsRequest) {
+      pilotStatsPending = false;
+      drawPilotStats();
+    }
+  }
+}
+pilotStatsPanel.addEventListener("toggle", () => { if (pilotStatsPanel.open) loadPilotStats(); });
+pilotStatsPeriod.addEventListener("change", loadPilotStats);
+$("pilot-stats-refresh").addEventListener("click", loadPilotStats);
+
+function drawPilotStats() {
+  if (!pilotStatsPanel.open) return;
+  const panel = $("pilot-stats-content"),
+    data = packet ? archive?.pilot_statistics?.[pilotStatsPeriod.value] : pilotStats;
+  if (!data?.recorded) {
+    const message = t(pilotStatsPending ? "pilotStatsLoading" : pilotStatsError ? "pilotStatsError" : "pilotStatsNoData");
+    if (changed("pilot-stats-content", message)) put(panel, message);
+    return;
+  }
+  const numbers = (n) => n == null ? "—" : nf(n, Number.isInteger(n) ? 0 : 1);
+  const eventCount = (kind) => (p) => numbers(p.counts[kind] || 0);
+  const total = PLAYERS.reduce((n, id) => n + (data.pilots[id].counts.launch || 0), 0);
+  const rows = [
+    ["pilotStatsLaunches", eventCount("launch")],
+    ["pilotStatsLaunchShare", (p) => total ? numbers(Math.round(1000 * (p.counts.launch || 0) / total) / 10) + "%" : "—"],
+    ["pilotStatsOrbits", eventCount("orbit")], ["pilotStatsLandings", eventCount("landing")],
+    ["pilotStatsSplash", eventCount("splashdown")],
+    ...(data.dockings ? [["pilotStatsDock", eventCount("docking")]] : []),
+    ["pilotStatsCrashes", eventCount("crash")],
+    ["pilotStatsReverts", (p) => numbers(p.reverted)], ["pilotStatsVisits", (p) => numbers(p.visited)],
+    ["pilotStatsBadges", (p) => numbers(p.badges)], ["pilotStatsScience", (p) => numbers(p.science_points)],
+    ["pilotStatsExperiments", (p) => numbers(p.experiments)],
+    ...[["pilotStatsSoft", "softest"], ["pilotStatsHard", "hardest"]].map(([key, k]) => [key, (p) =>
+      p[k] ? h`<b>${nf(p[k].speed, 1)} m/s</b><small>${p[k].vessel || ""}</small>` : "—"]),
+  ];
+  const output = h`<table>
+    <thead><tr><th scope="col">${t("pilotStatsMeasure")}</th>${PLAYERS.map((id) =>
+      h`<th scope="col" class="${id}"><span class="pc">${pname(id)}</span></th>`)}</tr></thead>
+    <tbody>${rows.map(([key, value]) => h`<tr><th scope="row">${t(key)}</th>${PLAYERS.map((id) =>
+      h`<td class="${id}">${value(data.pilots[id])}</td>`)}</tr>`)}</tbody></table>`;
+  if (changed("pilot-stats-content", output)) setHTML(panel, output);
+}
+
 function drawOverview() {
+  drawPilotStats();
   const op = operation(), away = allOffline(), over = away && !!story?.start && !story.waiting;
   // While somebody flies the pilots lead. Afterwards the evening does.
   const order = over ? ["ov-session", "ov-next", "ov-crew"] : story?.start ? ["ov-crew", "ov-session", "ov-next"] : ["ov-crew", "ov-next", "ov-session"];

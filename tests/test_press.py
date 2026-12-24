@@ -314,6 +314,11 @@ class Desk(unittest.TestCase):
             Article.model_validate(a)
             self.assertEqual(a["facts"]["counts"]["launch"], 1)
             self.assertIsNone(a["event_id"])
+        _, times = found
+        tally = next(x for x in times["extras"] if x["title"] == "Bilans pilotów")
+        english = next(x for x in times["en"]["extras"] if x["title"] == "Pilot tally")
+        self.assertEqual(tally["role"], "facts")
+        self.assertIn("1 launch", english["text"])
         self.assertEqual(self.s.history()["summaries"], found)
         self.assertEqual(self.s.summaries(before=found[0]["issue"]), [])
 
