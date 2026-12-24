@@ -15,7 +15,7 @@ from uuid import UUID
 from pydantic import BaseModel
 from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import HTMLResponse, JSONResponse, Response, StreamingResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response, StreamingResponse
 from fastapi.security import HTTPBasic, HTTPBearer
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
@@ -572,6 +572,24 @@ def make_app(*, demo_mode=False, db_path=None, secrets=None, stock=False, names=
         if image is None:
             raise HTTPException(404)
         return Response(image, media_type=asset.mime)
+
+    update_dir = Path(db_path or os.getenv("PATO_DB") or "pato.db").resolve().parent / "launcher-updates"
+
+    @app.get("/api/v1/launcher-update/manifest", include_in_schema=False)
+    def launcher_update_manifest(player=Depends(viewer)):
+        path = update_dir / "manifest.json"
+        if player not in PLAYERS or not path.is_file():
+            raise HTTPException(404)
+        return FileResponse(path, media_type="application/json", headers={"Cache-Control": "private, no-store"})
+
+    @app.get("/api/v1/launcher-update/{digest}.exe", include_in_schema=False)
+    def launcher_update_binary(digest: str, player=Depends(viewer)):
+        if player not in PLAYERS or not re.fullmatch(r"[a-f0-9]{64}", digest):
+            raise HTTPException(404)
+        path = update_dir / (digest + ".exe")
+        if not path.is_file():
+            raise HTTPException(404)
+        return FileResponse(path, media_type="application/octet-stream", headers={"Cache-Control": "private, no-store"})
 
     app.mount("/assets", StaticFiles(directory=WEB), name="assets")
     return app

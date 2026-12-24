@@ -110,3 +110,18 @@ Two more scripts need a Windows PC and OpenSSL (the one shipped with Git for Win
 ## GitHub Pages
 
 `docs/` contains only the demo (`index.html`, one self-contained file) and an empty `.nojekyll`. In the repository settings choose Pages, "Deploy from a branch", branch `main`, folder `/docs`. The file has no absolute paths, so it works under `https://<user>.github.io/<repository>/`.
+
+
+### Private launcher update channel
+
+A deployment can supply a private update feed in a `launcher-updates` directory
+beside its configured SQLite database. The portal serves `manifest.json` and
+the SHA-256-named executable only to authenticated pilot accounts. The demo
+does not serve update files.
+
+The private launcher must embed the channel's Ed25519 public key. Keep the
+signing key and all pilot profiles outside the repository. Sign the canonical
+JSON manifest excluding its signature (sorted keys, compact separators,
+ASCII), verify it on the client, and stage the executable by its signed size
+and SHA-256. Upload the executable first and publish the manifest last. The
+first launcher that understands this feed still has to be installed once.
