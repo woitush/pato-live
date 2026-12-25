@@ -241,6 +241,7 @@ class Article(BaseModel):
     media_digest: str | None = None
     media_more: list[MediaRef] = []
     media_lead: Literal["photo", "illustration"] | None = None
+    cover_step: Literal["flyby", "orbit", "landing"] | None = None
 
 
 class Session(BaseModel):

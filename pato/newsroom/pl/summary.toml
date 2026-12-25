@@ -118,7 +118,6 @@ texts = [
   "Następny raport ukaże się po następnym wieczorze, zgodnie z tradycją ustanowioną dziś.",
   "Bilans zatwierdzono jednogłośnie. Głosowało jedno biuro.",
   { text = "Lądowania zaplanowano na przyszły kwartał. Kwartał zostanie dobrany odpowiednio.", when = ["no_landing"] },
-  { text = "Orbita pozostaje w portfelu agencji i dosłownie krąży wokół naszego sukcesu.", when = ["has_orbit"] },
   { text = "Wyrzutnia otrzymała zasłużony urlop, który rozpocznie się po następnym starcie.", when = ["busy"] },
   { text = "Mniej znaczy więcej. Zwłaszcza gdy więcej jest w komunikacie.", when = ["quiet"] },
   "Agencja nie przewiduje żadnych pytań. Przewidziała już wszystkie odpowiedzi.",

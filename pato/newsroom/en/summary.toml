@@ -117,7 +117,6 @@ texts = [
   "The next report will follow the next evening, in keeping with a tradition established tonight.",
   "The results were approved unanimously. One office voted.",
   { text = "Landings are scheduled for a future quarter, to be selected accordingly.", when = ["no_landing"] },
-  { text = "The orbit remains in the agency's portfolio, quite literally circling our success.", when = ["has_orbit"] },
   { text = "The launch pad has been granted well-earned leave, starting after the next launch.", when = ["busy"] },
   { text = "Less is more, especially when the more is in the press release.", when = ["quiet"] },
   "The agency anticipates no questions. It has already anticipated all the answers.",

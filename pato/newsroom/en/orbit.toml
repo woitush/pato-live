@@ -396,18 +396,11 @@ slot = "punch"
 voice = "official"
 cats = ["orbit"]
 texts = [
-  "Each further lap will be announced as a success automatically.",
   "The agency thanks gravity for its cooperation and does not rule out further joint projects.",
   "A plan for the next orbit will be presented immediately after it.",
-  "All laps will run to schedule, as the schedule is round.",
-  "Until further notice the vessel remains the most punctual element of the programme.",
   "The Press Office confirms the orbit is safe for the brand.",
   "Questions about the return should be addressed to the relevant department, once one is established.",
   "The agency reminds readers: what goes round, counts.",
-  "This statement will be reissued every lap, should presentational need arise.",
-  "Congratulations to the pilot. And, on reflection, to management.",
-  "The orbit holds its altitude. So does the tone of this statement.",
-  "No further comment is planned, since the orbit speaks for itself, continuously.",
   { text = "The agency reminds readers that the programme's limits are set by the chronicle alone. And the budget. But mainly the chronicle.", when = ["first_agency_body"] },
 ]
 
@@ -418,16 +411,12 @@ cats = ["orbit"]
 texts = [
   "We reserve the right to revisit this story at landing.",
   "The agency has promised further successes. We will be checking them one at a time.",
-  "By the time we went to print, the vessel had completed more laps than the spokesperson had given straight answers.",
   "When the vessel returns, we have questions for it. PATO has been answering them for weeks, just not to us.",
   "Telemetry does not give interviews, which may be why it is the most reliable source in this story.",
   "We asked for a copy of the flight plan. PATO promised to send it as soon as the plan was finished. By the flight.",
   "The investigation into the orbit is suspended for lack of irregularities.",
-  "The press release had more words than the orbit has laps. For now.",
-  "Next lap, we will check whether the agency has claimed credit for gravity as well.",
   "This paper reserves the right to return to the subject in one lap's time.",
   "To anticipate readers' questions: no, the orbit is not a trade secret. Yet.",
-  "The vessel is going round. So are the questions.",
 ]
 
 # Leads that need no vessel name, so a nameless vessel still gets a column.
@@ -485,7 +474,6 @@ cats = ["orbit"]
 texts = [
   "{ship} is circling {the_body} with {pilot} at the controls. Logistics notes that the vessel now travels without using any fuel, and asks why no other department at PATO can do the same.",
   "Orbit of {the_body} at {alt_km} km is now a fact. Not long ago that altitude was a number in a planning document; tonight it is the home address of {ship}.",
-  "{ship} is in orbit of {the_body}, {pilot} at the controls. Management confirms that the vessel will not leave orbit without a written instruction, countersigned.",
   "{ship} is circling {the_body}. The chronicle did not record its speed, so the agency is not quoting one. It is quoting the altitude, {alt_km} km, with the pride of someone who measured it personally.",
   "{ship} has been added by {inst:oversight} to the list of objects circling {the_body}. The entry went through faster than usual: unlike most applicants, the vessel did not stand in the queue, it orbited it.",
   "{ship} has entered orbit of {the_body} without calling a meeting beforehand, which at PATO happens less often than orbits. {pilot} is at the controls.",
@@ -494,15 +482,6 @@ texts = [
   "{pilot} reports {ship} in orbit of {the_body}. The agency responds with a report of full readiness to celebrate, drafted before launch, just in case.",
   "Minmus Petroleum has credited {ship}'s laps of {the_body} to PATO's loyalty account, although its terms award points only for burning fuel, and nobody in orbit is burning anything.",
   "Orbit of {the_body} confirmed at {alt_km} km, {pilot} at the controls. HR observes that {ship} is the only member of staff working continuously tonight without asking for a break.",
-]
-
-[[group]]
-slot = "lead"
-voice = "official"
-cats = ["orbit"]
-when = ["kerbin"]
-texts = [
-  "Kerbin has one more PATO object overhead. {ship} is circling at {alt_km} km, and Residents' Liaison promises that every overflight takes place within quiet hours, which in orbit is all of them.",
 ]
 
 [[group]]
@@ -517,7 +496,6 @@ texts = [
   "There is a PATO vessel in orbit of {the_body}. Our reporter asked in the hangar who was responsible, and was pointed to the pilot, {pilot}, then to six people hoping to sign alongside.",
   "Minmus Petroleum has already invoiced the agency for the fuel that put {ship} into orbit of {the_body}. The invoice arrived faster than the vessel, despite flying lower.",
   "Telemetry: {ship}, orbit of {the_body}, {alt_km} km. The insurer is relieved, because there is nothing to hit in orbit. The agency is relieved, because there are no reporters up there. Almost.",
-  "{ship} has done what PATO has promised for years: it went up and stayed there. {pilot} at the controls. Management has been working on the same trick for several terms.",
   "The orbit of {the_body} is in the chronicle. Fair is fair: it takes someone who knows what they are doing. This time the controls were with {pilot}, not the board.",
   "The chronicle has an orbit of {the_body}, {pilot} at the controls. KerbalLeaks has published a schedule listing this flight under the working title 'we'll see'. We saw. It works.",
   "{ship} is circling {the_body} and, unlike the agency's timetables, keeping to a predictable path. {pilot} is at the controls.",

@@ -90,17 +90,34 @@ class Desk(unittest.TestCase):
     def test_the_paper_selects(self):
         first = self.record("launch")
         self.assertEqual(self.edition(first)[:2], ("feature", "launch_first"))
-        # Relaunches minutes apart: one brief, the rest fold into the summary.
+        # Relaunches minutes apart fold into the summary; only the fifth gets a brief.
         again = [self.edition(self.record("launch"))[0] for _ in range(4)]
-        self.assertEqual(again, ["brief", "folded", "folded", "folded"])
+        self.assertEqual(again, ["folded", "folded", "folded", "brief"])
         self.assertEqual(self.edition(self.record("launch", name="Nowy"))[0], "folded")
         # Nobody had orbited the Mun: a special edition, whatever the budget.
         self.assertEqual(self.edition(self.record("orbit", body="Mun"))[:2], ("special", "orbit_first"))
-        self.assertEqual(self.edition(self.record("orbit", name="Inny", body="Mun"))[:2], ("news", "orbit"))
-        # The same story again at once: a step down, and the hour's budget is spent.
-        self.assertEqual(self.edition(self.record("orbit", name="Inny", body="Mun"))[0], "folded")
+        # Another vessel in the same orbit is routine, and the hour's brief is spent.
+        self.assertEqual(self.edition(self.record("orbit", name="Inny", body="Mun"))[:2], ("folded", "orbit"))
         self.t += HOUR
-        self.assertEqual(self.edition(self.record("orbit", name="Trzeci", body="Mun"))[0], "news")
+        self.assertEqual(self.edition(self.record("orbit", name="Trzeci", body="Mun"))[0], "brief")
+
+    def test_routine_scores_below_the_news(self):
+        score = lambda kind, *tags, **facts: Press.classify(kind, set(tags), facts)
+        self.assertEqual(score("launch", "new_name"), ("launch", 12))
+        self.assertEqual(score("launch", "repeat_session", name_n=2), ("launch_repeat", 0))
+        self.assertEqual(score("launch", "repeat_session", name_n=5), ("launch_repeat", 25))
+        self.assertEqual(score("orbit", "other_body"), ("orbit", 20))
+        self.assertEqual(score("splashdown", "kerbin"), ("splashdown", 10))
+        self.assertEqual(score("landing", "kerbin", "returned"), ("landing_return", 25))
+        self.assertEqual(score("landing", "other_body", "normal"), ("landing", 20))
+        # Verified firsts keep their room.
+        self.assertEqual(score("launch", "first_pilot"), ("launch_first", 70))
+        self.assertEqual(score("orbit", "other_body", "first_pilot_body", "first_agency_body"), ("orbit_first", 90))
+        self.assertEqual(score("landing", "other_body", "first_pilot_body", "first_agency_body"), ("landing_first", 90))
+        self.assertEqual(score("landing", "kerbin", "returned", "first_return"), ("landing_return", 60))
+        # A flyby has no room of its own and is never mistaken for an orbit or a landing.
+        self.assertEqual(score("flyby", "other_body", "first_pilot_body"), ("flyby_first", 0))
+        self.assertEqual(score("flyby", "other_body"), ("flyby", 0))
 
     def test_touchdown_verdicts(self):
         cases = [(None, "unmeasured"), (1.5, "soft"), (5.0, "normal"), (7.9, "normal"), (8.0, "hard")]

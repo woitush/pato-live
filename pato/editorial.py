@@ -17,7 +17,7 @@ from hashlib import blake2b
 import json
 from string import Formatter
 
-from . import achievements
+from . import achievements, editorial_cover
 from .editorial_stories import SERIES, STORIES
 
 HARD_M_S, SOFT_M_S = 8.0, 2.0
@@ -26,7 +26,11 @@ TOO_SOON_S = 3 * 3600  # one episode an evening: a second hard landing is ordina
 FADE_S = 14 * DAY  # a running story quiet this long has to be reintroduced
 COLONY_S = 3 * DAY  # a lander silent this long becomes a settlement
 ONCE_PER_S = 6 * 3600  # one-off stories: the same one for the same pilot
-REGISTRY_AT = (10, 25, 50, 100)
+CONFERENCE_S = 30 * DAY  # a press conference about a return is an occasion, not a habit
+REGISTRY_AT = (25, 100)
+# A pilot's first expedition to the Mun: three milestones, three separate stories.
+MUN = "Mun"
+MUN_STEPS = {"flyby": "mun_flyby", "orbit": "mun_orbit", "landing": "mun_landing"}
 ROMAN = "I II III IV V VI VII VIII IX X XI XII XIII XIV XV XVI XVII XVIII XIX XX".split()
 TIER_ORDER = ("folded", "brief", "news", "feature", "special")
 NOT_REVERTED = "coalesce(json_extract({t}data,'$.reverted'),0)=0"
@@ -125,6 +129,47 @@ def _insurance(db, e, ts, tags, facts):
     facts.pop("insurance_part", None)
     shown = current or eps[-2:]
     return dict(key=key, series=series, part=part, phase=phase, refs=[ep[0] for ep in shown][-4:])
+
+
+def _expedition(db, e, ts, tags, facts):
+    """A pilot's first flyby, orbit and landing at the Mun, each its own story.
+
+    Passing by is not orbiting and orbiting is not landing: every milestone is
+    told once, on its own evidence, and says what the chronicle does not hold.
+    A flyby recorded when the pilot's log already has an orbit or a landing
+    there is no milestone; neither is a first orbit after a landing. Whether a
+    vessel stays in orbit is never known here, so no story says it does.
+    """
+    kind, p = e["type"], e["player_id"]
+    if e.get("body") != MUN or kind not in MUN_STEPS or "first_pilot_body" not in tags or not facts.get("ship"):
+        return None
+    first = {}
+    for step in MUN_STEPS:
+        row = db.execute(
+            f"""SELECT ts FROM events WHERE player=? AND json_extract(data,'$.type')=?
+                AND json_extract(data,'$.body')=? AND id!=? AND {NOT_REVERTED.format(t='')}
+                ORDER BY ts LIMIT 1""",
+            (p, step, MUN, e["id"]),
+        ).fetchone()
+        if row:
+            first[step] = row[0]
+    before = {step for step, at in first.items() if at < ts}
+    # A flyby written late (after a restart) must not trail a later orbit or landing.
+    if kind == "flyby" and first.keys() & {"orbit", "landing"}:
+        return None
+    if kind == "orbit" and "landing" in before:
+        return None
+    if kind == "landing":
+        facts["mun_orbit_before" if "orbit" in before else "mun_no_orbit"] = 1
+    facts["agency_first" if "first_agency_body" in tags else "other_before"] = 1
+    series = f"mun:{p}"
+    eps = _episodes(db, series, ts)
+    pick = dict(key=MUN_STEPS[kind], series=series, part=len(eps) + 1,
+                phase="closed" if kind == "landing" else "open", refs=[ep[0] for ep in eps])
+    cover = editorial_cover.brief(pick["key"], facts)
+    if cover:
+        pick["cover"] = cover
+    return pick
 
 
 def _colony(db, e, ts, facts):
@@ -261,6 +306,8 @@ def assignment(db, e, ts, tags, facts, unlocks):
         pick = dict(key="mission")
     elif "minmus_complete" in tags and named:
         pick = dict(key="minmus_mission")
+    if pick is None:
+        pick = _expedition(db, e, ts, tags, facts)
     if pick is None and named and any(u["id"] == "hard_5" for u in unlocks):
         pick = _badge(db, e, ts, facts, [u for u in unlocks if u["id"] == "hard_5"])
     if pick is None and named:
@@ -280,7 +327,7 @@ def assignment(db, e, ts, tags, facts, unlocks):
     if pick is None and unlocks and named:
         pick = _badge(db, e, ts, facts, unlocks)
     if pick is None and kind == "splashdown" and "returned" in tags and named \
-            and ("first_return" in tags or not _ran_lately(db, "conference", p, ts, 10 * DAY)):
+            and ("first_return" in tags or not _ran_lately(db, "conference", p, ts, CONFERENCE_S)):
         pick = dict(key="conference")
     if pick is None:
         return None
@@ -314,6 +361,13 @@ def values(press, lang, facts, story):
     v = press.values(lang, facts)
     if facts.get("touchdown") is None:
         v["touchdown_unmeasured"] = True
+    else:
+        v["touchdown_hard" if facts["touchdown"] >= HARD_M_S else "touchdown_calm"] = "1"
+    if facts.get("type") == "orbit" and facts.get("alt_m") is None:
+        v["alt_unknown"] = "1"
+    for key in ("agency_first", "other_before", "mun_orbit_before", "mun_no_orbit"):
+        if facts.get(key):
+            v[key] = "1"
     n = facts.get("pilot_launches")
     if n:
         v["pilot_launches"] = _launches(n, lang)
@@ -395,6 +449,15 @@ def _choose(variants, v, seed, used, tag):
     return text.format_map(v), f"{tag}:{i}"
 
 
+# What a milestone does not prove, printed with the facts it does.
+NOT_ON_RECORD = {
+    "mun_flyby": ("orbity ani lądowania przy tym przelocie", "an orbit or a landing on this pass"),
+    "mun_orbit": ("lądowania ani tego, czy statek pozostał na orbicie",
+                  "a landing, or whether the vessel stayed in orbit"),
+    "mun_landing": ("ponownego startu z powierzchni", "a take-off from the surface"),
+}
+
+
 def facts_box(lang, facts, story):
     """The confirmed facts behind a column, set apart from the satire."""
     pl = lang == "pl"
@@ -404,7 +467,7 @@ def facts_box(lang, facts, story):
     if facts.get("ship"):
         rows.append(("Statek" if pl else "Vessel", facts["ship"]))
     kind = facts.get("type")
-    names = {"launch": ("start", "launch"), "orbit": ("orbita", "orbit"),
+    names = {"launch": ("start", "launch"), "orbit": ("orbita", "orbit"), "flyby": ("przelot", "flyby"),
              "landing": ("lądowanie", "landing"), "splashdown": ("wodowanie", "splashdown")}
     if kind in names:
         place = f" · {facts['body']}" if facts.get("body") else ""
@@ -430,6 +493,9 @@ def facts_box(lang, facts, story):
         rows.append(("Lądownik" if pl else "Lander", f"{facts['colony_ship']} · {where}{extra}"))
     if facts.get("badge_id"):
         rows.append(("Osiągnięcie" if pl else "Achievement", achievements.BY_ID[facts["badge_id"]]["name"]["pl" if pl else "en"]))
+    unconfirmed = NOT_ON_RECORD.get(story["key"])
+    if unconfirmed:
+        rows.append(("Kronika nie potwierdza" if pl else "Not confirmed by the chronicle", unconfirmed[0 if pl else 1]))
     refs = [r for r in story.get("refs", []) if r]
     if refs:
         rows.append(("Wcześniej w gazecie" if pl else "Earlier in the paper", _issues(refs, lang)))

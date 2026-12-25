@@ -34,6 +34,9 @@ PRINTED = ("launch", "orbit", "landing", "splashdown")
 # Crash reports have a confirmed source. The other incident families are
 # available only to the tests and simulator through experimental=True.
 EXPERIMENTAL = ("crash", "deorbit", "docking", "fuel_out", "rescue")
+# A flyby is confirmed by the chronicle but has no fragments of its own. Its
+# edition is folded unless a whole story is written about it (editorial.py).
+STORY_ONLY = ("flyby",)
 # Each category falls back on its parent's fragments.
 PARENT = {
     "launch": "launch",
@@ -41,6 +44,8 @@ PARENT = {
     "launch_repeat": "launch",
     "orbit": "orbit",
     "orbit_first": "orbit",
+    "flyby": "flyby",
+    "flyby_first": "flyby",
     "landing": "landing",
     "landing_first": "landing",
     "landing_hard": "landing",
@@ -74,14 +79,14 @@ TIERS = ("folded", "brief", "news", "feature", "special")
 TIER_AT = (("special", 85), ("feature", 55), ("news", 30), ("brief", 15))
 HOUR = 3600
 NEWS_PER_HOUR = 2  # news and briefs together, both players
-BRIEF_GAP_S = 1800  # at most one brief per half hour
-SAME_STORY_S = 1800  # the same pilot and category again: one step down
+BRIEF_GAP_S = 3600  # at most one brief an hour
+SAME_STORY_S = 3600  # the same pilot and category again: one step down
 # Touchdown speed is the vertical speed of the reading before contact, up to a
 # few seconds old at one reading a second. Only clear cases get a verdict.
 HARD_M_S, SOFT_M_S = 8.0, 2.0
 FRESH = 20  # editions a big story's own lead must have rested
-JUBILEE = {10, 25, 50, 75, 100, 150, 200, 250, 300, 400, 500, 750, 1000}
-REPEAT_NEWS = {3, 5, 10, 15, 20, 30, 50}
+JUBILEE = {25, 50, 100, 250, 500, 1000}
+REPEAT_NEWS = {5, 10, 25, 50}
 QUIET_S = 600  # both collectors silent this long: the evening is over
 WINDOW_S = 12 * 3600  # a summary never reaches further back than this
 MIN_SUMMARY = 3  # events an evening needs before it gets a summary
@@ -212,7 +217,7 @@ class Press:
         self.names = names
         self.lib = library or Library()
         self.failed = set()
-        self.kinds = PRINTED + (EXPERIMENTAL if experimental else ("crash",))
+        self.kinds = PRINTED + STORY_ONLY + (EXPERIMENTAL if experimental else ("crash",))
         # Events before this moment all have editions (or failed, and wait for
         # a restart). The first pass after a start looks at the whole chronicle.
         self.since = None
@@ -348,6 +353,11 @@ class Press:
             if self.vessel_prior(db, ts, vessel, type="orbit", body=body):
                 # The way back passes the same orbit again: it only counts.
                 tags.add("repeat_session")
+        if kind == "flyby" and body and not self.prior(db, ts, p, exists=True, type="flyby", body=body):
+            # Passing a body is its own first: it says nothing about an orbit or a landing.
+            tags.add("first_pilot_body")
+            if not self.prior(db, ts, exists=True, type="flyby", body=body):
+                tags.add("first_agency_body")
         if kind in ("landing", "splashdown"):
             speed = e.get("touchdown_m_s")
             facts["touchdown"] = speed
@@ -463,6 +473,9 @@ class Press:
         """
         if kind in EXPERIMENTAL:
             return kind, 80
+        if kind == "flyby":
+            # No room of its own: only a whole story can raise it (editorial.py).
+            return ("flyby_first" if "first_pilot_body" in tags else "flyby"), 0
         if kind == "launch":
             if "first_pilot" in tags:
                 return "launch_first", 70
@@ -470,19 +483,19 @@ class Press:
                 return ("launch_repeat" if "repeat_session" in tags else "launch"), 60
             if "repeat_session" in tags:
                 n = facts.get("name_n", 0)
-                return "launch_repeat", 35 if n in REPEAT_NEWS and n >= 5 else 25 if n in REPEAT_NEWS else 15 if n == 2 else 0
-            return "launch", 20 if "new_name" in tags else 8
+                return "launch_repeat", 35 if n in REPEAT_NEWS and n >= 10 else 25 if n in REPEAT_NEWS else 0
+            return "launch", 12 if "new_name" in tags else 8
         if kind == "orbit":
             if "first_pilot_body" in tags:
                 special = "first_agency_body" in tags and "other_body" in tags
                 return "orbit_first", 90 if special else 65
             if "repeat_session" in tags:
                 return "orbit", 0
-            return "orbit", 30 if "other_body" in tags else 5
+            return "orbit", 20 if "other_body" in tags else 5
         if kind == "splashdown":
             if "returned" in tags:
-                return "splashdown_return", 60 if "first_return" in tags else 35
-            return "splashdown", 30 if "first_pilot_splash" in tags else 16
+                return "splashdown_return", 60 if "first_return" in tags else 25
+            return "splashdown", 30 if "first_pilot_splash" in tags else 10
         if "mission_complete" in tags:
             return "mission_complete", 95
         if "first_pilot_body" in tags:
@@ -490,12 +503,12 @@ class Press:
         if "mission_first" in tags:
             return ("landing_hard" if "hard" in tags else "landing"), 60
         if "returned" in tags:
-            return "landing_return", 60 if "first_return" in tags else 35
+            return "landing_return", 60 if "first_return" in tags else 25
         if "hard" in tags:
             return "landing_hard", 45 if facts.get("hard_n") in REPEAT_NEWS else 40
         if "record_soft" in tags:
             return "landing", 45
-        return "landing", 12 if "kerbin" in tags else 30
+        return "landing", 12 if "kerbin" in tags else 20
 
     def summary_context(self, db, start, end):
         entries = db.execute(
@@ -895,6 +908,11 @@ class Press:
                     raise RuntimeError(f"Empty column for {key}")
                 refs = sorted(pl["refs"] | en["refs"])
                 media_fields = self.illustrate(db, ctx, facts, key, voice, text, taken, history)
+                cover = (ctx.get("story") or {}).get("cover")
+                if cover and pl["picks"].get("scenario"):
+                    media_fields["cover_step"] = cover["step"]
+                    if "event_frame" in cover["sources"]:
+                        media_fields["media_lead"] = "photo"
                 data["articles"].append(
                     dict(
                         **media_fields,

@@ -50,7 +50,9 @@ class Stories(unittest.TestCase):
                  "pilot_launches", "other_recent", "pilot_bodies", "series_days", "colony_days", "other_days",
                  "other_today", "colony_issue", "other_issue", "insurance_part", "insurance_roman", "colony_ship",
                  "colony_body", "colony_body_gen", "colony_body_loc", "colony_the_body", "badge_name", "badge_desc",
-                 "badge_agency", "pilot_launches_many", "other_yesterday", "part", "part_roman", "prev_list", "first_ref", "last_ref"}
+                 "badge_agency", "pilot_launches_many", "other_yesterday", "part", "part_roman", "prev_list", "first_ref", "last_ref",
+                 "touchdown_hard", "touchdown_calm", "alt_unknown", "agency_first", "other_before",
+                 "mun_orbit_before", "mun_no_orbit"}
         for key, spec in STORIES.items():
             self.assertIn(spec["tier"], editorial.TIER_ORDER, key)
             voices = [(v, spec[v]) for v in ("official", "times") if v in spec]
@@ -120,7 +122,7 @@ class Stories(unittest.TestCase):
         self.assertEqual(story(self.edition(back)[2]), "insurance_return")
         self.assertIn("3 dniach", self.article(back)["satire"])
         # The other pilot's folder is a story of its own.
-        other = self.record("landing", name="Kret", body="Mun", touchdown=12.0, alt=0, player="p2", sid="s2")
+        other = self.record("landing", name="Kret", body="Minmus", touchdown=12.0, alt=0, player="p2", sid="s2")
         data = self.edition(other)[2]
         self.assertEqual(story(data), "insurance_1")
         self.assertEqual(data["context"]["story"]["series"], "insurance:p2")
@@ -148,10 +150,16 @@ class Stories(unittest.TestCase):
     def test_the_joint_mission_and_the_race(self):
         with self.s.db:
             self.s.db.execute("INSERT INTO missions(started,kind) VALUES (?,?)", (self.t, "mun-landing"))
-        self.record("orbit", name="Kaczor", body="Mun", alt=30000)
-        second = self.record("orbit", name="Kret", body="Mun", alt=40000, player="p2", sid="s2")
+        self.record("orbit", name="Kaczor", body="Minmus", alt=30000)
+        second = self.record("orbit", name="Kret", body="Minmus", alt=40000, player="p2", sid="s2")
         self.assertEqual(story(self.edition(second)[2]), "race_catchup_orbit")
-        self.record("landing", name="Kaczor", body="Mun", touchdown=3.0, alt=0)
+        # At the Mun each pilot's first orbit and landing is that pilot's own milestone.
+        self.record("orbit", name="Kaczor", body="Mun", alt=30000)
+        follower = self.record("orbit", name="Kret", body="Mun", alt=40000, player="p2", sid="s2")
+        self.assertEqual(story(self.edition(follower)[2]), "mun_orbit")
+        self.assertIn("Riva", " ".join(self.article(follower)["paragraphs"]))
+        first = self.record("landing", name="Kaczor", body="Mun", touchdown=3.0, alt=0)
+        self.assertEqual(story(self.edition(first)[2]), "mun_landing")
         done = self.record("landing", name="Kret", body="Mun", touchdown=3.0, alt=0, player="p2", sid="s2")
         data = self.edition(done)[2]
         self.assertEqual(story(data), "mission")
@@ -159,6 +167,83 @@ class Stories(unittest.TestCase):
         self.assertTrue(any(x["format"] == "ad" and "PATO TRAVEL" in x["title"] for x in official["extras"]))
         self.assertIn("Riva", " ".join(official["paragraphs"]))
         self.assertIn("Milo", " ".join(official["paragraphs"]))
+
+    def test_the_first_mun_expedition_is_three_separate_stories(self):
+        issue = lambda eid: self.edition(eid)[2]["articles"][0]["issue"]
+        box = lambda a: next(x for x in a["extras"] if x.get("role") == "facts")["text"]
+        flyby = self.record("flyby", name="Kaczor", body="Mun", alt=2_000_000)
+        tier, category, data = self.edition(flyby)
+        self.assertEqual((tier, category, story(data)), ("feature", "flyby_first", "mun_flyby"))
+        times = self.article(flyby)
+        Article.model_validate(times)
+        text = " ".join(times["paragraphs"])
+        self.assertIn("Orbity ani lądowania kronika przy tym nie zapisała", text)
+        self.assertIn("No orbit and no landing were recorded", " ".join(times["en"]["paragraphs"]))
+        self.assertIn("orbity ani lądowania", box(times))
+        # The last reading inside the sphere of influence is not a closest approach: no altitude.
+        self.assertIsNone(data["context"]["facts"].get("alt_m"))
+        # The add-on takes no frame at a flyby, so the column never leads with a photograph.
+        self.assertEqual(times["media_lead"], "illustration")
+        self.assertEqual(data["context"]["story"]["cover"]["sources"], ["illustration", "typographic"])
+        again = self.record("flyby", name="Kaczor", body="Mun", alt=2_000_000)
+        self.assertNotEqual(story(self.edition(again)[2]), "mun_flyby")
+
+        orbit = self.record("orbit", name="Kaczor", body="Mun", alt=24000)
+        tier, category, data = self.edition(orbit)
+        self.assertEqual((category, story(data)), ("orbit_first", "mun_orbit"))
+        times = self.article(orbit)
+        text = " ".join(times["paragraphs"])
+        self.assertIn("24 km nad powierzchnią", text)
+        self.assertIn("jak długo statek na niej zostanie", text)
+        self.assertIn("czy statek pozostał na orbicie", box(times))
+        self.assertIn("whether the vessel stayed in orbit", box(times["en"]))
+        self.assertEqual(times["series"]["refs"], [issue(flyby)])
+        self.assertEqual(data["context"]["story"]["cover"]["sources"][0], "event_frame")
+
+        landing = self.record("landing", name="Kaczor", body="Mun", touchdown=3.4, alt=0)
+        tier, category, data = self.edition(landing)
+        self.assertEqual((tier, category, story(data)), ("special", "landing_first", "mun_landing"))
+        for voice in ("The Kerbin Times", "PATO Official"):
+            column = self.article(landing, voice)
+            Article.model_validate(column)
+            self.assertIn("3,4 m/s", " ".join(column["paragraphs"]))
+            self.assertIn("3.4 m/s", " ".join(column["en"]["paragraphs"]))
+            self.assertEqual(column["media_lead"], "photo")
+        times = self.article(landing)
+        self.assertIn("Orbitę Muna kronika zapisała w tej karcie lotów wcześniej", " ".join(times["paragraphs"]))
+        self.assertEqual((times["series"]["part"], times["series"]["closed"]), (3, True))
+        self.assertEqual(times["series"]["refs"], [issue(flyby), issue(orbit)])
+        self.assertEqual(data["context"]["story"]["cover"]["step"], "landing")
+
+    def test_a_hard_first_mun_landing_is_the_expedition_not_the_insurer(self):
+        eid = self.record("landing", name="Kret", body="Mun", touchdown=11.5, alt=0, player="p2", sid="s2")
+        data = self.edition(eid)[2]
+        self.assertEqual(story(data), "mun_landing")
+        self.assertEqual(data["context"]["story"]["series"], "mun:p2")
+        text = " ".join(self.article(eid)["paragraphs"])
+        self.assertIn("11,5 m/s, czyli twardo", text)
+        # No orbit on record is "no record", never "it did not happen".
+        self.assertIn("Nie znaczy to, że jej nie było", text)
+        self.assertIn("w kronice całej agencji", text)
+        self.assertIn("does not call that speed gentle", " ".join(self.article(eid, "PATO Official")["en"]["paragraphs"]))
+        # With the landing in this pilot's log, a first flyby afterwards is no milestone.
+        late = self.record("flyby", name="Kret", body="Mun", alt=2_000_000, player="p2", sid="s2")
+        tier, category, data = self.edition(late)
+        self.assertEqual((tier, category, story(data)), ("folded", "flyby_first", None))
+
+    def test_no_story_promises_a_satellite_or_a_lasting_orbit(self):
+        for key, spec in STORIES.items():
+            voices = [spec[v] for v in ("official", "times") if v in spec] + list(spec.get("official_by_part", []))
+            for voice in voices:
+                for lang in ("pl", "en"):
+                    for step in voice[lang]:
+                        for wording in ([step] if isinstance(step, str) else step):
+                            low = wording.lower()
+                            self.assertNotIn("satelit", low, key)
+                            self.assertNotIn("satellite", low, key)
+        forbidden = self.s.press.lib.lexicon["forbidden"]
+        self.assertIn("satelit", forbidden["pl"])
+        self.assertIn("satellite", forbidden["en"])
 
     def test_a_silent_lander_becomes_a_colony_until_it_leaves(self):
         self.record("landing", name="Duna Dream", body="Duna", touchdown=4.0, alt=0)

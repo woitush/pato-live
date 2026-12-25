@@ -208,7 +208,7 @@ SATIRE_ANGLES = frozenset("""scandal inquiry insurance insurer money brand feud 
 # Motifs nearly every column carries. They never make a picture fit on their own:
 # "an advertisement" is not yet an advertisement for fuel.
 GENERIC_TOPICS = frozenset({"ads", "advertising", "congrats", "paperwork", "statement", "accounting", "irony"})
-FIRSTS = frozenset({"launch_first", "orbit_first", "landing_first", "mission_complete"})
+FIRSTS = frozenset({"launch_first", "orbit_first", "flyby_first", "landing_first", "mission_complete"})
 FIRST_TAGS = frozenset({"jubilee", "record_soft", "first_return", "first_pilot_splash"})
 RECENT_BAN = 1  # the edition right before: a picture never runs twice in a row
 HISTORY = 200  # editions whose pictures count against a new pick

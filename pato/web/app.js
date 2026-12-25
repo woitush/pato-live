@@ -22,6 +22,7 @@ const L = {
   contractPlane: ["Kąt między płaszczyznami orbit", "Angle between orbital planes"],
   contractDelta: ["Cel minus odczyt", "Target minus reading"],
   contractGameConfirms: ["Zaliczenie kontraktu potwierdza KSP.", "KSP confirms contract completion."],
+  expeditionCover: ["Pierwsza wyprawa na Mun", "First expedition to the Mun"],
   pilotStatsTitle: ["Statystyki pilotów", "Pilot statistics"],
   craftLineage: ["Rodziny statków", "Craft families"],
   craftPlan: ["Plan z projektu", "Plan from the craft"],
@@ -3787,18 +3788,19 @@ const pickAttr = (id, cols, figures) => (cols.length > 1 ? pressPick.get(id) || 
 function spread(event) {
   known.set(event.id, event);
   const cols = archive.articles.filter((a) => a.event_id === event.id);
+  const expedition = cols.some((a) => a.cover_step);
   const figures = columnFigures(cols, event, eventPhotoUrl(event));
-  demoPicture(cols, figures, event.type);
+  if (!expedition) demoPicture(cols, figures, event.type);
   const facts = [
     [t("fPilot"), pname(event.player_id)],
     [t("fPlace"), event.body],
     [t("fTime"), when(event.real_timestamp)],
     [t("fGame"), Number.isFinite(event.game_ut) ? "UT " + fmt(event.game_ut, "s") + " · " + kerbinDate(event.game_ut) : null],
-    [t("fAlt"), event.type !== "crash" && Number.isFinite(event.alt_m) ? fmt(event.alt_m, "m") : null],
+    [t("fAlt"), !["crash", "flyby"].includes(event.type) && Number.isFinite(event.alt_m) ? fmt(event.alt_m, "m") : null],
     [t("fFall"), Number.isFinite(event.touchdown_m_s) ? words(velo(event.touchdown_m_s)) : null],
   ].filter(([, v]) => v);
   return h`<article class="press-spread ${event.player_id}" id="${"ed-" + event.id}" data-pick="${pickAttr(event.id, cols, figures)}">
-    <header class="press-dispatch">${node(event.type)}<div class="dispatch-text"><div class="tag-fact">${t("dispatch")}${event.reverted ? " · " + t("revertedAttempt") : ""}</div><h2><span>${kindName(event.type)}</span> · ${ship(event)}</h2>
+    <header class="press-dispatch">${node(event.type)}<div class="dispatch-text"><div class="tag-fact">${expedition ? t("expeditionCover") : t("dispatch")}${event.reverted ? " · " + t("revertedAttempt") : ""}</div><h2><span>${kindName(event.type)}</span> · ${ship(event)}</h2>
     <dl class="facts">${facts.map(([a, b]) => h`<div><dt>${a}</dt><dd>${b}</dd></div>`)}</dl>
     <button type="button" class="link" data-act="replay" data-id="${event.id}" data-fk="${"p" + event.id}">${t("toRecord")}</button></div></header>
     ${event.type === "crash" ? crashAnalysis(event) : ""}${paperSwitch(event.id, cols, figures)}

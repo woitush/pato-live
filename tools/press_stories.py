@@ -275,6 +275,7 @@ def pick(all_cols, count, rng):
                 take(c)
     must = ["mission", "accountant", "hammer", "badge", "union_night", "colony", "colony_end", "insurance_soft", "registry",
             "race_catchup_orbit", "race_catchup_landing", "race_lead", "first_world", "record_soft",
+            "mun_orbit", "mun_landing",
             "orbit_debut", "conference", "insurance_interview", "insurance_return", "insurance_n"]
     for key in must:
         found = [c for c in all_cols if c["story"] == key]

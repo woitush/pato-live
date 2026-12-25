@@ -45,28 +45,56 @@ A **summary** is written once both collectors have sent nothing for 10 minutes, 
 | 15–29 | brief |
 | below 15 | folded |
 
-Specials and features always run. News and briefs share a budget of two an hour for both players, at most one brief per half hour, and the same pilot's same kind of story within half an hour steps down one tier. Whatever does not fit folds into the evening's summary: it stays in the chronicle and in the summary's counts.
+Specials and features always run. News and briefs share a budget of two an hour for both players, at most one brief an hour, and the same pilot's same kind of story within an hour steps down one tier. Whatever does not fit folds into the evening's summary: it stays in the chronicle and in the summary's counts.
+
+Routine does not get a page. A new vessel name, a relaunch, another orbit of Kerbin, a plain splashdown or a landing back home fold; another orbit or landing away from Kerbin and a later return from orbit get a brief at most. Verified firsts on record, shared missions, records and hard landings keep their room.
 
 ## Categories and tiers
 
 | Category | When | News value |
 |---|---|---|
 | `launch_first` | a player's first launch on record | 70 |
-| `launch` | any other launch | 20 if the name is new to the player, else 8 |
-| `launch_repeat` | a name launched again in the same session | 2nd 15; 3rd 25; 5th, 10th, 15th… 35; others 0 |
+| `launch` | any other launch | 12 if the name is new to the player, else 8 |
+| `launch_repeat` | a name launched again in the same session | 5th 25; 10th, 25th, 50th 35; others 0 |
 | `orbit_first` | a player's first orbit of this body on record | 65; 90 if no one had orbited this body (not Kerbin) |
-| `orbit` | another orbit | 30 away from Kerbin, 5 at Kerbin; 0 when the same vessel already orbited this body (the way back) |
+| `orbit` | another orbit | 20 away from Kerbin, 5 at Kerbin; 0 when the same vessel already orbited this body (the way back) |
+| `flyby_first` | a player's first flyby of this body on record | 0: printed only as a whole story (see "The first expedition to the Mun") |
+| `flyby` | any other flyby | 0 |
 | `landing_first` | a player's first landing on this body (not Kerbin) | 70; 90 if no one had landed there |
-| `landing_return` | landing on Kerbin after this vessel's orbit | 60 the player's first return on record, else 35 |
-| `landing_hard` | touchdown measured at 8 m/s or more | 40; 45 at the 3rd, 5th, 10th… |
-| `landing` | any other landing | 30 away from Kerbin, 12 at Kerbin, 45 a soft record; 60 the first landing of a shared Mun mission |
+| `landing_return` | landing on Kerbin after this vessel's orbit | 60 the player's first return on record, else 25 |
+| `landing_hard` | touchdown measured at 8 m/s or more | 40; 45 at the 5th, 10th, 25th, 50th |
+| `landing` | any other landing | 20 away from Kerbin, 12 at Kerbin, 45 a soft record; 60 the first landing of a shared Mun mission |
 | `mission_complete` | the second player's Mun landing of a shared mission | 95 |
 | `splashdown_return` | splashdown on Kerbin after this vessel's orbit | as `landing_return` |
-| `splashdown` | any other splashdown | 30 the player's first, else 16 |
+| `splashdown` | any other splashdown | 30 the player's first, else 10 |
 | `summary` | end of an evening | summary |
 | `fallback` | safe texts used when nothing else fits | – |
 
-A launch reaching 10, 25, 50, 100… launches of the agency is a jubilee: 60.
+A launch reaching 25, 50, 100, 250… launches of the agency is a jubilee: 60.
+
+Whole stories follow the same restraint: the name registry writes at the 25th and 100th launch under a name, and a press conference about a return from orbit runs for a pilot's first return and then at most once in thirty days.
+
+### The first expedition to the Mun
+
+A flyby, an orbit and a landing are three different facts, and a pilot's first of each at the Mun is a story of its own (`mun_flyby`, `mun_orbit`, `mun_landing` in `pato/editorial_stories.py`, chosen by `editorial._expedition`). They form one running story per pilot, "First expedition to the Mun", whose later parts link the earlier ones.
+
+- A **flyby** is a vessel entering the Mun's sphere of influence and leaving it again, watched without a gap. The story says so, and says that no orbit and no landing were recorded. Its altitude is not printed: the event keeps the last reading inside the sphere of influence, not the closest approach. A flyby recorded when the pilot's log already holds an orbit or a landing at the Mun is no milestone and folds.
+- An **orbit** on record is the moment the orbit was confirmed. The altitude is the altitude at that moment, not the periapsis, and nothing in the chronicle says how long the vessel stays. No text may promise that a vessel remains in orbit, call it a satellite, count its laps or report its orbit as maintained. The checker refuses "satelit" and "satellite" in the library, and the facts box of the orbit story lists what the chronicle does not confirm.
+- A **landing** story prints the measured touchdown speed, says "hard" at 8 m/s or more, and says "not measured" when it was not. When the log holds no earlier orbit it says "no record", never "there was none". It does not say the vessel can take off again.
+- When the other pilot's log already has the same milestone, the story names that earlier record and claims only the first in this pilot's own log.
+- The joint Mun mission's final landing keeps its own story; otherwise the expedition outranks the insurer's affair and the race.
+
+### The cover of the expedition
+
+Each of the three stories carries a cover brief (`pato/editorial_cover.py`), stored in the edition under `context.story.cover`: the exact frame wanted for that milestone (subject, composition, moment, 16:9 landscape), what it must not be, and the order of sources.
+
+1. `event_frame`: the authentic frame the flight photo add-on took at this very event. It is preferred for the orbit and the landing. The add-on takes no frame at a flyby, so a flyby's brief does not list it.
+2. `illustration`: the picture the desk already chose for the column from a media pack. It never shows another body or another kind of event.
+3. `typographic`: a cover without a picture.
+
+The brief is a request, not a picture. `editorial_cover.resolve` (or `for_article`, which checks the photo store for this event's file) says which source applies and returns the caption. Only `event_frame` is captioned as a frame from the game; both fallbacks say that the desk has no frame of this event. Nothing draws or generates a cover, and the open question of hiding the game's interface in frames is recorded in the brief, not decided by it.
+
+`tools/press_mun_examples.py --out FILE` plays a fictional expedition through the real store and writes the six columns it produced.
 
 ### Incidents waiting for detection
 
@@ -80,7 +108,7 @@ A launch reaching 10, 25, 50, 100… launches of the agency is a jubilee: 60.
 | `first_pilot` | the player's first launch on record |
 | `new_name`, `repeat_session` | the name is new to this player; was launched (orbit: orbited this body) earlier in this session |
 | `jubilee` | the agency's launch count is a round number |
-| `first_pilot_body`, `first_agency_body` | first orbit or landing on this body for the player; for anyone |
+| `first_pilot_body`, `first_agency_body` | first orbit, landing or flyby of this body for the player; for anyone. Each kind is counted separately |
 | `hard`, `soft`, `normal`, `unmeasured` | touchdown verdict |
 | `record_soft` | the softest measured landing on this body so far (with at least two before) |
 | `repeat_hard` | the player had a hard landing before |
@@ -172,6 +200,8 @@ Mechanisms worth writing for: bureaucracy, corporate language, creative accounti
 - Satire of institutions, press conferences, corporate language. The joke is in the distance between the tone and the facts.
 - Not childish, not random. No recurring jokes about coffee, postcards or office workers.
 - Recurring jokes grow out of the record (the insurer after a second hard landing), not chance.
+- A paragraph earns its place with something from this flight: the vessel, the body, the measured speed, the altitude at confirmation, an earlier issue. A line that would fit any orbit or any landing unchanged is the first to be cut.
+- No invented flight facts for the sake of a joke: no laps completed, no altitude held, no vessel that "stays up".
 - A success gets a success story. The Times concedes it, in its own way.
 
 ## Checking

@@ -154,8 +154,8 @@ crash = ["crash", "crashes"]
 
 # Words the chronicle cannot confirm. No fragment may print them.
 [forbidden]
-pl = ["rozbi", "eksplo", "wybuch", "katastrof", "zniszcz", "wrak", "zginą", "zginęł", "zginął", "nie żyje", "misja zakończ", "awari"]
-en = ["crash", "explod", "explosion", "destroyed", "wreck", "disaster", "killed", " died", "mission accomplished", "mission complete", "malfunction"]
+pl = ["rozbi", "eksplo", "wybuch", "katastrof", "zniszcz", "wrak", "zginą", "zginęł", "zginął", "nie żyje", "misja zakończ", "awari", "satelit"]
+en = ["crash", "explod", "explosion", "destroyed", "wreck", "disaster", "killed", " died", "mission accomplished", "mission complete", "malfunction", "satellite"]
 
 # A fragment about a first must say whose record it is.
 [first_words]

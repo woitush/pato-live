@@ -13,6 +13,7 @@ SERIES = {
     "registry": {"pl": "Rejestr nazw · „{ship}”", "en": "The name registry · {ship}"},
     "race": {"pl": "Wyścig do światów", "en": "The race for worlds"},
     "colony": {"pl": "Biuro Dobrowolnej Kolonizacji · „{colony_ship}”", "en": "The Voluntary Colonisation Office · {colony_ship}"},
+    "mun": {"pl": "Pierwsza wyprawa na Mun · {pilot}", "en": "First expedition to the Mun · {pilot}"},
 }
 
 # ---------------------------------------------------------------- insurance
@@ -551,6 +552,211 @@ STORIES = {
                     "From tomorrow {ship} must collect its paperwork in person. The clerks will use the visit to check whether the applicant fits through the window.",
                     "The office has launched a competition for a new vessel name. The first entry arrived within a minute. It read ‘{ship}’.",
                 ],
+            ],
+        },
+    },
+    # ---------------------------------------------------------- a pilot's first expedition to the Mun
+    # Three milestones, three stories. A flyby is not an orbit and an orbit is
+    # not a landing; no text says a vessel stays in orbit, because the
+    # chronicle records reaching an orbit and nothing about what follows.
+    "mun_flyby": {
+        "tier": "feature", "topics": ["first", "expedition", "flyby"], "institutions": [],
+        "times": {
+            "pl": [
+                [
+                    "Statek „{ship}” minął {body}. Kronika zapisuje przelot i ani słowa więcej",
+                    "{body} z bliska, bez zatrzymywania. Pierwszy przelot w karcie lotów, za sterami: {pilot}",
+                ],
+                ["Kronika zapisała przelot statku „{ship}” obok {body_gen}. Za sterami: {pilot}. To pierwszy przelot obok tego ciała w karcie lotów tego pilota. Statek wszedł w strefę wpływu {body_gen} i wyszedł z niej z powrotem w stronę Kerbina. Orbity ani lądowania kronika przy tym nie zapisała."],
+                ["Sprawdziliśmy, co dokładnie znaczy „przelot”, bo agencja lubi słowa, które brzmią jak coś więcej. Przelot to wejście w strefę wpływu i wyjście z niej na oczach telemetrii. Nie ma w nim hamowania, okrążenia ani dotknięcia gruntu. Jest za to cała droga tam, a tej statkowi „{ship}” nikt nie odbierze."],
+                [
+                    "?agency_first|Żaden statek agencji nie ma w kronice wcześniejszego przelotu obok {body_gen}. Dział Kartografii, który dotąd rysował {body} z pamięci, dostał wreszcie powód, żeby poprawić szkic.",
+                    "?other_before|W kronice jest już wcześniejszy przelot obok {body_gen}, za sterami: {other_pilot}. Dzisiejszy jest pierwszy w karcie, którą prowadzi {pilot}, i tylko tyle twierdzimy.",
+                ],
+                ["Rubryki „orbita” i „lądowanie” przy tym pilocie i tym ciele zostają puste. Nie wypełniamy ich na zapas."],
+            ],
+            "en": [
+                [
+                    "{ship} passes {the_body}. The chronicle records a flyby and not a word more",
+                    "{the_body}, close up and without stopping: a first flyby on record for {pilot}",
+                ],
+                ["The chronicle records {ship} flying past {the_body}, flown by {pilot}. It is that pilot's first flyby of this body on record. The vessel entered the sphere of influence of {the_body} and left it again, heading back towards Kerbin. No orbit and no landing were recorded on the way."],
+                ["We looked up what ‘flyby’ means, because the agency is fond of words that sound like more. A flyby is going in and coming out with the telemetry watching. Nothing brakes, nothing goes round, nothing touches the ground. What it does contain is the whole trip there, and nobody can take that away from {ship}."],
+                [
+                    "?agency_first|No agency vessel has an earlier flyby of {the_body} on record. Cartography, which had been drawing the place from memory, finally has a reason to correct the sketch.",
+                    "?other_before|The chronicle already holds an earlier flyby of {the_body}, flown by {other_pilot}. Today's is the first in the log kept for {pilot}, and that is all we claim.",
+                ],
+                ["The boxes marked ‘orbit’ and ‘landing’ for this pilot and this body stay empty. We do not fill them in advance."],
+            ],
+        },
+        "official": {
+            "pl": [
+                [
+                    "Agencja była w pobliżu {body_gen}. Dyrekcja prosi, by nie mylić tego z byciem na miejscu",
+                    "Przelot obok {body_gen} zgodny z kroniką. Orbita i lądowanie pozostają w planach",
+                ],
+                ["Statek „{ship}” przeleciał obok {body_gen}. Za sterami: {pilot}. Kronika zapisała wejście w strefę wpływu i wyjście z niej. To pierwszy taki zapis w karcie lotów tego pilota."],
+                ["Biuro Prasowe przygotowało komunikat o „obecności agencji w rejonie {body_gen}”. Dział Mechaniki Lotu poprosił o dopisek, że obecność trwała dokładnie tyle, ile trwa przelot, i że statek nie zwolnił, by ją przedłużyć. Dopisek przyjęto. Jest dłuższy od komunikatu."],
+                ["Dyrekcja potwierdza, że orbita i lądowanie pozostają w planach agencji. W kronice ich nie ma i Dyrekcja, co odnotowujemy z uznaniem, nie twierdzi inaczej."],
+                ["Gratulujemy pilotowi drogi tam. Kolejne etapy kronika opisze osobno, kiedy będzie miała co opisać."],
+            ],
+            "en": [
+                [
+                    "The agency has been near {the_body}. The board asks that this not be confused with being there",
+                    "Flyby of {the_body} matches the chronicle. An orbit and a landing remain in the plans",
+                ],
+                ["{ship}, flown by {pilot}, has flown past {the_body}. The chronicle records it entering the sphere of influence and leaving again. It is the first such entry in this pilot's log."],
+                ["The Press Office drafted a statement about ‘the agency's presence in the vicinity of {the_body}’. Flight Dynamics asked for a note that the presence lasted exactly as long as a flyby does and that the vessel did not slow down to extend it. The note was accepted. It is longer than the statement."],
+                ["The board confirms that an orbit and a landing remain in the agency's plans. Neither is in the chronicle, and the board, to its credit, does not say otherwise."],
+                ["Congratulations to the pilot on the way there. The chronicle will describe the next stages separately, when it has something to describe."],
+            ],
+        },
+    },
+    "mun_orbit": {
+        "tier": "feature", "topics": ["first", "expedition", "orbit"], "institutions": [],
+        "times": {
+            "pl": [
+                [
+                    "Statek „{ship}” na orbicie {body_gen}. Kronika potwierdza orbitę i nie obiecuje, jak długo potrwa",
+                    "Orbita {body_gen} w karcie lotów. Za sterami: {pilot}",
+                ],
+                [
+                    "?alt_km|Kronika zapisała orbitę statku „{ship}” wokół {body_gen}. Za sterami: {pilot}. W chwili potwierdzenia orbity statek był {alt_km} km nad powierzchnią. To pierwsza orbita tego ciała w karcie lotów tego pilota.",
+                    "?alt_unknown|Kronika zapisała orbitę statku „{ship}” wokół {body_gen}. Za sterami: {pilot}. Wysokości w chwili potwierdzenia kronika nie zapisała. To pierwsza orbita tego ciała w karcie lotów tego pilota.",
+                ],
+                ["Zapis orbity to jedna chwila, a nie obietnica. Kronika wie, że orbita została osiągnięta. Nie wie, jak nisko schodzi jej najniższy punkt ani jak długo statek na niej zostanie, i nie będziemy udawać, że wiemy. Agencja użyła w komunikacie słowa „trwale”. Poprosiliśmy o dowód i dostaliśmy drugi egzemplarz komunikatu."],
+                ["?prev_list|W karcie lotów tego pilota jest już przelot obok {body_gen} ({prev_list}). Wtedy skończyło się na minięciu celu. Dziś statek został na tyle długo, by telemetria uznała to za orbitę."],
+                [
+                    "?agency_first|To zarazem pierwsza orbita {body_gen} w kronice całej agencji. Dział Kartografii dostał polecenie, by dorysować na mapie pętlę. Zapytał, czy ołówkiem. Odpowiedzieliśmy, że na razie ołówkiem.",
+                    "?other_before|Kronika ma już wcześniejszą orbitę {body_gen}, za sterami: {other_pilot}. Dzisiejsza jest pierwsza w karcie, którą prowadzi {pilot}. Agencja ma więc w kronice dwie orbity tego ciała i żadnego dowodu, że któryś ze statków jest tam do dziś.",
+                ],
+                ["Lądowania na {body_loc} w tej karcie lotów nie ma. Gdy kronika je zapisze, dostanie własny tekst. Nie dopisujemy go do tego."],
+            ],
+            "en": [
+                [
+                    "{ship} in orbit of {the_body}. The chronicle confirms the orbit and promises nothing about how long",
+                    "An orbit of {the_body} enters the log, flown by {pilot}",
+                ],
+                [
+                    "?alt_km|The chronicle records {ship} in orbit of {the_body}, flown by {pilot}. When the orbit was confirmed the vessel was {alt_km} km above the surface. It is that pilot's first orbit of this body on record.",
+                    "?alt_unknown|The chronicle records {ship} in orbit of {the_body}, flown by {pilot}. The chronicle did not record the altitude at confirmation. It is that pilot's first orbit of this body on record.",
+                ],
+                ["An orbit on record is a moment, not a promise. The chronicle knows the orbit was reached. It does not know how low its lowest point dips or how long the vessel will stay, and we will not pretend to. The agency's statement used the word ‘lasting’. We asked for evidence and were sent a second copy of the statement."],
+                ["?prev_list|This pilot's log already holds a flyby of {the_body} ({prev_list}). That one ended with the destination going past the window. This time the vessel stayed long enough for the telemetry to call it an orbit."],
+                [
+                    "?agency_first|It is also the first orbit of {the_body} in the whole agency's chronicle. Cartography was told to add a loop to the map and asked whether to use pencil. For now, we said, pencil.",
+                    "?other_before|The chronicle already holds an earlier orbit of {the_body}, flown by {other_pilot}. Today's is the first in the log kept for {pilot}. That gives the agency two recorded orbits of this body and no evidence that either vessel is still up there.",
+                ],
+                ["There is no landing on {the_body} in this log. When the chronicle records one it will get a text of its own. We are not adding it to this one."],
+            ],
+        },
+        "official": {
+            "pl": [
+                [
+                    "Orbita {body_gen} osiągnięta. Agencja potwierdza to, co potwierdza kronika, i ani metra więcej",
+                    "Statek „{ship}” na orbicie {body_gen}. Biuro Prasowe skreśla z komunikatu słowo „na zawsze”",
+                ],
+                [
+                    "?alt_km|Statek „{ship}” osiągnął orbitę {body_gen}. Za sterami: {pilot}. Wysokość w chwili potwierdzenia orbity: {alt_km} km. To pierwsza orbita tego ciała zapisana w karcie lotów tego pilota.",
+                    "?alt_unknown|Statek „{ship}” osiągnął orbitę {body_gen}. Za sterami: {pilot}. Wysokości w chwili potwierdzenia kronika nie zapisała. To pierwsza orbita tego ciała zapisana w karcie lotów tego pilota.",
+                ],
+                ["Pierwsza wersja komunikatu ogłaszała „stałą obecność agencji nad {body_ins}”. Dział Mechaniki Lotu zwrócił uwagę, że kronika zapisuje osiągnięcie orbity, a nie jej dalsze losy, i że słowo „stała” wymagałoby dowodu, którego nikt nie ma. Dyrekcja zgodziła się na samą „obecność”. Przymiotnik odłożono do szuflady z napisem „po weryfikacji”."],
+                ["Dział Planowania przypomina, że orbita nie jest lądowaniem, a lądowanie na {body_loc} pozostaje osobnym punktem programu. Punkt ma już numer, termin i wolne miejsce na datę wykonania."],
+                ["Gratulacje dla pilota. Statek „{ship}” doleciał tam, gdzie miał dolecieć, i został na tyle długo, by kronika mogła to zapisać. Więcej dziś nie twierdzimy."],
+            ],
+            "en": [
+                [
+                    "Orbit of {the_body} achieved. The agency confirms what the chronicle confirms and not a metre more",
+                    "{ship} in orbit of {the_body}. The Press Office strikes the word ‘forever’ from its statement",
+                ],
+                [
+                    "?alt_km|{ship}, flown by {pilot}, has reached orbit of {the_body}. Altitude when the orbit was confirmed: {alt_km} km. It is the first orbit of this body in this pilot's log.",
+                    "?alt_unknown|{ship}, flown by {pilot}, has reached orbit of {the_body}. The chronicle did not record the altitude at confirmation. It is the first orbit of this body in this pilot's log.",
+                ],
+                ["The first draft of the statement announced ‘the agency's permanent presence above {the_body}’. Flight Dynamics pointed out that the chronicle records an orbit being reached, not what becomes of it, and that ‘permanent’ would need evidence nobody has. The board settled for plain ‘presence’. The adjective went into a drawer marked ‘pending verification’."],
+                ["Planning reminds everyone that an orbit is not a landing, and that a landing on {the_body} remains a separate item on the programme. The item already has a number, a deadline and a blank where the completion date goes."],
+                ["Congratulations to the pilot. {ship} got where it was going and stayed long enough for the chronicle to write it down. We claim nothing more today."],
+            ],
+        },
+    },
+    "mun_landing": {
+        "tier": "special", "topics": ["congrats", "first", "expedition", "landing"], "institutions": [],
+        "times": {
+            "pl": [
+                [
+                    "Statek „{ship}” wylądował na {body_loc}. Pierwsze lądowanie w karcie lotów, za sterami: {pilot}",
+                    "{body}: lądowanie zapisane. Przelot i orbita to były inne historie",
+                ],
+                [
+                    "?touchdown_calm|Kronika zapisała lądowanie statku „{ship}” na {body_loc}. Za sterami: {pilot}. Zmierzona prędkość przyziemienia: {touchdown} m/s. To pierwsze lądowanie na tym ciele w karcie lotów tego pilota.",
+                    "?touchdown_hard|Kronika zapisała lądowanie statku „{ship}” na {body_loc}. Za sterami: {pilot}. Zmierzona prędkość przyziemienia: {touchdown} m/s, czyli twardo. Kronika zapisała je mimo to jako lądowanie, pierwsze na tym ciele w karcie lotów tego pilota.",
+                    "?touchdown_unmeasured|Kronika zapisała lądowanie statku „{ship}” na {body_loc}. Za sterami: {pilot}. Prędkości przyziemienia nie zmierzono. To pierwsze lądowanie na tym ciele w karcie lotów tego pilota.",
+                ],
+                ["To trzecia z trzech rzeczy, które łatwo pomylić. Przelot to minięcie celu, orbita to okrążanie go, lądowanie to grunt pod statkiem. Kronika zapisuje każdą z nich osobno i dopiero dziś ma tę ostatnią. Sprawdziliśmy zapis dwa razy, z przyzwyczajenia. Zgadza się."],
+                ["?prev_list|Wcześniejsze etapy tej drogi opisywaliśmy osobno ({prev_list}). Żaden z tamtych tekstów nie obiecywał lądowania i dlatego dziś nie musimy niczego prostować."],
+                [
+                    "?mun_orbit_before|Orbitę {body_gen} kronika zapisała w tej karcie lotów wcześniej, jako osobne zdarzenie. Między orbitą a gruntem jest zejście, którego żaden komunikat nie wykona za pilota. To zejście jest dziś w kronice.",
+                    "?mun_no_orbit|Orbity {body_gen} przed tym lądowaniem w tej karcie lotów nie ma. Nie znaczy to, że jej nie było. Znaczy, że kronika jej nie zapisała, a my piszemy tylko o tym, co zapisała.",
+                ],
+                [
+                    "?agency_first|To również pierwsze lądowanie na {body_loc} w kronice całej agencji. Agencja ogłosi je jutro jako sukces instytucji. Dziś, zanim zdąży, zapisujemy, że statek posadziła jedna osoba.",
+                    "?other_before|Pierwsze lądowanie agencji na {body_loc} kronika zapisała wcześniej, za sterami: {other_pilot}. Dzisiejsze jest pierwsze w karcie, którą prowadzi {pilot}. Kronika ma więc na {body_loc} lądowania obojga pilotów agencji.",
+                ],
+                ["Czy statek „{ship}” stamtąd wystartuje, kronika jeszcze nie wie. Gdy się dowie, napiszemy. Dziś piszemy tylko, że wylądował."],
+            ],
+            "en": [
+                [
+                    "{ship} has landed on {the_body}: a first landing on record for {pilot}",
+                    "{the_body}: a landing on record. The flyby and the orbit were other stories",
+                ],
+                [
+                    "?touchdown_calm|The chronicle records {ship} landing on {the_body}, flown by {pilot}, at a measured {touchdown} m/s. It is that pilot's first landing on this body on record.",
+                    "?touchdown_hard|The chronicle records {ship} landing on {the_body}, flown by {pilot}, at a measured {touchdown} m/s, which is hard. The chronicle filed it as a landing all the same, that pilot's first on this body on record.",
+                    "?touchdown_unmeasured|The chronicle records {ship} landing on {the_body}, flown by {pilot}. The touchdown speed was not measured. It is that pilot's first landing on this body on record.",
+                ],
+                ["This is the third of three things that are easy to confuse. A flyby is going past, an orbit is going round, a landing is ground under the vessel. The chronicle records each separately and only today holds the last. We checked the entry twice, out of habit. It stands."],
+                ["?prev_list|We covered the earlier stages of this road separately ({prev_list}). None of those pieces promised a landing, which is why there is nothing to correct today."],
+                [
+                    "?mun_orbit_before|The chronicle recorded an orbit of {the_body} in this log earlier, as a separate event. Between an orbit and the ground there is a descent that no press release can fly on a pilot's behalf. That descent is in the chronicle today.",
+                    "?mun_no_orbit|This log holds no orbit of {the_body} before the landing. That does not mean there was none. It means the chronicle did not record one, and we write only about what it recorded.",
+                ],
+                [
+                    "?agency_first|It is also the first landing on {the_body} in the whole agency's chronicle. Tomorrow the agency will announce it as an institutional success. Today, before it can, we note that one person put the vessel down.",
+                    "?other_before|The agency's first landing on {the_body} was recorded earlier, flown by {other_pilot}. Today's is the first in the log kept for {pilot}. The chronicle now holds landings there by both of the agency's pilots.",
+                ],
+                ["Whether {ship} will take off again, the chronicle does not yet know. When it does, we will write it. Today we write only that it landed."],
+            ],
+        },
+        "official": {
+            "pl": [
+                [
+                    "Statek „{ship}” wylądował na {body_loc}. Agencja oddaje pierwszą stronę kronice",
+                    "Lądowanie na {body_loc}. Dyrekcja prosi o ciszę, żeby było słychać fakt",
+                ],
+                [
+                    "?touchdown_calm|Statek „{ship}” wylądował na {body_loc}. Za sterami: {pilot}. Zmierzona prędkość przyziemienia: {touchdown} m/s. To pierwsze lądowanie na tym ciele zapisane w karcie lotów tego pilota.",
+                    "?touchdown_hard|Statek „{ship}” wylądował na {body_loc}. Za sterami: {pilot}. Zmierzona prędkość przyziemienia: {touchdown} m/s. Agencja nie nazywa tej prędkości łagodną i nie zamierza. To pierwsze lądowanie na tym ciele zapisane w karcie lotów tego pilota.",
+                    "?touchdown_unmeasured|Statek „{ship}” wylądował na {body_loc}. Za sterami: {pilot}. Prędkości przyziemienia nie zmierzono, więc agencja jej nie podaje. To pierwsze lądowanie na tym ciele zapisane w karcie lotów tego pilota.",
+                ],
+                ["Biuro Prasowe miało gotowy komunikat od dnia, w którym kronika zapisała pierwszy start agencji. Brakowało w nim tylko nazwy statku, pilota i lądowania. Dziś uzupełniono wszystkie trzy pola i okazało się, że reszta komunikatu jest zbędna."],
+                ["Dyrekcja przypomina, że przelot, orbita i lądowanie to trzy osobne pozycje programu i każda ma w kronice własny wpis albo własne puste miejsce. Dział Planowania skreślił dziś trzecią. Zrobił to osobiście dyrektor, który zwykle skreśla tylko wydatki."],
+                ["?prev_list|Wcześniejsze etapy tej drogi biuletyn opisał osobno ({prev_list})."],
+                ["Gratulacje dla pilota. W tej rubryce kroniki było dotąd puste miejsce. Dziś jest w niej fakt i Biuro Prasowe niczego do niego nie dopisuje."],
+            ],
+            "en": [
+                [
+                    "{ship} has landed on {the_body}. The agency hands its front page to the chronicle",
+                    "A landing on {the_body}. The board asks for quiet so the fact can be heard",
+                ],
+                [
+                    "?touchdown_calm|{ship}, flown by {pilot}, has landed on {the_body} at a measured {touchdown} m/s. It is the first landing on this body in this pilot's log.",
+                    "?touchdown_hard|{ship}, flown by {pilot}, has landed on {the_body} at a measured {touchdown} m/s. The agency does not call that speed gentle and does not intend to. It is the first landing on this body in this pilot's log.",
+                    "?touchdown_unmeasured|{ship}, flown by {pilot}, has landed on {the_body}. The touchdown speed was not measured, so the agency does not quote one. It is the first landing on this body in this pilot's log.",
+                ],
+                ["The Press Office has had a statement ready since the day the chronicle recorded the agency's first launch. It lacked only the vessel, the pilot and the landing. All three blanks were filled in today, at which point the rest of the statement turned out to be unnecessary."],
+                ["The board reminds staff that a flyby, an orbit and a landing are three separate items on the programme, each with its own entry in the chronicle or its own blank. Planning crossed off the third today. The director did it personally, and he usually crosses off only expenses."],
+                ["?prev_list|The bulletin covered the earlier stages of this road separately ({prev_list})."],
+                ["Congratulations to the pilot. This line of the chronicle used to be blank. Today it holds a fact, and the Press Office is adding nothing to it."],
             ],
         },
     },
