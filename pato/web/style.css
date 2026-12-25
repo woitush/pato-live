@@ -4050,3 +4050,10 @@ body[data-view="broadcast"] main,
 .craft-family li { padding-block: .25rem; overflow-wrap: anywhere; }
 .craft-family small { display: block; }
 .craft-plan { margin: .4rem 0; overflow-wrap: anywhere; }
+.atlas-contracts { margin-block: .6rem; }
+#tr-contract-panel { margin-block: .5rem; }
+#tr-contract-panel label, #tr-contract-panel select { display: block; width: 100%; }
+#tr-contract-panel select { margin-block: .25rem .4rem; }
+#tr-contract-details { overflow-wrap: anywhere; }
+.contract-line { display: inline-block; width: 1.65rem; border-top: 2px dashed #e2a5ff; margin-inline-end: .4rem; vertical-align: middle; }
+.contract-live { display: inline-block; width: 1.65rem; border-top: 2px solid currentColor; margin-inline-end: .4rem; vertical-align: middle; }

@@ -11,7 +11,7 @@ $references = @('Assembly-CSharp', 'UnityEngine.CoreModule', 'UnityEngine.JSONSe
     'UnityEngine.ScreenCaptureModule', 'UnityEngine.ImageConversionModule', 'UnityEngine.UI')
 $arguments = $references | ForEach-Object { '/reference:' + (Join-Path $managed "$_.dll") }
 $output = '/out:' + (Join-Path $dest 'PatoFlightPhotos.dll')
-$sources = @('PatoFlightPhotos.cs', 'PatoFlightPlan.cs', 'FlightDynamics.cs', 'FlightPlanJson.cs', 'PatoIdentity.cs', 'PatoScanCoverage.cs') |
+$sources = @('PatoFlightPhotos.cs', 'PatoFlightPlan.cs', 'FlightDynamics.cs', 'FlightPlanJson.cs', 'PatoIdentity.cs', 'PatoScanCoverage.cs', 'PatoOrbitalContracts.cs') |
     ForEach-Object { Join-Path $PSScriptRoot $_ }
 $versionSource = Join-Path (Split-Path $PSScriptRoot) 'collector/version.py'
 $version = [regex]::Match((Get-Content -LiteralPath $versionSource -Raw), 'VERSION = "([0-9]+\.[0-9]+\.[0-9]+(?:-[a-zA-Z0-9.]+)?)"').Groups[1].Value

@@ -18,6 +18,17 @@ from pato.press import Press
 from pato import craft, missions, scans, science, statistics
 
 
+def demo_contracts():
+    return {
+        "p1": [dict(id="0" * 31 + "1-0", title="Kaczor navigation relay", company="Duck Signal Works",
+                    body="Kerbin", sma_m=770000, ecc=.065, inc_deg=12, lan_deg=28, argpe_deg=35,
+                    ap_m=220050, pe_m=119950)],
+        "p2": [dict(id="0" * 31 + "2-0", title="Munar mapping relay", company="Feather Cartography",
+                    body="Mun", sma_m=247000, ecc=.04, inc_deg=32, lan_deg=38, argpe_deg=70,
+                    ap_m=56880, pe_m=37120)],
+    }
+
+
 def demo_science(store):
     bodies = [
         science.Body(name="Kerbin", biomes=["Shores", "Grasslands"], surface=True, ocean=True, atmosphere=True),
@@ -154,7 +165,8 @@ def build(out):
         if contents:
             artwork[key] = "data:" + asset.mime + ";base64," + base64.b64encode(contents).decode("ascii")
     data = json.dumps(
-        dict(slim, missions=mission_sample, science=science_sample, scans=scans.demo_coverage('Mun'), artwork=artwork, illustration="data:image/jpeg;base64," + illustration),
+        dict(slim, missions=mission_sample, science=science_sample, scans=scans.demo_coverage('Mun'),
+             contracts=demo_contracts(), artwork=artwork, illustration="data:image/jpeg;base64," + illustration),
         separators=(",", ":"),
     ).replace("<", "\\u003c")
     script = (

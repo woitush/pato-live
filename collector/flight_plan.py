@@ -15,6 +15,7 @@ SECTIONS = {
     "pair_tracks": ("first", "second"),
     "braking": (),
     "maneuver": ("outcome", "return_pe_m", "closest_ut", "separation_m", "relative_speed_m_s"),
+    "contracts": (),
 }
 
 

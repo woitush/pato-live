@@ -6,6 +6,22 @@ const SVG = "http://www.w3.org/2000/svg";
 // Every visible string lives here in both languages. A function takes the values it needs.
 const theBody = (body) => (body === "Mun" ? "the Mun" : body);
 const L = {
+  contractLayer: ["Orbity kontraktów", "Contract orbits"],
+  contractSelect: ["Śledzony kontrakt", "Tracked contract"],
+  contractChoose: ["Wybierz aktywny kontrakt", "Select an active contract"],
+  contractFocus: ["Pokaż orbitę celu", "Show target orbit"],
+  contractEmpty: ["Pilot nie ma aktywnych kontraktów z orbitą docelową.", "This pilot has no active contracts with a target orbit."],
+  contractUnavailable: ["Czekam na dane kontraktów z gry tego pilota.", "Waiting for contract data from this pilot’s game."],
+  contractDifferentBody: [(body) => `Żeby porównać orbity, statek musi być przy ciele ${body}.`, (body) => `To compare orbits, the craft needs to be at ${theBody(body)}.`],
+  contractNoComparison: ["Porównanie pojawi się po odebraniu elementów orbity statku.", "Comparison appears once the craft’s orbital data arrives."],
+  contractGoal: ["Orbita docelowa", "Target orbit"],
+  contractLive: ["Orbita statku", "Craft orbit"],
+  contractApsisHigh: ["Apoapsis", "Apoapsis"],
+  contractApsisLow: ["Periapsis", "Periapsis"],
+  contractInc: ["Nachylenie", "Inclination"],
+  contractPlane: ["Kąt między płaszczyznami orbit", "Angle between orbital planes"],
+  contractDelta: ["Cel minus odczyt", "Target minus reading"],
+  contractGameConfirms: ["Zaliczenie kontraktu potwierdza KSP.", "KSP confirms contract completion."],
   pilotStatsTitle: ["Statystyki pilotów", "Pilot statistics"],
   craftLineage: ["Rodziny statków", "Craft families"],
   craftPlan: ["Plan z projektu", "Plan from the craft"],
@@ -2134,6 +2150,89 @@ const IN_FLIGHT = new Set(["FLYING", "SUB_ORBITAL", "ORBITING", "ESCAPING", "DOC
 const IN_ORBIT = new Set(["ORBITING", "DOCKED"]);
 const SPACE_TYPES = new Set(["ship", "plane", "station", "relay", "satellite", "probe", "lander"]);
 let trackingPilot = "";
+let contractLayer = false;
+const pinnedContracts = new Map(), planReceivedAt = new Map();
+const contractPilot = () => trackingPilot || followed;
+
+function contractsFor(pilot) {
+  if (packet) return packet.contracts?.[pilot] || [];
+  const plan = flightPlans.get(pilot), sample = nowData?.players[pilot]?.sample;
+  if (!plan || !sample || Date.now() - planReceivedAt.get(pilot) > 14000) return null;
+  const matches = sample.vessel_id ? sample.vessel_id === plan.active.id
+    : sample.vessel_name === plan.active.name && sample.body === plan.active.body;
+  return matches ? plan.contracts : null;
+}
+
+function pinnedContract() {
+  if (!contractLayer) return null;
+  const pilot = contractPilot();
+  return contractsFor(pilot)?.find((item) => item.id === pinnedContracts.get(pilot)) || null;
+}
+
+function drawContractPanel() {
+  if (!contractLayer) return;
+  const pilot = contractPilot(), options = contractsFor(pilot), target = pinnedContract();
+  const choice = $("tr-contract-select"), detail = $("tr-contract-details");
+  $("tr-contract-focus").hidden = !target || !atlasReady() || !window.Atlas.catalog("stock").known(target.body);
+  const choices = h`<option value="">${t("contractChoose")}</option>${(options || []).map((item) =>
+    h`<option value="${item.id}">${[item.company, item.title, item.body].filter(Boolean).join(" · ")}</option>`)}`;
+  if (changed("contract-options", choices)) setHTML(choice, choices);
+  choice.disabled = !options?.length;
+  choice.value = target?.id || "";
+  let contents = "";
+  if (!options?.length) {
+    contents = h`<p class="subtle">${t(options ? "contractEmpty" : "contractUnavailable")}</p>`;
+  } else if (target) {
+    const row = nowData?.players[pilot], sample = row?.sample;
+    const canCompare = (packet || stateOf(row) === "online") && sample?.body === target.body &&
+      (!sample.orbit_body || sample.orbit_body === target.body) && !ON_GROUND.has(sample.situation);
+    const apsides = canCompare && !(sample.ecc >= 1);
+    const incl = (v) => Number.isFinite(v) ? nf(v, 1) + "°" : "—";
+    const metrics = [
+      [t("contractApsisHigh"), target.ap_m, apsides ? sample.ap_m : null, (m) => words(dist(m))],
+      [t("contractApsisLow"), target.pe_m, apsides ? sample.pe_m : null, (m) => words(dist(m))],
+      [t("contractInc"), target.inc_deg, canCompare ? sample.inc_deg : null, incl],
+    ];
+    let plane = null;
+    if (canCompare && [sample.inc_deg, sample.lan_deg].every(Number.isFinite)) {
+      const rad = Math.PI / 180, a = target.inc_deg * rad, b = sample.inc_deg * rad;
+      const cosine = Math.cos(a) * Math.cos(b) + Math.sin(a) * Math.sin(b) *
+        Math.cos((target.lan_deg - sample.lan_deg) * rad);
+      plane = Math.acos(Math.max(-1, Math.min(1, cosine))) / rad;
+    }
+    contents = h`<p><b>${target.company || target.title}</b><br><span class="subtle">${pname(pilot)} · ${target.body}</span></p>
+      <p class="subtle"><i class="contract-line"></i>${t("contractGoal")}<br>
+        <i class="contract-live pc ${pilot}"></i>${t("contractLive")}</p>
+      <dl class="facts2">${metrics.map(([label, wanted, live, format]) => h`<div>
+        <dt>${label} · ${t("contractGoal")}</dt><dd>${format(wanted)}</dd>
+        ${Number.isFinite(live) ? h`<dt>${t("contractDelta")}</dt>
+          <dd>${wanted > live ? "+" : ""}${format(wanted - live)}</dd>` : ""}</div>`)}
+        ${plane === null ? "" : h`<div><dt>${t("contractPlane")}</dt><dd>${incl(plane)}</dd></div>`}
+      </dl>
+      ${metrics.some(([, , live]) => Number.isFinite(live)) ? "" : h`<p class="subtle">${sample?.body && sample.body !== target.body
+        ? t("contractDifferentBody", target.body) : t("contractNoComparison")}</p>`}
+      <p class="subtle">${t("contractGameConfirms")}</p>`;
+  }
+  if (changed("contract-details", contents)) setHTML(detail, contents);
+}
+
+$("tr-contract-toggle").onclick = () => {
+  contractLayer = !contractLayer;
+  $("tr-contract-toggle").setAttribute("aria-pressed", String(contractLayer));
+  $("tr-contract-panel").hidden = !contractLayer;
+  if (contractLayer) loadFlightPlan(contractPilot());
+  drawTracker();
+};
+$("tr-contract-select").onchange = (event) => {
+  pinnedContracts.set(contractPilot(), event.target.value);
+  const contract = pinnedContract();
+  if (contract) atlas?.focusBody(contract.body);
+  drawTracker();
+};
+$("tr-contract-focus").onclick = () => {
+  const contract = pinnedContract();
+  if (contract) atlas?.focusBody(contract.body);
+};
 function liveContacts() {
   return PLAYERS.filter((id) => {
     const row = nowData?.players[id], s = row?.sample;
@@ -2216,6 +2315,12 @@ function atlasWorld() {
   const fleet = orbitalContacts().filter((o) => !trackingPilot || o.player === trackingPilot);
   const vessels = [];
   const places = (packet ? archive?.places || [] : []).map((p) => ({ id: p.id, player: p.player_id, body: p.body, type: p.type, vessel: p.vessel_name, lat: p.lat_deg, lon: p.lon_deg, ageS: age(p.real_timestamp) }));
+  const contract = pinnedContract();
+  const contractTarget = contract && cat.known(contract.body) ? {
+    body: contract.body,
+    orbit: { sma: contract.sma_m, ecc: contract.ecc, inc: contract.inc_deg,
+      lan: contract.lan_deg, argPe: contract.argpe_deg },
+  } : null;
   return {
     lang,
     refId: followed,
@@ -2224,6 +2329,7 @@ function atlasWorld() {
     fleet,
     vessels,
     places,
+    contractTarget,
     bodies: archive?.bodies || [],
     subspaces: luna?.subspaces || [],
     demo: nowData.source === "demo" || !!packet,
@@ -2248,7 +2354,7 @@ function drawAtlas() {
   const pick = atlasFollowed !== null && followed !== atlasFollowed;
   atlasFollowed = followed;
   atlas.draw(atlasWorld());
-  if (pick) atlas.follow();
+  if (pick && !pinnedContract()) atlas.follow();
 }
 let atlasTab = 'map', scienceData = null, scienceRequest = 0, scienceTarget = null;
 const SCI_SITUATIONS = ["SrfLanded", "SrfSplashed", "FlyingLow", "FlyingHigh", "InSpaceLow", "InSpaceHigh"];
@@ -2395,6 +2501,7 @@ function drawTracker() {
   if (atlasTab === "scans") return;
   if (atlasTab === "science") { drawScience(); return; }
   if (!nowData) return;
+  drawContractPanel();
   const row = nowData.players[followed],
     s = row.sample || {},
     phase = phaseOf(row),
@@ -2566,6 +2673,7 @@ async function loadFlightPlan(id) {
   try {
     const plan = await get("/api/v1/flight-plan?player=" + encodeURIComponent(id));
     flightPlans.set(id, plan);
+    planReceivedAt.set(id, Date.now());
   } catch {
     flightPlans.delete(id);
   } finally {
@@ -2575,6 +2683,8 @@ async function loadFlightPlan(id) {
       drawFlightPlan(id, row, plan);
       if (inFlight(row)) drawBroadcastGauges(row, phaseOf(row), plan);
     }
+    if (view === "tracker" && atlasTab === "map" && contractLayer && contractPilot() === id)
+      drawTracker();
   }
 }
 
@@ -4226,6 +4336,8 @@ setInterval(() => {
 }, 6000);
 setInterval(() => {
   if (view === "broadcast" && nowData) loadFlightPlan(broadcastPilot());
+  if (view === "tracker" && atlasTab === "map" && contractLayer && nowData)
+    loadFlightPlan(contractPilot());
 }, 3500);
 setInterval(() => {
   if (!packet && !document.hidden && view === "tracker") loadLunaFleet();

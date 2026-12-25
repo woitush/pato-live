@@ -57,6 +57,46 @@ class FlightAssistTests(unittest.TestCase):
         self.assertIsNone(plan["braking"])
         self.assertEqual(plan["maneuver"]["ut"], 1010)
 
+    def test_contract_ellipses_are_optional_and_bounded(self):
+        target = dict(id=uuid4().hex + "-0", title="Survey relay", company="Fictional Flight",
+                      body="Mun", ap_m=56880, pe_m=37120, sma_m=247000,
+                      ecc=.04, inc_deg=32, lan_deg=38, argpe_deg=70)
+        self.assertIsNone(FlightPlan.model_validate(self.payload).contracts)
+        self.assertEqual(FlightPlan.model_validate(dict(self.payload, contracts=[])).contracts, [])
+        self.assertEqual(FlightPlan.model_validate(dict(self.payload, contracts=[target])).contracts[0].body, "Mun")
+        for invalid in (dict(target, ap_m=10), dict(target, ecc=1.2), dict(target, inc_deg=181)):
+            with self.assertRaises(ValidationError):
+                FlightPlan.model_validate(dict(self.payload, contracts=[invalid]))
+        with self.assertRaises(ValidationError):
+            FlightPlan.model_validate(dict(self.payload, contracts=[target] * 25))
+        damaged = dict(self.payload, contracts=[dict(target, sma_m=None)])
+        self.assertEqual(sound(damaged), ["contracts"])
+        self.assertEqual(FlightPlan.model_validate(damaged).active.body, "Mun")
+
+    def test_contract_targets_follow_the_authenticated_pilot_slot(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+        from fastapi.testclient import TestClient
+        from pato.app import make_app
+
+        target = dict(id=uuid4().hex + "-0", title="Survey relay", company="Fictional Flight",
+                      body="Mun", ap_m=56880, pe_m=37120, sma_m=247000,
+                      ecc=.04, inc_deg=32, lan_deg=38, argpe_deg=70)
+        auth = dict(PATO_P1_VIEW="a" * 40, PATO_P2_VIEW="b" * 40,
+                    PATO_P1_INGEST="c" * 40, PATO_P2_INGEST="d" * 40)
+        payload = dict(self.payload, contracts=[target])
+        with patch.dict("os.environ", auth), TemporaryDirectory() as tmp:
+            with TestClient(make_app(db_path=Path(tmp) / "pato.db")) as client:
+                url = "/api/v1/flight-plan"
+                posted = client.post(url, json=payload, headers={"Authorization": "Bearer " + auth["PATO_P2_INGEST"]})
+                self.assertEqual(posted.status_code, 204, posted.text)
+                self.assertEqual(client.get(url + "?player=p2").status_code, 401)
+                viewer = ("p1", auth["PATO_P1_VIEW"])
+                self.assertIsNone(client.get(url + "?player=p1", auth=viewer).json())
+                data = client.get(url + "?player=p2", auth=viewer).json()
+                self.assertEqual(data["contracts"], [target])
+
     def test_trace_keeps_a_gap_and_clears_on_vessel_change(self):
         from pathlib import Path
         from tempfile import TemporaryDirectory

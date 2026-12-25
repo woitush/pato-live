@@ -511,7 +511,9 @@
       const pls = players().filter((p) => p.body === bid);
       const flying = pls.filter((p) => p.orbit && !p.onGround);
       const reachOf = (o) => Math.min(b.soi, K.ellipse(o) ? o.sma * (1 + o.ecc) : b.R * 4);
+      const target = W0.contractTarget?.body === bid ? W0.contractTarget.orbit : null;
       let reach = b.R + b.atm + b.R * 0.25;
+      if (target) reach = Math.max(reach, reachOf(target) * 1.12);
       const tracked = flying.find((p) => p.id === W0.refId);
       if (tracked) reach = Math.max(reach, reachOf(tracked.orbit) * 1.12);
       else {
@@ -536,6 +538,7 @@
       if (b.orbit) sunPointer(cx, cy, la, fitR());
       // Orbits first, the body over them: the part of an orbit below the surface is hidden.
       for (const o of orbs) polyline(K.path(o.orbit, 180).map(P3), hexA(TYPE_COLOR[o.type], 0.45), 1, [4, 4]);
+      if (target) polyline(K.path(target, 240).map(P3), "#e2a5ff", 1.8, [8, 5]);
       for (const p of flying) {
         polyline(K.path(p.orbit, 240, b.soi).map(P3), hexA(p.color, p.orbit.approx ? 0.3 : 0.4), 1.2, p.orbit.approx ? [6, 4] : null);
         // The path ahead, as long as nothing changes: a quarter of the orbit, or up to the next change of sphere of influence.

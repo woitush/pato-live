@@ -161,6 +161,15 @@
           <aside class="side" id="tr-side">
             <div class="ph"><h2 data-i18n="objects"></h2></div>
             <div id="tr-pilots" class="atlas-tabs" role="group" data-i18n-aria="pilot"></div>
+            <section class="atlas-contracts">
+              <button type="button" class="btn small ghost" id="tr-contract-toggle" aria-pressed="false" data-i18n="contractLayer"></button>
+              <div id="tr-contract-panel" hidden>
+                <label for="tr-contract-select" data-i18n="contractSelect"></label>
+                <select id="tr-contract-select"></select>
+                <div id="tr-contract-details"></div>
+                <button type="button" class="btn small ghost" id="tr-contract-focus" hidden data-i18n="contractFocus"></button>
+              </div>
+            </section>
             <div id="tr-list"></div>
             <section id="tr-layers" class="at-layers" hidden></section>
           </aside>

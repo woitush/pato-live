@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Text;
 using UnityEngine;
 
 [KSPAddon(KSPAddon.Startup.Flight, false)]
@@ -43,6 +44,7 @@ public sealed class PatoFlightPlan : MonoBehaviour
         public FlightDynamics.Route route;
         public FlightDynamics.Braking braking;
         public FlightDynamics.Maneuver maneuver;
+        public PatoOrbitalContracts.Target[] contracts;
     }
 
     private sealed class Coupling
@@ -381,6 +383,7 @@ public sealed class PatoFlightPlan : MonoBehaviour
             };
             if (!walking)
             {
+                snapshot.contracts = Assist(PatoOrbitalContracts.Read);
                 snapshot.braking = Assist(() => FlightDynamics.BrakingSnapshot(active));
                 Vessel companion = relevant ? (active.id == lander ? second : first) : null;
                 snapshot.maneuver = Assist(() => FlightDynamics.ManeuverSnapshot(active, companion, ut, visitedMun));
@@ -389,7 +392,13 @@ public sealed class PatoFlightPlan : MonoBehaviour
                 snapshot.pair_tracks = FlightDynamics.CompanionTracks(first, second, ut);
             Directory.CreateDirectory(Path.GetDirectoryName(path));
             string temporary = path + ".tmp";
-            File.WriteAllText(temporary, FlightPlanJson.Encode(snapshot));
+            string payload = FlightPlanJson.Encode(snapshot);
+            if (snapshot.contracts != null && Encoding.UTF8.GetByteCount(payload) > 65536)
+            {
+                snapshot.contracts = null;
+                payload = FlightPlanJson.Encode(snapshot);
+            }
+            File.WriteAllText(temporary, payload);
             if (File.Exists(path)) File.Replace(temporary, path, null);
             else File.Move(temporary, path);
             Save(ut);

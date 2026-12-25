@@ -115,6 +115,26 @@ class Maneuver(Reading):
         return self
 
 
+class ContractOrbit(Reading):
+    id: Annotated[str, Field(pattern=r"^[a-f0-9]{32}-[0-9]{1,6}$")]
+    title: Annotated[str, Field(min_length=1, max_length=160)]
+    company: Annotated[str, Field(max_length=120)]
+    body: Label
+    ap_m: Number
+    pe_m: Number
+    sma_m: Annotated[float, Field(gt=0, le=1e15)]
+    ecc: Annotated[float, Field(ge=0, lt=1)]
+    inc_deg: Annotated[float, Field(ge=0, le=180)]
+    lan_deg: Annotated[float, Field(ge=0, lt=360)]
+    argpe_deg: Annotated[float, Field(ge=0, lt=360)]
+
+    @model_validator(mode="after")
+    def ordered_apsides(self):
+        if self.ap_m < self.pe_m:
+            raise ValueError("Apoapsis cannot be lower than periapsis")
+        return self
+
+
 class FlightPlan(Reading):
     version: Literal[1]
     observed_utc: AwareDatetime
@@ -128,6 +148,7 @@ class FlightPlan(Reading):
     events: Annotated[list[Change], Field(max_length=8)]
     braking: Braking | None = None
     maneuver: Maneuver | None = None
+    contracts: Annotated[list[ContractOrbit], Field(max_length=24)] | None = None
 
     @model_validator(mode="after")
     def approach_bounds(self):
