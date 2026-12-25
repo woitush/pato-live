@@ -6,7 +6,7 @@ from pathlib import Path
 import shutil
 import sqlite3
 import time
-from .model import Detector, Encounter, connected, orbit, resumed, same_flight, staging, stamp
+from .model import Detector, Encounter, OrbitDetector, connected, resumed, same_flight, staging, stamp
 from .phase import Tracker
 from . import achievements, evening, missions
 from .press import HARD_M_S, PRINTED, Press
@@ -49,6 +49,7 @@ class Store:
         self.review_trace = {p: deque(maxlen=245) for p in PLAYERS}
         # The last readings of one flight, short breaks included. Reaching orbit is read from them.
         self.arc = {p: deque(maxlen=3) for p in PLAYERS}
+        self.orbits = {p: OrbitDetector() for p in PLAYERS}
         self.crash_tail = {p: deque(maxlen=45) for p in PLAYERS}
         self.track = {p: Tracker() for p in PLAYERS}
         self.detect = {p: Detector() for p in PLAYERS}
@@ -201,7 +202,8 @@ class Store:
         if any(k + "_u" in data for k in TANKS):
             self.tanks[player] = data
         kind = self.detect[player].feed(data, len(buf) > 1, bridged)
-        if not kind and orbit(list(arc), self.stock):
+        reached_orbit = self.orbits[player].feed(arc, self.stock, linked)
+        if not kind and reached_orbit:
             kind = "orbit"
         visit = self.encounters[player].observe(prev, data)
         kind = kind or ("flyby" if visit else staging(list(buf)[-2:]))

@@ -272,27 +272,65 @@ class Detector:
         return "landing" if sit == "LANDED" else "splashdown"
 
 
-def orbit(rows, stock):
-    """Did the last three samples show the vessel settling into an orbit?
+class OrbitDetector:
+    """Keep a confirmed orbit through brief status changes and missing readings."""
 
-    Around Kerbin the periapsis must also clear the stock atmosphere, and only
-    when the server is told Kerbin is stock. Elsewhere the game's own word and
-    a periapsis above the surface are enough.
-    """
-    if len(rows) < 3:
-        return False
-    a, b, c = rows[-3:]
-    if a.get("situation") not in ("FLYING", "SUB_ORBITAL", "ESCAPING"):
-        return False
-    if b.get("situation") != "ORBITING" or c.get("situation") != "ORBITING":
-        return False
-    if not c.get("body") or b.get("body") != c.get("body"):
-        return False
-    if c["body"] == "Kerbin":
-        floor = 70000 if stock else None
-    else:
-        floor = 0
-    return floor is not None and all(r.get("pe_m", -1) > floor for r in (b, c))
+    def __init__(self):
+        self.last = None
+        self.in_orbit = False
+        self.departing = False
+        self.departed = False
+
+    def feed(self, rows, stock, linked):
+        sample = rows[-1]
+        body = sample.get("body")
+        if not body or sample["quality"] != "flight":
+            self.departing = False
+            return False
+        if body == "Kerbin" and not stock:
+            return False
+        previous = self.last
+        if previous and not self.same_track(previous, sample):
+            self.in_orbit = self.departing = self.departed = False
+        self.last = sample
+        if not linked:
+            self.departing = False
+        floor = 70000 if body == "Kerbin" else 0
+        situation = sample.get("situation")
+        periapsis = sample.get("pe_m")
+        if self.in_orbit:
+            outside = situation in (*GROUND, "ESCAPING") or (
+                situation in ("FLYING", "SUB_ORBITAL")
+                and periapsis is not None and periapsis <= floor
+            )
+            if outside and self.departing:
+                self.in_orbit = False
+                self.departed = True
+            self.departing = outside
+            return False
+        if len(rows) < 2:
+            return False
+        before = rows[-2]
+        if not all(r.get("situation") == "ORBITING" and r.get("pe_m", -1) > floor
+                   for r in (before, sample)):
+            return False
+        entry = self.departed or (
+            len(rows) == 3 and rows[0].get("situation") in ("FLYING", "SUB_ORBITAL", "ESCAPING")
+        )
+        self.in_orbit = True
+        self.departing = self.departed = False
+        return entry
+
+    @staticmethod
+    def same_track(a, b):
+        if a["body"] != b["body"]:
+            return False
+        for field in ("attempt_id", "campaign_id", "game_mode"):
+            if a.get(field) and b.get(field) and a[field] != b[field]:
+                return False
+        if a.get("vessel_id") and b.get("vessel_id"):
+            return a["vessel_id"] == b["vessel_id"]
+        return a["session_id"] == b["session_id"] and a.get("vessel_name") == b.get("vessel_name")
 
 
 def separated(a, b):

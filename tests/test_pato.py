@@ -350,6 +350,28 @@ class Chronicle_(unittest.TestCase):
         self.fly([dict(situation="ORBITING", alt_m=20000, pe_m=15000)] * 2, **mun)
         self.assertEqual(self.kinds(), ["orbit"])
 
+    def test_return_to_orbit_requires_a_confirmed_departure(self):
+        self.s.stock = True
+        craft = dict(body="Kerbin", vessel_id="satellite")
+        orbiting = dict(situation="ORBITING", alt_m=375000, pe_m=103000)
+        below = dict(situation="SUB_ORBITAL", alt_m=375000, pe_m=49000)
+        self.fly([below, orbiting, orbiting], **craft)
+        self.assertEqual(self.kinds(), ["orbit"])
+
+        self.fly([below, orbiting, orbiting], **craft)  # one misleading reading
+        self.i += 200
+        self.fly([below, orbiting, orbiting], **craft)  # silence is not a departure
+        self.fly([dict(below, pe_m=94000)] * 2 + [orbiting] * 2, **craft)
+        self.assertEqual(self.kinds(), ["orbit"])
+
+        self.fly([below, below, orbiting, orbiting], **craft)
+        self.assertEqual(self.kinds(), ["orbit", "orbit"])
+
+        self.fly([below, below], **craft)
+        self.i += 200
+        self.fly([orbiting, orbiting], **craft)
+        self.assertEqual(self.kinds(), ["orbit", "orbit", "orbit"])
+
     def test_wrong_pc_clock_does_not_cut_the_player_off(self):
         for skew in (60, -7200):
             self.s.close()
