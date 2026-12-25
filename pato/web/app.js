@@ -11,6 +11,8 @@ const L = {
   craftPlan: ["Plan z projektu", "Plan from the craft"],
   craftGuess: ["Rodzina wg nazwy", "Family inferred from name"],
   craftFrom: ["Na bazie", "Based on"],
+  craftNumbering: ["Gałąź wg numeracji", "Branch inferred from numbering"],
+  craftTrial: ["Tylko cofnięte próby", "Reverted attempts only"],
   craftEmpty: ["Rodziny pojawią się po zapisaniu lotów odpowiednich wersji.", "Families appear when their versions have recorded flights."],
   craftPending: ["Wczytywanie rodzin statków…", "Loading craft families…"],
   craftError: ["Nie udało się wczytać. Zamknij i otwórz panel ponownie.", "Could not load craft families. Reopen this panel to retry."],
@@ -1746,7 +1748,8 @@ function drawCraftFamilies() {
     return;
   }
   const tree = (nodes, parent = null) => h`<ul>${nodes.filter((v) => v.parent === parent).map((v) => h`<li>
-    <strong>${v.name}</strong> <span class="subtle">${kindName(v.last_kind)}${v.last_body ? " · " + v.last_body : ""}</span>
+    <strong>${v.name}</strong> <span class="subtle">${v.trial_only ? t("craftTrial") : kindName(v.last_kind)}${v.last_body ? " · " + v.last_body : ""}</span>
+    ${v.parent_inferred ? h`<small>${t("craftNumbering")}</small>` : ""}
     ${!v.parent && v.declared_parent ? h`<small>${t("craftFrom")} ${v.declared_parent}</small>` : ""}
     ${v.plan ? h`<p class="craft-plan">${v.plan}</p>` : ""}
     ${nodes.some((child) => child.parent === v.key) ? tree(nodes, v.key) : ""}
