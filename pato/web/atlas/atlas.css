@@ -108,6 +108,14 @@
   transform: translateY(-50%);
   text-align: left;
 }
+.at-overlay .lb.left {
+  left: auto;
+  right: 100%;
+  top: 50%;
+  margin: 0 4px 0 0;
+  transform: translateY(-50%);
+  text-align: right;
+}
 .at-overlay .lb b {
   display: block;
   font: 600 12px/1.25 var(--head);
@@ -137,6 +145,19 @@
 .at-overlay .mk.site .lb b {
   font-weight: 500;
   font-size: 11.5px;
+}
+/* a target orbit's name: a dashed edge, as its line is dashed */
+.at-overlay .mk.tg .lb {
+  padding: 3px 7px;
+  border: 1px dashed #5fe0c8;
+  background: rgba(7, 12, 23, 0.78);
+}
+.at-overlay .mk.tg .lb b {
+  color: #b9f3e8;
+}
+.at-overlay .mk.tg.sel,
+.at-overlay .mk.tg:hover {
+  box-shadow: 0 0 0 2px #5fe0c8;
 }
 
 /* the crumbs and the level buttons the portal already has */
@@ -229,6 +250,29 @@
   border: 1.5px solid #e7edf6;
   border-radius: 1px !important;
   transform: rotate(45deg) scale(0.85);
+}
+/* kinds of line: the pattern is the key, the words say what it is */
+.at-lines {
+  margin-top: 5px;
+}
+.at-swatch,
+.atlas-host svg.at-swatch {
+  flex: none;
+  width: 32px;
+  height: 10px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  color: var(--ink);
+}
+.at-card .kind.l-target {
+  gap: 8px;
+}
+.at-card svg.at-swatch {
+  color: #5fe0c8;
+}
+.at-lines .l-target .at-swatch {
+  color: #2fb9a2;
 }
 .at-scale,
 .at-note {

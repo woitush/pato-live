@@ -19,9 +19,9 @@ snapshot while its contract layer is open. An absent section means it has no
 current contract data. An empty section means the current snapshot has no
 active contract carrying a supported orbit.
 
-The Atlas passes the pinned target to its renderer as
-`world.contractTarget = {body, orbit}`. Its orbit uses the same Kepler
-elements as the live map, without a vessel position or a time of passage.
+The Atlas passes the pinned target in the renderer's `world.targets` list.
+Its orbit uses the same Kepler elements as the live map. It carries a shape
+and an orbital plane, with no position assigned to a spacecraft.
 
 Update the PATO server before installing the updated add-on and collector.
 The add-on reads the contracts already loaded by each pilot's game and does

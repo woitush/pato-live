@@ -1,0 +1,325 @@
+<!doctype html>
+<!-- PATO LIVE Atlas: orbit examples. Open this file in a browser; nothing is built or served.
+     It mounts the real atlas renderer (pato/web/atlas) on hand-made, fictional worlds, one per
+     kind of orbit, so a change to the drawing can be looked at and tested without a game.
+     The example is picked in the address: ?s=circular|elliptic|inclined|open|nodata|target,
+     with &lang=pl|en, &theme=control|retro and &view=plane. tests/browser.py reads this page. -->
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>PATO LIVE Atlas · przykłady orbit (dane fikcyjne)</title>
+    <link rel="stylesheet" href="../pato/web/style.css" />
+    <link rel="stylesheet" href="../pato/web/atlas/atlas.css" />
+    <style>
+      .lab-top {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        height: var(--top);
+        padding: 0 14px;
+        border-bottom: 1px solid var(--line);
+        background: var(--bg);
+        white-space: nowrap;
+      }
+      .lab-top b {
+        font: 700 16px/1 var(--head);
+        letter-spacing: 0.06em;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .lab-top .lab-demo {
+        padding: 3px 7px;
+        border: 1px dashed var(--brand);
+        border-radius: 3px;
+        color: var(--brand);
+        font-size: 12px;
+      }
+      .lab-top select {
+        flex: 0 1 260px;
+        min-width: 110px;
+        margin-left: auto;
+        padding: 6px 8px;
+        border: 1px solid var(--line2);
+        border-radius: var(--r);
+        background: var(--panel);
+        color: var(--ink);
+        font: inherit;
+      }
+      #view-tracker {
+        display: flex;
+        flex-direction: column;
+      }
+      .tr.lab {
+        grid-template-columns: 300px minmax(0, 1fr);
+      }
+      .lab-what {
+        margin: 6px 0 12px;
+        color: var(--dim);
+      }
+      .lab-checks {
+        margin: 0 0 8px;
+        padding-left: 18px;
+        color: var(--ink);
+        font-size: 13.5px;
+      }
+      .lab-checks li {
+        margin-bottom: 6px;
+      }
+      @media (max-width: 1100px) {
+        .tr.lab {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .lab-top .lab-demo {
+          display: none;
+        }
+      }
+      @media (max-width: 520px) {
+        .lab-top b {
+          display: none;
+        }
+        .lab-top select {
+          margin-left: 0;
+          flex: 1 1 auto;
+        }
+      }
+    </style>
+  </head>
+  <body data-view="tracker">
+    <header class="lab-top">
+      <b id="lab-title"></b>
+      <span class="lab-demo" id="lab-demo"></span>
+      <select id="lab-s"></select>
+      <button type="button" class="btn small ghost" id="lab-lang"></button>
+      <button type="button" class="btn small ghost" id="lab-theme"></button>
+    </header>
+    <main>
+      <section id="view-tracker">
+        <div class="tr lab">
+          <aside class="side">
+            <h2 class="lbl" id="lab-name"></h2>
+            <p class="lab-what" id="lab-what"></p>
+            <ul class="lab-checks" id="lab-checks"></ul>
+            <section id="tr-layers" class="at-layers" hidden></section>
+          </aside>
+          <div class="map trmap">
+            <div class="crumbs" id="tr-crumbs"></div>
+            <div class="zoom" id="tr-zoom" role="group"></div>
+            <div class="at-tools" id="tr-tools" hidden></div>
+            <div class="plot" id="tr-plot"></div>
+            <div class="maplegend legend" id="tr-legend"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+    <script src="../pato/web/atlas/i18n.js"></script>
+    <script src="../pato/web/atlas/catalog.js"></script>
+    <script src="../pato/web/atlas/kepler.js"></script>
+    <script src="../pato/web/atlas/textures.js"></script>
+    <script src="../pato/web/atlas/map.js"></script>
+    <script>
+      (function () {
+        "use strict";
+        const A = window.Atlas,
+          K = A.kepler,
+          cat = A.catalog("stock");
+        const $ = (id) => document.getElementById(id);
+        const query = new URLSearchParams(location.search);
+        const lang = query.get("lang") === "en" ? "en" : "pl",
+          theme = query.get("theme") === "retro" ? "retro" : "control",
+          L = (pair) => pair[lang === "en" ? 1 : 0];
+        document.documentElement.lang = lang;
+        document.documentElement.dataset.theme = theme;
+
+        /* ---------- fictional worlds ---------- */
+        const UT = 4321000,
+          KERBIN = cat.get("Kerbin");
+        const css = getComputedStyle(document.documentElement);
+        const color = (id) => css.getPropertyValue("--" + id).trim() || (id === "p2" ? "#ffb020" : "#4da3ff");
+        // Elements from heights above Kerbin in km.
+        const heights = (pe, ap, inc, lan, argPe, nu) => {
+          const rp = KERBIN.R + pe * 1000,
+            ra = KERBIN.R + ap * 1000;
+          return { sma_m: (ra + rp) / 2, ecc: (ra - rp) / (ra + rp), inc_deg: inc, lan_deg: lan, argpe_deg: argPe, true_anomaly_deg: nu };
+        };
+        // A pilot as the portal hands one over, from the elements a reading would carry.
+        function pilot(id, vessel, elements, more) {
+          const orbit = K.fromSample({ ...elements, game_ut: UT }),
+            here = orbit && K.at(orbit, orbit.nu);
+          return {
+            id,
+            color: color(id),
+            state: "online",
+            vessel,
+            body: "Kerbin",
+            situation: orbit && K.hyperbola(orbit) ? "ESCAPING" : "ORBITING",
+            onGround: false,
+            landing: false,
+            lat: here ? Math.asin(here.z / here.r) / K.RAD : 0,
+            lon: here ? Math.atan2(here.y, here.x) / K.RAD : 0,
+            alt: here ? here.r - KERBIN.R : undefined,
+            speed: here ? Math.sqrt(KERBIN.gm * (2 / here.r - 1 / orbit.sma)) : undefined,
+            ut: UT,
+            warp: 1,
+            orbit,
+            ...more,
+          };
+        }
+        const station = {
+          key: "l:example-station",
+          name: "ORBITA-1",
+          type: "station",
+          player: "p2",
+          source: "luna",
+          body: "Kerbin",
+          situation: "ORBITING",
+          onGround: false,
+          ageS: 42,
+          orbit: K.fromLuna({ orbit: { sma_m: 850000, ecc: 0.002, inc_deg: 0.6, lan_deg: 0, argpe_deg: 40, mean_anomaly_rad: 0.4, epoch_ut: UT - 3600 } }),
+        };
+        const SCENARIOS = {
+          circular: {
+            name: ["Orbita kołowa", "Circular orbit"],
+            what: ["Statek na orbicie kołowej 100 km nad Kerbinem.", "A vessel in a circular orbit 100 km above Kerbin."],
+            checks: [
+              ["Okrąg ma środek w środku Kerbina.", "The circle is centred on Kerbin's centre."],
+              ["Jedna etykieta „≈ kołowa” zamiast Ap i Pe: koło nie ma najwyższego i najniższego punktu.", "One “≈ circular” label instead of Ap and Pe: a circle has no highest and lowest point."],
+              ["Linia ciągła to orbita z odczytu, kropki ze strzałką to prognoza na ćwierć obiegu.", "The solid line is the orbit from the reading; the dots with an arrow are the forecast for a quarter of a revolution."],
+            ],
+            world: () => ({ players: [pilot("p1", "Kaczor I", heights(100, 100.01, 0, 0, 0, 40))] }),
+          },
+          elliptic: {
+            name: ["Orbita eliptyczna", "Elliptical orbit"],
+            what: ["Statek na orbicie 80 × 1500 km i stacja z migawki floty na niskiej orbicie.", "A vessel in an 80 × 1500 km orbit and a station from the fleet snapshot in a low orbit."],
+            checks: [
+              ["Kerbin leży w ognisku elipsy, nie w jej środku; kadr jest wyśrodkowany na całej orbicie.", "Kerbin sits at a focus of the ellipse, not at its centre; the frame is centred on the whole orbit."],
+              ["Pe jest po stronie Kerbina, Ap naprzeciwko; etykiety odsuwają się od ciała.", "Pe is on Kerbin's side, Ap opposite; the labels move away from the body."],
+              ["Brak warstwy „Orbity docelowe”: ten świat nie podaje żadnej.", "No “Target orbits” layer: this world supplies none."],
+            ],
+            world: () => ({ players: [pilot("p1", "Kaczor II", heights(80, 1500, 0, 0, 300, 110))], fleet: [station] }),
+          },
+          inclined: {
+            name: ["Orbita nachylona", "Inclined orbit"],
+            what: ["Statek na orbicie 190 × 410 km nachylonej o 63°, węzeł wstępujący 40°, argument perycentrum 75°.", "A vessel in a 190 × 410 km orbit tilted 63°, ascending node 40°, argument of periapsis 75°."],
+            checks: [
+              ["Znad bieguna elipsa jest spłaszczona; połowa za ciałem jest przygaszona i chowa się za tarczą.", "From above the pole the ellipse is flattened; the half behind the body is dimmed and goes under the disc."],
+              ["AN i DN leżą na linii przechodzącej przez środek Kerbina.", "AN and DN lie on a line through Kerbin's centre."],
+              ["„Płaszczyzna orbity” pokazuje prawdziwy kształt: Kerbin w ognisku.", "“Orbit plane” shows the true shape: Kerbin at a focus."],
+            ],
+            world: () => ({ players: [pilot("p1", "Perkoz 02", heights(190, 410, 63, 40, 75, 200))] }),
+          },
+          open: {
+            name: ["Tor otwarty (hiperbola)", "Open path (hyperbola)"],
+            what: ["Statek ucieka z Kerbina po hiperboli o perycentrum 150 km.", "A vessel escaping Kerbin on a hyperbola with a 150 km periapsis."],
+            checks: [
+              ["Tor ma dwa osobne końce i nie jest domknięty; nie ma etykiety Ap.", "The path has two separate ends and is not closed; there is no Ap label."],
+              ["Prognoza kończy się na granicy strefy wpływu.", "The forecast ends at the edge of the sphere of influence."],
+              ["Na poziomie „Planeta” koniec toru ma podwójny szewron i podpis.", "On the “Planet” level the end of the path has a double chevron and a caption."],
+            ],
+            world: () => ({ players: [pilot("p1", "Kaczor III", { sma_m: -2500000, ecc: 1.3, inc_deg: 12, lan_deg: 20, argpe_deg: 30, true_anomaly_deg: 35 })] }),
+          },
+          nodata: {
+            name: ["Brak danych orbity", "No orbit data"],
+            what: ["Jeden statek leci bez elementów orbity w odczycie, drugi ma tylko Ap i Pe ze starego kolektora.", "One vessel flies with no orbital elements in its reading; the other has only Ap and Pe from an old collector."],
+            checks: [
+              ["Pierwszy statek: romb „poglądowa”, żadnego toru i notatka w legendzie.", "The first vessel: a “schematic” diamond, no path at all and a note in the legend."],
+              ["Drugi statek: linia przerywana „przybliżona” i notatka o nieznanej płaszczyźnie.", "The second vessel: a dashed “approximate” line and a note that the plane is unknown."],
+            ],
+            world: () => ({
+              players: [
+                { id: "p1", color: color("p1"), state: "online", vessel: "Mewa 7", body: "Kerbin", situation: "SUB_ORBITAL", onGround: false, landing: false, lat: 3, lon: 48, alt: 61000, speed: 1830, ut: UT, warp: 1, orbit: null },
+                {
+                  id: "p2",
+                  color: color("p2"),
+                  state: "online",
+                  vessel: "Perkoz 01",
+                  body: "Kerbin",
+                  situation: "ORBITING",
+                  onGround: false,
+                  landing: false,
+                  lat: 0,
+                  lon: 200,
+                  alt: 130000,
+                  speed: 2190,
+                  ut: UT,
+                  warp: 1,
+                  orbit: K.fromApsides({ ap_m: 240000, pe_m: 95000, alt_m: 130000, lon_deg: 200, vspeed_m_s: 12, game_ut: UT }, KERBIN.R),
+                },
+              ],
+            }),
+          },
+          target: {
+            name: ["Orbita docelowa (warstwa zleceń)", "Target orbit (contract layer)"],
+            what: [
+              "Statek na orbicie 100 × 900 km i fikcyjna orbita docelowa 600 × 800 km od fikcyjnego zleceniodawcy. Tory przecinają się na mapie.",
+              "A vessel in a 100 × 900 km orbit and a fictional 600 × 800 km target orbit from a fictional client. The paths cross on the map.",
+            ],
+            checks: [
+              ["Cel ma własny wzór linii (kreska–kropka w pasie), celownik i podpis ze zleceniodawcą.", "The target has its own line pattern (dash–dot in a band), a reticle and a caption naming the client."],
+              ["Przecięcie torów nie jest oznaczone jako spotkanie; legenda mówi to wprost.", "The crossing of the paths is not marked as an encounter; the legend says so."],
+              ["Karta celu porównuje geometrię i nie ogłasza wykonania zlecenia.", "The target's card compares geometry and never calls the contract done."],
+              ["Wyłączenie warstwy „Orbity docelowe” chowa linię, podpis i wpis w legendzie.", "Turning the “Target orbits” layer off hides the line, the caption and the legend entry."],
+            ],
+            world: () => ({
+              players: [pilot("p1", "Kaczor IV", heights(100, 900, 12, 30, 200, 60))],
+              targets: [
+                {
+                  key: "example-relay",
+                  name: L(["Przekaźnik K-7", "Relay K-7"]),
+                  client: L(["Towarzystwo Żeglugi Orbitalnej „Kaczy Dół”", "Duck Hollow Orbital Shipping Society"]),
+                  body: "Kerbin",
+                  ...heights(600, 800, 28, 60, 140, 0),
+                  fictional: true,
+                },
+              ],
+            }),
+          },
+        };
+
+        /* ---------- the page ---------- */
+        const id = Object.hasOwn(SCENARIOS, query.get("s")) ? query.get("s") : "circular",
+          scenario = SCENARIOS[id];
+        const go = (key, value) => {
+          const next = new URLSearchParams(location.search);
+          next.set(key, value);
+          location.search = next.toString();
+        };
+        $("lab-title").textContent = L(["Atlas · przykłady orbit", "Atlas · orbit examples"]);
+        $("lab-demo").textContent = L(["dane fikcyjne", "fictional data"]);
+        document.title = "PATO LIVE Atlas · " + L(scenario.name);
+        const select = $("lab-s");
+        select.setAttribute("aria-label", L(["Przykład", "Example"]));
+        for (const [key, s] of Object.entries(SCENARIOS)) select.add(new Option(L(s.name), key, false, key === id));
+        select.onchange = () => go("s", select.value);
+        $("lab-lang").textContent = lang === "en" ? "PL" : "EN";
+        $("lab-lang").onclick = () => go("lang", lang === "en" ? "pl" : "en");
+        $("lab-theme").textContent = L(["Motyw", "Theme"]);
+        $("lab-theme").onclick = () => go("theme", theme === "retro" ? "control" : "retro");
+        $("lab-name").textContent = L(scenario.name);
+        $("lab-what").textContent = L(scenario.what);
+        for (const check of scenario.checks) $("lab-checks").appendChild(document.createElement("li")).textContent = L(check);
+
+        // Every example starts from the same state, whatever the last one left behind.
+        try {
+          localStorage.removeItem("pato-atlas");
+        } catch {}
+        let world = { lang, refId: "p1", names: { p1: "Mewa", p2: "Bocian" }, players: [], fleet: [], vessels: [], targets: [], places: [], bodies: [], subspaces: [], demo: true, ...scenario.world() };
+        const map = A.mount($("tr-plot"), {
+          crumbs: $("tr-crumbs"),
+          zoom: $("tr-zoom"),
+          tools: $("tr-tools"),
+          legend: $("tr-legend"),
+          layers: $("tr-layers"),
+          onFollow: (pilotId) => {
+            world = { ...world, refId: pilotId };
+            map.draw(world);
+          },
+        });
+        if (query.get("view") === "plane") map.state.view = "plane";
+        map.draw(world);
+        window.orbitLab = { id, map, world: () => world };
+      })();
+    </script>
+  </body>
+</html>

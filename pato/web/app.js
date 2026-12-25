@@ -2317,20 +2317,20 @@ function atlasWorld() {
   const vessels = [];
   const places = (packet ? archive?.places || [] : []).map((p) => ({ id: p.id, player: p.player_id, body: p.body, type: p.type, vessel: p.vessel_name, lat: p.lat_deg, lon: p.lon_deg, ageS: age(p.real_timestamp) }));
   const contract = pinnedContract();
-  const contractTarget = contract && cat.known(contract.body) ? {
-    body: contract.body,
-    orbit: { sma: contract.sma_m, ecc: contract.ecc, inc: contract.inc_deg,
-      lan: contract.lan_deg, argPe: contract.argpe_deg },
-  } : null;
+  const targets = contract && cat.known(contract.body) ? [{
+    ...contract, key: contract.id, name: contract.title, client: contract.company,
+    fictional: Boolean(packet),
+  }] : [];
   return {
     lang,
-    refId: followed,
+    refId: trackingPilot || followed,
     names: Object.fromEntries(PLAYERS.map((id) => [id, pname(id)])),
     players,
     fleet,
     vessels,
+    targets,
+    targetManaged: true,
     places,
-    contractTarget,
     bodies: archive?.bodies || [],
     subspaces: luna?.subspaces || [],
     demo: nowData.source === "demo" || !!packet,

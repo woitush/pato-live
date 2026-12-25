@@ -18,7 +18,26 @@
   const PROFILE_ORDER = ["eco", "standard", "cinematic"];
   // Variant C: true-looking bodies, few labels, the data kept legible.
   const LOOK = { scale: 1.15, desat: 0.06, glow: 0.65, orbit: "rgba(160,192,238,0.22)", amb: 0.06, lz: 0.2 };
-  const TYPES = ["vessel", "station", "satellite", "base", "rover", "lander", "probe", "flag", "debris", "site"];
+  const TYPES = ["vessel", "station", "satellite", "base", "rover", "lander", "probe", "flag", "debris", "site", "target"];
+  // Three kinds of line, told apart by their pattern first and their colour second:
+  // an orbit from a reading, the path ahead of a vessel, and a target orbit to aim for.
+  const LINE = {
+    measured: { w: 1.5, a: 0.62 },
+    fleet: { w: 1, a: 0.42 },
+    approx: { w: 1.3, a: 0.5, dash: [6, 5] },
+    ahead: { w: 2.6, a: 0.95, dash: [0.1, 6], cap: "round" },
+    target: { w: 1.6, a: 0.95, dash: [11, 4, 2, 4], band: 7 },
+  };
+  const TARGET_COLOR = "#5fe0c8";
+  const LINE_KEYS = ["measured", "approx", "ahead", "target", "open"];
+  const SWATCH = {
+    measured: '<path d="M1 5h30"/>',
+    approx: '<path d="M1 5h30" stroke-dasharray="6 5"/>',
+    ahead: '<path d="M2 5h20" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="0.1 6"/><path d="M31 5l-6-3.5v7z" fill="currentColor" stroke="none"/>',
+    target: '<path d="M1 5h30" stroke-width="7" opacity="0.22"/><path d="M1 5h30" stroke-dasharray="11 4 2 4"/>',
+    open: '<path d="M1 5h20M21 1.5 25 5l-4 3.5M26 1.5 30 5l-4 3.5"/>',
+  };
+  const swatch = (k) => `<svg class="at-swatch" viewBox="0 0 32 10" aria-hidden="true">${SWATCH[k]}</svg>`;
   const TYPE_COLOR = { station: "#8fd3ff", satellite: "#b7c4ff", base: "#3ddc97", rover: "#f5d06f", lander: "#e7edf6", probe: "#d7a6ff", vessel: "#e7edf6", flag: "#ffd84a", debris: "#8c97ab" };
   // Luna's vessel types, as the game names them, onto the map's layers.
   const LUNA_TYPE = { ship: "vessel", plane: "vessel", eva: "vessel", unknown: "vessel", station: "station", relay: "satellite", probe: "probe", lander: "lander", rover: "rover", base: "base", flag: "flag", debris: "debris", spaceobject: "debris" };
@@ -36,6 +55,7 @@
     flag: '<path d="M4 14.5V1.5"/><path d="M4 2h8l-2 3 2 3H4"/>',
     debris: '<path d="M3 9l3-5 4 2 3 5-5 3z"/>',
     site: '<circle cx="8" cy="8" r="5.5"/><circle cx="8" cy="8" r="1.5"/>',
+    target: '<circle cx="8" cy="8" r="4.5" stroke-dasharray="3 2"/><path d="M8 1v3M8 12v3M1 8h3M12 8h3"/>',
   };
   const icon = (k) => `<svg viewBox="0 0 16 16" aria-hidden="true">${ICON[k] || ICON.vessel}</svg>`;
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -62,14 +82,16 @@
       profile: PROFILES[saved.profile] ? saved.profile : lowEnd ? "eco" : "standard",
       filters: Object.assign(Object.fromEntries(TYPES.map((k) => [k, k !== "debris"])), saved.filters || {}),
       globe: !!saved.globe,
+      // The orbit level: seen from above the pole, or square-on to the followed orbit's plane.
+      view: saved.view === "plane" ? "plane" : "pole",
       globeLon: 0,
       cam: { s: 1, x: 0, y: 0 },
       sel: null,
     };
     const persist = () => {
       try {
-        const { level, body, follow, profile, filters, globe } = st;
-        localStorage.setItem("pato-atlas", JSON.stringify({ level, body, follow, profile, filters, globe }));
+        const { level, body, follow, profile, filters, globe, view } = st;
+        localStorage.setItem("pato-atlas", JSON.stringify({ level, body, follow, profile, filters, globe, view }));
       } catch {}
     };
     const P = () => PROFILES[st.profile];
@@ -123,6 +145,15 @@
     const bodyUT = () => ref().ut ?? 0;
     const objects = () => [...W0.fleet, ...W0.vessels].filter((o) => st.filters[o.type] !== false && cat.known(o.body));
     const players = () => W0.players.filter((p) => cat.known(p.body));
+    // Target orbits: an optional layer. A portal that has no source for them hands over
+    // none, and then nothing of the layer shows: no line, no legend entry, no filter.
+    // A target whose elements do not make a closed orbit is left out.
+    const targets = () =>
+      !W0.targetManaged && st.filters.target === false
+        ? []
+        : (W0.targets || []).map((g) => ({ ...g, orbit: K.fromElements(g) })).filter((g) => g.key && g.orbit && cat.known(g.body));
+    // In flight with no orbit in the reading: the path is not drawn, and the legend says so.
+    const noOrbit = (p) => !p.orbit && !p.onGround;
     const objKind = (o) => (o.orbit && !o.onGround ? "computed" : "historic");
     const objPos = (o, ut) => (o.orbit ? K.position(o.orbit, cat.get(o.body).gm, fin(ut) ? ut : o.orbit.epoch) : null);
     const playerKind = (p) => (p.state === "online" ? "real" : "historic");
@@ -233,6 +264,76 @@
       ctx.stroke();
       ctx.setLineDash([]);
     }
+    // A line of one of the LINE kinds, noted for the legend. A path is never closed here:
+    // a whole ellipse already ends where it began, and an open one keeps its two ends.
+    const lines = new Set();
+    function trace(pts, color, kind, dim = 1) {
+      if (pts.length < 2) return;
+      const s = LINE[kind];
+      lines.add(kind === "fleet" ? "measured" : kind);
+      if (s.band) polyline(pts, hexA(color, 0.13 * dim), s.band);
+      ctx.lineCap = s.cap || "butt";
+      polyline(pts, hexA(color, s.a * dim), s.w, s.dash);
+      ctx.lineCap = "butt";
+    }
+    // The stretches of a path whose points pass a test, each with `pad` neighbours kept at
+    // its ends so that two complementary sets of stretches meet without a gap.
+    function runs(pts, keep, pad = 0) {
+      const out = [];
+      let from = -1;
+      for (let i = 0; i <= pts.length; i++) {
+        const ok = i < pts.length && keep(pts[i]);
+        if (ok && from < 0) from = i;
+        else if (!ok && from >= 0) {
+          out.push(pts.slice(Math.max(0, from - pad), Math.min(pts.length, i + pad)));
+          from = -1;
+        }
+      }
+      return out;
+    }
+    // The outbound end of an open path: two open chevrons, unlike the filled arrow of a heading.
+    function openEnd(x, y, ang, color) {
+      lines.add("open");
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(ang);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      for (const d of [0, 6]) {
+        ctx.moveTo(d - 4, -5);
+        ctx.lineTo(d + 1, 0);
+        ctx.lineTo(d - 4, 5);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+    // The anchor of a target orbit: a reticle, a shape no vessel or body marker has.
+    function reticle(x, y, color) {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(x, y, 4.5, 0, Math.PI * 2);
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        ctx.moveTo(x + dx * 4.5, y + dy * 4.5);
+        ctx.lineTo(x + dx * 9, y + dy * 9);
+      }
+      ctx.stroke();
+    }
+    // A node of the followed orbit: a small triangle, pointing north for the ascending one.
+    function nodeMark(x, y, north, color) {
+      const s = north ? -1 : 1;
+      ctx.fillStyle = "#0a1120";
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(x, y + s * 5);
+      ctx.lineTo(x - 4.5, y - s * 3.5);
+      ctx.lineTo(x + 4.5, y - s * 3.5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
     function dot(x, y, r, fill, stroke) {
       ctx.beginPath();
       ctx.arc(x, y, r, 0, Math.PI * 2);
@@ -307,6 +408,8 @@
     let items = [];
     const push = (it) => items.push(it);
     const pool = new Map();
+    // Where a label may go, the wanted side first. Left is only ever asked for.
+    const SIDES = { right: ["right", "up", "down"], left: ["left", "up", "down", "right"], up: ["up", "right", "left", "down"], down: ["down", "up", "right"] };
     function placeOverlay() {
       const max = P().labels,
         boxes = [],
@@ -339,11 +442,11 @@
           // The preferred side first, then the others: the first place that is on screen and free.
           const at = {
             right: { l: it.x + r + 2, r: it.x + r + 2 + w, t: it.y - h / 2, b: it.y + h / 2 },
+            left: { l: it.x - r - 2 - w, r: it.x - r - 2, t: it.y - h / 2, b: it.y + h / 2 },
             down: { l: it.x - w / 2, r: it.x + w / 2, t: it.y + r + 2, b: it.y + r + 2 + h },
             up: { l: it.x - w / 2, r: it.x + w / 2, t: it.y - r - 2 - h, b: it.y - r - 2 },
           };
-          const order = it.side === "right" ? ["right", "up", "down"] : ["down", "up", "right"];
-          const side = order.find((s) => {
+          const side = (SIDES[it.side] || SIDES.down).find((s) => {
             const b = at[s];
             return !hit(b) && b.l > 0 && b.r < W && b.t > 0 && b.b < H;
           });
@@ -369,6 +472,32 @@
     const isSel = (t2, id) => st.sel?.t === t2 && st.sel.id === id;
     const playerItem = (p, x, y, r, sub) =>
       push({ key: "p:" + p.id, x, y, r, act: "player", id: p.id, label: p.vessel || pname(p.id), sub, cls: "pl " + p.id, side: "right", pri: p.id === W0.refId ? 10 : 9, always: true, sel: p.id === W0.refId });
+    // A target orbit's name sits at its far point, by a reticle. It opens the target's card.
+    function targetItem(g, x, y, side) {
+      reticle(x, y, TARGET_COLOR);
+      push({ key: "t:" + g.key, x, y, r: 11, act: "target", id: g.key, label: g.name || t("targetOrbit"), sub: g.client ? t("targetFor", g.client) : "", cls: "tg", side, pri: 4, sel: isSel("target", g.key) });
+    }
+    const farPoint = (o, rMax) => [K.at(o, 180), K.at(o, 0)].find((q) => q && q.r <= rMax) || null;
+    // The targets around one body on a level with a compressed scale, seen from the pole.
+    function flatTargets(bid, proj, rMax) {
+      for (const g of targets().filter((x) => x.body === bid)) {
+        trace(K.path(g.orbit, 200, rMax).map(proj), TARGET_COLOR, "target");
+        const far = farPoint(g.orbit, rMax);
+        if (far) targetItem(g, ...proj(far), "right");
+      }
+    }
+    // The path of a vessel on such a level, and the double chevron where it leaves the sphere of influence.
+    function flatOrbit(o, color, proj, rMax, steps) {
+      const path = K.path(o, steps, rMax),
+        pts = path.map(proj);
+      trace(pts, color, o.approx ? "approx" : "measured");
+      if (!path.closed && pts.length > 1) lines.add("open");
+      if (path.exit && pts.length > 1) {
+        const [x, y] = pts[pts.length - 1],
+          [x0, y0] = pts[pts.length - 2];
+        openEnd(x, y, Math.atan2(y - y0, x - x0), color);
+      }
+    }
 
     /* ---------- level 1: the star system ---------- */
     const planets = () => cat.bodies.filter((b) => b.parent === cat.sys.star);
@@ -405,8 +534,9 @@
         push({ key: "b:" + b.id, x, y, r: r + 4, act: "body", id: b.id, label: b.id, sub: n ? t("objects", n) : moons ? t("moons", moons) : "", cls: "body", pri: 4 + (n ? 1 : 0), sel: isSel("body", b.id) });
       }
       // Vessels on their way between planets: their own orbit around the star.
+      flatTargets(cat.sys.star, proj, star.soi);
       for (const p of players().filter((q) => q.body === cat.sys.star && q.orbit)) {
-        polyline(K.path(p.orbit, 200, star.soi).map(proj), hexA(p.color, 0.7), 1.4);
+        flatOrbit(p.orbit, p.color, proj, star.soi, 200);
         const here = K.at(p.orbit, p.orbit.nu);
         if (here) {
           const [x, y] = proj(here);
@@ -438,7 +568,8 @@
       const orbs = objects().filter((o) => o.body === pid && o.orbit && !o.onGround);
       const pls = players().filter((p) => p.body === pid && p.orbit && !p.onGround);
       const reachOf = (o) => Math.min(pb.soi, K.ellipse(o) ? o.sma * (1 + o.ecc) : pb.soi);
-      const reach = Math.max(...moons.map((m) => reachOf(m.orbit)), ...orbs.map((o) => reachOf(o.orbit)), ...pls.map((p) => reachOf(p.orbit)), pb.R * 8);
+      const aims = targets().filter((g) => g.body === pid);
+      const reach = Math.max(...moons.map((m) => reachOf(m.orbit)), ...orbs.map((o) => reachOf(o.orbit)), ...pls.map((p) => reachOf(p.orbit)), ...aims.map((g) => reachOf(g.orbit)), pb.R * 8);
       const Rp = Math.min(R * 0.2, Math.max(18, R * 0.14 * LOOK.scale));
       const f = (d) => Rp * 1.25 + (R - Rp * 1.25) * Math.sqrt(Math.max(0, d - pb.R) / (reach - pb.R));
       const proj = (p) => {
@@ -450,8 +581,9 @@
       const la = lightOf(pid);
       if (pb.orbit) sunPointer(cx, cy, la, R);
       for (const m of moons) polyline(K.path(m.orbit, 160).map(proj), LOOK.orbit, 1);
-      for (const o of orbs) polyline(K.path(o.orbit, 120).map(proj), hexA(TYPE_COLOR[o.type], 0.28), 1, [3, 4]);
-      for (const p of pls) polyline(K.path(p.orbit, 160, pb.soi).map(proj), hexA(p.color, 0.75), 1.6);
+      for (const o of orbs) trace(K.path(o.orbit, 120, pb.soi).map(proj), TYPE_COLOR[o.type], "fleet");
+      flatTargets(pid, proj, pb.soi);
+      for (const p of pls) flatOrbit(p.orbit, p.color, proj, pb.soi, 160);
       const rp = Rp * Math.sqrt(st.cam.s);
       body(pid, cx, cy, rp, la);
       push({ key: "b:" + pid, x: cx, y: cy, r: rp, act: "body", id: pid, label: pid, sub: t(pb.parent === cat.sys.star ? "planet" : "moon"), cls: "body", pri: 6, always: true, sel: isSel("body", pid) });
@@ -485,7 +617,8 @@
           x = cx + Math.cos(a) * rp,
           y = cy - Math.sin(a) * rp;
         kindMark(x, y, "schematic", p.color, 5);
-        playerItem(p, x, y, 10, pname(p.id) + " · " + t("surfaceObj"));
+        playerItem(p, x, y, 10, pname(p.id) + " · " + (p.onGround ? t("surfaceObj") : fin(p.alt) ? dist(p.alt) : t("k.schematic")));
+        if (noOrbit(p)) notes.push(t("noOrbit", p.vessel || pname(p.id)));
       }
       for (const p of pls) {
         const here = K.at(p.orbit, p.orbit.nu);
@@ -510,20 +643,83 @@
       const orbs = objects().filter((o) => o.body === bid && o.orbit && !o.onGround);
       const pls = players().filter((p) => p.body === bid);
       const flying = pls.filter((p) => p.orbit && !p.onGround);
+      const aims = targets().filter((g) => g.body === bid);
       const reachOf = (o) => Math.min(b.soi, K.ellipse(o) ? o.sma * (1 + o.ecc) : b.R * 4);
-      const target = W0.contractTarget?.body === bid ? W0.contractTarget.orbit : null;
-      let reach = b.R + b.atm + b.R * 0.25;
-      if (target) reach = Math.max(reach, reachOf(target) * 1.12);
       const tracked = flying.find((p) => p.id === W0.refId);
-      if (tracked) reach = Math.max(reach, reachOf(tracked.orbit) * 1.12);
-      else {
-        for (const o of orbs) reach = Math.max(reach, Math.min(reachOf(o.orbit), b.R * 9));
-        for (const p of flying) reach = Math.max(reach, reachOf(p.orbit));
+      // The orbit the picture is about: the followed pilot's, else that of the selected object or target.
+      const picked = st.sel?.t === "obj" ? orbs.find((o) => o.key === st.sel.id) : st.sel?.t === "target" ? aims.find((g) => g.key === st.sel.id) : null;
+      const lead = (tracked || picked)?.orbit || null;
+      // The point of view. An orbit whose plane is not known has no plane to look at square-on.
+      const plane = st.view === "plane" && !!lead && !lead.approx;
+      const V = plane ? K.planeView(lead) : K.TOP;
+      orbitView = { can: !!lead && !lead.approx, plane };
+      const see = (p) => K.project(p, V);
+
+      // What the frame has to hold: the body with its atmosphere, the followed orbit as it
+      // looks from here, and the target orbits. Without a followed pilot, every orbit here.
+      const held = [];
+      let reach = 0;
+      const ring = (r) => {
+        held.push({ x: -r, y: -r }, { x: r, y: r });
+        reach = Math.max(reach, r);
+      };
+      const hold = (o, rMax) => {
+        for (const p of K.path(o, 72, rMax)) {
+          const q = see(p);
+          held.push(q);
+          reach = Math.max(reach, Math.hypot(q.x, q.y));
+        }
+      };
+      ring((b.R + b.atm) * 1.1 + b.R * 0.15);
+      if (tracked) {
+        const o = tracked.orbit,
+          here = K.at(o, o.nu),
+          whole = K.ellipse(o) && o.sma * (1 + o.ecc) <= b.soi;
+        // An open path has no far end to frame: the periapsis, the vessel and some room beyond.
+        hold(o, whole ? b.soi : Math.min(b.soi, Math.max(b.R * 4, o.sma * (1 - o.ecc) * 3, here ? here.r * 1.5 : 0)));
+      } else {
+        for (const o of orbs) ring(Math.min(reachOf(o.orbit), b.R * 9));
+        for (const p of flying) ring(reachOf(p.orbit));
       }
-      const k = fitR() / reach,
-        P3 = (p) => S(p.x * k, -p.y * k),
-        [cx, cy] = S(0, 0),
-        la = lightOf(bid);
+      for (const g of aims) hold(g.orbit, b.soi);
+      let x0 = Infinity,
+        x1 = -Infinity,
+        y0 = Infinity,
+        y1 = -Infinity;
+      for (const q of held) {
+        x0 = Math.min(x0, q.x);
+        x1 = Math.max(x1, q.x);
+        y0 = Math.min(y0, q.y);
+        y1 = Math.max(y1, q.y);
+      }
+      // The frame is centred on what it holds, not on the body: an eccentric orbit has
+      // the body at one focus, well off the middle of the picture.
+      const padX = Math.max(60, W * 0.09),
+        padY = Math.max(44, H * 0.1),
+        k = Math.min(Math.max(40, W - 2 * padX) / (x1 - x0), Math.max(40, H - 2 * padY) / (y1 - y0)),
+        mx = (x0 + x1) / 2,
+        my = (y0 + y1) / 2;
+      // A point from the focus, on screen: [x, y], with its depth towards the viewer (z),
+      // its true distance from the centre of the body (r) and its distance in the picture (flat).
+      const scr = (p) => {
+        const q = see(p),
+          [x, y] = S((q.x - mx) * k, -(q.y - my) * k);
+        return Object.assign([x, y], { z: q.z, r: Math.hypot(p.x, p.y, p.z), flat: Math.hypot(q.x, q.y) });
+      };
+      const [cx, cy] = S(-mx * k, my * k);
+      // Behind: clearly on the far side of the body's centre, not a fraction of a degree under it.
+      const behind = (s) => s.z < -0.03 * s.r,
+        hidden = (s) => behind(s) && s.flat < b.R,
+        above = (s) => !behind(s) && s.r >= b.R;
+      const sideOf = (s) => {
+        const dx = s[0] - cx,
+          dy = s[1] - cy;
+        return Math.abs(dx) >= Math.abs(dy) ? (dx >= 0 ? "right" : "left") : dy >= 0 ? "down" : "up";
+      };
+      // The star lies in the equator's plane; its direction is turned into this view as well.
+      const la0 = lightOf(bid),
+        sun = see({ x: Math.cos(la0), y: -Math.sin(la0), z: 0 }),
+        la = Math.atan2(-sun.y, sun.x);
       // Height rings, at least 8 px apart; the labels at least 26 px apart.
       ctx.strokeStyle = "rgba(126,166,226,0.08)";
       ctx.lineWidth = 1;
@@ -536,39 +732,105 @@
         ctx.stroke();
       }
       if (b.orbit) sunPointer(cx, cy, la, fitR());
-      // Orbits first, the body over them: the part of an orbit below the surface is hidden.
-      for (const o of orbs) polyline(K.path(o.orbit, 180).map(P3), hexA(TYPE_COLOR[o.type], 0.45), 1, [4, 4]);
-      if (target) polyline(K.path(target, 240).map(P3), "#e2a5ff", 1.8, [8, 5]);
+
+      // Lines are collected first and drawn in two passes around the body: what lies behind
+      // it goes under the disc and is dimmed, what lies in front goes over it. Nothing is
+      // drawn below the surface. Marks and labels wait until the body is drawn.
+      const jobs = [],
+        over = [];
+      const line = (pts, color, kind) => jobs.push({ pts, color, kind });
+      const label = (key, s, text, p, pri) => push({ key: key + ":" + p.id, x: s[0], y: s[1], r: 7, act: "player", id: p.id, label: text, cls: "apsis", pri, side: sideOf(s) });
+      for (const o of orbs) line(K.path(o.orbit, 180, b.soi).map(scr), TYPE_COLOR[o.type], "fleet");
+      for (const g of aims) {
+        line(K.path(g.orbit, 360, b.soi).map(scr), TARGET_COLOR, "target");
+        const far = farPoint(g.orbit, b.soi),
+          s = far && scr(far);
+        if (s && !hidden(s)) over.push(() => targetItem(g, s[0], s[1], sideOf(s)));
+      }
+      if (aims.length) notes.push(t("targetNote"));
+      if (aims.some((g) => g.orbit.approx)) notes.push(t("targetFlat"));
       for (const p of flying) {
-        polyline(K.path(p.orbit, 240, b.soi).map(P3), hexA(p.color, p.orbit.approx ? 0.3 : 0.4), 1.2, p.orbit.approx ? [6, 4] : null);
-        // The path ahead, as long as nothing changes: a quarter of the orbit, or up to the next change of sphere of influence.
-        const per = K.period(p.orbit, b.gm),
-          span2 = Math.min(fin(per) ? per / 4 : 0, fin(p.soiChange) ? p.soiChange : Infinity);
-        polyline(K.ahead(p.orbit, b.gm, span2).map(P3), hexA(p.color, 0.85), 1.8, [2, 5]);
-        const ap = K.apsides(p.orbit);
-        if (ap) {
-          const [qx, qy] = P3(ap.pe);
-          if (ap.peR > b.R * 0.98) {
-            dot(qx, qy, 3.5, "#0a1120", p.color);
-            push({ key: "pe:" + p.id, x: qx, y: qy, r: 7, act: "player", id: p.id, label: "Pe " + dist(ap.peR - b.R), cls: "apsis", pri: 4, side: "right" });
-          }
-          if (ap.ap && ap.apR < b.soi) {
-            const [ax, ay] = P3(ap.ap);
-            dot(ax, ay, 3.5, p.color);
-            push({ key: "ap:" + p.id, x: ax, y: ay, r: 7, act: "player", id: p.id, label: "Ap " + dist(ap.apR - b.R), cls: "apsis", pri: 4, side: "right" });
+        const o = p.orbit,
+          path = K.path(o, 360, b.soi),
+          pts = path.map(scr);
+        line(pts, p.color, o.approx ? "approx" : "measured");
+        // The path ahead, as long as nothing changes: a quarter of the orbit, or up to where
+        // the vessel leaves this sphere of influence. It is never carried on past that.
+        const per = K.period(o, b.gm),
+          out = K.exit(o, b.gm, b.soi),
+          fwd = K.ahead(o, b.gm, Math.min(fin(per) ? per / 4 : Infinity, out ? out.dt : Infinity, fin(p.soiChange) ? p.soiChange : Infinity)).map(scr);
+        line(fwd, p.color, "ahead");
+        if (fwd.length > 1)
+          over.push(() => {
+            const e = fwd[fwd.length - 1],
+              e0 = fwd[fwd.length - 2];
+            if (!hidden(e)) arrowAt(e[0], e[1], Math.atan2(e[1] - e0[1], e[0] - e0[0]), p.color);
+          });
+        // An open path keeps its two ends apart. Where the outbound one reaches the edge of
+        // the sphere of influence it is marked; the path is not drawn beyond.
+        if (!path.closed && pts.length > 1) lines.add("open");
+        if (path.exit && pts.length > 1) {
+          const e = pts[pts.length - 1],
+            e0 = pts[pts.length - 2];
+          if (!hidden(e)) {
+            over.push(() => openEnd(e[0], e[1], Math.atan2(e[1] - e0[1], e[0] - e0[0]), p.color));
+            label("x", e, t("soiExit"), p, 3);
           }
         }
+        const ap = K.apsides(o);
+        if (ap && K.ellipse(o) && o.ecc < 1e-4) {
+          // A circle has no highest and lowest point: one height, shown opposite the vessel.
+          const far = K.at(o, o.nu + 180),
+            s = far && scr(far);
+          if (s && !hidden(s)) label("pe", s, t("circular", dist(ap.peR - b.R)), p, 4);
+        } else if (ap) {
+          if (ap.peR > b.R * 0.98) {
+            const s = scr(ap.pe);
+            if (!hidden(s)) {
+              over.push(() => dot(s[0], s[1], 3.5, "#0a1120", p.color));
+              label("pe", s, "Pe " + dist(ap.peR - b.R), p, 4);
+            }
+          }
+          if (ap.ap && ap.apR < b.soi) {
+            const s = scr(ap.ap);
+            if (!hidden(s)) {
+              over.push(() => dot(s[0], s[1], 3.5, p.color));
+              label("ap", s, "Ap " + dist(ap.apR - b.R), p, 4);
+            }
+          }
+        }
+        // Where the followed orbit crosses the equator, once it is tilted enough to tell.
+        if (o === lead && !o.approx && Math.abs(Math.sin(o.inc * K.RAD)) > 0.035) {
+          const nd = K.nodes(o);
+          for (const key of ["an", "dn"]) {
+            const q = nd[key],
+              s = q && q.r >= b.R && q.r <= b.soi ? scr(q) : null;
+            if (!s || hidden(s)) continue;
+            over.push(() => nodeMark(s[0], s[1], key === "an", p.color));
+            label(key, s, t(key), p, 2);
+          }
+          notes.push(t("nodesNote"));
+        }
       }
+      let dimmed = false;
+      for (const j of jobs)
+        for (const run of runs(j.pts, behind, 1)) {
+          trace(run, j.color, j.kind, 0.5);
+          dimmed = true;
+        }
       const r = b.R * k * st.cam.s;
       body(bid, cx, cy, r, la);
+      for (const j of jobs) for (const run of runs(j.pts, above)) trace(run, j.color, j.kind);
+      for (const draw of over) draw();
+      if (dimmed) notes.push(t("depthNote"));
       // A body bigger than its button is not ringed when selected: the ring would sit inside the disc.
       push({ key: "b:" + bid, x: cx, y: cy, r: Math.min(r, 60), act: "body", id: bid, label: bid, sub: b.atm ? t("atmosphere") + " " + dist(b.atm) : "", cls: "body", pri: 6, always: true, sel: r <= 60 && isSel("body", bid) });
       for (const o of orbs) {
         const pos = objPos(o, ut);
         if (!pos) continue;
-        const [x, y] = P3(pos),
+        const [x, y] = scr(pos),
           next = objPos(o, (fin(ut) ? ut : o.orbit.epoch) + 30),
-          [x2, y2] = next ? P3(next) : [x + 1, y];
+          [x2, y2] = next ? scr(next) : [x + 1, y];
         kindMark(x, y, "computed", TYPE_COLOR[o.type], 4);
         arrowAt(x, y, Math.atan2(y2 - y, x2 - x), hexA(TYPE_COLOR[o.type], 0.8));
         push({ key: "o:" + o.key, x, y, r: 10, act: "obj", id: o.key, label: o.name, sub: t("k.computed") + (fin(o.ageS) ? " · " + span(o.ageS) : ""), cls: "ob", pri: 3, sel: isSel("obj", o.key) });
@@ -579,26 +841,30 @@
         if (p.orbit && !p.onGround) {
           const pos = K.at(p.orbit, p.orbit.nu);
           if (!pos) continue;
-          const [x, y] = P3(pos),
-            nxt = K.ellipse(p.orbit) ? K.position(p.orbit, b.gm, p.orbit.epoch + 20) : K.at(p.orbit, p.orbit.nu + 1);
+          const s = scr(pos),
+            [x, y] = s,
+            nxt = K.position(p.orbit, b.gm, p.orbit.epoch + 20) || K.at(p.orbit, p.orbit.nu + 1);
           if (nxt) {
-            const [x2, y2] = P3(nxt);
+            const [x2, y2] = scr(nxt);
             arrowAt(x, y, Math.atan2(y2 - y, x2 - x), p.color);
           }
           kindMark(x, y, playerKind(p), p.color, 6);
           const soi = fin(p.soiChange) ? " · " + t("soiIn", gspan(p.soiChange)) : "";
-          playerItem(p, x, y, 13, pname(p.id) + " · " + dist(p.alt) + (fin(p.speed) ? " · " + nf(p.speed) + " m/s" : "") + soi);
-        } else if (fin(p.lon)) {
+          playerItem(p, x, y, 13, pname(p.id) + " · " + dist(p.alt) + (fin(p.speed) ? " · " + nf(p.speed) + " m/s" : "") + soi + (hidden(s) ? " · " + t("behindBody") : ""));
+        } else {
+          if (noOrbit(p)) notes.push(t("noOrbit", p.vessel || pname(p.id)));
+          if (!fin(p.lon)) continue;
           // On the ground, or no orbit in the reading: placed by longitude alone, the body's turn unknown.
           const a = (p.lon * Math.PI) / 180,
             x = cx + Math.cos(a) * r,
             y = cy - Math.sin(a) * r;
           kindMark(x, y, "schematic", p.color, 5.5);
-          playerItem(p, x, y, 12, pname(p.id) + " · " + (p.onGround ? t("surfaceObj") : dist(p.alt)));
+          playerItem(p, x, y, 12, pname(p.id) + " · " + (p.onGround ? t("surfaceObj") : fin(p.alt) ? dist(p.alt) : t("k.schematic")));
         }
       }
       if (flying.some((p) => p.orbit.approx)) notes.push(t("approxOrbit"));
-      return t("scaleOrbit");
+      if (!plane && lead && !lead.approx && Math.abs(Math.cos(lead.inc * K.RAD)) < 0.5) notes.push(t("tiltNote", nf(lead.inc)));
+      return t("scaleOrbit", plane);
     }
 
     /* ---------- level 4: the surface ---------- */
@@ -709,12 +975,16 @@
 
     /* ---------- frame ---------- */
     let notes = [],
-      scaleNote = "";
+      scaleNote = "",
+      // Whether the orbit level has an orbit to look at square-on, and whether it does now.
+      orbitView = { can: false, plane: false };
     function frame(anim) {
       const t0 = performance.now();
       items = [];
       notes = [];
       shown.clear();
+      lines.clear();
+      orbitView = { can: false, plane: false };
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       const g = ctx.createRadialGradient(W * 0.5, H * 0.45, 0, W * 0.5, H * 0.5, Math.max(W, H) * 0.75);
       g.addColorStop(0, "#0a1326");
@@ -861,6 +1131,7 @@
           `<button type="button" class="tb" data-at="in" aria-label="${esc(t("zoomIn"))}" title="${esc(t("zoomIn"))}">+</button>` +
           `<button type="button" class="tb" data-at="out" aria-label="${esc(t("zoomOut"))}" title="${esc(t("zoomOut"))}">−</button>` +
           (st.level === "surface" ? `<button type="button" class="tb wide" data-at="globe" aria-pressed="${st.globe}">${esc(st.globe ? t("map") : t("globe"))}</button>` : "") +
+          (st.level === "orbit" && orbitView.can ? `<button type="button" class="tb wide" data-at="view" aria-pressed="${orbitView.plane}" title="${esc(t("viewHint"))}">${esc(t("viewPlane"))}</button>` : "") +
           `<button type="button" class="tb wide" data-at="profile">${esc(t("profile") + ": " + P().name)}</button>` +
           `<button type="button" class="tb" data-at="full" aria-label="${esc(t("fullscreen"))}" title="${esc(t("fullscreen"))}">⛶</button>`,
       );
@@ -879,16 +1150,18 @@
       const rp = W0.players.find((p) => p.id === r.who);
       if (rp && rp.warp > 1) timeNotes.push(t("warp", nf(rp.warp)));
       if (W0.demo) timeNotes.push(t("demoWorld"));
-      const kinds = ["real", "computed", "historic", "schematic"].filter((k) => shown.has(k));
+      const kinds = ["real", "computed", "historic", "schematic"].filter((k) => shown.has(k)),
+        drawn = LINE_KEYS.filter((k) => lines.has(k));
       setHTML(
         ui.legend,
         `<div class="at-kinds">${kinds.map((k) => `<span class="k-${k}"><i></i>${esc(t("k." + k))}</span>`).join("")}</div>` +
+          (drawn.length ? `<div class="at-kinds at-lines">${drawn.map((k) => `<span class="l-${k}">${swatch(k)}${esc(t("l." + k))}</span>`).join("")}</div>` : "") +
           `<p class="at-scale">${esc(scaleNote)}</p>` +
-          [...notes, ...timeNotes].map((n) => `<p class="at-note">${esc(n)}</p>`).join(""),
+          [...new Set(notes), ...timeNotes].map((n) => `<p class="at-note">${esc(n)}</p>`).join(""),
       );
       if (ui.layers) {
-        const count = (k) => (k === "site" ? W0.places.length : [...W0.fleet, ...W0.vessels].filter((o) => o.type === k).length);
-        const present = TYPES.filter((k) => count(k));
+        const count = (k) => (k === "site" ? W0.places.length : k === "target" ? (W0.targets || []).length : [...W0.fleet, ...W0.vessels].filter((o) => o.type === k).length);
+        const present = TYPES.filter((k) => count(k) && (k !== "target" || !W0.targetManaged));
         ui.layers.hidden = !present.length;
         setHTML(
           ui.layers,
@@ -937,10 +1210,35 @@
         <dl class="facts">${row(t("operator"), esc(pname(e.player)))}${row(t("location"), latlon(e.lat, e.lon))}${fin(e.ageS) ? row(t("seen"), esc(t("ago", span(e.ageS)))) : ""}</dl>
         <p class="fine">${esc(t("siteNote"))}</p>`;
     }
+    // A target orbit: who asks for it, its shape, and how the followed orbit differs from it.
+    // The card compares geometry and says so; it never calls a contract done.
+    function targetCard(g) {
+      const b = cat.get(g.body),
+        o = g.orbit,
+        ap = K.apsides(o);
+      const row = (k, v) => `<div><dt>${esc(k)}</dt><dd>${v}</dd></div>`;
+      const deg = (x) => nf(x, 1) + "°";
+      const me = W0.players.find((p) => p.id === W0.refId && p.body === g.body && p.orbit && !p.onGround && K.ellipse(p.orbit)),
+        mine = me && K.apsides(me.orbit);
+      const delta = (m) => (m >= 0 ? "+" : "−") + dist(Math.abs(m));
+      return `<div class="ch"><span class="eyebrow">${esc(t("targetOrbit"))} · ${esc(g.body)}</span><h2>${esc(g.name || t("targetOrbit"))}</h2><span class="kind l-target">${swatch("target")}${esc(t(g.fictional ? "targetFictional" : "l.target"))}</span></div>
+        <dl class="facts">${g.client ? row(t("client"), esc(g.client)) : ""}${row(t("ap"), dist(ap.apR - b.R)) + row(t("pe"), dist(ap.peR - b.R))}${o.approx ? "" : row(t("inc"), deg(o.inc)) + row(t("lan"), deg(o.lan)) + (o.ecc > 1e-4 ? row(t("argPe"), deg(o.argPe)) : "")}${row(t("period"), gspan(K.period(o, b.gm)))}</dl>
+        ${o.approx ? `<p class="fine">${esc(t("targetFlat"))}</p>` : ""}
+        ${
+          mine
+            ? `<h3>${esc(t("targetVs", me.vessel || pname(me.id)))}</h3><dl class="facts">${row(t("ap"), delta(ap.apR - mine.apR)) + row(t("pe"), delta(ap.peR - mine.peR))}${o.approx || me.orbit.approx ? "" : row(t("planeAngle"), deg(K.planeAngle(me.orbit, o)))}</dl>`
+            : ""
+        }
+        <p class="fine">${esc(t("targetFine"))}</p>`;
+    }
     function drawCard() {
       const s = st.sel;
       let html = "";
       if (s?.t === "body") html = passport(s.id);
+      else if (s?.t === "target") {
+        const g = targets().find((x) => x.key === s.id);
+        html = g ? targetCard(g) : "";
+      }
       else if (s?.t === "obj") {
         const o = [...W0.fleet, ...W0.vessels].find((x) => x.key === s.id);
         html = o ? objectCard(o) : "";
@@ -978,8 +1276,13 @@
         W0 = { ...W0, refId: id };
         follow(anchor);
         ui.onFollow?.(id);
-      } else if (act === "obj" || act === "site") {
+      } else if (act === "obj" || act === "site" || act === "target") {
         st.sel = { t: act, id };
+        invalidate();
+      } else if (act === "view") {
+        st.view = orbitView.plane ? "pole" : "plane";
+        st.cam = { s: 1, x: 0, y: 0 };
+        persist();
         invalidate();
       } else if (act === "close") {
         st.sel = null;

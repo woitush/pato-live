@@ -4055,5 +4055,5 @@ body[data-view="broadcast"] main,
 #tr-contract-panel label, #tr-contract-panel select { display: block; width: 100%; }
 #tr-contract-panel select { margin-block: .25rem .4rem; }
 #tr-contract-details { overflow-wrap: anywhere; }
-.contract-line { display: inline-block; width: 1.65rem; border-top: 2px dashed #e2a5ff; margin-inline-end: .4rem; vertical-align: middle; }
+.contract-line { display: inline-block; width: 1.65rem; border-top: 2px dashed #5fe0c8; margin-inline-end: .4rem; vertical-align: middle; }
 .contract-live { display: inline-block; width: 1.65rem; border-top: 2px solid currentColor; margin-inline-end: .4rem; vertical-align: middle; }
