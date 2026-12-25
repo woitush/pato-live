@@ -21,6 +21,20 @@ def version_number(label):
     return (number,) if number else None
 
 
+def versioned_name(event):
+    """Return the labelled family and version, without claiming physical ancestry."""
+    name = event.get("vessel_name")
+    if not name:
+        return None
+    brief = event.get("craft") or {}
+    match = VERSIONED.fullmatch(name)
+    if not (brief.get("family") or match):
+        return None
+    family = brief.get("family") or match[1].strip()
+    version = brief.get("version") or ((match[2] or match[3]) if match else name)
+    return family, version
+
+
 def connect_versions(versions):
     order = sorted(versions.values(), key=lambda v: (
         version_number(v["version"]) is None, version_number(v["version"]) or (),
@@ -64,12 +78,11 @@ def families(db):
         if not name:
             continue
         brief = event.get("craft") or {}
-        match = VERSIONED.fullmatch(name)
+        labelled = versioned_name(event)
         explicit = bool(brief.get("family"))
-        if not (explicit or match):
+        if not labelled:
             continue
-        family = brief["family"] if explicit else match[1].strip()
-        version = brief.get("version") or ((match[2] or match[3]) if match else name)
+        family, version = labelled
         pilot = event["player_id"]
         campaign = event.get("campaign_id")
         known = campaigns.get((pilot, event.get("vessel_id")), ())

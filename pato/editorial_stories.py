@@ -9,6 +9,7 @@ pilots choose their own names and the paper cannot decline them.
 
 # Titles of running stories, shown with links to their earlier episodes.
 SERIES = {
+    "crash_desk": {"pl": "Z akt Komisji Lotów", "en": "From the Flight Inquiry files"},
     "insurance": {"pl": "Afera ubezpieczeniowa · {pilot}", "en": "The insurance affair · {pilot}"},
     "registry": {"pl": "Rejestr nazw · „{ship}”", "en": "The name registry · {ship}"},
     "race": {"pl": "Wyścig do światów", "en": "The race for worlds"},
@@ -134,6 +135,123 @@ _INSURANCE_SOFT_OFFICIAL = {
 }
 
 STORIES = {
+    "crash_terrain": {
+        "tier": "feature", "topics": ["crash", "terrain"], "institutions": [],
+        "official": {
+            "pl": [
+                ["„{ship}” zalicza bezpośredni kontakt z {body_ins}"],
+                ["Gra zarejestrowała uderzenie statku „{ship}” w teren. Kronika potwierdziła utratę pojazdu. Za sterami: {pilot}."],
+                ["Zarząd nazwał to rekonesansem geologicznym. Dział Nauki poprosił, żeby następnym razem przywieźć kamień bez rakiety w środku."],
+            ],
+            "en": [
+                ["{ship} makes direct contact with {the_body}"],
+                ["The game recorded {ship} hitting terrain. The chronicle confirmed the loss. At the controls: {pilot}."],
+                ["The board called it a geological survey. Science asked that next time the rock come back without a rocket embedded in it."],
+            ],
+        },
+        "times": {
+            "pl": [
+                ["Komisja pyta o lądowanie „{ship}”. Geolodzy proszą o wyłączenie ich ze sprawy"],
+                ["Kronika zapisała utratę statku „{ship}” na {body_loc}. Redakcja zgłosiła kandydaturę do tytułu „Geolog uderzeniowy”. Kapituła przypomina, że to nagłówek gazety, a nie odznaka."],
+                ["Redakcja domaga się dymisji zarządu. Zarząd prosi o wskazanie stanowiska, z którego miałby zejść. Po dzisiejszym locie słowo „zejść” wykreślono z protokołu."],
+            ],
+            "en": [
+                ["Inquiry opens into {ship}. Geologists ask to be left out of it"],
+                ["The chronicle records the loss of {ship} on {the_body}. The paper nominated it for ‘Impact Geologist’. The committee says that is a headline, not an actual badge."],
+                ["The paper demands the board step down. The board asks exactly where from. After today's flight, the words ‘step down’ were struck from the minutes."],
+            ],
+        },
+    },
+    "crash_inquiry": {
+        "tier": "feature", "topics": ["crash", "investigation"], "institutions": [],
+        "official": {
+            "pl": [
+                ["PATO otwiera śledztwo po utracie „{ship}”"],
+                ["Zapis potwierdza utratę statku „{ship}”. Za sterami: {pilot}."],
+                ["Na razie zarząd oferuje komisji pełną współpracę. Komisja prosi, żeby nie zaczynać od wniosków. Zarząd cofa ofertę."],
+            ],
+            "en": [
+                ["PATO opens an inquiry after losing {ship}"],
+                ["The loss of {ship} is confirmed. At the controls: {pilot}."],
+                ["The board offered the committee its full cooperation. The committee asked to begin without conclusions. The board withdrew the offer."],
+            ],
+        },
+        "times": {
+            "pl": [
+                ["Co stało się z „{ship}”? Redakcja czeka na dane. Zarząd już wie, że to sukces"],
+                ["W Kronice jest strata pojazdu na {body_loc}. Komunikat zarządu wszedł do działu sukcesów, zanim komisja usiadła do stołu."],
+                ["Redakcja miała wpisać w rubryce „przyczyna” nazwisko. Wpisała kreskę. To pierwsza rzecz w tej sprawie, którą zarząd chciałby zacytować bez poprawek."],
+            ],
+            "en": [
+                ["What happened to {ship}? The paper wants evidence. The board already has a success"],
+                ["The chronicle records a vehicle loss on {the_body}. The board filed its statement under successes before the inquiry sat down."],
+                ["The paper was asked to put a name in the cause field. It put a dash. It is the first thing in the file the board wants to quote unedited."],
+            ],
+        },
+    },
+    "crash_insurer": {
+        "tier": "feature", "topics": ["crash", "insurance"], "institutions": [],
+        "official": {
+            "pl": [
+                ["Po utracie „{ship}” PATO szuka jednej polisy na całą agencję"],
+                ["Kronika odnotowała kolejną utratę pojazdu. Tym razem chodzi o „{ship}”, za sterami: {pilot}."],
+                ["Dział Zakupów zapytał o zniżkę flotową. Ubezpieczyciel odpowiedział, że przy tej flocie może zaoferować wyłącznie rabat na druk wniosków."],
+            ],
+            "en": [
+                ["After losing {ship}, PATO asks for one policy to cover the fleet"],
+                ["The chronicle records another vehicle loss, this time {ship}, flown by {pilot}."],
+                ["Procurement asked about a fleet discount. The insurer offered a bulk discount on claim forms."],
+            ],
+        },
+        "times": {
+            "pl": [
+                ["Kerbin Insurance rekrutuje po utracie „{ship}”"],
+                ["O poprzedniej stracie pisaliśmy w wydaniu {last_ref}. Kronika dopisała „{ship}” i rynek pracy zareagował szybciej niż zarząd PATO."],
+                ["Na pytanie, czy potrzebne jest doświadczenie w rakietach, kadry odpowiadają: wystarczy umieć rozpoznać, kiedy jedna się kończy."],
+            ],
+            "en": [
+                ["Kerbin Insurance is hiring after the loss of {ship}"],
+                ["We covered the previous loss in issue {last_ref}. The chronicle added {ship}. The job market moved before the PATO board did."],
+                ["Asked whether applicants need experience with rockets, HR said it is enough to recognise when one is over."],
+            ],
+        },
+        "ad": {
+            "times": {
+                "pl": ("Kerbin Insurance Group — zatrudnimy likwidatora szkód",
+                       "Stabilne zatrudnienie i nieograniczone nadgodziny. Mile widziana znajomość mechaniki orbitalnej. W PATO podobno też."),
+                "en": ("Kerbin Insurance Group — claims adjuster wanted",
+                       "Steady employment and unlimited overtime. Orbital mechanics preferred. Apparently at PATO too."),
+            },
+        },
+        "ad_topics": ["insurance"],
+    },
+    "crash_next_version": {
+        "tier": "news", "topics": ["landing", "engineering"], "institutions": [],
+        "official": {
+            "pl": [
+                ["„{ship}” zalicza kontakt z powierzchnią. PATO zamyka protokół bez aneksu"],
+                ["W Kronice przy „{ship}” widnieje potwierdzony kontakt z powierzchnią. Opadanie przed kontaktem: {touchdown} m/s."],
+                ["Po „{crash_ship}” dział odzysku przyjechał ze skrzynkami. Tym razem wystarczyły kluczyki."],
+            ],
+            "en": [
+                ["{ship} reaches the surface. PATO closes the report without an appendix"],
+                ["The flight of {ship} ended at the surface. Recorded descent before contact: {touchdown} m/s."],
+                ["After {crash_ship}, Recovery brought crates. This time they brought the keys."],
+            ],
+        },
+        "times": {
+            "pl": [
+                ["Jest „{ship}”. Numer wzrósł, liczba zgłoszeń do ubezpieczyciela stanęła"],
+                ["Kronika odnotowała u „{ship}” {touchdown} m/s opadania przed kontaktem z powierzchnią. O utracie „{crash_ship}” pisaliśmy w wydaniu {last_ref}."],
+                ["Redakcja zwykle mówi, że zmiana numeru to żadna reforma. Tu nowy numer przeżył spotkanie z powierzchnią. Zapisujemy poprawkę."],
+            ],
+            "en": [
+                ["Here is {ship}. The version went up. The claim count stood still"],
+                ["The chronicle records {ship} reaching the surface, descending at {touchdown} m/s before contact. We covered the loss of {crash_ship} in issue {last_ref}."],
+                ["The paper usually says a new number is not a reform. This one survived the surface. We stand corrected."],
+            ],
+        },
+    },
     "insurance_1": {
         "tier": "feature", "angle": "insurance", "topics": ["insurance", "insurer", "scandal"], "institutions": ["insurer"],
         "times": {

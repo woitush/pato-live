@@ -51,6 +51,8 @@ Routine relaunches, ordinary orbits, later returns and routine landings fold int
 
 The craft plan from VAB/SPH is the pilot's stated intent. A news article can quote it beside the result of that stage. An orbit confirms the orbit itself. Satellite deployment requires a separate event.
 
+A confirmed loss can open a Flight Inquiry story. A second loss within three days can bring a fictional insurer’s job advert and link to that earlier edition. The “Impact Geologist” label appears only as editorial satire on a confirmed terrain impact. A measured landing of a later-numbered ship can revisit an earlier loss when the name family and pilot match and any recorded campaign identity agrees.
+
 ## Categories and tiers
 
 | Category | When | News value |

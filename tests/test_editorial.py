@@ -52,7 +52,7 @@ class Stories(unittest.TestCase):
                  "colony_body", "colony_body_gen", "colony_body_loc", "colony_the_body", "badge_name", "badge_desc",
                  "badge_agency", "pilot_launches_many", "other_yesterday", "part", "part_roman", "prev_list", "first_ref", "last_ref",
                  "touchdown_hard", "touchdown_calm", "alt_unknown", "agency_first", "other_before",
-                 "mun_orbit_before", "mun_no_orbit"}
+                 "mun_orbit_before", "mun_no_orbit", "crash_ship"}
         for key, spec in STORIES.items():
             self.assertIn(spec["tier"], editorial.TIER_ORDER, key)
             voices = [(v, spec[v]) for v in ("official", "times") if v in spec]
@@ -169,6 +169,29 @@ class Stories(unittest.TestCase):
         official = self.article(planned, "PATO Official")
         self.assertIn("W projekcie statku zapisano", " ".join(official["paragraphs"]))
         self.assertIn("Wypuszczenie satelity wymaga osobnego potwierdzenia", " ".join(official["paragraphs"]))
+
+    def test_loss_drives_insurance_and_a_newer_number_gets_its_own_followup(self):
+        first = self.record("crash", name="EMBRAER III")
+        before = self.edition(first)
+        first_issue = self.article(first)["issue"]
+        second = self.record("crash", name="BLZK-4", player="p2", sid="p2")
+        report = self.article(second)
+        self.assertEqual(story(self.edition(second)[2]), "crash_insurer")
+        self.assertEqual(report["refs"], [first_issue])
+        self.assertIn("likwidatora szkód", next(x for x in report["extras"] if x["format"] == "ad")["title"])
+        self.assertNotEqual(report["satire"], self.article(first)["satire"])
+        self.assertEqual(self.edition(first), before)
+        Article.model_validate(report)
+        wrong = self.record("landing", name="EMBRAER IV", player="p2", sid="p2", touchdown=3.0)
+        self.assertNotEqual(story(self.edition(wrong)[2]), "crash_next_version")
+        later = self.record("landing", name="EMBRAER IV", touchdown=3.0)
+        followup = self.article(later)
+        self.assertEqual(story(self.edition(later)[2]), "crash_next_version")
+        self.assertEqual(followup["refs"], [first_issue])
+        self.assertIn("EMBRAER III", " ".join(followup["paragraphs"]))
+        self.t += 4 * DAY
+        repeat = self.record("landing", name="EMBRAER IV", touchdown=3.0)
+        self.assertNotEqual(story(self.edition(repeat)[2]), "crash_next_version")
 
     def test_the_joint_mission_and_the_race(self):
         with self.s.db:

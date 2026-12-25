@@ -17,7 +17,7 @@ from hashlib import blake2b
 import json
 from string import Formatter
 
-from . import achievements, editorial_cover
+from . import achievements, craft, editorial_cover
 from .editorial_stories import SERIES, STORIES
 
 HARD_M_S, SOFT_M_S = 8.0, 2.0
@@ -34,6 +34,7 @@ MUN_STEPS = {"flyby": "mun_flyby", "orbit": "mun_orbit", "landing": "mun_landing
 ROMAN = "I II III IV V VI VII VIII IX X XI XII XIII XIV XV XVI XVII XVIII XIX XX".split()
 TIER_ORDER = ("folded", "brief", "news", "feature", "special")
 NOT_REVERTED = "coalesce(json_extract({t}data,'$.reverted'),0)=0"
+INCIDENT_SERIES = "crash_desk:agency"
 # Achievements the paper writes a column about when nothing bigger happened.
 # Firsts already have their own stories in the ordinary library.
 BADGE_STORY = {"hard_5": "accountant", "night_shift": "union_night", "launches_10": "hammer", "launches_50": "hammer",
@@ -64,6 +65,57 @@ def _ran_lately(db, key, ts, window=ONCE_PER_S, player=None):
 def _edition_of(db, event_id):
     row = db.execute("SELECT issue FROM editions WHERE key=? AND tier!='folded'", (event_id,)).fetchone()
     return row[0] if row else None
+
+
+def _crash_story(db, ts, tags):
+    """One incident story, then an insurer's response after another actual loss."""
+    episodes = _episodes(db, INCIDENT_SERIES, ts)
+    latest = db.execute(
+        f"""SELECT max(ts) FROM events WHERE ts<? AND json_extract(data,'$.type')='crash'
+            AND {NOT_REVERTED.format(t='')}""",
+        (ts,),
+    ).fetchone()[0]
+    part = len(episodes) + 1
+    if latest is not None and ts - latest < ONCE_PER_S:
+        if not episodes or episodes[-1][2] != "open" or ts - episodes[-1][1] >= ONCE_PER_S:
+            return None
+        return dict(key="crash_insurer", series=INCIDENT_SERIES, part=part, phase="closed",
+                    refs=[episodes[-1][0]])
+    key = "crash_terrain" if "ground_impact" in tags else "crash_inquiry"
+    return dict(key=key, series=INCIDENT_SERIES, part=part, phase="open", refs=[])
+
+
+def _newer_craft_lands(db, event, ts, facts):
+    """A later-numbered ship landed after a published loss in the same family."""
+    if event["type"] not in ("landing", "splashdown") or "touchdown" not in facts:
+        return None
+    if not 0 < (facts["touchdown"] or 0) < HARD_M_S:
+        return None
+    current = craft.versioned_name(event)
+    if not current or not (version := craft.version_number(current[1])):
+        return None
+    for issue, raw in db.execute(
+        f"""SELECT d.issue,e.data FROM editions d JOIN events e ON e.id=d.event_id
+            WHERE d.player=? AND d.ts<? AND d.ts>? AND d.category='crash'
+            AND d.tier!='folded' AND {NOT_REVERTED.format(t='e.')}
+            AND coalesce(json_extract(e.data,'$.game_mode'),'CAREER')='CAREER'
+            AND NOT EXISTS (
+                SELECT 1 FROM editions follow, json_each(follow.data,'$.context.story.refs') ref
+                WHERE follow.ts<=? AND json_extract(follow.data,'$.context.story.key')='crash_next_version'
+                  AND ref.value=d.issue
+            )
+            ORDER BY d.ts DESC,d.issue DESC""",
+        (event["player_id"], ts, ts - FADE_S, ts),
+    ):
+        previous = json.loads(raw)
+        label = craft.versioned_name(previous)
+        if previous.get("campaign_id") != event.get("campaign_id") or not label or current[0].casefold() != label[0].casefold():
+            continue
+        old_version = craft.version_number(label[1])
+        if old_version and old_version < version:
+            facts["crash_ship"] = previous["vessel_name"]
+            return dict(key="crash_next_version", refs=[issue])
+    return None
 
 
 def _count(db, ts, player=None, **fields):
@@ -297,6 +349,8 @@ def assignment(db, e, ts, tags, facts, unlocks):
     p, kind = e["player_id"], e["type"]
     _profile(db, e, ts, facts)
     named = bool(facts.get("ship"))
+    if kind == "crash" and named and e.get("body"):
+        return _crash_story(db, ts, tags)
     pick = None
     if "mission_complete" in tags and named:
         pick = dict(key="mission")
@@ -316,6 +370,8 @@ def assignment(db, e, ts, tags, facts, unlocks):
         pick = _colony(db, e, ts, facts)
     if pick is None and "record_soft" in tags and named:
         pick = dict(key="record_soft")
+    if pick is None and named and e.get("game_mode", "CAREER") == "CAREER":
+        pick = _newer_craft_lands(db, e, ts, facts)
     if pick is None and kind == "orbit" and facts.get("body") == "Kerbin" and "first_pilot_body" in tags and named:
         key = "orbit_debut" if "first_agency_body" in tags else "orbit_followup"
         pick = dict(key=key)
@@ -370,7 +426,7 @@ def values(press, lang, facts, story):
         v["pilot_launches"] = _launches(n, lang)
         if n >= 3:
             v["pilot_launches_many"] = "1"
-    for key in ("other_recent", "pilot_bodies", "series_days", "colony_days",
+    for key in ("other_recent", "pilot_bodies", "series_days", "colony_days", "crash_ship",
                 "other_days", "colony_issue", "other_issue", "insurance_part", "name_career_n"):
         if facts.get(key) is not None:
             v[key] = str(facts[key])
@@ -465,7 +521,8 @@ def facts_box(lang, facts, story):
         rows.append(("Statek" if pl else "Vessel", facts["ship"]))
     kind = facts.get("type")
     names = {"launch": ("start", "launch"), "orbit": ("orbita", "orbit"), "flyby": ("przelot", "flyby"),
-             "landing": ("lądowanie", "landing"), "splashdown": ("wodowanie", "splashdown")}
+             "landing": ("lądowanie", "landing"), "splashdown": ("wodowanie", "splashdown"),
+             "crash": ("katastrofa", "crash")}
     if kind in names:
         place = f" · {facts['body']}" if facts.get("body") else ""
         rows.append(("Zdarzenie" if pl else "Event", names[kind][0 if pl else 1] + place))
@@ -474,6 +531,8 @@ def facts_box(lang, facts, story):
                      f"{facts['touchdown']:.1f} m/s".replace(".", "," if pl else ".")))
     elif kind in ("landing", "splashdown"):
         rows.append(("Przyziemienie" if pl else "Touchdown", "niezmierzone" if pl else "not measured"))
+    if facts.get("crash_ship"):
+        rows.append(("Wcześniejsza utrata w tej serii nazw" if pl else "Earlier loss in this naming family", facts["crash_ship"]))
     if kind == "orbit" and facts.get("alt_m") is not None:
         km = f"{facts['alt_m'] / 1000:.0f} km"
         rows.append(("Wysokość przy potwierdzeniu orbity" if pl else "Altitude when orbit was confirmed", km))
