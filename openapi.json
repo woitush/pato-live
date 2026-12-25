@@ -1341,6 +1341,22 @@
               }
             ],
             "title": "Media Lead"
+          },
+          "cover_step": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "flyby",
+                  "orbit",
+                  "landing"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cover Step"
           }
         },
         "type": "object",
