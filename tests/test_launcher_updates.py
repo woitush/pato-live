@@ -5,15 +5,34 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
+from io import BytesIO
 
 from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from fastapi.testclient import TestClient
-from launcher.launcher_update import CHANNEL, check_executable, verify_manifest
+from launcher.launcher_update import CHANNEL, DownloadCancelled, check_executable, download, verify_manifest
 from pato.app import make_app
 
 
 class LauncherUpdates(unittest.TestCase):
+    def test_download_progress_and_cancellation(self):
+        payload = b"a" * (300 * 1024)
+        meta = {"sha256": hashlib.sha256(payload).hexdigest(), "size": len(payload)}
+        progress = []
+        with tempfile.TemporaryDirectory() as tmp:
+            dest = Path(tmp)
+            with patch("launcher.launcher_update.request", return_value=BytesIO(payload)):
+                with self.assertRaises(DownloadCancelled):
+                    download("", {}, meta, dest,
+                             progress=lambda *pair: progress.append(pair), cancelled=lambda: bool(progress))
+            self.assertEqual(progress, [(256 * 1024, len(payload))])
+            self.assertEqual(list(dest.iterdir()), [])
+            with patch("launcher.launcher_update.request", return_value=BytesIO(payload)):
+                download("", {}, meta, dest, progress=lambda *pair: progress.append(pair))
+            self.assertEqual(progress[-1], (len(payload), len(payload)))
+            self.assertEqual((dest / "candidate.exe").read_bytes(), payload)
+
     def test_signed_manifest_and_executable_integrity(self):
         key = Ed25519PrivateKey.generate()
         payload = b"fixture EXE"

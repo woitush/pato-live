@@ -65,21 +65,31 @@ def check_executable(path, meta):
             raise ValueError("Update checksum mismatch")
 
 
-def download(base, profile, meta, directory):
+class DownloadCancelled(Exception):
+    """The pilot cancelled a launcher download."""
+
+
+def download(base, profile, meta, directory, *, progress=None, cancelled=None):
     with tempfile.NamedTemporaryFile(dir=directory, suffix=".download", delete=False) as stream:
         temp = Path(stream.name)
     try:
         with request(base, profile, "/" + meta["sha256"] + ".exe") as response, temp.open("wb") as stream:
             left = meta["size"]
             while left:
+                if cancelled and cancelled():
+                    raise DownloadCancelled()
                 chunk = response.read(min(left, 256 * 1024))
                 if not chunk:
                     raise ValueError("Incomplete update")
                 stream.write(chunk)
                 left -= len(chunk)
+                if progress:
+                    progress(meta["size"] - left, meta["size"])
             if response.read(1):
                 raise ValueError("Update larger than expected")
         check_executable(temp, meta)
+        if cancelled and cancelled():
+            raise DownloadCancelled()
         temp.replace(directory / "candidate.exe")
     finally:
         temp.unlink(missing_ok=True)
