@@ -127,8 +127,10 @@ class Tracker:
             # A bounce on the legs is still the same landing: the first contact counts.
             if was in AIR + SPACE and sit in GROUND and not self.touchdown:
                 speed = None
-                if gap <= CONTACT_WINDOW_S and prev.get("vs") is not None:
-                    speed = max(0.0, -prev["vs"])
+                # The last airborne reading can be taken after an unobserved
+                # bounce. Only a measured descent supports a touchdown speed.
+                if gap <= CONTACT_WINDOW_S and prev.get("vs") is not None and prev["vs"] < 0:
+                    speed = -prev["vs"]
                 self.touchdown = dict(
                     kind="splashed" if sit == "SPLASHED" else "landed",
                     speed_m_s=speed,

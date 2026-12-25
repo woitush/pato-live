@@ -163,6 +163,20 @@ class Phase(unittest.TestCase):
             dict(kind="splashed", speed_m_s=6.0, body="Kerbin", game_ut=1003.0),
         )
 
+    def test_touchdown_after_an_upward_reading_has_no_measured_speed(self):
+        for vertical_speed in (0, 4.98):
+            with self.subTest(vertical_speed=vertical_speed):
+                tracker = Tracker()
+                run(tracker, [
+                    row(0, vspeed_m_s=-12.49, agl_m=18),
+                    row(1, vspeed_m_s=vertical_speed, agl_m=1.3),
+                    row(2, "LANDED", vspeed_m_s=1.04, agl_m=2.1),
+                    row(3, "LANDED", vspeed_m_s=0.16, agl_m=0.9),
+                ])
+                touchdown = tracker.view()["touchdown"]
+                self.assertEqual(touchdown["kind"], "landed")
+                self.assertIsNone(touchdown["speed_m_s"])
+
     def test_stage_change(self):
         self.assertIsNone(separated({"stage": 3}, {"stage": 2}))
         self.assertIsNone(separated({"mass_t": 9.0}, {"mass_t": 4.0}))
