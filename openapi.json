@@ -2002,6 +2002,65 @@
         ],
         "title": "Craft"
       },
+      "CraftBrief": {
+        "properties": {
+          "plan": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 600,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plan"
+          },
+          "family": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Family"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version"
+          },
+          "parent": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "CraftBrief"
+      },
       "CrashAnalysis": {
         "properties": {
           "cause": {
@@ -2430,6 +2489,16 @@
             ],
             "title": "Lon Deg"
           },
+          "craft": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CraftBrief"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "session_id": {
             "type": "string",
             "title": "Session Id"
@@ -2792,6 +2861,16 @@
               }
             ],
             "title": "Lon Deg"
+          },
+          "craft": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CraftBrief"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -3621,6 +3700,16 @@
               }
             ],
             "title": "Vessel Id"
+          },
+          "craft": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CraftBrief"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "attempt_id": {
             "anyOf": [
@@ -4548,6 +4637,16 @@
               }
             ],
             "title": "Vessel Id"
+          },
+          "craft": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CraftBrief"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "attempt_id": {
             "anyOf": [

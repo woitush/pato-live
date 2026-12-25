@@ -24,7 +24,7 @@ import tomllib
 
 from .statistics import press_totals, tally
 from .media import SATIRE_ANGLES, History, MediaRequest, moods_for
-from . import editorial, missions
+from . import craft, editorial, missions
 
 log = logging.getLogger("pato.press")
 ROOT = Path(__file__).with_name("newsroom")
@@ -877,6 +877,8 @@ class Press:
                             ))
                     if ctx.get("digest") and voice == "times":
                         text[lang]["extras"].insert(0, self.digest(lang, ctx["digest"]))
+                    if note := craft.press_note(facts, lang):
+                        text[lang]["extras"].insert(0, note)
                     all_used += text[lang]["used"]
                     all_motifs[lang] += text[lang]["motifs"]
                     for frag in text[lang]["used"]:
@@ -958,6 +960,8 @@ class Press:
                 with db:
                     ctx = self.context(db, e, ts)
                     facts = {k: e.get(k) for k in FACT_KEYS}
+                    if e.get("craft"):
+                        facts["craft"] = e["craft"]
                     self.compose(db, eid, ctx, facts, eid, e["player_id"], e.get("vessel_name"), ts)
                 done += 1
             except Exception:

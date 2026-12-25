@@ -8,6 +8,15 @@ Number = Annotated[float, Field(ge=-1e15, le=1e15, allow_inf_nan=False)]
 Positive = Annotated[float, Field(ge=0, le=1e15, allow_inf_nan=False)]
 
 
+class CraftBrief(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    plan: str | None = Field(default=None, min_length=1, max_length=600)
+    family: str | None = Field(default=None, min_length=1, max_length=80)
+    version: str | None = Field(default=None, min_length=1, max_length=80)
+    parent: str | None = Field(default=None, min_length=1, max_length=80)
+
+
 class Sample(BaseModel):
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
     schema_version: Literal[1]
@@ -17,6 +26,7 @@ class Sample(BaseModel):
     quality: Literal["flight", "idle"]
     game_ut: Positive | None = None
     vessel_id: Label | None = None
+    craft: CraftBrief | None = None
     attempt_id: UUID | None = None
     # From the KSP add-on: a hash of the save, never its name, and the game mode.
     campaign_id: Annotated[str, Field(pattern=r"^[0-9a-f]{16}$")] | None = None

@@ -19,7 +19,7 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 from fastapi.security import HTTPBasic, HTTPBearer
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
-from . import __version__, demo, missions, scans, science, statistics
+from . import __version__, craft, demo, missions, scans, science, statistics
 from .crash import CrashReport
 from .flight_plan import FlightPlan
 from .contracts import Article, Chronicle, EveningView, Live, Reading, Receipt
@@ -446,6 +446,13 @@ def make_app(*, demo_mode=False, db_path=None, secrets=None, stock=False, names=
         if not store.db:
             raise HTTPException(503)
         return statistics.report(store.db, period, time.time(), store.dockings)
+
+    @app.get("/api/v1/craft-lineage", dependencies=[Depends(viewer)], include_in_schema=False)
+    async def craft_lineage():
+        db = app.state.store.db
+        if db is None:
+            raise HTTPException(503)
+        return craft.families(db)
 
     @app.get("/api/v1/evening", dependencies=[Depends(viewer)], responses={200: {"model": EveningView}})
     async def evening():

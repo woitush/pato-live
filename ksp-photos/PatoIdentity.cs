@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Net;
 using System.Reflection;
@@ -70,6 +71,53 @@ internal static class PatoCampaign
     }
 }
 
+// The editor hands KSP the exact construct it is launching, including drafts.
+// Bind that description only to the matching vessel on the pad.
+[KSPAddon(KSPAddon.Startup.Instantly, true)]
+public sealed class PatoCraftDescription : MonoBehaviour
+{
+    private static readonly Dictionary<Guid, string> descriptions = new Dictionary<Guid, string>();
+    private static string pendingName, pendingDescription;
+    private static float expires;
+
+    private void Awake()
+    {
+        DontDestroyOnLoad(gameObject);
+        GameEvents.OnVesselRollout.Add(OnRollout);
+    }
+
+    private void OnDestroy()
+    {
+        GameEvents.OnVesselRollout.Remove(OnRollout);
+    }
+
+    private static void OnRollout(ShipConstruct ship)
+    {
+        pendingName = ship.shipName;
+        pendingDescription = ship.shipDescription;
+        if (pendingDescription != null && pendingDescription.Length > 4000)
+            pendingDescription = pendingDescription.Substring(0, 4000);
+        expires = Time.realtimeSinceStartup + 120f;
+    }
+
+    internal static string ForVessel(Vessel vessel)
+    {
+        if (pendingName != null && Time.realtimeSinceStartup > expires)
+            pendingName = pendingDescription = null;
+        if (pendingName != null && pendingName == vessel.vesselName &&
+            vessel.situation == Vessel.Situations.PRELAUNCH)
+        {
+            if (string.IsNullOrWhiteSpace(pendingDescription))
+                descriptions.Remove(vessel.id);
+            else
+                descriptions[vessel.id] = pendingDescription;
+            pendingName = pendingDescription = null;
+        }
+        string description;
+        return descriptions.TryGetValue(vessel.id, out description) ? description : null;
+    }
+}
+
 // Who is flying what, in which game: the facts Telemachus does not give.
 // In flight it writes the active vessel's id and the campaign hash to
 // PluginData/Identity.json whenever they change, and at least once a second
@@ -90,6 +138,7 @@ public sealed class PatoIdentity : MonoBehaviour
         public string body;
         public string campaign_id;
         public string game_mode;
+        public string craft_description;
     }
 
     private string path;
@@ -117,9 +166,10 @@ public sealed class PatoIdentity : MonoBehaviour
             body = vessel.mainBody.bodyName,
             campaign_id = PatoCampaign.Id(game),
             game_mode = game.Mode.ToString(),
+            craft_description = PatoCraftDescription.ForVessel(vessel),
         };
         string content = snapshot.vessel_id + "\n" + snapshot.vessel_name + "\n" + snapshot.body + "\n" +
-                         snapshot.campaign_id + "\n" + snapshot.game_mode;
+                         snapshot.campaign_id + "\n" + snapshot.game_mode + "\n" + snapshot.craft_description;
         if (content == written && now < heartbeat) return;
         snapshot.observed_utc = DateTime.UtcNow.ToString("o");
         try

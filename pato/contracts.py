@@ -2,7 +2,7 @@
 
 from typing import Literal
 from pydantic import AwareDatetime, BaseModel, ConfigDict
-from .model import Sample
+from .model import CraftBrief, Sample
 
 Player = Literal["p1", "p2"]
 Kind = Literal["launch", "landing", "splashdown", "orbit", "staging", "crash", "docking", "undocking", "flyby"]
@@ -112,6 +112,7 @@ class Facts(BaseModel):
     alt_m: float | None
     lat_deg: float | None = None
     lon_deg: float | None = None
+    craft: CraftBrief | None = None
 
 
 class CrashAnalysis(BaseModel):

@@ -278,6 +278,8 @@ def scene(player, tick, epoch):
         warp=1,
         vessel_id="demo-" + player,
         vessel_type="Ship",
+        craft={"family": "Perkoz", "version": "02", "parent": "01",
+               "plan": "Próba lądowania na Munie / Mun landing trial"} if player == "p2" else None,
         **values,
     )
 
@@ -301,6 +303,10 @@ def prologue(store, epoch):
                 vessel_name="Cyranka 3",
                 vessel_id="demo-p2-before",
                 vessel_type="Ship",
+                game_mode="CAREER",
+                campaign_id="0000000000000001",
+                craft={"family": "Perkoz", "version": "01",
+                       "plan": "Próba wodowania / Splashdown trial"},
                 body="Kerbin",
                 situation="SPLASHED" if wet else "FLYING",
                 alt_m=alt,

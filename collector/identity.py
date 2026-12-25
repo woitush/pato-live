@@ -32,6 +32,26 @@ def campaign_id(snap):
     return None
 
 
+def craft_brief(value):
+    """Keep the editor note and read optional version lines from it."""
+    if not isinstance(value, str):
+        return {}
+    labels = {"seria": "family", "family": "family", "wersja": "version",
+              "version": "version", "na bazie": "parent", "based on": "parent"}
+    info, plan = {}, []
+    for line in value[:4000].replace("¨", "\n").splitlines():
+        label, sep, detail = line.partition(":")
+        key = labels.get(label.strip().casefold())
+        detail = " ".join(detail.split())
+        if sep and key and detail:
+            info.setdefault(key, detail[:80])
+        elif line.strip():
+            plan.append(" ".join(line.split()))
+    if plan:
+        info["plan"] = " ".join(plan)[:600]
+    return info
+
+
 class Identity:
     def __init__(self, ksp_folder):
         self.path = identity_path(ksp_folder)
@@ -65,5 +85,7 @@ class Identity:
                 reading["campaign_id"] = campaign
             if snap.get("game_mode") in MODES:
                 reading["game_mode"] = snap["game_mode"]
+            if brief := craft_brief(snap.get("craft_description")):
+                reading["craft"] = brief
         except (OSError, ValueError, TypeError, KeyError, AttributeError):
             return

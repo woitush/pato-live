@@ -15,9 +15,10 @@ from uuid import uuid4
 
 from pydantic import ValidationError
 
-from collector.identity import Identity
+from collector.identity import Identity, craft_brief
+from pato import craft
 from pato.demo import fixture
-from pato.model import Sample
+from pato.model import CraftBrief, Sample
 from pato.store import Store
 
 CAMPAIGN = "0123456789abcdef"
@@ -53,6 +54,33 @@ class Identities(unittest.TestCase):
                 Sample(**{**base, "campaign_id": bad})
         with self.assertRaises(ValidationError):
             Sample(**{**base, "game_mode": "MISSION"})
+
+    def test_editor_plan_stays_with_its_attempt_and_keeps_parentage(self):
+        first, second = uuid4(), uuid4()
+        plan = "Zbliżenie do Muna / osadzenie satelity wokół Muna"
+        brief = CraftBrief(**craft_brief("Seria: Sonda¨Wersja: 1¨" + plan))
+        edited = CraftBrief(family="Sonda", version="1", plan="Inny cel")
+        for i in range(80):
+            self.fly([i], lambda _: dict(attempt_id=first, craft=brief if i < 15 else edited))
+        events = self.s.history()["events"]
+        self.assertTrue(events)
+        self.assertEqual({e["craft"]["plan"] for e in events}, {plan})
+        orbit = next(e for e in events if e["type"] == "orbit")
+        note = craft.press_note(orbit, "pl")
+        self.assertIn(plan, note["text"])
+        self.assertIn("Potwierdzono orbitę wokół Kerbinu.", note["text"])
+        self.assertTrue(note["text"].endswith("Wypuszczenie satelity wymaga osobnego potwierdzenia."))
+
+        child = CraftBrief(**craft_brief("Seria: Sonda\nWersja: 2\nNa bazie: 1\nDruga próba"))
+        for i in range(30):
+            sample = fixture("p1", i, self.t).model_copy(update=dict(
+                attempt_id=second, sequence=100 + i, campaign_id=CAMPAIGN, game_mode="CAREER",
+                vessel_name="Sonda 2", vessel_id="second", craft=child,
+                observed_at_utc=datetime.fromtimestamp(self.t + 100 + i, timezone.utc)))
+            self.s.ingest("p1", sample, self.t + 100 + i)
+        group, = craft.families(self.s.db)
+        self.assertEqual([(v["key"], v["parent"]) for v in group["versions"]],
+                         [("1", None), ("2", "1")])
 
     def test_docking_in_orbit_changes_id_without_a_false_launch(self):
         # Docked to a station: the game now flies the merged vessel under its id and name.
@@ -166,6 +194,13 @@ class Collector(unittest.TestCase):
         r = self.attach()
         self.assertEqual((r["vessel_id"], r["campaign_id"], r["game_mode"]),
                          ("8d2f9a6e-1c3b-4e8a-9f00-2b7c5d1e4a90", CAMPAIGN, "CAREER"))
+
+    def test_only_the_matching_vessel_gets_its_editor_brief(self):
+        desc = "Seria: Sonda¨Wersja: 2¨Na bazie: 1¨Orbita Muna"
+        self.snapshot(craft_description=desc)
+        self.assertEqual(self.attach()["craft"], dict(family="Sonda", version="2", parent="1", plan="Orbita Muna"))
+        self.snapshot(craft_description=desc, vessel_name="Inny pojazd")
+        self.assertNotIn("craft", self.attach())
 
     def test_other_vessel_stale_or_broken_snapshot_adds_nothing(self):
         for edits in (dict(vessel_name="Inny"), dict(body="Mun"),

@@ -7,6 +7,13 @@ const SVG = "http://www.w3.org/2000/svg";
 const theBody = (body) => (body === "Mun" ? "the Mun" : body);
 const L = {
   pilotStatsTitle: ["Statystyki pilotów", "Pilot statistics"],
+  craftLineage: ["Rodziny statków", "Craft families"],
+  craftPlan: ["Plan z projektu", "Plan from the craft"],
+  craftGuess: ["Rodzina wg nazwy", "Family inferred from name"],
+  craftFrom: ["Na bazie", "Based on"],
+  craftEmpty: ["Rodziny pojawią się po zapisaniu lotów odpowiednich wersji.", "Families appear when their versions have recorded flights."],
+  craftPending: ["Wczytywanie rodzin statków…", "Loading craft families…"],
+  craftError: ["Nie udało się wczytać. Zamknij i otwórz panel ponownie.", "Could not load craft families. Reopen this panel to retry."],
   pilotStatsPeriod: ["Zakres", "Period"],
   pilotStatsSession: ["Ostatnia sesja", "Latest session"],
   pilotStatsWeek: ["Ostatnie 7 dni", "Last 7 days"],
@@ -1714,8 +1721,47 @@ function drawPilotStats() {
   if (changed("pilot-stats-content", output)) setHTML(panel, output);
 }
 
+const craftPanel = $("craft-lineage");
+let craftFamilies = null, craftFailed = false;
+craftPanel.addEventListener("toggle", async () => {
+  if (!craftPanel.open) return;
+  craftFailed = false;
+  if (!packet) {
+    craftFamilies = null;
+    drawCraftFamilies();
+    try { craftFamilies = await get("/api/v1/craft-lineage"); }
+    catch { craftFailed = true; }
+  }
+  drawCraftFamilies();
+});
+
+function drawCraftFamilies() {
+  if (!craftPanel.open) return;
+  const groups = packet ? archive?.craft_families || [] : craftFamilies;
+  const panel = $("craft-lineage-content");
+  if (!groups?.length) {
+    const message = groups ? "craftEmpty" : craftFailed ? "craftError" : "craftPending";
+    const output = h`<p class="subtle">${t(message)}</p>`;
+    if (changed("craft-lineage", output)) setHTML(panel, output);
+    return;
+  }
+  const tree = (nodes, parent = null) => h`<ul>${nodes.filter((v) => v.parent === parent).map((v) => h`<li>
+    <strong>${v.name}</strong> <span class="subtle">${kindName(v.last_kind)}${v.last_body ? " · " + v.last_body : ""}</span>
+    ${!v.parent && v.declared_parent ? h`<small>${t("craftFrom")} ${v.declared_parent}</small>` : ""}
+    ${v.plan ? h`<p class="craft-plan">${v.plan}</p>` : ""}
+    ${nodes.some((child) => child.parent === v.key) ? tree(nodes, v.key) : ""}
+  </li>`)} </ul>`;
+  const output = h`${groups.map((g) => h`<section class="craft-family">
+    <h3>${g.family} <span class="subtle">· ${pname(g.player_id)}</span></h3>
+    ${g.versions.every((v) => v.inferred) ? h`<small>${t("craftGuess")}</small>` : ""}
+    ${tree(g.versions)}
+  </section>`)}`;
+  if (changed("craft-lineage", output)) setHTML(panel, output);
+}
+
 function drawOverview() {
   drawPilotStats();
+  drawCraftFamilies();
   const op = operation(), away = allOffline(), over = away && !!story?.start && !story.waiting;
   // While somebody flies the pilots lead. Afterwards the evening does.
   const order = over ? ["ov-session", "ov-next", "ov-crew"] : story?.start ? ["ov-crew", "ov-session", "ov-next"] : ["ov-crew", "ov-next", "ov-session"];
@@ -3341,6 +3387,7 @@ function eventCard(e) {
     ]
       .filter(Boolean)
       .join(" · ")}</span></div>
+    ${e.craft?.plan ? h`<p class="craft-plan"><strong>${t("craftPlan")}</strong> · ${e.craft.plan}</p>` : ""}
     ${e.reverted ? h`<span class="tag warn">${t("revertedAttempt")}</span>` : ""}
     ${photo ? h`<a class="event-photo" href="${photo}" target="_blank" rel="noopener"><img src="${photo}" loading="lazy" decoding="async" alt="${t("flightPhoto")} · ${ship(e)}"></a>` : ""}
     <div class="tl-actions"><button type="button" class="replaybtn" data-act="replay" data-id="${e.id}" data-fk="${e.id}">${t("replay")}</button>${

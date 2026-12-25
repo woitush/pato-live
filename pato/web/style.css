@@ -4043,3 +4043,10 @@ body[data-view="broadcast"] main,
 .pilot-stats tbody th { font-weight: 500; }
 .pilot-stats td small { display: block; opacity: 0.8; }
 .pilot-stats > .subtle { margin-top: 0.8rem; }
+.craft-lineage { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .75rem; }
+.craft-family { min-width: 0; padding: .85rem; border: 1px solid var(--line); border-radius: .5rem; }
+.craft-family h3 { margin: 0 0 .4rem; overflow-wrap: anywhere; }
+.craft-family ul { padding-inline-start: 1.15rem; margin-block: .4rem; }
+.craft-family li { padding-block: .25rem; overflow-wrap: anywhere; }
+.craft-family small { display: block; }
+.craft-plan { margin: .4rem 0; overflow-wrap: anywhere; }

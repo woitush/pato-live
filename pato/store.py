@@ -151,6 +151,13 @@ class Store:
         ):
             raise Ignored("Powtórka lub spóźniona próbka")
         data.update(received_at=iso(now), player_id=player, source=self.source)
+        if (prev and prev.get("craft") and prev.get("vessel_id")
+                and prev.get("attempt_id") == data.get("attempt_id")
+                and sid == prev["session_id"]
+                and (data.get("situation") != "PRELAUNCH" or prev.get("situation") == "PRELAUNCH")
+                and (prev["vessel_id"] == data.get("vessel_id")
+                     or (not data.get("vessel_id") and same_flight(prev, data)))):
+            data["craft"] = prev["craft"]
         if data['quality'] == 'flight':
             self.crash_tail[player].append(data)
         buf = self.samples[player]
@@ -359,6 +366,8 @@ class Store:
                 "SELECT 1 FROM reverted_attempts WHERE player=? AND attempt=?", (player, attempt)
             ).fetchone():
                 event["reverted"] = True
+        if d.get("craft"):
+            event["craft"] = d["craft"]
         replay = list(self.samples[player]) if visit is None else visit
         if visit:
             event.update(body=visit[1]["body"], alt_m=visit[-2].get("alt_m"))
@@ -555,6 +564,9 @@ class Store:
                      alt_m=last.get("alt_m"), source="ksp-log", dedup_key=eid,
                      severity="info", confidence="high", confirmed=True, analysis=analysis,
                      evidence_refs=[x["sequence"] for x in replay[-3:]])
+        if last.get("craft") and last.get("attempt_id") == attempt:
+            event["craft"] = last["craft"]
+            event.update({field: last[field] for field in ("campaign_id", "game_mode") if last.get(field)})
         with self.db:
             if attempt:
                 event["attempt_id"] = attempt
