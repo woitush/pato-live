@@ -280,43 +280,20 @@
       </section>
 
       <section id="view-missions" class="view" hidden>
-        <header class="viewhead"><h2 class="viewtitle" data-i18n="missionsTitle"></h2></header>
-        <section class="mission-today panel" aria-labelledby="mission-today-title">
-          <h3 id="mission-today-title" data-i18n="missionToday"></h3>
-          <div class="mission-today-grid">
-            <div id="mission-today-flight"></div>
-            <div class="mission-today-options">
-              <h4 data-i18n="missionTodaySolo"></h4>
-              <div id="mission-suggestions"></div>
-            </div>
-          </div>
-        </section>
-        <section class="mission-picker" aria-labelledby="mission-choose">
+        <header class="viewhead"><h2 class="viewtitle" data-i18n="missionToday"></h2></header>
+        <p id="mission-status" role="status" data-i18n="mReading"></p>
+        <button id="mission-refresh" type="button" class="btn ghost" data-act="mission-refresh"
+          data-i18n="missionRefresh" hidden></button>
+        <div id="mission-cards" class="mission-cards"></div>
+        <section id="mission-picker" class="mission-prep panel" aria-labelledby="mission-choose" hidden>
           <h3 id="mission-choose" data-i18n="missionChoose"></h3>
           <div id="mission-goals" class="mission-goals" role="group" aria-labelledby="mission-choose"></div>
         </section>
-        <div class="mission-layout">
-          <article class="agency-mission panel" id="mission-briefing" aria-labelledby="mission-objective-title" tabindex="-1">
-            <div class="mission-brief">
-              <div class="mission-objective">
-                <p id="mission-status" role="status" data-i18n="mReading"></p>
-                <h3 id="mission-objective-title"></h3>
-                <p id="mission-objective-rule"></p>
-              </div>
-              <canvas id="mission-map-preview" width="256" height="128" aria-hidden="true"></canvas>
-            </div>
-            <div class="mission-progress">
-              <label for="mission-bar"><span data-i18n="missionStages"></span><b class="num" id="mission-count"></b></label>
-              <progress id="mission-bar" value="0" max="1"></progress>
-            </div>
-            <div class="mission-actions">
-              <button id="mission-start" type="button" class="btn" hidden></button>
-              <button id="mission-abandon" type="button" class="btn ghost" data-i18n="missionAbandon" hidden></button>
-            </div>
-            <p class="subtle" id="mission-ready" hidden></p>
-            <div id="mission-pilots"></div>
-            <aside class="mission-memo"><span class="lbl" data-i18n="mMemo"></span><p id="mission-memo-text"></p></aside>
-          </article>
+        <div class="mission-support">
+          <section id="mission-ideas" class="mission-prep panel" hidden>
+            <h3 data-i18n="missionIdeas"></h3>
+            <div id="mission-suggestions"></div>
+          </section>
           <section id="mission-recent-panel" class="mission-prep panel" hidden>
             <h3 data-i18n="missionRecent"></h3>
             <div id="mission-recent"></div>

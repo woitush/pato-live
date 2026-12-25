@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Rebuilt Missions around separate solo and shared objectives, with a checklist for each pilot, links to flight evidence, and Atlas suggestions. If a mission action loses its response, the board lets pilots check the server state.
+
 - The signed launcher download can report progress and be cancelled without replacing the current executable.
 
 - Rebuilt Broadcast around three questions: who flies, what the vessel is doing and what to watch. The phase, one sentence and four readings that fit it share the first screen with the flight map. The other pilot is one click away, and a kept pilot stays kept while you glance at the other.

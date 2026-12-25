@@ -203,22 +203,20 @@ def flows(browser, demo_file):
         # The mission card opens a working Missions panel.
         page.locator("#ov-mission").get_by_role("button", name="Open missions").click()
         page.wait_for_function("!document.getElementById('view-missions').hidden")
-        today = page.locator(".mission-today")
-        today.get_by_role("heading", name="What are we flying today?").wait_for()
-        assert today.get_by_text("No active mission", exact=True).is_visible()
-        assert today.locator("[data-tab=science]").is_visible()
-        today.get_by_role("button", name="Go to objectives").click()
-        assert page.locator("#mission-goals [aria-pressed=true]:focus").count() == 1
-        page.locator("#mission-start").click()
-        assert "Bocian" in page.locator("#mission-today-latest").text_content()
-        assert "Mewa" in page.locator("#mission-today-next").text_content()
-        assert page.locator("#mission-today-latest [data-act=replay]").count() == 1
-        today.get_by_role("button", name="Open briefing").click()
-        assert page.locator("#mission-briefing:focus").count() == 1
+        page.get_by_role("heading", name="What are we flying today?").wait_for()
+        solo, duo = page.locator("#mission-solo"), page.locator("#mission-duo")
+        solo.get_by_role("button", name="Bocian").click()
+        assert solo.get_by_role("button", name="Bocian").get_attribute("aria-pressed") == "true"
+        assert "Bocian" in solo.locator(".mission-pilot").inner_text()
+        assert page.locator("#mission-ideas [data-tab=science]").is_visible()
+        duo.get_by_role("button", name="Show a sample mission").click()
+        confirmed = duo.locator(".mission-pilot[data-landed=true]")
+        assert "Bocian" in confirmed.inner_text()
+        assert "Mewa" in duo.locator(".mission-pilot[data-landed=false]").inner_text()
+        assert confirmed.get_by_role("button", name="Replay").count() == 1
         check_layout(page, f"{width}px daily mission board")
-        pilots = page.locator("#mission-pilots .mission-pilot")
+        pilots = duo.locator(".mission-pilot")
         assert pilots.count() == 2
-        assert pilots.nth(1).get_by_role("button", name="Replay").count() == 1
         # Broadcast and map follow whoever is picked.
         visit(page, "broadcast")
         assert page.locator("#bc-name").inner_text() == "Bocian"
@@ -364,13 +362,12 @@ def atlas(browser, demo_file):
     goals = page.locator("#mission-goals .mission-goal")
     assert goals.count() > 1
     for i in reversed(range(goals.count())):
-        name = goals.nth(i).locator("strong").text_content().strip()
-        goals.nth(i).click()
-        page.wait_for_function(
-            "n => document.getElementById('mission-objective-title').textContent.trim() === n", arg=name
-        )
-        assert goals.nth(i).get_attribute("aria-pressed") == "true"
-    assert page.locator("#mission-goals [aria-pressed=false]").count() == goals.count() - 1
+        goal = goals.nth(i)
+        name = goal.locator("strong").text_content().strip()
+        card = page.locator("#" + goal.get_attribute("aria-controls"))
+        goal.click()
+        assert card.get_by_role("heading", name=name).is_visible()
+        assert card.evaluate("(el) => document.activeElement === el")
     assert not errors, errors
     page.close()
     # The atlas modules did not load (here: they cannot add to a frozen namespace): the SVG map.
@@ -467,6 +464,50 @@ def live(browser, tmp):
         finally:
             for client in streams:
                 client.close()
+
+
+def missions(browser, tmp):
+    with server(Path(tmp) / "missions.db") as (url, keys):
+        auth = {"username": "p1", "password": keys["PATO_P1_VIEW"]}
+        with browser.new_context(http_credentials=auth, locale="en-US") as ctx:
+            page = ctx.new_page()
+            page.goto(url + "/#missions")
+            solo = page.locator("#mission-solo")
+            duo = page.locator("#mission-duo")
+            duo.get_by_role("button", name="Start the mission").wait_for()
+            # The other pilot's solo card is a preview and cannot start their mission.
+            solo.locator('[data-p="p2"]').click()
+            solo.get_by_text("Goal preview.", exact=False).wait_for()
+            assert not solo.locator("[data-act=mission-start]").count()
+            page.route("**/api/v1/mission", lambda route: route.fulfill(status=403)
+                       if route.request.method == "POST" else route.continue_())
+            duo.get_by_role("button", name="Start the mission").click()
+            page.locator("#mission-status").get_by_text("Could not start the mission.").wait_for()
+            page.unroute("**/api/v1/mission")
+
+            def drop_confirmation(route):
+                if route.request.method != "POST":
+                    return route.continue_()
+                assert route.fetch().ok
+                route.abort()
+
+            page.route("**/api/v1/mission", drop_confirmation)
+            duo.get_by_role("button", name="Start the mission").click()
+            page.locator("#mission-status").get_by_text("The save could not be confirmed.", exact=False).wait_for()
+            page.get_by_role("button", name="Check mission status").click()
+            duo.get_by_text("Mission in progress", exact=True).wait_for()
+            assert duo.locator(".mission-pilot[data-landed=false]").count() == 2
+            page.once("dialog", lambda dialog: dialog.accept())
+            duo.get_by_role("button", name="End this attempt").click()
+            duo.get_by_role("button", name="Start the mission").wait_for()
+
+        auth = {"username": "p2", "password": keys["PATO_P2_VIEW"]}
+        with browser.new_context(http_credentials=auth, locale="en-US") as ctx:
+            page = ctx.new_page()
+            page.goto(url + "/#missions")
+            duo = page.locator("#mission-duo")
+            duo.get_by_text("The host starts the mission.", exact=False).wait_for()
+            assert not duo.locator("[data-act=mission-start]").count()
 
 
 def flight_plan(browser, tmp):
@@ -600,7 +641,7 @@ def away(browser, tmp):
             check_layout(page, f"{width}px away")
             band.get_by_role("button", name="Misje").click()
             page.wait_for_function("!document.getElementById('view-missions').hidden")
-            page.locator("#mission-pilots .mission-pilot").first.wait_for()
+            page.locator("#mission-cards .mission-pilot").first.wait_for()
             visit(page, "overview")
             band.get_by_role("button", name="Powtórka").first.click()
             page.wait_for_function("!document.getElementById('view-history').hidden")
@@ -723,7 +764,7 @@ def run(args):
         "matrix": lambda browser, tmp: matrix(browser, args.demo),
         "flows": lambda browser, tmp: flows(browser, args.demo),
         "atlas": lambda browser, tmp: atlas(browser, args.demo),
-        "live": live, "away": away, "plan": flight_plan, "signal": signal,
+        "live": live, "missions": missions, "away": away, "plan": flight_plan, "signal": signal,
         "inflection": lambda browser, tmp: inflection(browser, args.demo),
     }
     chosen = args.only or list(parts)

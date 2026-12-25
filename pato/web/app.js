@@ -389,29 +389,6 @@ const L = {
   missionScience: ["Sprawdź badania", "Check science"],
   missionScans: ["Sprawdź skany", "Check scan coverage"],
   missionNoStart: ["Do zaliczenia po starcie misji", "Counts after the mission starts"],
-  // The Press Office memo is satire about the mission, never a fact about a pilot.
-  // English says "the Mun", as the mission rule does; other bodies take no article.
-  mMemo: ["Komunikat Biura Prasowego", "Press Office statement"],
-  mMemoReady: [
-    "Biuro Prasowe ma już gotowy komunikat o sukcesie misji. Brakuje mu tylko misji.",
-    "The Press Office has its mission success statement ready. All it lacks is a mission.",
-  ],
-  mMemoFresh: [
-    (body) => `Dział Planowania potwierdza: ${body} jest na swoim miejscu i czeka. Cierpliwie, jak to ciała niebieskie.`,
-    (body) => `Planning confirms that ${theBody(body)} is where it should be, and waiting. Patiently, as celestial bodies do.`,
-  ],
-  mMemoStalled: [
-    (n, body) => `Misja trwa już ${n} dni. Komisja Terminów ogłasza, że termin od początku był orientacyjny, a ${body} nigdzie się nie wybiera.`,
-    (n, body) => `The mission has been running for ${n} days. The Deadlines Committee says the deadline was always indicative, and ${theBody(body)} is not going anywhere.`,
-  ],
-  mMemoPart: [
-    "Część etapów jest już w kronice. Dział Finansowy na wszelki wypadek zaksięgował całość.",
-    "Some steps are already in the chronicle. Finance has booked the whole thing, just in case.",
-  ],
-  mMemoDone: [
-    "Misja zaliczona. Biuro Prasowe przez chwilę nie wiedziało, co napisać, więc napisało prawdę.",
-    "Mission complete. For a moment the Press Office did not know what to write, so it wrote the truth.",
-  ],
   missionEarlier: [(what) => `Wcześniej: ${what}. To było przed startem misji, więc się nie liczy.`, (what) => `Earlier: ${what}. That was before the mission started, so it does not count.`],
   peUnder: ["pod powierzchnią · lot suborbitalny", "below the surface · sub-orbital"],
   missionHostHint: ["Gospodarz uruchamia misję. Oboje możecie wcześniej zaplanować lot.", "The host starts the mission. Both pilots can plan the flight now."],
@@ -429,18 +406,20 @@ const L = {
   // missions
   missionsTitle: ["Misje agencji", "Agency missions"],
   missionToday: ["Co dziś lecimy?", "What are we flying today?"],
-  missionTodaySolo: ["Pomysły na lot solo", "Solo flight ideas"],
-  missionTodayNext: ["Do zrobienia", "Next up"],
-  missionTodayLatest: ["Ostatni zaliczony etap", "Latest confirmed step"],
-  missionTodayNoGoal: ["Wybierz cel na ten wieczór. Możecie lecieć osobno i dokończyć wyprawę w kolejnej sesji.", "Pick a goal for tonight. You can fly separately and finish the expedition in another session."],
-  missionTodayConfirmed: [(done, total) => `Zaliczone etapy: ${done} / ${total}`, (done, total) => `Confirmed steps: ${done} / ${total}`],
-  missionTodayBrief: ["Otwórz odprawę", "Open briefing"],
-  missionTodayChoose: ["Przejdź do wyboru celu", "Go to objectives"],
+  missionTogether: ["Razem", "Together"],
+  missionSoloPilot: ["Cel solo pilota", "Solo goal by pilot"],
+  missionConfirmed: ["PATO zaliczy automatycznie", "PATO will confirm it"],
+  missionOtherPilot: ["Podgląd celu. Każdy pilot rozpoczyna lot solo ze swojego konta.", "Goal preview. Each pilot starts a solo mission from their own account."],
+  missionAnotherActive: [(name) => `W toku: ${name}. Najpierw zakończ tę misję.`, (name) => `In progress: ${name}. Finish it before starting another.`],
+  missionStartHint: ["Kliknij przed lotem. Liczą się zdarzenia od rozpoczęcia misji.", "Start before you fly. Only events after the mission starts count."],
+  missionIdeas: ["Propozycje lotu z Atlasu", "Flight ideas from the Atlas"],
+  missionWorking: ["Zapisuję…", "Saving…"],
+  missionUnknown: ["Nie udało się potwierdzić zapisu. Sprawdź aktualny stan misji.", "The save could not be confirmed. Check the current mission status."],
+  missionRefresh: ["Sprawdź stan misji", "Check mission status"],
   missionTodayNoIdeas: ["Atlas nie podpowiada jeszcze konkretnego celu. Możesz przejrzeć badania i skany.", "The Atlas has no specific suggestion yet. You can still browse science and scan coverage."],
   missionChoose: ["Wybierz cel wyprawy", "Choose an objective"],
   missionStages: ["Zaliczone etapy", "Completed steps"],
   missionSolo: ["Solo", "Solo"],
-  missionDuo: ["Duet", "Duo"],
   missionRecent: ["Ostatnie ukończone wyprawy", "Recently completed expeditions"],
   missionAbandon: ["Zakończ próbę", "End this attempt"],
   missionAbandonConfirm: ["Zakończyć tę próbę i wybrać nowy cel?", "End this attempt and choose a new objective?"],
@@ -3101,13 +3080,14 @@ function drawBroadcast() {
 }
 
 /* ---------- missions ---------- */
-const DEFAULT_MISSION = "mun-landing";
+const DEFAULT_MISSION = "mun-landing", SOLO_MISSION = "kerbin-orbit";
 const MISSION_LABELS = {
   "kerbin-orbit": ["kerbinMission", "kerbinMissionRule"],
   "minmus-expedition": ["minmusMission", "minmusMissionRule"],
   [DEFAULT_MISSION]: ["munMission", "munMissionRule"],
 };
-let missionChoice = DEFAULT_MISSION, missionRequest = 0, missionBusy = false;
+let duoChoice = null, soloPilot = null, demoSoloPilot = null;
+let missionRequest = 0, missionBusy = false, missionNotice = "", missionRetry = null;
 const munSteps = () => PLAYERS.map((player) => ({ player, type: "landing", body: "Mun" }));
 const missionSteps = (m) => m.steps || munSteps().map((step) => ({ ...step, event: m.landings?.[step.player] }));
 function missionTitle(kind = DEFAULT_MISSION) {
@@ -3115,7 +3095,8 @@ function missionTitle(kind = DEFAULT_MISSION) {
   return labels ? t(labels[0]) : kind;
 }
 const missionOptions = () => mission?.catalog || [{ kind: DEFAULT_MISSION, can_start: Boolean(mission?.can_start), steps: munSteps() }];
-const missionGoal = (catalog) => catalog.find((g) => g.kind === missionChoice) || catalog[0];
+const missionPilot = (goal) => soloPilot
+  || (mission?.mission?.kind === SOLO_MISSION && missionSteps(mission.mission)[0]?.player) || goal.steps[0]?.player;
 const missionStepTitle = (step) => kindName(step.type) + " · " + step.body;
 
 function missionDemo() {
@@ -3134,31 +3115,24 @@ function missionDemo() {
   const chosen = catalog.find((goal) => goal.kind === demoMission);
   const steps = chosen?.steps.map((step) => ({
     ...step,
-    event: archive?.events.find((e) => e.player_id === step.player && e.type === step.type && e.body === step.body) || null,
+    player: chosen.kind === SOLO_MISSION ? demoSoloPilot || step.player : step.player,
+  })).map((step) => ({
+    ...step,
+    event: archive?.events.find((e) => e.player_id === step.player && e.type === step.type
+      && e.body === step.body && !e.reverted) || null,
   }));
   return {
     ...sample, can_start: true, catalog,
     mission: chosen ? { kind: chosen.kind, steps, complete: steps.every((step) => step.event), can_abandon: true } : null,
   };
 }
-function missionPreview(body) {
-  const preview = $("mission-map-preview"), assets = window.Atlas;
-  if (!assets || preview.dataset.body === body) return;
-  const planet = assets.catalog("stock").get(body);
-  if (!planet || planet.unknown) return;
-  const texture = assets.textures.textureCanvas(assets.textures.texture(planet.look.recipe, preview.width));
-  // A baked texture may still be loading: try again on the next draw.
-  if (!texture) return;
-  preview.getContext("2d")?.drawImage(texture, 0, 0, preview.width, preview.height);
-  preview.dataset.body = body;
-}
-function missionEvidence(event) {
+function missionEvidence(event, prefix) {
   if (!event?.id) return "";
   known.set(event.id, event);
   // A step the papers covered links to that edition, as the chronicle does.
   const printed = !event.reverted && archive?.articles?.some((a) => a.event_id === event.id);
   return h`<span class="mission-evidence"><small>${[ship(event), event.real_timestamp && when(event.real_timestamp)].filter(Boolean).join(" · ")}</small>${replayBtn(event)}${
-    printed ? h`<button type="button" class="btn small ghost" data-act="press" data-id="${event.id}" data-fk="${"mp" + event.id}">${icon("news")} ${t("pressSays")}</button>` : ""
+    printed ? h`<button type="button" class="btn small ghost" data-act="press" data-id="${event.id}" data-fk="${prefix + event.id}">${icon("news")} ${t("pressSays")}</button>` : ""
   }</span>`;
 }
 // A flight that would fit this step but happened before the mission started: shown
@@ -3189,142 +3163,160 @@ function drawMissionSuggestions(opportunities) {
     </ul>`);
 }
 
-function drawMissionToday(m, body) {
-  const steps = m ? missionSteps(m) : [], done = steps.filter((step) => step.event);
-  const latest = done.reduce((last, step) => {
-    const time = (item) => Date.parse(item.event.real_timestamp || "") || 0;
-    return !last || time(step) >= time(last) ? step : last;
-  }, null);
-  const next = steps.find((step) => !step.event);
-  const stepText = (step) => h`<strong class="${step.player} pc">${pname(step.player)}</strong> · ${missionStepTitle(step)}`;
-  setHTML($("mission-today-flight"), h`
-    <h4>${m ? missionTitle(m.kind) : t("mNone")}</h4>
-    <p class="subtle">${m ? t("missionTodayConfirmed", done.length, steps.length) : t("missionTodayNoGoal")}</p>
-    ${latest ? h`<div class="mission-today-step" id="mission-today-latest">
-      <span class="lbl">${t("missionTodayLatest")}</span>
-      <p>${stepText(latest)}</p>${missionEvidence(latest.event)}
-    </div>` : ""}
-    ${next ? h`<div class="mission-today-step" id="mission-today-next">
-      <span class="lbl">${t("missionTodayNext")}</span>
-      <p>${stepText(next)}</p>
-      ${next.reverted ? h`<small class="subtle">${t("missionRevertedStep")}</small>` : ""}
-    </div>` : ""}
-    <div class="mission-today-actions">
-      <button type="button" class="btn small ghost" data-act="mission-focus" data-fk="today-focus"
-        data-target="${m && !m.complete ? "briefing" : "objectives"}">${t(m && !m.complete ? "missionTodayBrief" : "missionTodayChoose")}</button>
-      <button type="button" class="btn small ghost" data-act="mission-atlas" data-tab="map"
-        data-body="${next?.body || body}" data-fk="today-map">${t("missionAtlas")}</button>
-    </div>`);
-  drawMissionSuggestions(mission.opportunities || {});
+﻿
+function missionCard(goal, mode, current) {
+  const solo = mode === "solo";
+  const active = current && (current.kind || DEFAULT_MISSION) === goal.kind
+    && (!solo || missionSteps(current)[0]?.player === missionPilot(goal));
+  const locked = Boolean(current && !current.complete);
+  const own = !solo || packet || missionPilot(goal) === goal.steps[0]?.player;
+  const steps = active ? missionSteps(current)
+    : solo ? goal.steps.map((step) => ({ ...step, player: missionPilot(goal) })) : goal.steps;
+  const done = steps.filter((step) => step.event).length;
+  const title = missionTitle(goal.kind);
+  const label = MISSION_LABELS[goal.kind];
+  const body = steps[0]?.body || "Kerbin";
+  const status = active ? (packet ? t("mSample") : t(current.complete ? "mComplete" : "mInProgress"))
+    : t(goal.stock_required ? "mUnavailable" : "missionConfirmed");
+  const hint = active && current.campaign_state === "waiting" ? t("missionWaitingCampaign")
+    : active && current.campaign_state === "legacy" ? t("missionLegacy")
+    : locked && !active ? t("missionAnotherActive", missionTitle(current.kind || DEFAULT_MISSION))
+    : !own ? t("missionOtherPilot")
+    : goal.stock_required ? t("missionStockRequired")
+    : !locked && !goal.can_start ? t("missionHostHint")
+    : active && current.complete ? ""
+    : !active ? t("missionStartHint") : "";
+  return h`<article class="mission-feature panel" id="mission-${mode}" tabindex="-1" aria-labelledby="mission-${mode}-title">
+    <div class="mission-kind">
+      <span class="lbl">${t(solo ? "missionSolo" : "missionTogether")}</span>
+      ${solo ? h`<div class="mission-switch" role="group" aria-label="${t("missionSoloPilot")}">
+        ${PLAYERS.map((pilot) => h`<button type="button" class="btn small ghost ${pilot}"
+          data-act="mission-pilot" data-p="${pilot}" data-fk="mission-pilot-${pilot}"
+          aria-pressed="${String(pilot === missionPilot(goal))}">${pname(pilot)}</button>`)}
+      </div>` : ""}
+      <span class="mission-tag" data-state="${active && !packet ? current.complete ? "complete" : "active" : "preview"}">${status}</span>
+    </div>
+    <h3 id="mission-${mode}-title">${title}</h3>
+    ${label ? h`<p class="mission-rule">${t(label[1])}</p>` : ""}
+    <div class="mission-feature-progress"><span>${t("missionStages")}</span><b class="num">${done} / ${steps.length}</b></div>
+    <ul class="mission-steps">
+      ${steps.map((step) => h`<li class="mission-pilot ${step.player}" data-landed="${String(Boolean(step.event))}">
+        <span class="mission-tick" aria-hidden="true">${step.event ? "✓" : step.reverted ? "↶" : "○"}</span>
+        <div>
+          <b class="pc">${pname(step.player)}</b>
+          <strong>${missionStepTitle(step)}</strong>
+          <small>${t(step.event ? "missionCompleteStep" : step.reverted ? "missionRevertedStep" : active ? "missionWaitingStep" : "missionNoStart")}</small>
+          ${missionEvidence(step.event, "mission-" + mode)}
+          ${step.event || !active ? "" : missionEarlier(step, current.started)}
+        </div>
+      </li>`)}
+    </ul>
+    <div class="mission-foot">
+      ${hint ? h`<p class="subtle">${hint}</p>` : ""}
+      <div class="mission-actions">
+        ${!locked && own && goal.can_start ? h`<button type="button" class="btn mission-start"
+          data-act="mission-start" data-kind="${goal.kind}" data-fk="mission-start-${mode}" ${missionBusy ? new Raw("disabled") : ""}>
+          ${t(missionBusy ? "missionWorking" : packet ? "mShowSample" : active ? "mStartAgain" : "mStart")}</button>` : ""}
+        ${active && locked && current.can_abandon ? h`<button type="button" class="btn ghost"
+          data-act="mission-abandon" data-fk="mission-abandon" ${missionBusy ? new Raw("disabled") : ""}>${t("missionAbandon")}</button>` : ""}
+        <button type="button" class="btn ghost" data-act="mission-atlas" data-tab="map"
+          data-body="${body}" data-fk="mission-map-${mode}">${t("missionAtlas")}</button>
+      </div>
+    </div>
+  </article>`;
 }
 
 function drawMissions() {
   if (!mission) return;
-  const m = mission.mission, locked = m && !m.complete;
-  if (locked) missionChoice = m.kind || DEFAULT_MISSION;
-  const catalog = missionOptions(), target = missionGoal(catalog);
-  if (!target) return;
-  const active = m && (m.kind || DEFAULT_MISSION) === target.kind,
-    steps = active ? missionSteps(m) : target.steps,
-    done = steps.filter((step) => step.event).length,
-    body = steps[0]?.body || "Kerbin",
-    start = $("mission-start"), abandon = $("mission-abandon");
-  missionPreview(body);
-  setHTML($("mission-goals"), h`${catalog.map((goal) => {
-    const solo = new Set(goal.steps.map((step) => step.player)).size < 2;
-    return h`<button type="button" class="mission-goal" data-act="mission-pick" data-kind="${goal.kind}" data-fk="mission-${goal.kind}"
-      aria-pressed="${String(goal.kind === target.kind)}" ${locked && goal.kind !== target.kind ? new Raw("disabled") : ""}>
-      <span class="mission-goal-mode">${icon("missions")} ${t(solo ? "missionSolo" : "missionDuo")}</span>
+  showMissionNotice(missionNotice);
+  const current = mission.mission, kind = current && (current.kind || DEFAULT_MISSION);
+  const catalog = missionOptions();
+  const soloGoal = catalog.find((goal) => goal.kind === SOLO_MISSION);
+  const duoGoal = catalog.find((goal) => goal.kind === (duoChoice || (kind && kind !== SOLO_MISSION ? kind : DEFAULT_MISSION)))
+    || catalog.find((goal) => goal.kind !== SOLO_MISSION);
+  setHTML($("mission-cards"), h`
+    ${soloGoal ? missionCard(soloGoal, "solo", current) : ""}
+    ${duoGoal ? missionCard(duoGoal, "duo", current) : ""}`);
+  $("mission-picker").hidden = !catalog.length;
+  setHTML($("mission-goals"), h`${catalog.map((goal) => h`
+    <button type="button" class="mission-goal" data-act="mission-pick" data-kind="${goal.kind}"
+      aria-controls="mission-${goal.kind === SOLO_MISSION ? "solo" : "duo"}" data-fk="mission-kind-${goal.kind}">
       <strong>${missionTitle(goal.kind)}</strong>
-      <small>${[...new Set(goal.steps.map(missionStepTitle))].join(" / ")}</small>
-    </button>`;
-  })}`);
-  put($("mission-objective-title"), missionTitle(target.kind));
-  put($("mission-objective-rule"), MISSION_LABELS[target.kind] ? t(MISSION_LABELS[target.kind][1]) : "");
-  const status = packet ? (active ? t("mSample") : t("mPreview"))
-    : active ? t(m.complete ? "mComplete" : "mInProgress") : t(target.stock_required ? "mUnavailable" : target.can_start ? "mReady" : "mWaitHost");
-  put($("mission-status"), status);
-  put($("mission-count"), done + " / " + steps.length);
-  $("mission-bar").max = Math.max(1, steps.length);
-  $("mission-bar").value = done;
-  start.hidden = locked || !target.can_start;
-  start.disabled = abandon.disabled = missionBusy;
-  put(start, packet ? t("mShowSample") : m?.complete ? t("mStartAgain") : t("mStart"));
-  abandon.hidden = !(locked && m.can_abandon);
-  const hint = locked && m.campaign_state === "waiting" ? t("missionWaitingCampaign")
-    : active && m.campaign_state === "legacy" ? t("missionLegacy")
-    : !locked && target.stock_required ? t("missionStockRequired")
-    : !locked && !target.can_start ? t("missionHostHint") : "";
-  $("mission-ready").hidden = !hint;
-  put($("mission-ready"), hint);
-  // Days only when the server gave a start; the demo has none and never stalls.
-  const days = active && Number.isFinite(m.started) ? Math.floor((Date.now() / 1000 - m.started) / 86400) : 0;
-  put($("mission-memo-text"), !active ? t("mMemoReady")
-    : m.complete ? t("mMemoDone")
-    : done ? t("mMemoPart")
-    : days >= 7 ? t("mMemoStalled", days, body)
-    : t("mMemoFresh", body));
-  setHTML($("mission-pilots"), h`${steps.map((step) => h`<article class="mission-pilot ${step.player}" data-landed="${Boolean(step.event)}">
-      <b class="pc">${pname(step.player)}</b><strong>${missionStepTitle(step)}</strong>
-      <small>${t(step.event ? "missionCompleteStep" : step.reverted ? "missionRevertedStep" : active ? "missionWaitingStep" : "missionNoStart")}</small>
-      ${missionEvidence(step.event)}${step.event || !active ? "" : missionEarlier(step, m.started)}
-    </article>`)}`);
-  drawMissionToday(m, body);
+      <small>${t(goal.kind === SOLO_MISSION ? "missionSolo" : "missionTogether")}</small>
+    </button>`)}`);
+  $("mission-ideas").hidden = false;
+  drawMissionSuggestions(mission.opportunities || {});
   const recent = mission.recent || [];
   $("mission-recent-panel").hidden = !recent.length;
   setHTML($("mission-recent"), h`<ul class="mission-recent">${recent.map((entry) => h`<li>
     <b>${missionTitle(entry.kind)}</b>
-    ${missionSteps(entry).map((step) => step.event ? h`<div><small>${pname(step.player)} · ${missionStepTitle(step)}</small>${missionEvidence(step.event)}</div>` : "")}
+    ${missionSteps(entry).map((step) => step.event ? h`<div><small>${pname(step.player)} · ${missionStepTitle(step)}</small>${missionEvidence(step.event, "mission-past")}</div>` : "")}
   </li>`)}</ul>`);
 }
+
+function showMissionNotice(key) {
+  put($("mission-status"), key ? t(key) : "");
+  $("mission-refresh").hidden = !key || key === "missionWorking";
+}
+
 async function loadMission() {
   if (missionBusy) return;
   const request = ++missionRequest;
   try {
-    const state = packet ? missionDemo() : await get("/api/v1/mission");
+    const state = packet ? missionDemo() : await get("/api/v1/mission", { signal: AbortSignal.timeout(10000) });
     if (request !== missionRequest) return;
-    if (mission === null && state.mission?.kind) missionChoice = state.mission.kind;
+    if (state.mission?.id !== mission?.mission?.id) {
+      duoChoice = null;
+      soloPilot = null;
+      if (state.mission?.kind === missionRetry?.kind) missionRetry = null;
+    }
     mission = state;
+    missionNotice = "";
   } catch {
-    if (request === missionRequest && !mission) put($("mission-status"), t("mUnavailable"));
+    if (request === missionRequest) showMissionNotice(missionNotice || "mUnavailable");
     return;
   }
   drawMissions();
   if (view === "overview" || view === "broadcast") drawMissionCard();
 }
-async function mutateMission(abandon) {
+async function mutateMission(kind) {
   if (missionBusy) return;
+  const abandon = !kind;
   if (abandon && !window.confirm(t("missionAbandonConfirm"))) return;
   if (packet) {
-    demoMission = abandon ? null : missionGoal(missionOptions())?.kind;
+    if (kind === SOLO_MISSION) demoSoloPilot = missionPilot(missionOptions().find((goal) => goal.kind === kind));
+    demoMission = kind;
     return loadMission();
   }
   ++missionRequest;
-  let failed = false;
+  const request = abandon ? { id: mission.mission.id }
+    : missionRetry?.kind === kind ? missionRetry : { kind, request_id: window.crypto?.randomUUID?.() };
+  missionNotice = "missionWorking";
   try {
     missionBusy = true;
     drawMissions();
-    const request = abandon ? { id: mission.mission.id } : {
-      kind: missionGoal(missionOptions())?.kind,
-      request_id: window.crypto?.randomUUID?.(),
-    };
     const response = await fetch("/api/v1/mission" + (abandon ? "/abandon" : ""), {
       method: "POST",
       headers: { "Content-Type": "application/json", "X-Pato-Intent": "mission" },
       body: JSON.stringify(request),
+      signal: AbortSignal.timeout(10000),
     });
-    if (!response.ok) throw Error();
-    mission = await response.json();
+    if (response.ok) {
+      mission = await response.json();
+      missionRetry = null;
+      missionNotice = "";
+    } else {
+      missionRetry = null;
+      missionNotice = abandon ? "missionAbandonFailed" : "mFailed";
+    }
   } catch {
-    failed = true;
+    if (!abandon) missionRetry = request;
+    missionNotice = "missionUnknown";
   } finally {
     missionBusy = false;
     drawMissions();
-    if (failed) put($("mission-status"), t(abandon ? "missionAbandonFailed" : "mFailed"));
   }
 }
-$("mission-start").onclick = () => mutateMission(false);
-$("mission-abandon").onclick = () => mutateMission(true);
 
 /* ---------- chronicle ---------- */
 const tint = (id) => getComputedStyle(document.documentElement).getPropertyValue("--" + id).trim() || "#f6eedb";
@@ -4007,14 +3999,20 @@ document.addEventListener("click", (ev) => {
   } else if (act === "react") {
     const e = known.get(el.dataset.id);
     if (e) react(e, el.dataset.emoji);
-  } else if (act === "mission-focus") {
-    const target = el.dataset.target === "briefing" ? $("mission-briefing")
-      : $("mission-goals").querySelector('[aria-pressed="true"]');
-    target?.focus({ preventScroll: true });
-    target?.scrollIntoView({ block: "start" });
   } else if (act === "mission-pick") {
-    missionChoice = el.dataset.kind;
+    const solo = el.dataset.kind === SOLO_MISSION;
+    if (!solo) duoChoice = el.dataset.kind;
     drawMissions();
+    const card = $(solo ? "mission-solo" : "mission-duo");
+    card?.focus({ preventScroll: true });
+    card?.scrollIntoView({ block: "start" });
+  } else if (act === "mission-pilot") {
+    soloPilot = p;
+    drawMissions();
+  } else if (act === "mission-start" || act === "mission-abandon") {
+    mutateMission(el.dataset.kind || null);
+  } else if (act === "mission-refresh") {
+    loadMission();
   } else if (act === "passport-owner") {
     passportOwner = p || "";
     drawRecord();
@@ -4199,8 +4197,8 @@ $("theme").onclick = () => {
 };
 
 /* ---------- data ---------- */
-async function get(path) {
-  const r = await fetch(path, { cache: "no-store" });
+async function get(path, options) {
+  const r = await fetch(path, { cache: "no-store", ...options });
   if (!r.ok) throw Error(r.status);
   return r.json();
 }
