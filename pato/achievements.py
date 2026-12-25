@@ -8,11 +8,17 @@ unlock whose event is later reverted is withdrawn.
 Achievements whose facts PATO has not yet seen in real play are listed as
 "pending": visible as coming later, never unlocked. Move one to "active" only
 after its check in guides/REAL-PLAY-TESTS.md has passed.
+
+Some achievements need more than the event: the mass or the fuel in the reading
+that confirmed it, or an earlier event of the same vessel. The reading is the
+one the chronicle stored with that event, and the vessel is the game's own id
+in one career save. Where either is missing the achievement stays locked.
 """
 
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
 import json
+from math import hypot, radians
 
 try:
     from zoneinfo import ZoneInfo
@@ -23,6 +29,15 @@ except Exception:  # no time zone data on this machine
 
 PILOTS = ("p1", "p2")
 SOFT_M_S = 1.0
+# Mass of the whole vessel in the reading that confirmed the orbit, in tonnes.
+HEAVY_T = 160.0
+# Share of the liquid fuel capacity left in the reading that confirmed a landing.
+FUMES = 0.05
+# The stock Space Center, and how near it a return from orbit has to end.
+KSC = (-0.0972, -74.5577)
+KERBIN_RADIUS_KM = 600.0
+NEAR_KSC_KM = 10.0
+TOUCH = ("landing", "splashdown")
 
 
 class State:
@@ -37,8 +52,15 @@ class State:
         self.soft = 0
         self.night = 0
         self.landed = set()  # bodies with a landing or splashdown
+        self.heavy = 0  # orbits confirmed at HEAVY_T or more
+        self.fumes = 0
+        self.round_trips = 0
+        self.near_ksc = 0
+        self.orbited = set()  # vessels back from a Kerbin orbit, until they touch down
+        self.from_mun = set()  # vessels that landed on the Mun, until they are back on Kerbin
+        self.moons = defaultdict(set)  # vessel: its Mun and Minmus landings
 
-    def add(self, e, sid):
+    def add(self, e, sid, reading=None):
         kind, body = e.get("type"), e.get("body")
         self.kinds[kind] += 1
         self.at[kind, body] += 1
@@ -58,6 +80,68 @@ class State:
                 self.hard += 1
             if kind == "landing" and speed is not None and speed <= SOFT_M_S:
                 self.soft += 1
+        if e.get("game_mode") == "CAREER":
+            self.career(e, kind, body, reading or {})
+
+    def career(self, e, kind, body, reading):
+        """Feats that need a known career save. An unknown mode proves nothing."""
+        mass = reading.get("mass_t")
+        if kind == "orbit" and number(mass) and mass >= HEAVY_T:
+            self.heavy += 1
+        gentle = kind in TOUCH and not e.get("hard")
+        if kind == "landing" and gentle and body != "Kerbin":
+            fuel, capacity = reading.get("fuel_u"), reading.get("fuel_max_u")
+            if number(fuel) and number(capacity) and capacity > 0 and fuel <= FUMES * capacity:
+                self.fumes += 1
+        ship = (e.get("campaign_id"), e.get("vessel_id"))
+        if not all(ship):
+            return
+        if kind == "orbit" and body == "Kerbin":
+            self.orbited.add(ship)
+        if kind == "landing" and body in ("Mun", "Minmus"):
+            self.moons[ship].add(body)
+            if body == "Mun":
+                self.from_mun.add(ship)
+        if kind in TOUCH:
+            if body == "Kerbin":
+                if gentle and ship in self.from_mun:
+                    self.round_trips += 1
+                away = ksc_km(e)
+                if kind == "landing" and gentle and ship in self.orbited and away is not None and away <= NEAR_KSC_KM:
+                    self.near_ksc += 1
+                self.from_mun.discard(ship)
+            self.orbited.discard(ship)
+
+
+def number(x):
+    return type(x) in (int, float)
+
+
+def ksc_km(e):
+    """Distance of an event on Kerbin from the Space Center. None without coordinates."""
+    lat, lon = e.get("lat_deg"), e.get("lon_deg")
+    if not number(lat) or not number(lon):
+        return None
+    east = (lon - KSC[1] + 180) % 360 - 180
+    # So near the equator a degree of longitude is as long as one of latitude.
+    return radians(hypot(lat - KSC[0], east)) * KERBIN_RADIUS_KM
+
+
+def witness(e, raw):
+    """The reading that confirmed an event, as the chronicle stored it with the event.
+
+    Only that one is evidence of the vessel's mass or fuel at that moment: not
+    the mass on the pad, not a later reading. Events recorded without it get {}.
+    """
+    try:
+        reading = json.loads(raw) if raw else None
+    except (TypeError, ValueError):
+        return {}
+    refs = e.get("evidence_refs")
+    if (not isinstance(reading, dict) or not refs or reading.get("sequence") != refs[-1]
+            or reading.get("session_id") != e.get("session_id")):
+        return {}
+    return reading
 
 
 def local_hour(stamp):
@@ -143,6 +227,32 @@ CATALOG = [
     a("night_shift", "pilot", "Nocna zmiana", "Night Shift",
       "Wystartuj między północą a czwartą rano.", "Launch between midnight and 4 a.m.",
       lambda s: s.night, 1, "humour", hidden=True, status="active" if LOCAL else "pending"),
+    # Pilot: feats, each from one vessel's own evidence in a career save
+    a("heavy_orbit", "pilot", "Wielki młotek", "Big Hammer",
+      "Wprowadź na potwierdzoną orbitę statek, którego cała masa w chwili potwierdzenia orbity "
+      "wynosi co najmniej 160 t.",
+      "Reach a confirmed orbit with a vessel whose whole mass is at least 160 t at the moment "
+      "the orbit is confirmed.",
+      lambda s: s.heavy, 1, "engineering"),
+    a("mun_round_trip", "pilot", "Bilet w obie strony", "Return Ticket",
+      "Wyląduj na Munie i wróć tym samym statkiem na Kerbina, bez odnotowanego twardego przyziemienia.",
+      "Land on the Mun and bring the same vessel back to Kerbin, with no hard touchdown recorded.",
+      lambda s: s.round_trips, 1, "skill"),
+    a("ksc_return", "pilot", "Parkowanie równoległe", "Parallel Parking",
+      "Wróć z potwierdzonej orbity Kerbina i wyląduj tym samym statkiem najwyżej 10 km od Centrum Kosmicznego, "
+      "bez odnotowanego twardego przyziemienia.",
+      "Return from a confirmed Kerbin orbit and land the same vessel within 10 km of the Space Center, "
+      "with no hard touchdown recorded.",
+      lambda s: s.near_ksc, 1, "skill"),
+    a("two_moons", "pilot", "Dwa księżyce, jeden statek", "Two Moons, One Ship",
+      "Wyląduj tym samym statkiem na Munie i na Minmusie.", "Land the same vessel on both the Mun and Minmus.",
+      lambda s: max(map(len, s.moons.values()), default=0), 2, "skill"),
+    a("fumes_landing", "pilot", "Na oparach", "Running on Fumes",
+      "Wyląduj poza Kerbinem, mając w chwili potwierdzenia lądowania najwyżej 5% pojemności zbiorników "
+      "paliwa ciekłego, bez odnotowanego twardego przyziemienia.",
+      "Land away from Kerbin with at most 5% of the vessel's liquid fuel capacity left when the landing "
+      "is confirmed, with no hard touchdown recorded.",
+      lambda s: s.fumes, 1, "humour"),
     # Pilot: waiting for real-play confirmation
     a("first_docking", "pilot", "Kosmiczny uścisk dłoni", "Space Handshake",
       "Zadokuj dwa statki.", "Dock two vessels.", first("docking"), category="engineering", status="pending"),
@@ -199,17 +309,24 @@ def evaluate(db, since):
     """
     states = defaultdict(State)
     unlocks = {}
+    # The confirming reading is the last one stored with the event. Only orbits
+    # and landings away from Kerbin are judged by it, so only theirs is read.
     rows = db.execute(
-        "SELECT id, player, sid, ts, data FROM events WHERE ts >= ? ORDER BY ts, id", (since,)
+        """SELECT id, player, sid, ts, data,
+                  CASE WHEN json_extract(data,'$.type')='orbit'
+                         OR (json_extract(data,'$.type')='landing' AND json_extract(data,'$.body')!='Kerbin')
+                       THEN json_extract(replay,'$[#-1]') END
+           FROM events WHERE ts >= ? ORDER BY ts, id""", (since,)
     ).fetchall()
-    for eid, player, sid, ts, data in rows:
+    for eid, player, sid, ts, data, raw in rows:
         e = json.loads(data)
         if e.get("reverted") or e.get("game_mode") == "SANDBOX" or player not in PILOTS:
             continue
         if e.get("type") in (None, "staging"):
             continue
-        states[player].add(e, sid)
-        states["agency"].add(e, f"{player}:{sid}")
+        reading = witness(e, raw)
+        states[player].add(e, sid, reading)
+        states["agency"].add(e, f"{player}:{sid}", reading)
         for item in CATALOG:
             if item["status"] != "active":
                 continue

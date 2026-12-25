@@ -6,6 +6,7 @@
 - An empty Broadcast explains itself: connected without a flight, an out-of-date signal, a signal lost in flight and a silent computer are now told apart. The last event and the other pilot's flight are offered instead of a blank panel.
 - The Overview tells the evening: the course of both pilots' flights and up to five moments with their replay and newspaper issue. Reverted attempts are marked and left out of the tally. When both splashdown speeds were measured, the softest one wins.
 - Added `GET /api/v1/evening`. The Overview shows local time. The Chronicle keeps UTC and says so.
+- Added five career achievements for single feats: Big Hammer (a vessel of at least 160 t in the reading that confirmed its orbit), Return Ticket, Parallel Parking, Two Moons, One Ship and Running on Fumes. They need a known career save and, where two events are linked, the same vessel id.
 
 ## 1.3.0-alpha.2
 
