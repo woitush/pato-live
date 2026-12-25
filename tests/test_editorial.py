@@ -147,6 +147,29 @@ class Stories(unittest.TestCase):
         self.assertIn("Duży Młotek I", times["satire"])
         self.assertIn("Duży Młotek I", next(x for x in times["extras"] if x.get("role") == "facts")["text"])
 
+    def test_pilots_get_different_orbit_debuts_and_the_craft_plan_stays_intent(self):
+        first = self.record("orbit", name="Kaczor", alt=191_000)
+        old = self.edition(first)
+        self.t += DAY
+        event = self.record("orbit", name="BLZK", player="p2", alt=8_623_000)
+        data = self.edition(event)[2]
+        self.assertEqual((story(old[2]), story(data)), ("orbit_debut", "orbit_followup"))
+        self.assertNotEqual(self.article(first)["paragraphs"][-1], self.article(event)["paragraphs"][-1])
+        self.assertEqual(self.edition(first), old)
+        # A player-supplied plan is printed in the article but cannot prove deployment.
+        self.t += DAY
+        with self.s.db:
+            row = {
+                "session_id": "planned", "sequence": 1000, "observed_at_utc": test_press.iso(self.t),
+                "player_id": "p2", "source": "demo", "body": "Mun", "alt_m": 31_000,
+                "vessel_name": "BLZK-Mun", "craft": {"plan": "Osadzenie satelity wokół Muna"},
+            }
+            planned = self.s.persist("p2", row, self.t, self.t, "orbit")
+        self.s.write_press()
+        official = self.article(planned, "PATO Official")
+        self.assertIn("W projekcie statku zapisano", " ".join(official["paragraphs"]))
+        self.assertIn("Wypuszczenie satelity wymaga osobnego potwierdzenia", " ".join(official["paragraphs"]))
+
     def test_the_joint_mission_and_the_race(self):
         with self.s.db:
             self.s.db.execute("INSERT INTO missions(started,kind) VALUES (?,?)", (self.t, "mun-landing"))

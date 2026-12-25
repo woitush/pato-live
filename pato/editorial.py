@@ -25,7 +25,7 @@ DAY = 86400
 TOO_SOON_S = 3 * 3600  # one episode an evening: a second hard landing is ordinary news
 FADE_S = 14 * DAY  # a running story quiet this long has to be reintroduced
 COLONY_S = 3 * DAY  # a lander silent this long becomes a settlement
-ONCE_PER_S = 6 * 3600  # one-off stories: the same one for the same pilot
+ONCE_PER_S = 72 * 3600  # one-off premises rest across both desks and both pilots
 CONFERENCE_S = 30 * DAY  # a press conference about a return is an occasion, not a habit
 REGISTRY_AT = (25, 100)
 # A pilot's first expedition to the Mun: three milestones, three separate stories.
@@ -53,11 +53,11 @@ def _episodes(db, series, ts):
     ).fetchall()
 
 
-def _ran_lately(db, key, player, ts, window=ONCE_PER_S):
+def _ran_lately(db, key, ts, window=ONCE_PER_S, player=None):
     return db.execute(
-        """SELECT 1 FROM editions WHERE player=? AND ts<? AND ts>?
-           AND json_extract(data,'$.context.story.key')=? LIMIT 1""",
-        (player, ts, ts - window, key),
+        """SELECT 1 FROM editions WHERE ts<=? AND ts>? AND tier!='folded'
+           AND (? IS NULL OR player=?) AND json_extract(data,'$.context.story.key')=? LIMIT 1""",
+        (ts, ts - window, player, player, key),
     ).fetchone() is not None
 
 
@@ -268,16 +268,12 @@ def _registry(db, e, ts, facts):
     return dict(key="registry", series=series, part=len(eps) + 1, phase="open", refs=[ep[0] for ep in eps][-3:])
 
 
-def _badge(db, e, ts, facts, unlocks):
+def _badge(db, ts, facts, unlocks):
     for u in unlocks:
         story = BADGE_STORY.get(u["id"])
-        if story and not _ran_lately(db, story, e["player_id"], ts):
+        if story and not _ran_lately(db, story, ts):
             facts.update(badge_id=u["id"], badge_owner=u["owner"])
             return dict(key=story)
-    for u in unlocks:
-        if not u["id"].startswith("first_") and u["id"] not in BADGE_STORY:
-            facts.update(badge_id=u["id"], badge_owner=u["owner"])
-            return dict(key="badge")
     return None
 
 
@@ -309,7 +305,7 @@ def assignment(db, e, ts, tags, facts, unlocks):
     if pick is None:
         pick = _expedition(db, e, ts, tags, facts)
     if pick is None and named and any(u["id"] == "hard_5" for u in unlocks):
-        pick = _badge(db, e, ts, facts, [u for u in unlocks if u["id"] == "hard_5"])
+        pick = _badge(db, ts, facts, [u for u in unlocks if u["id"] == "hard_5"])
     if pick is None and named:
         pick = _insurance(db, e, ts, tags, facts)
     if pick is None and kind == "landing" and "first_agency_body" in tags and facts.get("body") != "Kerbin" and named:
@@ -321,17 +317,18 @@ def assignment(db, e, ts, tags, facts, unlocks):
     if pick is None and "record_soft" in tags and named:
         pick = dict(key="record_soft")
     if pick is None and kind == "orbit" and facts.get("body") == "Kerbin" and "first_pilot_body" in tags and named:
-        pick = dict(key="orbit_debut")
+        key = "orbit_debut" if "first_agency_body" in tags else "orbit_followup"
+        pick = dict(key=key)
     if pick is None:
         pick = _registry(db, e, ts, facts)
     if pick is None and unlocks and named:
-        pick = _badge(db, e, ts, facts, unlocks)
+        pick = _badge(db, ts, facts, unlocks)
     if pick is None and kind == "splashdown" and "returned" in tags and named \
-            and ("first_return" in tags or not _ran_lately(db, "conference", p, ts, CONFERENCE_S)):
+            and ("first_return" in tags or not _ran_lately(db, "conference", ts, CONFERENCE_S, player=p)):
         pick = dict(key="conference")
     if pick is None:
         return None
-    if pick["key"] not in ("mission", "minmus_mission") and "series" not in pick and _ran_lately(db, pick["key"], p, ts):
+    if pick["key"] not in ("mission", "minmus_mission") and "series" not in pick and _ran_lately(db, pick["key"], ts):
         return None
     pick.setdefault("refs", [])
     return pick
@@ -428,14 +425,14 @@ def _needs(text):
     return need | {name for _, name, _, _ in Formatter().parse(text) if name}, text
 
 
-def _choose(variants, v, seed, used, tag):
+def _choose(variants, v, seed, used, tag, avoid=frozenset()):
     """The least recently used wording whose facts are all known, or None."""
     if isinstance(variants, str):
         variants = [variants]
     fit = []
     for i, t in enumerate(variants):
         need, text = _needs(t)
-        if need <= v.keys():
+        if need <= v.keys() and f"{tag}:{i}" not in avoid:
             fit.append((i, text))
     if not fit:
         return None, None
@@ -503,7 +500,7 @@ def facts_box(lang, facts, story):
     return dict(format="notice", role="facts", title="Z kroniki" if pl else "From the chronicle", text=text)
 
 
-def column(press, story, lang, voice, facts, used, seed):
+def column(press, story, lang, voice, facts, used, seed, avoid=frozenset()):
     """A whole column for one voice, or None when the story has none for it."""
     spec = STORIES[story["key"]]
     by_part = spec.get(voice + "_by_part")
@@ -525,16 +522,20 @@ def column(press, story, lang, voice, facts, used, seed):
                                               blake2b(f"{seed}/{tag}/{i}".encode(), digest_size=4).digest()))
         picked.append(f"{tag}:{k}")
     for n, step in enumerate(steps):
+        tag = f"s:{story['key']}:{voice}:{lang}:{n}"
         if aligned and isinstance(step, list) and len(step) == aligned:
-            step = [step[k]]
-        text, ident = _choose(step, v, seed, used, f"s:{story['key']}:{voice}:{lang}:{n}")
+            need, line = _needs(step[k])
+            ident = f"{tag}:{k}"
+            text = line.format_map(v) if need <= v.keys() and (n < 2 or ident not in avoid) else None
+        else:
+            text, ident = _choose(step, v, seed, used, tag, avoid if n >= 2 else frozenset())
         if text is None:
             if n == 0:
                 return None
             continue
         texts.append(press.sentence_case(text, lang))
         picked.append(ident)
-    if len(texts) < 3:
+    if len(texts) < (2 if avoid else 3):
         return None
     headline, *paragraphs = texts
     picked = [p for p in picked if p]

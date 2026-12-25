@@ -97,11 +97,7 @@ def families(db):
     return list(groups.values())
 
 
-def press_note(facts, lang):
-    """Quote intent as supplied. The event proves only its own outcome."""
-    plan = (facts.get("craft") or {}).get("plan")
-    if not plan:
-        return None
+def press_result(facts, lang, plan):
     pl = lang == "pl"
     body = facts.get("body")
     body_gen = {"Kerbin": "Kerbinu", "Mun": "Muna", "Minmus": "Minmusa"}.get(body, f"ciała {body}")
@@ -116,9 +112,31 @@ def press_note(facts, lang):
     }.get(kind)
     if kind in ("orbit", "flyby") and not body:
         result = None
-    text = f"{plan} — {result[0 if pl else 1]}" if result else plan
+    text = result[0 if pl else 1] if result else ""
     if kind == "orbit" and SATELLITE.search(plan):
         text += (" Wypuszczenie satelity wymaga osobnego potwierdzenia." if pl
                  else " Satellite deployment needs separate confirmation.")
-    return dict(format="notice", role="facts", title="Plan z projektu statku" if pl else "Plan from the craft",
+    return text
+
+
+def press_note(facts, lang):
+    """Quote intent as supplied. The event proves only its own outcome."""
+    plan = (facts.get("craft") or {}).get("plan")
+    if not plan:
+        return None
+    result = press_result(facts, lang, plan)
+    text = f"{plan} — {result}" if result else plan
+    return dict(format="notice", role="facts", title="Plan z projektu statku" if lang == "pl" else "Plan from the craft",
                 text=text)
+
+
+def press_copy(facts, lang):
+    """Put the documented intent by the result, without interpreting the plan as telemetry."""
+    plan = (facts.get("craft") or {}).get("plan")
+    if not plan:
+        return None
+    result = press_result(facts, lang, plan)
+    if not result:
+        return None
+    return (f"W projekcie statku zapisano: „{plan}”. Wynik tego etapu: {result}" if lang == "pl"
+            else f"The craft brief reads ‘{plan}’. The result of this step: {result}")

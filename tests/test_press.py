@@ -90,22 +90,22 @@ class Desk(unittest.TestCase):
     def test_the_paper_selects(self):
         first = self.record("launch")
         self.assertEqual(self.edition(first)[:2], ("feature", "launch_first"))
-        # Relaunches minutes apart fold into the summary; only the fifth gets a brief.
+        # Relaunches, including a fifth copy, fold into the summary.
         again = [self.edition(self.record("launch"))[0] for _ in range(4)]
-        self.assertEqual(again, ["folded", "folded", "folded", "brief"])
+        self.assertEqual(again, ["folded"] * 4)
         self.assertEqual(self.edition(self.record("launch", name="Nowy"))[0], "folded")
         # Nobody had orbited the Mun: a special edition, whatever the budget.
         self.assertEqual(self.edition(self.record("orbit", body="Mun"))[:2], ("special", "orbit_first"))
-        # Another vessel in the same orbit is routine, and the hour's brief is spent.
+        # Routine orbits are folded even when the hourly budget is free.
         self.assertEqual(self.edition(self.record("orbit", name="Inny", body="Mun"))[:2], ("folded", "orbit"))
         self.t += HOUR
-        self.assertEqual(self.edition(self.record("orbit", name="Trzeci", body="Mun"))[0], "brief")
+        self.assertEqual(self.edition(self.record("orbit", name="Trzeci", body="Mun"))[0], "folded")
 
     def test_routine_scores_below_the_news(self):
         score = lambda kind, *tags, **facts: Press.classify(kind, set(tags), facts)
         self.assertEqual(score("launch", "new_name"), ("launch", 12))
         self.assertEqual(score("launch", "repeat_session", name_n=2), ("launch_repeat", 0))
-        self.assertEqual(score("launch", "repeat_session", name_n=5), ("launch_repeat", 25))
+        self.assertEqual(score("launch", "repeat_session", name_n=5), ("launch_repeat", 0))
         self.assertEqual(score("orbit", "other_body"), ("orbit", 20))
         self.assertEqual(score("splashdown", "kerbin"), ("splashdown", 10))
         self.assertEqual(score("landing", "kerbin", "returned"), ("landing_return", 25))
@@ -253,8 +253,7 @@ class Desk(unittest.TestCase):
         for _ in range(6):
             self.record("launch", name="Rutyna")
         self.s.tick(self.t + QUIET_S)
-        (official, times) = self.s.summaries()
-        self.assertFalse(official["extras"] and official["extras"][0]["title"] == "Z kroniki wieczoru")
+        (times,) = self.s.summaries()
         digest = times["extras"][0]
         self.assertEqual(digest["title"], "Z kroniki wieczoru")
         self.assertIn("start", digest["text"])
@@ -331,7 +330,8 @@ class Desk(unittest.TestCase):
             Article.model_validate(a)
             self.assertEqual(a["facts"]["counts"]["launch"], 1)
             self.assertIsNone(a["event_id"])
-        _, times = found
+        times, = found
+        self.assertIn("Kaczor 3", times["satire"])
         tally = next(x for x in times["extras"] if x["title"] == "Bilans pilotów")
         english = next(x for x in times["en"]["extras"] if x["title"] == "Pilot tally")
         self.assertEqual(tally["role"], "facts")

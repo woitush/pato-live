@@ -29,11 +29,11 @@ When an event is recorded, the server reads the chronicle up to that moment and 
 | `news` | headline, lead, body, memory, punchline | both |
 | `feature` | as news, plus a quote | both |
 | `special` | as feature, plus a notice | both |
-| `summary` | headline, lead, body, quote, memory, punchline, advertisement | both |
+| `summary` | one confirmed flight highlight when available, the evening's counts, and the pilot tally | The Kerbin Times |
 
 Then for each paper and each language it picks one fragment per slot. Polish and English are chosen separately: same facts, different jokes. The result is stored in the `editions` table and never written again.
 
-A **summary** is written once both collectors have sent nothing for 10 minutes, so it follows the players leaving the game, not a lull in events. It covers at most the last 12 hours and needs at least 3 events. Its "best of the evening" (`{prev_issue}`) is the feature or special with the highest news value. The routine that folded is listed in one factual notice of the Times, "Z kroniki wieczoru" / "Also in the Chronicle", with counts only.
+A **summary** is written once both collectors have sent nothing for 10 minutes. It covers at most the last 12 hours and needs at least 3 events. Its highlight links to the highest-scoring eligible feature or special. If none qualifies, a confirmed orbit, splashdown or landing can still lead the recap. Routine events appear in the Chronicle and in "Z kroniki wieczoru" / "Also in the Chronicle".
 
 ## Editorial policy
 
@@ -42,12 +42,14 @@ A **summary** is written once both collectors have sent nothing for 10 minutes, 
 | 85 and more | special |
 | 55–84 | feature |
 | 30–54 | news |
-| 15–29 | brief |
+| 26–29 | brief |
 | below 15 | folded |
 
-Specials and features always run. News and briefs share a budget of two an hour for both players, at most one brief an hour, and the same pilot's same kind of story within an hour steps down one tier. Whatever does not fit folds into the evening's summary: it stays in the chronicle and in the summary's counts.
+Specials and features always run. News and briefs share one slot an hour for the agency. Repeats of the same category step down across both pilots. One-off scripted premises rest for three days across both pilots. Recent extras and punchlines draw from the same shared history, so a change of pilot does not reset the rotation.
 
-Routine does not get a page. A new vessel name, a relaunch, another orbit of Kerbin, a plain splashdown or a landing back home fold; another orbit or landing away from Kerbin and a later return from orbit get a brief at most. Verified firsts on record, shared missions, records and hard landings keep their room.
+Routine relaunches, ordinary orbits, later returns and routine landings fold into the recap. Verified firsts, shared missions, measured records and confirmed incidents can lead. Achievements with a specific story can earn a column. Other achievements are listed in the edition when their event earns one.
+
+The craft plan from VAB/SPH is the pilot's stated intent. A news article can quote it beside the result of that stage. An orbit confirms the orbit itself. Satellite deployment requires a separate event.
 
 ## Categories and tiers
 

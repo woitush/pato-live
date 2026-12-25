@@ -76,11 +76,11 @@ LAYOUT = {
 TIERS = ("folded", "brief", "news", "feature", "special")
 # Editorial policy. Every event scores its news value; the score gives the
 # room it gets. Routine operations fold into the evening's summary.
-TIER_AT = (("special", 85), ("feature", 55), ("news", 30), ("brief", 15))
+TIER_AT = (("special", 85), ("feature", 55), ("news", 30), ("brief", 26))
 HOUR = 3600
-NEWS_PER_HOUR = 2  # news and briefs together, both players
+NEWS_PER_HOUR = 1  # routine news; milestones and crashes have their own tier
 BRIEF_GAP_S = 3600  # at most one brief an hour
-SAME_STORY_S = 3600  # the same pilot and category again: one step down
+SAME_STORY_S = 3600  # the same category again anywhere in the agency
 # Touchdown speed is the vertical speed of the reading before contact, up to a
 # few seconds old at one reading a second. Only clear cases get a verdict.
 HARD_M_S, SOFT_M_S = 8.0, 2.0
@@ -419,7 +419,7 @@ class Press:
             if complete and mission_kind != "kerbin-orbit":
                 facts["mission_evidence"] = evidence
         category, score = self.classify(kind, tags, facts)
-        tier = self.policy(db, ts, p, category, score)
+        tier = self.policy(db, ts, category, score)
         # A whole story when the chronicle supports one: a running affair, a
         # race between the pilots, an achievement. It never shrinks a column.
         unlocks = editorial.unlocks_of(db, e["id"])
@@ -432,11 +432,11 @@ class Press:
         return dict(facts=facts, tags=tags, category=category, tier=tier, score=score, story=story, unlocks=unlocks)
 
     @staticmethod
-    def policy(db, ts, player, category, score):
+    def policy(db, ts, category, score):
         """How much room the paper gives a story, given what it printed lately.
 
         Big stories always run. News and briefs share a small hourly budget,
-        the same pilot's same kind of story steps down when it comes again,
+        the same kind of story steps down when it comes again,
         and whatever is left folds into the evening's summary.
         """
         tier = next((t for t, at in TIER_AT if score >= at), "folded")
@@ -444,19 +444,19 @@ class Press:
             return tier
         again = db.execute(
             """SELECT 1 FROM editions d JOIN events e ON e.id=d.event_id
-            WHERE d.player=? AND d.category=? AND d.ts>?
+            WHERE d.category=? AND d.ts>? AND d.ts<=?
             AND coalesce(json_extract(e.data,'$.reverted'),0)=0
             AND d.tier NOT IN ('folded','summary') LIMIT 1""",
-            (player, category, ts - SAME_STORY_S),
+            (category, ts - SAME_STORY_S, ts),
         ).fetchone()
         if again:
             tier = "brief" if tier == "news" else "folded"
         lately = db.execute(
             """SELECT count(*), max(CASE WHEN d.tier='brief' THEN d.ts END)
             FROM editions d JOIN events e ON e.id=d.event_id
-            WHERE d.ts>? AND d.tier IN ('news','brief')
+            WHERE d.ts>? AND d.ts<=? AND d.tier IN ('news','brief')
             AND coalesce(json_extract(e.data,'$.reverted'),0)=0""",
-            (ts - HOUR,),
+            (ts - HOUR, ts),
         ).fetchone()
         if lately[0] >= NEWS_PER_HOUR:
             return "folded"
@@ -482,8 +482,7 @@ class Press:
             if "jubilee" in tags:
                 return ("launch_repeat" if "repeat_session" in tags else "launch"), 60
             if "repeat_session" in tags:
-                n = facts.get("name_n", 0)
-                return "launch_repeat", 35 if n in REPEAT_NEWS and n >= 10 else 25 if n in REPEAT_NEWS else 0
+                return "launch_repeat", 0
             return "launch", 12 if "new_name" in tags else 8
         if kind == "orbit":
             if "first_pilot_body" in tags:
@@ -553,10 +552,10 @@ class Press:
         tags.add("busy" if len(rows) >= 10 else "quiet" if len(rows) <= 4 else "normal")
         tags.discard("normal")
         best = db.execute(
-            """SELECT d.issue FROM editions d JOIN events e ON e.id=d.event_id
+            """SELECT d.issue, e.data FROM editions d JOIN events e ON e.id=d.event_id
             WHERE d.ts>? AND d.ts<=? AND d.tier IN ('feature','special')
             AND coalesce(json_extract(e.data,'$.reverted'),0)=0
-            AND json_extract(e.data,'$.type') != 'crash'
+            AND json_extract(e.data,'$.type') IN ('launch','orbit','flyby','landing','splashdown')
             AND (json_extract(e.data,'$.type') NOT IN ('landing','splashdown')
                  OR coalesce(json_extract(e.data,'$.touchdown_m_s'),0) < ?)
             AND coalesce(json_extract(d.data,'$.context.story.key'),'') NOT LIKE 'colony%'
@@ -569,6 +568,21 @@ class Press:
             # Use the highest-scoring eligible success for the evening highlight.
             tags.add("has_feature")
             facts["prev_issue"] = best[0]
+            moment = (best[1],)
+        else:
+            moment = db.execute(
+                """SELECT data FROM events WHERE ts>? AND ts<=?
+                AND coalesce(json_extract(data,'$.reverted'),0)=0
+                AND json_extract(data,'$.type') IN ('orbit','landing','splashdown')
+                AND coalesce(json_extract(data,'$.touchdown_m_s'),0) < ?
+                ORDER BY CASE json_extract(data,'$.type') WHEN 'orbit' THEN 0
+                    WHEN 'splashdown' THEN 1 ELSE 2 END, ts DESC, id LIMIT 1""",
+                (start, end, HARD_M_S),
+            ).fetchone()
+        if moment:
+            event = json.loads(moment[0])
+            facts["highlight"] = {key: event[key] for key in
+                                  ("type", "player_id", "vessel_name", "body", "touchdown_m_s") if key in event}
         folded = Counter(
             PARENT.get(c, c)
             for (c,) in db.execute(
@@ -667,10 +681,11 @@ class Press:
     # ---------- choosing fragments ----------
 
     def pick(self, lang, voice, slot, cat, tags, v, angle, mentioned, used, motifs, seed,
-             spent=frozenset(), strict=False, issue=0, said=frozenset(), column=frozenset()):
+             spent=frozenset(), strict=False, issue=0, said=frozenset(), column=frozenset(), avoid=frozenset()):
         def fits(f, c):
             return (
                 c in f.cats
+                and f.id not in avoid
                 and not f.story & spent
                 and not clash(f.says, said)
                 # Praise without a word about the speed never meets a hard landing.
@@ -710,7 +725,7 @@ class Press:
         rng = random.Random(f"{seed}/{lang}/{voice}/{slot}")
         return rng.choice(pool[: max(1, (len(pool) + 1) // 3)])
 
-    def write(self, lang, voice, ctx, layout, used, motifs, seed):
+    def write(self, lang, voice, ctx, layout, used, motifs, seed, avoid=frozenset()):
         v = self.values(lang, ctx["facts"])
         cat, tags = ctx["category"], ctx["tags"]
         picked, mentioned, angle, fallback, spent = {}, set(), None, False, set()
@@ -720,12 +735,13 @@ class Press:
             f = self.pick(
                 lang, voice, slot, cat, tags, v, angle, mentioned, used, motifs, seed,
                 spent, strict and slot == "lead", ctx["facts"]["issue"], said, column,
+                avoid if slot != "lead" else frozenset(),
             )
             if f is None and slot in ("headline", "lead"):
                 fallback = True
                 f = self.pick(
                     lang, voice, slot, "fallback", tags, v, None, set(), used, {}, seed,
-                    said=said,
+                    said=said, avoid=avoid if slot == "headline" else frozenset(),
                 )
             if f is None:
                 continue
@@ -767,7 +783,10 @@ class Press:
             angle=headline.angle if headline else None,
             head_insts=self.subject(headline, lang)[1] if headline else set(),
             ads=ads,
-            satire=self.render(headline.text, v, lang) if headline else "",
+            satire=self.render(headline.text, v, lang) if headline else
+            (({"launch": "Start", "orbit": "Orbita", "landing": "Lądowanie", "crash": "Katastrofa",
+               "splashdown": "Wodowanie"}.get(ctx["facts"]["type"], "Depesza") if lang == "pl" else
+              ctx["facts"]["type"].replace("_", " ").capitalize()) + " · " + (v.get("ship") or "PATO")),
             paragraphs=[b["text"] for b in blocks],
             blocks=blocks,
             extras=extras,
@@ -777,6 +796,46 @@ class Press:
             refs=refs,
             fallback=fallback,
         )
+
+    def summary_column(self, lang, facts):
+        pl = lang == "pl"
+        highlight = facts.get("highlight")
+        title = "Wieczór w Kronice" if pl else "The evening in the Chronicle"
+        phrases = self.values(lang, facts)
+        line = ", ".join(phrases[key] for key, _ in PHRASES[:4] if facts[key])
+        paragraphs = [("Bilans wieczoru. " if pl else "The evening’s tally. ") + line + "."]
+        if highlight and highlight.get("vessel_name"):
+            ship = highlight["vessel_name"]
+            pilot = self.names[highlight["player_id"]]
+            body = highlight.get("body")
+            kind = highlight["type"]
+            moment = self.values(lang, {"body": body})
+            if kind in ("orbit", "flyby"):
+                place = moment.get("body_gen" if pl else "the_body")
+                if kind == "orbit":
+                    title = f"{ship} na orbicie" if pl else f"{ship} reaches orbit"
+                    detail = (f"„{ship}” na orbicie wokół {place}. Za sterami: {pilot}." if pl
+                              else f"{pilot} flew {ship} into orbit around {place}.") if place else title + "."
+                else:
+                    title = f"Przelot · {ship}" if pl else f"{ship} flies by"
+                    detail = (f"„{ship}” przeleciał obok {place}. Za sterami: {pilot}." if pl
+                              else f"{pilot} flew {ship} past {place}.") if place else title + "."
+            else:
+                captions = {"launch": ("Start", "lifts off"), "splashdown": ("Wodowanie", "splashes down"),
+                            "landing": ("Lądowanie", "lands")}
+                label_pl, label_en = captions[kind]
+                title = f"{label_pl} · {ship}" if pl else f"{ship} {label_en}"
+                detail = f"Pilot: {pilot}."
+                if body:
+                    detail += (" Miejsce: " if pl else " Location: ") + body + "."
+                if (speed := highlight.get("touchdown_m_s")) is not None and speed > 0:
+                    detail += (" Opadanie przed kontaktem: " if pl else " Descent before contact: ") + number(speed, lang) + " m/s."
+            paragraphs.insert(0, detail)
+        return dict(satire=title, paragraphs=paragraphs,
+                    blocks=[dict(role="lead" if i == 0 else "body", text=p) for i, p in enumerate(paragraphs)],
+                    topics=set(), insts=set(), angle=None, head_insts=set(), ads=[], extras=[],
+                    used=[], picks={"scenario": "evening_recap"}, motifs=[],
+                    refs={facts["prev_issue"]} if highlight and facts.get("prev_issue") else set(), fallback=False)
 
     def subject(self, f, lang, text=None):
         """Topics and institutions a fragment is about: its motifs and angle,
@@ -830,13 +889,16 @@ class Press:
     def recent(self, db):
         used = {r[0]: (r[1], r[2]) for r in db.execute("SELECT frag,last,uses FROM press_usage")}
         motifs = {lang: Counter() for lang in LANGS}
+        fragments = set()
         for (data,) in db.execute(
             "SELECT data FROM editions WHERE tier!='folded' ORDER BY issue DESC LIMIT ?",
             (MOTIF_WINDOW,),
         ):
-            for lang, names in json.loads(data).get("motifs", {}).items():
+            edition = json.loads(data)
+            fragments.update(edition.get("used", ()))
+            for lang, names in edition.get("motifs", {}).items():
                 motifs.setdefault(lang, Counter()).update(names)
-        return used, motifs
+        return used, motifs, fragments
 
     def brief_voice(self, db):
         row = db.execute(
@@ -859,18 +921,20 @@ class Press:
             picks={},
         )
         if tier != "folded":
-            used, motifs = self.recent(db)
+            used, motifs, recent_fragments = self.recent(db)
             history = History(db) if self.media else None
             taken = []
-            voices = (self.brief_voice(db),) if tier == "brief" else tuple(VOICES)
+            voices = ("times",) if tier == "summary" else (self.brief_voice(db),) if tier == "brief" else tuple(VOICES)
             layout = LAYOUT["summary" if ctx["category"] == "summary" else tier]
             all_used, all_motifs = [], {lang: [] for lang in LANGS}
             for voice in voices:
                 text = {}
                 for lang in LANGS:
                     story = ctx.get("story")
-                    column = editorial.column(self, story, lang, voice, ctx["facts"], used, key) if story else None
-                    text[lang] = column or self.write(lang, voice, ctx, layout, used, motifs.get(lang, Counter()), key)
+                    column = editorial.column(self, story, lang, voice, ctx["facts"], used, key, recent_fragments) if story else None
+                    text[lang] = (self.summary_column(lang, ctx["facts"]) if tier == "summary"
+                                  else column or self.write(lang, voice, ctx, layout, used, motifs.get(lang, Counter()),
+                                                            key, recent_fragments))
                     if ctx.get("unlocks") and text[lang]["picks"].get("scenario") not in editorial.BADGE_KEYS:
                         title = "Odblokowane osiągnięcia" if lang == "pl" else "Achievements unlocked"
                         names = ", ".join(dict.fromkeys(item["name"][lang] for item in ctx["unlocks"]))
@@ -891,7 +955,24 @@ class Press:
                     if ctx.get("digest") and voice == "times":
                         text[lang]["extras"].insert(0, self.digest(lang, ctx["digest"]))
                     if note := craft.press_note(facts, lang):
-                        text[lang]["extras"].insert(0, note)
+                        if voice == voices[0] and facts["type"] != "launch" and (line := craft.press_copy(facts, lang)):
+                            text[lang]["paragraphs"].insert(1, line)
+                            text[lang]["blocks"].insert(1, dict(role="body", text=line))
+                        else:
+                            text[lang]["extras"].insert(0, note)
+                    if voice == voices[0] and (analysis := facts.get("analysis")):
+                        impact = analysis.get("impact_m_s")
+                        reading = analysis.get("speed_m_s")
+                        if impact is not None:
+                            label = "Pomiar uderzenia" if lang == "pl" else "Recorded impact speed"
+                            value = impact
+                        else:
+                            label = "Prędkość z ostatniej próbki lotu" if lang == "pl" else "Speed in the last flight sample"
+                            value = reading
+                        if value is not None:
+                            line = f"{label}: {number(value, lang, 2)} m/s."
+                            text[lang]["paragraphs"].insert(1, line)
+                            text[lang]["blocks"].insert(1, dict(role="body", text=line))
                     all_used += text[lang]["used"]
                     all_motifs[lang] += text[lang]["motifs"]
                     for frag in text[lang]["used"]:
@@ -980,6 +1061,8 @@ class Press:
                     facts = {k: e.get(k) for k in FACT_KEYS}
                     if e.get("craft"):
                         facts["craft"] = e["craft"]
+                    if e.get("analysis") and e["type"] == "crash":
+                        facts["analysis"] = e["analysis"]
                     self.compose(db, eid, ctx, facts, eid, e["player_id"], e.get("vessel_name"), ts)
                 done += 1
             except Exception:

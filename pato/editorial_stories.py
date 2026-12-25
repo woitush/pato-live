@@ -624,7 +624,7 @@ STORIES = {
                     "?alt_km|Kronika zapisała orbitę statku „{ship}” wokół {body_gen}. Za sterami: {pilot}. W chwili potwierdzenia orbity statek był {alt_km} km nad powierzchnią. To pierwsza orbita tego ciała w karcie lotów tego pilota.",
                     "?alt_unknown|Kronika zapisała orbitę statku „{ship}” wokół {body_gen}. Za sterami: {pilot}. Wysokości w chwili potwierdzenia kronika nie zapisała. To pierwsza orbita tego ciała w karcie lotów tego pilota.",
                 ],
-                ["Zapis orbity to jedna chwila, a nie obietnica. Kronika wie, że orbita została osiągnięta. Nie wie, jak nisko schodzi jej najniższy punkt ani jak długo statek na niej zostanie, i nie będziemy udawać, że wiemy. Agencja użyła w komunikacie słowa „trwale”. Poprosiliśmy o dowód i dostaliśmy drugi egzemplarz komunikatu."],
+                ["Z tego odczytu nie wiemy, jak długo statek na niej zostanie. Agencja napisała „trwale”. Poprosiliśmy o dowód i dostaliśmy drugi egzemplarz komunikatu."],
                 ["?prev_list|W karcie lotów tego pilota jest już przelot obok {body_gen} ({prev_list}). Wtedy skończyło się na minięciu celu. Dziś statek został na tyle długo, by telemetria uznała to za orbitę."],
                 [
                     "?agency_first|To zarazem pierwsza orbita {body_gen} w kronice całej agencji. Dział Kartografii dostał polecenie, by dorysować na mapie pętlę. Zapytał, czy ołówkiem. Odpowiedzieliśmy, że na razie ołówkiem.",
@@ -641,7 +641,7 @@ STORIES = {
                     "?alt_km|The chronicle records {ship} in orbit of {the_body}, flown by {pilot}. When the orbit was confirmed the vessel was {alt_km} km above the surface. It is that pilot's first orbit of this body on record.",
                     "?alt_unknown|The chronicle records {ship} in orbit of {the_body}, flown by {pilot}. The chronicle did not record the altitude at confirmation. It is that pilot's first orbit of this body on record.",
                 ],
-                ["An orbit on record is a moment, not a promise. The chronicle knows the orbit was reached. It does not know how low its lowest point dips or how long the vessel will stay, and we will not pretend to. The agency's statement used the word ‘lasting’. We asked for evidence and were sent a second copy of the statement."],
+                ["That reading cannot tell us how long the craft will stay in orbit. The agency wrote ‘lasting’. We asked for proof and got another copy of the statement."],
                 ["?prev_list|This pilot's log already holds a flyby of {the_body} ({prev_list}). That one ended with the destination going past the window. This time the vessel stayed long enough for the telemetry to call it an orbit."],
                 [
                     "?agency_first|It is also the first orbit of {the_body} in the whole agency's chronicle. Cartography was told to add a loop to the map and asked whether to use pencil. For now, we said, pencil.",
@@ -660,9 +660,7 @@ STORIES = {
                     "?alt_km|Statek „{ship}” osiągnął orbitę {body_gen}. Za sterami: {pilot}. Wysokość w chwili potwierdzenia orbity: {alt_km} km. To pierwsza orbita tego ciała zapisana w karcie lotów tego pilota.",
                     "?alt_unknown|Statek „{ship}” osiągnął orbitę {body_gen}. Za sterami: {pilot}. Wysokości w chwili potwierdzenia kronika nie zapisała. To pierwsza orbita tego ciała zapisana w karcie lotów tego pilota.",
                 ],
-                ["Pierwsza wersja komunikatu ogłaszała „stałą obecność agencji nad {body_ins}”. Dział Mechaniki Lotu zwrócił uwagę, że kronika zapisuje osiągnięcie orbity, a nie jej dalsze losy, i że słowo „stała” wymagałoby dowodu, którego nikt nie ma. Dyrekcja zgodziła się na samą „obecność”. Przymiotnik odłożono do szuflady z napisem „po weryfikacji”."],
-                ["Dział Planowania przypomina, że orbita nie jest lądowaniem, a lądowanie na {body_loc} pozostaje osobnym punktem programu. Punkt ma już numer, termin i wolne miejsce na datę wykonania."],
-                ["Gratulacje dla pilota. Statek „{ship}” doleciał tam, gdzie miał dolecieć, i został na tyle długo, by kronika mogła to zapisać. Więcej dziś nie twierdzimy."],
+                ["Po potwierdzeniu orbity w Centrum Lotów rozdano mapy {body_gen}. Na mapach oznaczono już sekretariat przyszłej bazy. Miejsce lądowania wciąż pozostawiono do ustalenia."],
             ],
             "en": [
                 [
@@ -673,9 +671,7 @@ STORIES = {
                     "?alt_km|{ship}, flown by {pilot}, has reached orbit of {the_body}. Altitude when the orbit was confirmed: {alt_km} km. It is the first orbit of this body in this pilot's log.",
                     "?alt_unknown|{ship}, flown by {pilot}, has reached orbit of {the_body}. The chronicle did not record the altitude at confirmation. It is the first orbit of this body in this pilot's log.",
                 ],
-                ["The first draft of the statement announced ‘the agency's permanent presence above {the_body}’. Flight Dynamics pointed out that the chronicle records an orbit being reached, not what becomes of it, and that ‘permanent’ would need evidence nobody has. The board settled for plain ‘presence’. The adjective went into a drawer marked ‘pending verification’."],
-                ["Planning reminds everyone that an orbit is not a landing, and that a landing on {the_body} remains a separate item on the programme. The item already has a number, a deadline and a blank where the completion date goes."],
-                ["Congratulations to the pilot. {ship} got where it was going and stayed long enough for the chronicle to write it down. We claim nothing more today."],
+                ["After orbit confirmation, Mission Control handed out maps of {the_body}. The future base already has a reception desk marked on them. The landing site is still to be decided."],
             ],
         },
     },
@@ -1092,40 +1088,62 @@ STORIES = {
         },
     },
     # ---------------------------------------------------------- a pilot's first orbit
+
     "orbit_debut": {
-        "tier": "feature", "topics": ["congrats", "first", "orbit"], "institutions": ["press"],
+        "tier": "feature", "topics": ["first", "orbit"], "institutions": ["press"],
         "official": {
             "pl": [
-                ["Orbita. PATO na chwilę zapomina, że jest korporacją"],
-                ["Statek „{ship}” osiągnął orbitę Kerbinu. Za sterami: {pilot}. To pierwsza orbita tego pilota w kronice. Wysokość w chwili potwierdzenia orbity: {alt_km} km."],
-                ["Komunikat w tej sprawie miał mieć cztery strony, logo i słowo „synergia”. Gdy przyszło potwierdzenie z kroniki, ktoś w Biurze Prasowym powiedział po prostu: „Udało się”. Zapadła cisza. Potem wszyscy zaczęli klaskać, łącznie z działem prawnym, który wcześniej sprawdził, czy wolno."],
-                ["?pilot_launches_many|W karcie lotów tego pilota jest już {pilot_launches}. Dział Statystyki podkreśla, że ta liczba obejmuje wszystkie próby, a każda z nich czegoś nauczyła. Dział Kadr dodaje, że nauczyła też zespół cierpliwości."],
-                ["?other_recent|Drugi pilot agencji, {other_pilot}, też latał w ostatnich godzinach. Biuro Prasowe przygotowało więc dwa identyczne komunikaty, różniące się tylko nazwiskiem, i trzyma drugi w szufladzie z nadzieją, że niedługo się przyda."],
-                ["Dyrekcja po chwili się opamiętała i dopisała do komunikatu słowo „strategiczny”. Ale ta chwila, przyznajemy, była naprawdę ładna."],
+                ["„{ship}” zapisuje pierwszą orbitę agencji"],
+                ["?alt_km|{pilot} wprowadził statek „{ship}” na orbitę Kerbinu. To pierwsza orbita Kerbinu w kronice PATO. W chwili potwierdzenia statek był {alt_km} km nad powierzchnią.",
+                 "?alt_unknown|{pilot} wprowadził statek „{ship}” na orbitę Kerbinu. To pierwsza taka orbita w kronice PATO."],
+                ["Po potwierdzeniu orbity Biuro Prasowe odwołało próbę generalną. Była wpisana na jutro."],
             ],
             "en": [
-                ["Orbit. PATO briefly forgets to be corporate"],
-                ["{ship}, flown by {pilot}, has reached orbit of Kerbin, the pilot's first orbit on record. Altitude when the orbit was confirmed: {alt_km} km."],
-                ["The announcement was meant to run to four pages with a logo and the word ‘synergy’. When confirmation came through from the chronicle, someone in the Press Office simply said: ‘We did it.’ There was silence. Then everyone applauded, including Legal, which had first checked whether it was allowed."],
-                ["?pilot_launches_many|This pilot's flight log already holds {pilot_launches}. Statistics stresses that the number includes every attempt and every one taught something. HR adds that it also taught the team patience."],
-                ["?other_recent|The agency's other pilot, {other_pilot}, flew in the last few hours as well. The Press Office has therefore prepared two identical announcements that differ only in the name, and is keeping the second in a drawer in the hope it is needed soon."],
-                ["A moment later the board recovered and added the word ‘strategic’. But the moment, we admit, was lovely."],
+                ["{ship} records the agency’s first Kerbin orbit"],
+                ["?alt_km|{pilot} took {ship} into Kerbin orbit, the first on the agency’s record. The craft was {alt_km} km above the surface at confirmation.",
+                 "?alt_unknown|{pilot} took {ship} into Kerbin orbit, the first on the agency’s record."],
+                ["Once the orbit was confirmed, the Press Office cancelled the dress rehearsal. It was booked for tomorrow."],
             ],
         },
         "times": {
             "pl": [
-                ["Orbita potwierdzona na wysokości {alt_km} km. Atmosfera prosi o resztę liczb"],
-                ["Kronika potwierdza orbitę statku „{ship}” wokół Kerbinu. Za sterami: {pilot}. To pierwsza orbita tego pilota w kronice. W chwili potwierdzenia orbity statek był na wysokości {alt_km} km. Podkreślamy: w chwili potwierdzenia. To nie jest perycentrum."],
-                ["Agencja podała tę liczbę w komunikacie jako „wysokość orbity”. Rada Nadzoru Lotów natychmiast zapytała, który jej punkt. Orbita, jak wiadomo, ma ich wiele, a najniższy jest tym, który interesuje atmosferę."],
-                ["Atmosfera Kerbinu przesłała nam krótkie pismo. Prosi o pozostałe liczby, zanim zacznie robić własne pomiary. Biuro Prasowe odpowiedziało, że reszta liczb „jest w przygotowaniu”. Kronika ich nie ma i, jak zaznaczamy, nie będzie ich udawać."],
-                ["Gratulujemy pilotowi pierwszej orbity. Z kroniki mamy tylko to, co mamy. Resztę zostawiamy atmosferze, która, jak każdy recenzent, oceni ją przy najbliższej okazji."],
+                ["„{ship}” jednak nie leci prosto"],
+                ["Kronika potwierdza pierwszą orbitę Kerbinu w historii agencji. Za sterami statku „{ship}”: {pilot}."],
+                ["Na konferencji pokazano wykres w kształcie koła. To pierwszy raz, kiedy agencja zatoczyła koło i mogła słusznie nazwać to postępem."],
             ],
             "en": [
-                ["Orbit confirmed at {alt_km} km. The atmosphere asks for the rest of the numbers"],
-                ["The chronicle confirms {ship} in orbit of Kerbin, flown by {pilot}, the pilot's first orbit on record. When the orbit was confirmed the craft was at {alt_km} km. We stress: when it was confirmed. That is not the periapsis."],
-                ["The agency announced the figure as ‘the orbital altitude’. The Flight Oversight Board immediately asked which point of the orbit it meant. An orbit has many, and the lowest is the one the atmosphere cares about."],
-                ["Kerbin's atmosphere has sent us a short letter asking for the remaining numbers before it takes its own measurements. The Press Office replied that they are ‘in preparation’. The chronicle does not have them and, we note, will not pretend to."],
-                ["Congratulations to the pilot on a first orbit. We have from the chronicle only what we have. The rest we leave to the atmosphere, which, like every critic, will give its review at the first opportunity."],
+                ["{ship} has stopped going in a straight line"],
+                ["The chronicle confirms the agency’s first Kerbin orbit. {pilot} was flying {ship}."],
+                ["The briefing showed a chart in the shape of a circle. It was the first time the agency went round in circles and had every right to call it progress."],
+            ],
+        },
+    },
+    "orbit_followup": {
+        "tier": "feature", "topics": ["first", "orbit"], "institutions": ["press"],
+        "official": {
+            "pl": [
+                ["PATO ma już dwóch pilotów z orbitą Kerbinu w Kronice"],
+                ["„{ship}” osiągnął orbitę Kerbinu. Za sterami: {pilot}. To pierwsza potwierdzona orbita tego pilota."],
+                ["Dyżurny zdjął z tablicy kartkę „powtórzyć”. Dział Szkoleń natychmiast zabrał ją do gabloty."],
+            ],
+            "en": [
+                ["Both PATO pilots now have a Kerbin orbit on record"],
+                ["{pilot} recorded a first Kerbin orbit aboard {ship}."],
+                ["The shift lead took the ‘repeat’ note off the board. Training immediately put it in a display case."],
+            ],
+        },
+        "times": {
+            "pl": [
+                ["Drugi podpis pod orbitą Kerbinu. Tym razem: {pilot}"],
+                ["?alt_km|„{ship}” był {alt_km} km nad powierzchnią Kerbinu, gdy potwierdzono pierwszą orbitę tego pilota. To wysokość z odczytu w tym momencie.",
+                 "?alt_unknown|Kronika potwierdza pierwszą orbitę Kerbinu dla pilota {pilot}. Lot odbył się statkiem „{ship}”."],
+                ["Rzeczniczka chciała ogłosić pełną wymienność załóg. Pilotom dano po jednym komplecie kluczy. Dział Techniczny prosi o podpisanie ich przed następnym lotem."],
+            ],
+            "en": [
+                ["A second signature on Kerbin orbit, this time from {pilot}"],
+                ["?alt_km|{ship} was {alt_km} km above Kerbin at confirmation of this pilot’s first orbit. That is the altitude at the moment of the reading.",
+                 "?alt_unknown|The chronicle confirms a first Kerbin orbit for {pilot}, flying {ship}."],
+                ["The spokesperson wanted to announce fully interchangeable crews. Each pilot received a set of keys. Engineering asks that they be labelled before the next flight."],
             ],
         },
     },
