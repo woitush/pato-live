@@ -287,7 +287,26 @@ def flows(browser, demo_file):
         page.locator("#who").select_option("p1")
         page.locator("#timeline").get_by_role("button", name="Replay").first.click()
         assert page.locator("#scrub").is_visible()
+        assert page.locator("#replayscene").is_visible()
+        page.locator("#replayground").click()
+        assert page.locator("#replayground").get_attribute("aria-pressed") == "true"
+        page.locator("#replaymetric").select_option("speed")
         page.locator("#scrub").fill("0")
+        # A network gap and a later event are not filled with invented samples.
+        assert page.evaluate("""() => {
+            const iso = ms => new Date(ms).toISOString();
+            const rows = [0, 1000, 9000].map((ms, i) => ({
+                observed_at_utc: iso(ms), session_id: 'test', stage: i === 2 ? 1 : 2,
+            }));
+            const clip = PatoReplay.track(rows, { real_timestamp: iso(12000) });
+            return PatoReplay.at(clip, 1000)?.time === 1000
+                && PatoReplay.at(clip, 5000) === null
+                && PatoReplay.at(clip, 9000)?.time === 9000
+                && PatoReplay.at(clip, 12000) === null
+                && clip.marks.some(m => m.kind === 'gap' && m.end === 9000)
+                && clip.eventTime === 12000;
+        }""")
+        check_layout(page, f"{width}px chronicle replay")
         # The newspapers print in English, and switch to Polish with the rest of the page.
         visit(page, "news")
         # Before a reader chooses, every edition with a picture shows one, on a phone too.

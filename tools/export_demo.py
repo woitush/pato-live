@@ -177,6 +177,10 @@ def build(out):
         + "</script>"
     )
     html = html.replace('<script src="/assets/app.js" defer></script>', script)
+    html = html.replace(
+        '<script src="/assets/replay.js" defer></script>',
+        "<script>" + (web / "replay.js").read_text(encoding="utf-8") + "</script>",
+    )
     # The atlas goes in whole. Its textures are worked out in the browser from the same
     # recipes the baked files come from, so the file stays one file.
     atlas = web / "atlas"

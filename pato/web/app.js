@@ -616,7 +616,21 @@ const L = {
   pause: ["Pauza", "Pause"],
   blackBoxJoke: ["Pomarańczowa, jak każda porządna czarna skrzynka.", "Orange, like every proper black box."],
   altitudeRecord: ["Zapis wysokości", "Altitude record"],
-  replaySample: ["Próbka powtórki", "Replay sample"],
+  replaySample: ["Oś powtórki", "Replay timeline"],
+  replayCamera: ["Kamera powtórki", "Replay camera"],
+  replayFollow: ["Pościgowa", "Chase"],
+  replayGround: ["Naziemna", "Ground"],
+  replayScheme: ["Schemat · umowny kadłub, teren i pozycja kamery", "Schematic · illustrative craft, terrain and camera"],
+  replayBack: ["Cofnij 5 sekund", "Back 5 seconds"],
+  replayNext: ["Przeskocz 5 sekund", "Forward 5 seconds"],
+  replayRate: ["Tempo", "Speed"],
+  replayChart: ["Wykres", "Chart"],
+  replayVertical: ["Prędkość pionowa", "Vertical speed"],
+  replayGap: ["Przerwa w zapisie", "Recording gap"],
+  replayMissingTerrain: ["Brak pomiaru nad terenem", "Height above terrain unavailable"],
+  replayStage: [(n) => `Zmiana stopnia · ${n}`, (n) => `Stage change · ${n}`],
+  replayEventTimeUnknown: ["Czas zdarzenia poza osią zapisu", "Event time outside the recording"],
+  replaySampleTime: [(s) => `Próbka z ${s}`, (s) => `Sample at ${s}`],
   patches: ["Osiągnięcia", "Achievements"],
   sessions: ["Bilans sesji", "Session tally"],
   noSessions: ["Brak sesji.", "No sessions."],
@@ -810,8 +824,10 @@ let view = "overview",
   lastReceive = 0,
   connected = false,
   page = 0,
-  replay = [],
+  replay = null,
   replayEvent = null,
+  replayRequest = 0,
+  replayCamera = "follow",
   playTimer = null,
   lastEvent = null,
   historyRequest = 0,
@@ -3320,11 +3336,11 @@ async function mutateMission(kind) {
 
 /* ---------- chronicle ---------- */
 const tint = (id) => getComputedStyle(document.documentElement).getPropertyValue("--" + id).trim() || "#f6eedb";
-function graph(canvas, rows, opt = {}) {
-  const { pick = (r) => r.alt_m, show = (v) => words(dist(v)), selected = null, who = followed } = opt;
+function graph(canvas, rows, opt) {
+  const { pick, show, selected, who, duration, cursor, marks } = opt;
   const box = canvas.getBoundingClientRect();
   if (!box.width) return;
-  const ratio = window.devicePixelRatio || 1,
+  const ratio = Math.min(2, window.devicePixelRatio || 1),
     w = Math.round(box.width),
     hh = Math.round(box.height);
   if (canvas.width !== Math.round(w * ratio)) canvas.width = w * ratio;
@@ -3348,7 +3364,17 @@ function graph(canvas, rows, opt = {}) {
   if (!valid.length) return g.fillText(t("noMeasurements"), 4, 14);
   const min = Math.min(...valid),
     max = Math.max(...valid);
-  const x = (i) => 6 + ((w - 12) * i) / Math.max(1, rows.length - 1);
+  const x = (ms) => 6 + ((w - 12) * ms) / Math.max(1, duration);
+  for (const mark of marks) {
+    if (mark.kind === "gap" && mark.end > mark.time) {
+      g.fillStyle = "rgba(244, 127, 91, .21)";
+      g.fillRect(x(mark.time), top, Math.max(1, x(mark.end) - x(mark.time)), base - top);
+    }
+    if (mark.kind === "event") {
+      g.fillStyle = tint("brand");
+      g.fillRect(x(mark.time) - 1, top, 2, base - top);
+    }
+  }
   const y = (v) => base - ((base - top) * (v - min)) / Math.max(1, max - min);
   g.fillText("max " + show(max), 4, 13);
   g.textAlign = "right";
@@ -3358,28 +3384,27 @@ function graph(canvas, rows, opt = {}) {
   let pen = false;
   values.forEach((v, i) => {
     if (!Number.isFinite(v)) return (pen = false);
-    pen ? g.lineTo(x(i), y(v)) : g.moveTo(x(i), y(v));
+    pen && !rows[i].gap ? g.lineTo(x(rows[i].time), y(v)) : g.moveTo(x(rows[i].time), y(v));
     pen = true;
   });
   g.strokeStyle = color;
   g.lineWidth = 2.5;
   g.lineJoin = "round";
   g.stroke();
-  const mark = selected ?? values.length - 1;
-  if (Number.isFinite(values[mark])) {
-    g.strokeStyle = tint("dim");
-    g.lineWidth = 1;
-    g.setLineDash([3, 3]);
-    g.beginPath();
-    g.moveTo(x(mark), top - 4);
-    g.lineTo(x(mark), base);
-    g.stroke();
-    g.setLineDash([]);
+  g.strokeStyle = tint("dim");
+  g.lineWidth = 1;
+  g.setLineDash([3, 3]);
+  g.beginPath();
+  g.moveTo(x(cursor), top - 4);
+  g.lineTo(x(cursor), base);
+  g.stroke();
+  g.setLineDash([]);
+  if (selected && Number.isFinite(pick(selected))) {
     g.fillStyle = tint("ink");
     g.strokeStyle = color;
     g.lineWidth = 2.5;
     g.beginPath();
-    g.arc(x(mark), y(values[mark]), 4.5, 0, Math.PI * 2);
+    g.arc(x(selected.time), y(pick(selected)), 4.5, 0, Math.PI * 2);
     g.fill();
     g.stroke();
   }
@@ -3404,73 +3429,137 @@ async function react(e, emoji) {
     notice(() => t("reactionFail"));
   }
 }
+const replayClock = (ms) => {
+  const seconds = Math.floor(ms / 1000);
+  return [Math.floor(seconds / 60), seconds % 60].map(n => String(n).padStart(2, "0")).join(":");
+};
+const replayMetrics = {
+  alt: ["agl_m", (v) => words(dist(v))],
+  sea: ["alt_m", (v) => words(dist(v))],
+  speed: ["speed_m_s", (v) => words(velo(v))],
+  vertical: ["vspeed_m_s", (v) => words(velo(v))],
+};
+
 async function openReplay(e) {
+  const request = ++replayRequest;
+  stopPlay();
   try {
     const rows = packet ? packet.replays[e.id] : await get("/api/v1/events/" + encodeURIComponent(e.id) + "/replay");
-    if (!rows?.length) throw Error();
-    stopPlay();
-    replay = rows;
+    if (request !== replayRequest) return;
+    const record = rows?.length ? PatoReplay.track(rows, e) : null;
+    if (!record) throw Error();
+    replay = record;
     replayEvent = e;
+    replay.scaleHeight = Math.max(10, ...record.points.map(p => p.row.agl_m).filter(Number.isFinite));
     $("blackbox").classList.add("open");
     document.body.classList.add("boxopen");
-    for (const id of ["scrub", "play", "closebox"]) $(id).hidden = false;
-    $("scrub").max = Math.max(0, replay.length - 1);
-    $("scrub").value = $("scrub").max;
+    for (const id of ["replaybody", "closebox"]) $(id).hidden = false;
+    $("scrub").max = replay.duration;
+    $("scrub").value = replay.eventTime ?? replay.duration;
+    $("scrub").disabled = !replay.duration;
+    $("play").disabled = !replay.duration;
+    $("replaymetric").value = replay.points.some(p => Number.isFinite(p.row.agl_m)) ? "alt" : "sea";
+    replayMarks();
     scrub();
     drawHistory();
     $("blackbox").scrollIntoView({ block: "nearest" });
   } catch {
-    notice(() => t("replayUnavailable"));
+    if (request === replayRequest) notice(() => t("replayUnavailable"));
   }
 }
-function scrub() {
-  const i = Number($("scrub").value),
-    s = replay[i];
-  if (!s) return;
-  const end = replay[replay.length - 1];
-  put($("replayinfo"), ship(s) + " · " + when(s.observed_at_utc) + " · UT " + fmt(s.game_ut, "s"));
-  setHTML(
-    $("replaydata"),
-    h`${[
-      [t("altitude"), words(dist(s.alt_m))],
-      [t("speed"), words(velo(s.speed_m_s))],
-      Number.isFinite(s.agl_m) ? [t("aboveTerrain"), words(dist(s.agl_m))] : null,
-      Number.isFinite(s.vspeed_m_s) ? [vertical(s.vspeed_m_s).label, words(velo(Math.abs(s.vspeed_m_s)))] : null,
-      [t("phaseShort"), sitName(s.situation)],
-      [t("toEvent"), Number.isFinite(end.game_ut - s.game_ut) ? fmt(end.game_ut - s.game_ut, "s") : "—"],
-    ]
-      .filter(Boolean)
-      .map(([a, b]) => h`<div><dt>${a}</dt><dd>${b}</dd></div>`)}`,
-  );
-  $("blackbox").dataset.player = replayEvent?.player_id || "";
-  graph($("replayplot"), replay, { selected: i, who: replayEvent?.player_id || followed });
+
+function replayMarks() {
+  const markName = (m) => m.kind === "gap" ? t("replayGap") :
+    m.kind === "stage" ? t("replayStage", m.stage) : kindName(replayEvent.type);
+  setHTML($("replaymarks"), h`${replay.marks.map(m => h`<li><button type="button" class="link" data-ms="${m.time}"><time class="mono">${replayClock(m.time)}</time>${markName(m)}</button></li>`)}
+    ${replay.eventTime === null ? h`<li>${kindName(replayEvent.type)} · ${t("replayEventTimeUnknown")}</li>` : ""}`);
 }
+
+function scrub() {
+  if (!replay || view !== "history" || document.hidden) return;
+  const time = Number($("scrub").value);
+  const point = PatoReplay.at(replay, time), s = point?.row;
+  const clockText = replayClock(time) + " / " + replayClock(replay.duration);
+  put($("replaytime"), clockText);
+  $("scrub").setAttribute("aria-valuetext", clockText);
+  const metadata = [ship(replayEvent), pname(replayEvent.player_id), replayEvent.body, kindName(replayEvent.type)].filter(Boolean);
+  if (replayEvent.reverted) metadata.push(t("revertedAttempt"));
+  metadata.push(s ? t("replaySampleTime", replayClock(point.time)) + " · UT " + fmt(s.game_ut, "s") : t("replayGap"));
+  put($("replayinfo"), metadata.join(" · "));
+  setHTML($("replaydata"), s ? h`${[
+    [t("altitude"), words(dist(s.alt_m))],
+    [t("speed"), words(velo(s.speed_m_s))],
+    [t("aboveTerrain"), words(dist(s.agl_m))],
+    [t("replayVertical"), words(velo(s.vspeed_m_s))],
+    [t("fuel"), Number.isFinite(s.fuel_u) ? fmt(s.fuel_u, "") : "—"],
+    [t("phaseShort"), sitName(s.situation)],
+  ].map(([label, value]) => h`<div><dt>${label}</dt><dd>${value}</dd></div>`)}` : "");
+  const who = replayEvent.player_id || followed;
+  $("blackbox").dataset.player = who;
+  const [field, format] = replayMetrics[$("replaymetric").value];
+  graph($("replayplot"), replay.points, {
+    pick: p => p.row[field], show: format, selected: point, who, cursor: time,
+    duration: replay.duration, marks: replay.marks,
+  });
+  const sceneLabel = s ? t("replayMissingTerrain") :
+    time === replay.eventTime ? kindName(replayEvent.type) + " · " + t("noMeasurements") : t("replayGap");
+  PatoReplay.scene($("replayscene"), s?.agl_m, s?.throttle,
+    time / Math.max(replay.duration, 1), replayCamera, sceneLabel, tint(who), replay.scaleHeight);
+}
+
 function stopPlay() {
   clearInterval(playTimer);
   playTimer = null;
   put($("play"), t("play"));
 }
-$("scrub").oninput = () => {
+function seekReplay(time) {
+  if (!replay) return;
   stopPlay();
+  $("scrub").value = Math.max(0, Math.min(time, replay.duration));
   scrub();
+}
+$("scrub").oninput = () => seekReplay(Number($("scrub").value));
+$("replayback").onclick = () => seekReplay(Number($("scrub").value) - 5000);
+$("replaynext").onclick = () => seekReplay(Number($("scrub").value) + 5000);
+$("replaymetric").onchange = scrub;
+$("replaymarks").onclick = e => {
+  const button = e.target.closest("button[data-ms]");
+  if (button) seekReplay(Number(button.dataset.ms));
 };
+$("replayplot").onclick = e => {
+  const box = $("replayplot").getBoundingClientRect();
+  if (replay && box.width > 12) seekReplay((e.clientX - box.left - 6) / (box.width - 12) * replay.duration);
+};
+for (const camera of ["follow", "ground"]) {
+  $("replay" + camera).onclick = () => {
+    replayCamera = camera;
+    for (const key of ["follow", "ground"]) $("replay" + key).setAttribute("aria-pressed", key === camera);
+    scrub();
+  };
+}
 $("play").onclick = () => {
   if (playTimer) return stopPlay();
+  if (!replay?.duration) return;
   const bar = $("scrub");
-  if (Number(bar.value) >= Number(bar.max)) bar.value = 0;
+  if (Number(bar.value) >= replay.duration) bar.value = 0;
+  let time = Number(bar.value), previous = performance.now();
   put($("play"), t("pause"));
   playTimer = setInterval(() => {
-    if (Number(bar.value) >= Number(bar.max)) return stopPlay();
-    bar.value = Number(bar.value) + 1;
+    const now = performance.now();
+    time += (now - previous) * Number($("replayrate").value);
+    previous = now;
+    bar.value = Math.min(Math.round(time), replay.duration);
     scrub();
-  }, 90);
+    if (time >= replay.duration) stopPlay();
+  }, 85);
 };
 $("closebox").onclick = () => {
+  ++replayRequest;
   stopPlay();
-  replayEvent = null;
+  replay = replayEvent = null;
   $("blackbox").classList.remove("open");
   document.body.classList.remove("boxopen");
-  for (const id of ["scrub", "play", "closebox"]) $(id).hidden = true;
+  for (const id of ["replaybody", "closebox"]) $(id).hidden = true;
   put($("replayinfo"), t("chooseRecord"));
   drawHistory();
 };
@@ -3926,6 +4015,10 @@ function show(id, scroll = true) {
     clearLaunch();
     glance = null;
   }
+  if (view === "history" && id !== "history") {
+    ++replayRequest;
+    stopPlay();
+  }
   view = id;
   for (const key of VIEWS) $("view-" + key).hidden = key !== id;
   for (const b of document.querySelectorAll("[data-nav]"))
@@ -3947,7 +4040,10 @@ function show(id, scroll = true) {
   if (["missions", "overview", "broadcast"].includes(id)) loadMission();
   if (id === "overview" || id === "broadcast") loadEvening();
   if (id === "tracker") { loadScience(); loadScans(); }
-  if (id === "history") loadAchievements();
+  if (id === "history") {
+    loadAchievements();
+    if (replay) scrub();
+  }
   if (id === "broadcast" && nowData) loadFlightPlan(broadcastPilot());
 }
 function go(id) {
@@ -4160,6 +4256,7 @@ function applyStatic() {
   for (const id of PLAYERS) document.querySelector('#who option[value="' + id + '"]').textContent = pname(id);
   for (const b of document.querySelectorAll("[data-lang]")) b.setAttribute("aria-pressed", b.dataset.lang === lang);
   if (!replayEvent) put($("replayinfo"), t("chooseRecord"));
+  else replayMarks();
   if (noticeText) $("notice").textContent = noticeText();
   put($("play"), playTimer ? t("pause") : t("play"));
   buildNav();
@@ -4175,7 +4272,7 @@ function setLang(l, keep) {
   put($("title"), t("v." + view));
   document.title = "PATO LIVE · " + t("v." + view);
   drawView();
-  if (replay.length) scrub();
+  if (replay) scrub();
   if (view === "tracker" && atlasTab === "scans") drawScans();
 }
 const THEMES = { control: "Mission Control", retro: "Retro" };
@@ -4193,7 +4290,7 @@ function setTheme(name, keep) {
 $("theme").onclick = () => {
   setTheme(document.documentElement.dataset.theme === "retro" ? "control" : "retro", true);
   drawView();
-  if (replay.length) scrub();
+  if (replay) scrub();
 };
 
 /* ---------- data ---------- */
@@ -4307,6 +4404,7 @@ document.addEventListener("visibilitychange", () => {
   stream = null;
   if (!packet) connected = false;
   if (document.hidden) {
+    stopPlay();
     clearLaunch();
     remember();
   } else {
@@ -4318,7 +4416,7 @@ addEventListener("pagehide", () => {
   if (!document.hidden) remember();
 });
 addEventListener("resize", () => {
-  if (replay.length) scrub();
+  if (replay) scrub();
 });
 setInterval(() => {
   if (document.hidden) return;

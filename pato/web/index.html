@@ -340,11 +340,34 @@
                 <button id="closebox" class="link" type="button" data-i18n="close" hidden></button>
               </header>
               <p id="replayinfo"></p>
-              <canvas id="replayplot" width="500" height="120" data-i18n-aria="altitudeRecord"></canvas>
-              <div class="transport">
-                <button id="play" type="button" hidden></button><input id="scrub" type="range" min="0" max="0" value="0" data-i18n-aria="replaySample" hidden />
+              <div id="replaybody" hidden>
+                <div class="replay-tools" role="group" data-i18n-aria="replayCamera">
+                  <button id="replayfollow" class="btn small ghost" type="button" aria-pressed="true" data-i18n="replayFollow"></button>
+                  <button id="replayground" class="btn small ghost" type="button" aria-pressed="false" data-i18n="replayGround"></button>
+                </div>
+                <canvas id="replayscene" width="500" height="240" role="img" data-i18n-aria="replayScheme"></canvas>
+                <small class="replay-caption" data-i18n="replayScheme"></small>
+                <div class="replay-transport">
+                  <label for="scrub" data-i18n="replaySample"></label><output id="replaytime" class="mono" for="scrub"></output>
+                  <input id="scrub" type="range" min="0" max="0" value="0" />
+                  <div class="replay-tools">
+                    <button id="play" class="btn small" type="button"></button>
+                    <button id="replayback" class="btn small ghost" type="button" data-i18n-aria="replayBack">−5 s</button>
+                    <button id="replaynext" class="btn small ghost" type="button" data-i18n-aria="replayNext">+5 s</button>
+                    <label class="replay-rate"><span data-i18n="replayRate"></span>
+                      <select id="replayrate"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+                    </label>
+                  </div>
+                </div>
+                <dl id="replaydata" class="replaydata"></dl>
+                <div class="replay-tools">
+                  <label><span data-i18n="replayChart"></span>
+                    <select id="replaymetric"><option value="alt" data-i18n="aboveTerrain"></option><option value="sea" data-i18n="altitude"></option><option value="speed" data-i18n="speed"></option><option value="vertical" data-i18n="replayVertical"></option></select>
+                  </label>
+                </div>
+                <canvas id="replayplot" width="500" height="120" role="img" data-i18n-aria="replayChart"></canvas>
+                <ol id="replaymarks" class="replay-marks"></ol>
               </div>
-              <dl id="replaydata" class="replaydata"></dl>
               <small class="aside" data-i18n="blackBoxJoke"></small>
             </article>
             <article class="sidebox">
@@ -379,6 +402,7 @@
     <script src="/assets/atlas/kepler.js" defer></script>
     <script src="/assets/atlas/textures.js" defer></script>
     <script src="/assets/atlas/map.js" defer></script>
+    <script src="/assets/replay.js" defer></script>
     <script src="/assets/app.js" defer></script>
   </body>
 </html>
